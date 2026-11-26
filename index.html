@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://text.pollinations.ai https://image.pollinations.ai https://formsubmit.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WantPrompt — Free AI Prompt Library</title>
 <meta name="description" content="WantPrompt is a free, searchable library of high-quality AI prompts for writing, marketing, business, coding, image generation and more. Copy, customize, run them with built-in free AI, or let Agent Mode draft, critique and polish for you.">
@@ -20,9 +21,9 @@
   <div class="header-inner">
     <a class="logo" href="#" id="homeLink">💡 Want<span>Prompt</span></a>
     <div class="header-actions">
-      <button id="randomBtn" class="btn ghost" title="Open a random prompt">🎲 Surprise me</button>
+      <button id="randomBtn" class="btn ghost" title="Open a random prompt">🎲 <span class="btn-label">Surprise me</span></button>
       <button id="favsBtn" class="btn ghost" title="Show saved prompts">♥ <span id="favCount">0</span></button>
-      <a class="btn ghost" href="my-vault.html" title="Your saved prompts">♥ My Vault <span id="vaultCount">0</span></a>
+      <a class="btn ghost" href="my-vault.html" title="Your saved prompts">♥ <span class="btn-label">My Vault</span> <span id="vaultCount">0</span></a>
     </div>
   </div>
   <div class="hero">
@@ -80,7 +81,7 @@
       </div>
     </div>
     <div class="search-wrap">
-      <input id="search" type="search" placeholder="Search prompts… try &quot;email&quot;, &quot;logo&quot;, &quot;resume&quot;" autocomplete="off" aria-label="Search prompts">
+      <input id="search" type="search" placeholder="Search prompts… try &quot;email&quot;, &quot;logo&quot;, &quot;resume&quot;" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" inputmode="search" aria-label="Search prompts">
       <span class="search-hint"><kbd>/</kbd> to search</span>
     </div>
     <div class="potd" id="potd" hidden>

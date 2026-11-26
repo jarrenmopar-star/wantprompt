@@ -88,7 +88,32 @@ main{max-width:1100px;margin:0 auto;padding:10px 20px 60px}
 footer{border-top:1px solid var(--border);text-align:center;padding:26px 20px;color:var(--muted);font-size:13.5px}
 footer .fine{font-size:12.5px;margin-top:6px}
 
-@media(max-width:560px){.vars{grid-template-columns:1fr}.header-actions .btn{padding:8px 10px;font-size:13px}}
+@media(max-width:560px){
+  .vars{grid-template-columns:1fr}
+  .header-inner{padding:12px 14px}
+  .header-actions .btn{padding:8px 10px;font-size:13px}
+  .header-actions .btn-label{display:none}
+  .hero{padding:20px 16px 14px}
+  main{padding:10px 14px 48px}
+  .cats{padding:4px 14px 14px}
+  .toolbar{padding:0 14px}
+  .grid{grid-template-columns:1fr}
+  .modal{padding:18px 16px}
+  .modal-head h2{font-size:19px}
+  .modal-foot{flex-wrap:wrap;gap:10px}
+  .tabs{overflow-x:auto}
+  .tab{padding:10px 10px;font-size:13px;white-space:nowrap}
+  .potd{flex-wrap:wrap;text-align:center}
+  .panel{padding:16px}
+  /* 16px inputs stop iOS Safari auto-zooming on focus */
+  input,select,textarea{font-size:16px}
+  .builder input,.builder select,.builder textarea{font-size:16px}
+}
+
+/* "/ to search" is a keyboard shortcut — hide it where there is no keyboard */
+@media (hover: none), (pointer: coarse){
+  .search-hint{display:none}
+}
 
 /* prompt of the day */
 .potd{margin:18px auto 0;max-width:560px;background:rgba(255,206,84,.07);border:1px solid rgba(255,206,84,.35);border-radius:12px;padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:center;font-size:14px}
