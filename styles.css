@@ -103,8 +103,8 @@ footer .fine{font-size:12.5px;margin-top:6px}
   .modal-foot{flex-wrap:wrap;gap:10px}
   .tabs{overflow-x:auto}
   .tab{padding:10px 8px;font-size:13px;white-space:nowrap}
-  .tab-short{display:inline}
-  .tab-full{display:none}
+  .tabs .tab-short{display:inline}
+  .tabs .tab-full{display:none}
   .potd{flex-wrap:wrap;text-align:center}
   .panel{padding:16px}
   /* 16px inputs stop iOS Safari auto-zooming on focus */
