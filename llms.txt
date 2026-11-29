@@ -35,6 +35,7 @@ The complete text of all 100 prompts is in [llms-full.txt](https://wantprompt.co
 ## Guides
 
 - [How to Write Better ChatGPT Prompts](https://wantprompt.com/how-to-write-better-chatgpt-prompts.html): The prompt formula that gets better answers: role, task, constraints, and format.
+- [What Is an AI Prompt?](https://wantprompt.com/what-is-an-ai-prompt.html): What a prompt is, the 4-part anatomy, before-and-after examples, copy-paste templates, and a website-building checklist.
 - [Best AI Prompts for Small Business](https://wantprompt.com/best-ai-prompts-for-small-business.html): Marketing, customer service, and operations prompts for small teams.
 - [AI Prompts for Marketing](https://wantprompt.com/ai-prompts-for-marketing.html): Ad copy, email campaigns, social posts, and SEO content.
 - [Best ChatGPT Prompts for Teachers](https://wantprompt.com/best-chatgpt-prompts-for-teachers.html): Lesson plans, differentiated worksheets, grading feedback, parent emails, quizzes.
@@ -44,7 +45,7 @@ The complete text of all 100 prompts is in [llms-full.txt](https://wantprompt.co
 - [AI Prompts for Students](https://wantprompt.com/ai-prompts-for-students.html): Studying, essay outlines, practice exams, flashcards.
 - [Best Free AI Prompt Libraries](https://wantprompt.com/best-free-ai-prompt-libraries.html): Honest comparison of free prompt libraries — pricing, signup, curation, and what to watch out for.
 - [Prompt Builder](https://wantprompt.com/prompt-builder.html): Build a structured prompt in 30 seconds from goal, topic, audience, tone, and format.
-- [Prompt Packs](https://wantprompt.com/packs/small-business-starter.html): Curated 10-prompt packs for small business, content creators, and job seekers.
+- [Prompt Packs](https://wantprompt.com/packs/small-business-starter.html): Curated 10-prompt packs for small business, content creators, job seekers, and side hustles — including the Side Hustle Starter Pack of real money-making prompts.
 - Every prompt also has its own page, e.g. https://wantprompt.com/prompt/w1.html (100 pages, all in the sitemap).
 
 ## FAQ (short version)

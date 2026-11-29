@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://text.pollinations.ai https://image.pollinations.ai https://formsubmit.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What Is an AI Prompt? The 4-Part Anatomy (+ Before &amp; After) — WantPrompt</title>
+<meta name="description" content="A prompt is the instruction you give an AI. Learn the four parts every strong prompt has — role, task, context, format — with before-and-after examples, copy-paste templates, and a website-building checklist.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"What Is an AI Prompt? The 4-Part Anatomy (+ Before & After)","description":"A prompt is the instruction you give an AI. Learn the four parts every strong prompt has — role, task, context, format — with before-and-after examples and copy-paste templates.","author":{"@type":"Organization","name":"WantPrompt"},"publisher":{"@type":"Organization","name":"WantPrompt","url":"https://wantprompt.com/"},"mainEntityOfPage":"https://wantprompt.com/what-is-an-ai-prompt.html"}</script>
+<style>.article{max-width:720px;margin:0 auto;padding:28px 18px 60px;line-height:1.7}.article h1{font-size:30px;line-height:1.25;margin:6px 0 4px}.article .dek{color:var(--muted);font-size:17px;margin:0 0 24px}.article h2{font-size:20px;margin:28px 0 8px}.article p{margin:0 0 14px}.article ul,.article ol{margin:0 0 14px 20px}.article li{margin-bottom:6px}.article code{background:var(--surface2);padding:1px 7px;border-radius:6px}.article .example{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:14px 0}.article .example .bad{color:#f08a8a}.article .example .good{color:#6ee7a0}.article .tpl{background:var(--bg);border:1px solid var(--accent-dim);border-radius:12px;padding:16px;font-size:14px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;margin:0 0 14px}.article .cta{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;margin:30px 0;text-align:center}.back{color:var(--muted);font-size:14px}</style>
+</head>
+<body>
+<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a></div></header>
+<main class="article">
+<p><a class="back" href="./">← Back to the prompt library</a></p>
+<h1>What Is an AI Prompt? The 4-Part Anatomy (+ Before &amp; After)</h1>
+<p class="dek">A prompt is the instruction you give an AI. Because the AI can't read your mind, the quality of your directions decides the quality of the answer.</p>
+
+<h2>What is a prompt, exactly?</h2>
+<p>A prompt is the natural-language instruction, question, or brief you give an AI bot to tell it what to do. You type it, the AI reads it, and it produces something based on what you asked — a draft, a summary, an idea, a piece of code, an image. The AI cannot infer missing background context, so clear directions are what separate a useful answer from a generic one.</p>
+<p>That is the whole skill. Not a secret trick, not a magic phrase — just telling the machine, precisely, what you want.</p>
+
+<h2>What people actually want from a prompt</h2>
+<p>Talk to regular AI users and the same four wishes come up:</p>
+<ul>
+<li><strong>Speed:</strong> drafts, summaries, ideas, or code in seconds instead of starting from scratch.</li>
+<li><strong>Specificity without fluff:</strong> detailed instructions and constraints that stop the AI from returning generic, surface-level answers.</li>
+<li><strong>Usable formatting:</strong> output ready to paste, edit, or ship — lists, tables, code blocks, structured sections.</li>
+<li><strong>Room to iterate:</strong> the first response is a rough draft. You adjust the tone, layout, or details in follow-up turns instead of expecting perfection in one shot.</li>
+</ul>
+
+<h2>The 4-part anatomy of a strong prompt</h2>
+<p>Most effective prompts cover four elements. Miss one and the answer gets vaguer; cover all four and the AI has almost nothing left to guess.</p>
+<ol>
+<li><strong>Role / Persona:</strong> who the AI should act as — an editor, a designer, a developer, a patient tutor. The role sets the voice, the vocabulary, and the standard.</li>
+<li><strong>Task / Ask:</strong> the exact action you want, stated with a clear verb. Write, summarize, compare, brainstorm, debug — one job, named plainly.</li>
+<li><strong>Context &amp; Constraints:</strong> background details, target audience, rules, what to include or avoid, and length or style limits. This is the part most people skip, and the part that matters most.</li>
+<li><strong>Format &amp; Examples:</strong> how the answer should be structured — bullet list, table, code block, sections — optionally paired with a sample of what good looks like.</li>
+</ol>
+<p>Role + task + context + format. That's the formula behind every prompt in this library.</p>
+
+<h2>Before and after</h2>
+<p>Same request, three ways. Watch what the four parts do.</p>
+<div class="example"><p><span class="bad">✗ Before:</span> "Write an email about our sale."</p><p><span class="good">✓ After:</span> "Act as a copywriter for a family bakery. Write a 120-word email to regular customers announcing a Saturday croissant special: buy 2, get 1 free. Warm tone, one call to action, subject line included."</p></div>
+<div class="example"><p><span class="bad">✗ Before:</span> "Build me a website for my business."</p><p><span class="good">✓ After:</span> "Act as a web designer. Build a one-page site for a dog grooming business in Tulsa: hero section with a booking button, services with prices, a photo gallery, testimonials, and a contact form. Calm colors, mobile-first. List anything you need from me before you start."</p></div>
+<div class="example"><p><span class="bad">✗ Before:</span> "Summarize this article."</p><p><span class="good">✓ After:</span> "Act as an editor. Summarize this 2,000-word article in 5 bullet points for a busy manager: one line per point, no jargon, end with the single decision it asks for. Article: [paste article]"</p></div>
+
+<h2>Copy-paste templates</h2>
+<p>Three templates that use the full anatomy. Fill in the <code>[BRACKETS]</code> and go.</p>
+<p><strong>Write anything</strong></p>
+<div class="tpl">Act as a [role]. Write a [format] about [topic] for [audience]. Tone: [tone]. Length: [length]. Include [must-include] and avoid [avoid]. End with [ending].</div>
+<p><strong>Summarize anything</strong></p>
+<div class="tpl">Summarize the text below in [number] bullet points for [audience]. Keep every fact and number exactly as written. Flag anything uncertain. Text: [paste text]</div>
+<p><strong>Build a website</strong></p>
+<div class="tpl">Act as a web designer. Build a [number of pages] site for [business], a [type of business] in [city]. Goal: [what a visitor should do]. Visitors: [audience]. Pages and features: [list]. Style: [colors and mood]. Mobile-first. List anything you need from me before you start.</div>
+
+<h2>Building a website with AI? Use this checklist</h2>
+<p>Website prompts fail when the AI has to invent your business. Give it these six things up front:</p>
+<ul>
+<li><strong>Site goal:</strong> one sentence — what should a visitor DO? Book, buy, call, sign up.</li>
+<li><strong>Target visitor:</strong> who exactly, and what do they care about?</li>
+<li><strong>Pages &amp; features:</strong> list them — booking form, prices, gallery, testimonials, contact.</li>
+<li><strong>Visual mood:</strong> colors, style words, or example sites you like. Design tokens beat adjectives.</li>
+<li><strong>Real content:</strong> your actual text, prices, and photos — or say what you'll supply later.</li>
+<li><strong>Follow-ups:</strong> iterate in turns — "make the hero shorter," "add a testimonials section" — instead of expecting perfection in one shot.</li>
+</ul>
+
+<h2>Sources &amp; further reading</h2>
+<ul>
+<li><a href="https://www.atlassian.com/blog/ai-at-work/ultimate-guide-writing-ai-prompts">Atlassian — The ultimate guide to writing AI prompts</a></li>
+<li><a href="https://cte.ku.edu/prompting-ai-chatbots">University of Kansas — Prompting AI chatbots</a></li>
+<li><a href="https://mitsloanedtech.mit.edu/ai/basics/effective-prompts/">MIT Sloan EdTech — Effective prompts</a></li>
+<li><a href="https://sheridancollege.libguides.com/gen-ai-prompt-writing-module/writing-effective-AI-prompts/prompting-basics">Sheridan College — Writing effective AI prompts</a></li>
+<li><a href="https://www.nngroup.com/articles/careful-prompts/">Nielsen Norman Group — Careful prompts</a></li>
+<li><a href="https://yoast.com/prompting-guide-ai-website-builders/">Yoast — Prompting guide for AI website builders</a></li>
+<li><a href="https://www.wix.com/blog/good-ai-prompts-for-building-websites">Wix — Good AI prompts for building websites</a></li>
+</ul>
+
+<div class="cta"><p style="margin:0 0 10px"><strong>Don't write from scratch.</strong> Pick a ready-made prompt, fill in your details, and run it with free built-in AI.</p><a class="btn primary" href="./">Browse the 100-prompt library →</a> <a class="btn" href="./prompt-builder.html">Try the Prompt Builder →</a></div>
+<p>Related: <a href="./how-to-write-better-chatgpt-prompts.html">How to Write Better ChatGPT Prompts</a> · <a href="./packs/side-hustle-starter.html">Side Hustle Starter Pack</a> · <a href="./best-free-ai-prompt-libraries.html">Best Free AI Prompt Libraries</a></p>
+</main>
+<footer><p>WantPrompt.com — free forever. Made for people who talk to AI.</p></footer>
+</body>
+</html>
