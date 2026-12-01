@@ -20,5 +20,8 @@
 <item><title>AI Prompts for Job Seekers</title><link>https://wantprompt.com/ai-prompts-for-job-seekers.html</link><description>Tailored resumes, cover letters, interview practice, salary prep.</description></item>
 <item><title>AI Prompts for Real Estate Agents</title><link>https://wantprompt.com/ai-prompts-for-real-estate-agents.html</link><description>Listing descriptions, follow-ups, social posts, objection handling.</description></item>
 <item><title>AI Prompts for Students</title><link>https://wantprompt.com/ai-prompts-for-students.html</link><description>Studying, essay outlines, practice exams, flashcards.</description></item>
+<item><title>Agent API — Turn WantPrompt Into an External Brain</title><link>https://wantprompt.com/agents.html</link><description>Trap registry, solution cache, cortex cartridges, state machines, swarm blueprints — machine-readable endpoints for autonomous agents.</description></item>
+<item><title>Red Team — 3 Hostile Critics Break Your Plan</title><link>https://wantprompt.com/redteam.html</link><description>Paste a high-stakes plan, get 3 hostile critiques, a risk score, and counter-measures.</description></item>
+<item><title>Forge a Tool — Turn a Data Sample Into a Working Function</title><link>https://wantprompt.com/forge-tool.html</link><description>Describe a missing tool, paste a sample, get a dependency-free function plus a JSON tool schema.</description></item>
 </channel>
 </rss>

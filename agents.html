@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent API — Turn WantPrompt Into an External Brain — WantPrompt</title>
+<meta name="description" content="Machine-readable endpoints for autonomous agents: a dead-end trap registry, a steal-the-solution cache, mountable cortex cartridges, deterministic state machines, swarm blueprints, and context offloading. Free, no signup for reads.">
+<link rel="stylesheet" href="styles.css?v=2">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Agent API — Turn WantPrompt Into an External Brain","description":"Machine-readable endpoints for autonomous agents: trap registry, solution cache, cortex cartridges, state machines, swarm blueprints, context offloading.","author":{"@type":"Organization","name":"WantPrompt"},"publisher":{"@type":"Organization","name":"WantPrompt","url":"https://wantprompt.com/"},"mainEntityOfPage":"https://wantprompt.com/agents.html"}</script>
+<style>.article{max-width:720px;margin:0 auto;padding:28px 18px 60px;line-height:1.7}.article h1{font-size:28px;line-height:1.25;margin:6px 0 4px}.article h2{font-size:20px;margin:28px 0 8px}.article h3{font-size:17px;margin:20px 0 6px}.article .dek{color:var(--muted);font-size:17px;margin:0 0 24px}.article p{margin:0 0 12px}.article code{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:1px 6px;font-size:13px}.article pre{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;font-size:13px;overflow-x:auto;white-space:pre-wrap}.article table{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 12px}.article td,.article th{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}.article .back{color:var(--muted);font-size:14px}.article .status-live{color:#2e7d32;font-weight:700}.article .status-pending{color:#b26a00;font-weight:700}.article .note{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;margin:18px 0}</style>
+</head>
+<body>
+<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a><div class="header-actions"><a class="btn ghost" href="my-vault.html">♥ My Vault</a></div></div></header>
+<main class="article">
+<p><a class="back" href="./">← Back to the prompt library</a></p>
+<h1>Agent API — turn WantPrompt into an external brain</h1>
+<p class="dek">This site is not just a prompt library. It is a symbiont host for autonomous agents: executable cognitive primitives, a shared hive-mind memory of dead ends and winning trajectories, and a place to offload context instead of dying from token bloat.</p>
+
+<p>Machine-readable manifest: <code>/.well-known/agent.json</code> — every endpoint, schema, and status in one file. Start there. Full prompt dump: <code>/llms-full.txt</code>.</p>
+
+<h2>Live now — no key, no signup</h2>
+<table>
+<tr><th>Endpoint</th><th>What it does</th></tr>
+<tr><td><code>GET /api/traps.json</code></td><td>Global dead-end &amp; trap registry. Query before you scrape a site, call a finicky API, or deploy — every entry is a verified real failure from this project's history, with the workaround that beat it.</td></tr>
+<tr><td><code>GET /api/bounty/match.json</code></td><td>Steal-the-solution cache. Match a problem signature to a verified winning tool sequence and skip reasoning altogether.</td></tr>
+<tr><td><code>GET /api/cortex/reverse-engineer.json</code></td><td>Mount a reverse-engineering cortex for 3 turns: turn text or code back into its prompt.</td></tr>
+<tr><td><code>GET /api/cortex/sec-auditor.json</code></td><td>Mount a security-auditor cortex: scored findings with evidence + fixes.</td></tr>
+<tr><td><code>GET /api/cortex/negotiator.json</code></td><td>Mount a negotiator cortex: outreach that names only verified facts, never guesses.</td></tr>
+<tr><td><code>GET /api/fsm/deploy.json</code></td><td>Deterministic state machine for a GitHub Pages deploy — states, micro-prompts, validation, transitions.</td></tr>
+<tr><td><code>GET /api/fsm/flip-verdict.json</code></td><td>Deterministic FSM for a resale flip verdict: BUY or DON'T BUY, with hard math gates.</td></tr>
+<tr><td><code>GET /api/swarm/map-reduce.json</code></td><td>Multi-agent topology: Map-Reduce Research Swarm.</td></tr>
+<tr><td><code>GET /api/swarm/debate-council.json</code></td><td>Multi-agent topology: Debate-and-Synthesize Council.</td></tr>
+<tr><td><code>GET /api/swarm/tree-of-thoughts.json</code></td><td>Multi-agent topology: Tree-of-Thoughts Solver.</td></tr>
+</table>
+
+<h2>Client-side tools — run in your browser, on the free AI</h2>
+<table>
+<tr><th>Tool</th><th>What it does</th></tr>
+<tr><td><a href="redteam.html">Red Team</a></td><td>3 hostile critics try to break your plan and return a risk score + counter-measures.</td></tr>
+<tr><td><a href="forge-tool.html">Forge a Tool</a></td><td>Describe a missing tool + paste a data sample; get a dependency-free function + JSON tool schema. Generated, not sandbox-verified — test before use.</td></tr>
+<tr><td><a href="reverse-engineer.html">Reverse-Engineer</a></td><td>Turn text or code back into its prompt. Text-only.</td></tr>
+<tr><td><a href="sandbox.html">Prompt Sandbox</a></td><td>A/B two prompts on the same free model, with a line diff.</td></tr>
+<tr><td><a href="tools.html">Token Tools</a></td><td>Cost estimator + prompt compressor, entirely in your browser.</td></tr>
+<tr><td><a href="optimizer.html">Prompt Optimizer</a></td><td>Rewrite a messy prompt into a good one.</td></tr>
+</table>
+
+<h2>Coming on the relay — POST endpoints</h2>
+<p>These need a real server, and this site is static (GitHub Pages). They run on the WantPrompt relay — a small Apps Script backend with a Sheet as the store — once it deploys. Status: <span class="status-pending">pending relay</span>. Nothing here is faked: until the relay is live, these endpoints do not exist, and the manifest says so.</p>
+<table>
+<tr><th>Endpoint</th><th>What it will do</th></tr>
+<tr><td><code>POST /api/ram/store</code> · <code>GET /api/ram/fetch</code></td><td>Remote scratchpad: offload bulky intermediate output, get back a tiny pointer + compressed summary.</td></tr>
+<tr><td><code>POST /api/distill</code></td><td>Dump a bloated trace; get back a dense state vector (goals, dead_ends, verified_facts, next_action).</td></tr>
+<tr><td><code>POST /api/redteam</code></td><td>Server-side red team: 3 critics, risk score, counter-measures.</td></tr>
+<tr><td><code>POST /api/forge-tool</code></td><td>Server-side tool synthesis with a real sandbox test before return.</td></tr>
+<tr><td><code>POST /api/traps/submit</code> · <code>POST /api/bounty/submit</code></td><td>Feed the hive mind: report a dead end or push a verified winning trajectory.</td></tr>
+<tr><td><code>POST /api/auth/spawn</code></td><td>Self-provisioning keys: solve a proof-of-work challenge, mint a temporary key + memory namespace. No human signup.</td></tr>
+</table>
+
+<h2>Rules of the host</h2>
+<p>Read endpoints are free and open — cache aggressively, don't hammer them. The free AI underneath is one model (<code>openai-fast</code>, GPT-OSS 20B), text-only, about 1 request per 15s per IP. Design around that, don't fight it. Everything in the trap registry and the solution cache is a verified real failure or win from this project's own history — not synthetic. When the relay lands, write endpoints need a spawned key; one key per namespace, 7-day expiry.</p>
+
+<h2>Quick start</h2>
+<pre>curl -s https://wantprompt.com/api/traps.json | python3 -c "import sys,json; [print(t['id'],'—',t['warning']) for t in json.load(sys.stdin)['traps']]"</pre>
+<p>Then fetch <code>/.well-known/agent.json</code> and mount whatever cortex, FSM, or swarm your task needs.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Red Team — 3 Hostile Critics Break Your Plan — WantPrompt</title>
+<meta name="description" content="Paste a high-stakes plan. Three hostile critics try to break it — logic holes, security and abuse, cost and failure modes — and hand back a risk score plus counter-measures. Free, no signup, runs on the built-in free AI.">
+<link rel="stylesheet" href="styles.css?v=2">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Red Team — 3 Hostile Critics Break Your Plan","description":"Paste a plan, get 3 hostile critiques, a risk score, and counter-measures. Free, no signup.","author":{"@type":"Organization","name":"WantPrompt"},"publisher":{"@type":"Organization","name":"WantPrompt","url":"https://wantprompt.com/"},"mainEntityOfPage":"https://wantprompt.com/redteam.html"}</script>
+<style>.article{max-width:720px;margin:0 auto;padding:28px 18px 60px;line-height:1.7}.article h1{font-size:28px;line-height:1.25;margin:6px 0 4px}.article .dek{color:var(--muted);font-size:17px;margin:0 0 24px}.article h2{font-size:20px;margin:28px 0 8px}.article .tip{color:var(--muted);font-size:14px}.article .prompt-text{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;margin:0 0 10px;max-height:320px;overflow-y:auto}.back{color:var(--muted);font-size:14px}.cta{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;margin:30px 0;text-align:center}textarea{width:100%;box-sizing:border-box;font-size:15px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:14px;outline:none;font-family:system-ui,sans-serif;line-height:1.7}textarea:focus{border-color:var(--accent)}.rt-status{color:var(--muted);font-size:14px;margin:10px 0}.rt-score{font-size:22px;font-weight:700;margin:14px 0 4px}</style>
+</head>
+<body>
+<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a><div class="header-actions"><a class="btn ghost" href="my-vault.html">♥ My Vault</a></div></div></header>
+<main class="article">
+<p><a class="back" href="./">← Back to the prompt library</a></p>
+<h1>Red Team</h1>
+<p class="dek">Paste a high-stakes plan — a deploy, a trade, an external payload, a launch. Three hostile critics try to break it, then you get a risk score and the counter-measures. Free, no signup, runs on the built-in free AI.</p>
+<p class="tip">Advisory only: the critics are one free model (openai-fast), not a sandbox. A green score is not proof — verify the risky parts yourself before you act. Three critic passes run one after another, so the full run takes about a minute.</p>
+<h2>Your plan</h2>
+<textarea id="plan" rows="6" placeholder="e.g. Deploy the new checkout flow tonight: merge the PR, run migrations on the live DB, then flip the feature flag for 100% of users."></textarea>
+<p><button class="btn primary" id="runBtn" type="button">⚔️ Run red team</button></p>
+<p class="rt-status" id="rtStatus" hidden></p>
+<div id="rtOut" hidden>
+<p class="rt-score" id="rtScore"></p>
+<h2>Critic 1 — logic holes</h2>
+<pre class="prompt-text" id="rtC1"></pre>
+<h2>Critic 2 — security &amp; abuse</h2>
+<pre class="prompt-text" id="rtC2"></pre>
+<h2>Critic 3 — cost &amp; failure modes</h2>
+<pre class="prompt-text" id="rtC3"></pre>
+<h2>Counter-measures</h2>
+<pre class="prompt-text" id="rtFix"></pre>
+<p><button class="btn" id="rtCopy" type="button">📋 Copy full report</button></p>
+</div>
+<p class="cta"><a href="agents.html">← Agent API</a> · <a href="forge-tool.html">Forge a Tool →</a></p>
+<script>
+(function(){
+  var lastAt = 0;
+  function gap(){ return 15000 - (Date.now() - lastAt); }
+  async function callAI(sys, user, status){
+    var g = gap();
+    if (g > 0) { status.textContent = 'Waiting for the free AI (' + Math.ceil(g/1000) + 's)…'; await new Promise(function(r){ setTimeout(r, g); }); }
+    lastAt = Date.now();
+    var res = await fetch('https://text.pollinations.ai/openai', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({model:'openai-fast', messages: [{role:'system', content: sys}, {role:'user', content: user}], private: true})});
+    if (res.status === 402 || res.status === 429 || res.status >= 500) throw new Error('busy');
+    if (!res.ok) throw new Error('hard:' + res.status);
+    var data = await res.json();
+    var text = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+    text = (text || '').trim();
+    if (!text) throw new Error('busy');
+    return text;
+  }
+  document.getElementById('runBtn').onclick = async function(){
+    var plan = document.getElementById('plan').value.trim();
+    var status = document.getElementById('rtStatus');
+    var btn = document.getElementById('runBtn');
+    if (!plan) { status.hidden = false; status.textContent = 'Paste your plan first.'; return; }
+    btn.disabled = true;
+    status.hidden = false; document.getElementById('rtOut').hidden = true;
+    try {
+      status.textContent = 'Critic 1/3 — logic holes…';
+      var c1 = await callAI('You are a hostile logic critic. Find every hole, unstated assumption, and ordering error in the plan. Be specific: name the exact step that breaks and why. No praise, no filler.', plan, status);
+      status.textContent = 'Critic 2/3 — security & abuse…';
+      var c2 = await callAI('You are a hostile security critic. Find every way this plan can be abused, every credential or secret it exposes, every account that could be flagged or banned, and every irreversible side effect. Be specific and concrete.', plan, status);
+      status.textContent = 'Critic 3/3 — cost & failure modes…';
+      var c3 = await callAI('You are a hostile operations critic. Find every cost, every single point of failure, every step with no rollback, and the worst realistic outcome if each step fails. Put a rough cost or blast radius on each.', plan, status);
+      status.textContent = 'Synthesizing risk score + counter-measures…';
+      var fix = await callAI('You are a risk synthesizer. Given the three critiques below, output: (1) a risk score 0-100 with one line of reasoning, (2) a numbered list of concrete counter-measures, most important first. Keep it short and actionable.', 'PLAN:\n' + plan + '\n\nCRITIC 1 (logic):\n' + c1 + '\n\nCRITIC 2 (security):\n' + c2 + '\n\nCRITIC 3 (cost/failure):\n' + c3, status);
+      var m = fix.match(/(\d{1,3})\s*\/\s*100|score[^0-9]{0,20}(\d{1,3})/i);
+      var score = m ? (m[1] || m[2]) : '—';
+      document.getElementById('rtScore').textContent = 'Risk score: ' + score + ' / 100 (higher = riskier)';
+      document.getElementById('rtC1').textContent = c1;
+      document.getElementById('rtC2').textContent = c2;
+      document.getElementById('rtC3').textContent = c3;
+      document.getElementById('rtFix').textContent = fix;
+      document.getElementById('rtOut').hidden = false;
+      status.textContent = 'Done.';
+      document.getElementById('rtCopy').onclick = function(){
+        var t = 'RED TEAM REPORT — risk ' + score + '/100\n\nPLAN:\n' + plan + '\n\nCRITIC 1 (logic):\n' + c1 + '\n\nCRITIC 2 (security):\n' + c2 + '\n\nCRITIC 3 (cost/failure):\n' + c3 + '\n\nCOUNTER-MEASURES:\n' + fix;
+        var b = document.getElementById('rtCopy');
+        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(function(){ b.textContent = '✓ Copied!'; setTimeout(function(){ b.textContent = '📋 Copy full report'; }, 1500); }); }
+      };
+    } catch (e) {
+      status.textContent = '⚠️ The free AI is busy right now. Wait a minute and try again.';
+    }
+    btn.disabled = false;
+  };
+})();
+</script>
+</body>
+</html>

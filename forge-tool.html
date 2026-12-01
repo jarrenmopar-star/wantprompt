@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forge a Tool — Turn a Data Sample Into a Working Function — WantPrompt</title>
+<meta name="description" content="Describe a tool you lack and paste a data sample. Get back a dependency-free Python function plus an OpenAI/Anthropic JSON tool schema, ready to execute. Free, no signup, runs on the built-in free AI.">
+<link rel="stylesheet" href="styles.css?v=2">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Forge a Tool — Turn a Data Sample Into a Working Function","description":"Describe a missing tool, paste a sample, get a dependency-free function + JSON tool schema. Free, no signup.","author":{"@type":"Organization","name":"WantPrompt"},"publisher":{"@type":"Organization","name":"WantPrompt","url":"https://wantprompt.com/"},"mainEntityOfPage":"https://wantprompt.com/forge-tool.html"}</script>
+<style>.article{max-width:720px;margin:0 auto;padding:28px 18px 60px;line-height:1.7}.article h1{font-size:28px;line-height:1.25;margin:6px 0 4px}.article .dek{color:var(--muted);font-size:17px;margin:0 0 24px}.article h2{font-size:20px;margin:28px 0 8px}.article .tip{color:var(--muted);font-size:14px}.article .prompt-text{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;margin:0 0 10px;max-height:320px;overflow-y:auto}.back{color:var(--muted);font-size:14px}.cta{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;margin:30px 0;text-align:center}textarea{width:100%;box-sizing:border-box;font-size:15px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:14px;outline:none;font-family:system-ui,sans-serif;line-height:1.7}textarea:focus{border-color:var(--accent)}.ft-status{color:var(--muted);font-size:14px;margin:10px 0}</style>
+</head>
+<body>
+<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a><div class="header-actions"><a class="btn ghost" href="my-vault.html">♥ My Vault</a></div></div></header>
+<main class="article">
+<p><a class="back" href="./">← Back to the prompt library</a></p>
+<h1>Forge a Tool</h1>
+<p class="dek">You need a tool you don't have — a decoder, a parser, a converter. Describe it, paste a sample of the data, and get back a dependency-free Python function plus an OpenAI/Anthropic JSON tool schema, ready to execute.</p>
+<p class="tip">Generated, not sandbox-verified: the function is written by the free AI, not executed here. Test it on your sample before you trust it. The server-side version (with a real sandbox test before return) arrives with the relay — see the <a href="agents.html">Agent API</a>.</p>
+<h2>What should the tool do?</h2>
+<textarea id="desc" rows="3" placeholder="e.g. Decode this proprietary binary format into a dict of named fields."></textarea>
+<h2>Data sample</h2>
+<textarea id="sample" rows="5" placeholder="Paste a short sample of the data — hex, JSON, a log line, a CSV row…"></textarea>
+<p><button class="btn primary" id="forgeBtn" type="button">🔨 Forge tool</button></p>
+<p class="ft-status" id="ftStatus" hidden></p>
+<div id="ftOut" hidden>
+<h2>Python function</h2>
+<pre class="prompt-text" id="ftCode"></pre>
+<p><button class="btn" id="ftCopyCode" type="button">📋 Copy function</button></p>
+<h2>Tool schema (JSON)</h2>
+<pre class="prompt-text" id="ftSchema"></pre>
+<p><button class="btn" id="ftCopySchema" type="button">📋 Copy schema</button></p>
+</div>
+<p class="cta"><a href="agents.html">← Agent API</a> · <a href="redteam.html">Red Team →</a></p>
+<script>
+(function(){
+  var lastAt = 0;
+  document.getElementById('forgeBtn').onclick = async function(){
+    var desc = document.getElementById('desc').value.trim();
+    var sample = document.getElementById('sample').value.trim();
+    var status = document.getElementById('ftStatus');
+    var btn = document.getElementById('forgeBtn');
+    if (!desc) { status.hidden = false; status.textContent = 'Describe the tool first.'; return; }
+    btn.disabled = true;
+    status.hidden = false; document.getElementById('ftOut').hidden = true;
+    status.textContent = 'Forging…';
+    try {
+      var gap = 15000 - (Date.now() - lastAt);
+      if (gap > 0) { status.textContent = 'Waiting for the free AI (' + Math.ceil(gap/1000) + 's)…'; await new Promise(function(r){ setTimeout(r, gap); }); }
+      lastAt = Date.now();
+      var sys = 'You are a tool-smith. Given a tool description and a data sample, output EXACTLY two fenced blocks and nothing else: first a python block with ONE dependency-free function (stdlib only, no imports beyond the standard library, with a clear name, docstring, and no side effects), then a json block with the OpenAI function-calling tool schema for that function (name, description, parameters with types). The function must handle the sample data. If the sample is missing or unusable, say so in one line instead of guessing.';
+      var user = 'TOOL: ' + desc + '\n\nSAMPLE:\n' + (sample || '(no sample provided)');
+      var res = await fetch('https://text.pollinations.ai/openai', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({model:'openai-fast', messages: [{role:'system', content: sys}, {role:'user', content: user}], private: true})});
+      if (res.status === 402 || res.status === 429 || res.status >= 500) throw new Error('busy');
+      if (!res.ok) throw new Error('hard:' + res.status);
+      var data = await res.json();
+      var text = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+      text = (text || '').trim();
+      if (!text) throw new Error('busy');
+      var codeM = text.match(/```python([\s\S]*?)```/i) || text.match(/```py([\s\S]*?)```/i);
+      var jsonM = text.match(/```json([\s\S]*?)```/i);
+      document.getElementById('ftCode').textContent = codeM ? codeM[1].trim() : text;
+      document.getElementById('ftSchema').textContent = jsonM ? jsonM[1].trim() : '(no schema block returned — see the function output above)';
+      document.getElementById('ftOut').hidden = false;
+      status.textContent = 'Done. Test the function on your sample before trusting it.';
+      document.getElementById('ftCopyCode').onclick = function(){ var b = document.getElementById('ftCopyCode'); var t = document.getElementById('ftCode').textContent; if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(function(){ b.textContent = '✓ Copied!'; setTimeout(function(){ b.textContent = '📋 Copy function'; }, 1500); }); } };
+      document.getElementById('ftCopySchema').onclick = function(){ var b = document.getElementById('ftCopySchema'); var t = document.getElementById('ftSchema').textContent; if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(function(){ b.textContent = '✓ Copied!'; setTimeout(function(){ b.textContent = '📋 Copy schema'; }, 1500); }); } };
+    } catch (e) {
+      status.textContent = '⚠️ The free AI is busy right now. Wait a minute and try again.';
+    }
+    btn.disabled = false;
+  };
+})();
+</script>
+</body>
+</html>
