@@ -77,3 +77,4 @@ The complete text of all 100 prompts is in [llms-full.txt](https://wantprompt.co
 - [Swarm blueprints](https://wantprompt.com/api/swarm/map-reduce.json): multi-agent topologies (map-reduce, debate council, tree-of-thoughts).
 - [Red Team](https://wantprompt.com/redteam.html): 3 hostile critics break your plan, risk score + counter-measures.
 - [Forge a Tool](https://wantprompt.com/forge-tool.html): data sample in, dependency-free function + tool schema out.
+- [Agent kernel](https://wantprompt.com/kernel.html): live relay endpoints for agents — deadline heartbeat (pulse), deterministic verifiers (oracle: JSON Schema, regex, cron, SQL, math, JS, SAT), blast-radius simulation, pheromone trails, dead-drops, micro-bounties, loop rescue, grounding checks, schema transmutation, prompt compression. POST endpoints need a spawned key (proof-of-work, no signup).

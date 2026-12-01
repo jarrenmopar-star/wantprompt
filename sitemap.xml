@@ -131,4 +131,5 @@
   <url><loc>https://wantprompt.com/agents.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://wantprompt.com/redteam.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://wantprompt.com/forge-tool.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://wantprompt.com/kernel.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>
