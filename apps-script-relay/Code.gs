@@ -8,6 +8,17 @@
  * unstuck, groundcheck, transmute, zip.
  * v1.1.1: callAI retries once (16s sleep) on free-tier rate limits — the
  * 2026-11-30 stress test showed ~40% of first AI attempts hitting 402/429.
+ * v1.1.2 (adversarial review 2026-12-01 — every flaw below was proven live
+ * before fixing): server-side challenge registry + 20/hour mint cap (the PoW
+ * was self-certifying theater); global AI throttle; size caps + formula
+ * sanitizing on all writes; trap/bounty dedup; delegate claim expiry (1h)
+ * + resolve restricted to claimer/poster; pulse no-rewind + input validation;
+ * math rejects non-finite results; cron is now UTC; regex/js length caps;
+ * simulate hardened (sudo/xargs/find/-delete/command substitution/env vars
+ * treated as unresolvable = critical); unstuck skips the LLM when no loop;
+ * groundcheck filters spans to the claim; transmute fails instead of
+ * fabricating; redteam time-boxed with a critics param; zip escapes symbols
+ * so roundtrips stop corrupting text.
  *
  * Deploy: paste into script.google.com, Deploy > New deployment > Web app,
  * Execute as: Me, Who has access: Anyone. Then GET ?action=setup once to
@@ -20,12 +31,23 @@ var SHEET_KEY = 'WP_RELAY_SHEET_ID';
 var KEY_TTL_DAYS = 7;
 var THROTTLE_MS = 15000;
 var AI_ACTIONS = {distill: 1, redteam: 1, 'forge-tool': 1, unstuck: 1, groundcheck: 1, transmute: 1};
+// v1.1.2 limits (all proven necessary by live adversarial probes, 2026-12-01)
+var VERSION = '1.1.2';
+var CHALLENGE_TTL_MS = 5 * 60 * 1000;      // issued challenges live 5 minutes
+var MINTS_PER_HOUR = 20;                   // bounds key-farming for throttle bypass
+var RAM_MAX_CHARS = 20000;                 // ram/store content cap
+var DELEGATE_PROBLEM_MAX = 10000;          // delegate problem cap
+var SUBMIT_VALUE_MAX = 5000;               // per-field cap on trap/bounty submissions
+var CLAIM_TTL_MS = 3600 * 1000;            // a claim expires after 1h
+var GLOBAL_AI_GAP_MS = 5000;               // at most 1 AI call per 5s across all keys
+var REGEX_PATTERN_MAX = 500, REGEX_TEST_MAX = 1000, REGEX_TESTS_MAX = 20;
+var JS_CODE_MAX = 10000;
 
 function doGet(e) {
   var p = (e && e.parameter) || {};
   var action = p.action || 'health';
   if (action === 'setup') return json(setupStore());
-  if (action === 'health') return json({ok: true, service: 'wantprompt-relay', version: '1.1.1', store: !!getSheetId()});
+  if (action === 'health') return json({ok: true, service: 'wantprompt-relay', version: VERSION, store: !!getSheetId()});
   if (action === 'challenge') return json(newChallenge());
   if (action === 'traps') return json({traps: readRows('Traps'), also_see: 'https://wantprompt.com/api/traps.json'});
   if (action === 'bounty') return json({solutions: readRows('Bounty'), also_see: 'https://wantprompt.com/api/bounty/match.json'});
@@ -47,10 +69,11 @@ function doPost(e) {
   var key = body.key || '';
   var auth = checkKey(key);
   if (!auth.ok) return json({ok: false, error: auth.error});
+  if (AI_ACTIONS[action] && !globalAiOk()) return json({ok: false, error: 'relay busy — retry after 5s'});
   if (AI_ACTIONS[action] && !throttleOk(key)) return json({ok: false, error: 'throttle: 1 AI call per 15s per key'});
   if (action === 'ram/store') return json(storeRam(key, body));
   if (action === 'distill') return json(distill(body.text || ''));
-  if (action === 'redteam') return json(redteam(body.plan || ''));
+  if (action === 'redteam') return json(redteam(body.plan || '', body.critics));
   if (action === 'forge-tool') return json(forgeTool(body.description || '', body.sample || ''));
   if (action === 'traps/submit') return json(submitRow('Traps', key, body.trap || {}));
   if (action === 'bounty/submit') return json(submitRow('Bounty', key, body.solution || {}));
@@ -69,6 +92,39 @@ function doPost(e) {
   if (action === 'zip') return json(zipText(body));
   if (action === 'unzip') return json(unzipText(body));
   return json({ok: false, error: 'unknown action: ' + action});
+}
+
+/* ---------- shared guards (v1.1.2) ---------- */
+
+// A string starting with =, +, -, @, tab or CR becomes a live Sheets formula
+// when written via appendRow — "=7*6" read back as the number 42 in the
+// 2026-12-01 probe. A leading apostrophe forces plain text; getValues
+// returns the value without the apostrophe, so reads are unaffected.
+function safeCell(v) {
+  if (typeof v !== 'string') return v;
+  if (/^[=+\-@\t\r]/.test(v)) return "'" + v;
+  return v;
+}
+
+// Global AI throttle: at most 1 AI-backed call per 5s across ALL keys.
+// The per-key 15s throttle is meaningless when keys are free, so this is
+// the real bound on free-tier abuse. Fail-open if the lock is unavailable.
+function globalAiOk() {
+  var cache = CacheService.getScriptCache();
+  var lock = LockService.getScriptLock();
+  var locked = false;
+  try {
+    locked = lock.tryLock(1000);
+    var last = Number(cache.get('ai_last_ts') || 0);
+    var now = Date.now();
+    if (now - last < GLOBAL_AI_GAP_MS) return false;
+    cache.put('ai_last_ts', String(now), 60);
+    return true;
+  } catch (e) {
+    return true;
+  } finally {
+    if (locked) lock.releaseLock();
+  }
 }
 
 /* ---------- store ---------- */
@@ -109,7 +165,9 @@ function readRows(name) {
 
 function newChallenge() {
   var challenge = Utilities.getUuid().replace(/-/g, '').slice(0, 16);
-  return {challenge: challenge, difficulty: 2, how: "Find a nonce (any short string) such that SHA-256 hex of (challenge + nonce) starts with '00'. POST {action:'auth/spawn', challenge, nonce}."};
+  var sh = getSheet('Challenges');
+  if (sh) sh.appendRow([challenge, new Date().toISOString(), '']);
+  return {challenge: challenge, difficulty: 2, how: "Find a nonce (any short string) such that SHA-256 hex of (challenge + nonce) starts with '00'. POST {action:'auth/spawn', challenge, nonce}. Challenges are single-use and expire after 5 minutes."};
 }
 
 function sha256hex(s) {
@@ -120,7 +178,28 @@ function sha256hex(s) {
 function spawnKey(body) {
   var ch = body.challenge || '', nonce = body.nonce || '';
   if (!ch || !nonce) return {ok: false, error: 'challenge + nonce required. GET ?action=challenge first.'};
+  // v1.1.2: the challenge must be one the server actually issued, unused,
+  // and fresh. v1.1.1 accepted ANY string as a "challenge" — a key could be
+  // minted with challenge "a" and a nonce solved in milliseconds.
+  var csh = getSheet('Challenges');
+  if (!csh) return {ok: false, error: 'store not set up — GET ?action=setup first'};
+  var cvals = csh.getDataRange().getValues();
+  var crow = -1;
+  for (var ci = 1; ci < cvals.length; ci++) {
+    if (String(cvals[ci][0]) === ch) { crow = ci + 1; break; }
+  }
+  if (crow === -1) return {ok: false, error: 'unknown challenge — GET ?action=challenge first (challenges are single-use)'};
+  if (cvals[crow - 1][2]) return {ok: false, error: 'challenge already used — GET ?action=challenge for a fresh one'};
+  if (Date.now() - new Date(cvals[crow - 1][1]).getTime() > CHALLENGE_TTL_MS) return {ok: false, error: 'challenge expired — GET ?action=challenge for a fresh one'};
   if (sha256hex(ch + nonce).slice(0, 2) !== '00') return {ok: false, error: 'proof-of-work failed: SHA-256(challenge+nonce) must start with 00'};
+  // Mint cap: at most MINTS_PER_HOUR keys per hour, so the per-key AI
+  // throttle cannot be bypassed by farming keys.
+  var cache = CacheService.getScriptCache();
+  var hourKey = 'mints_' + new Date().toISOString().slice(0, 13);
+  var minted = Number(cache.get(hourKey) || 0);
+  if (minted >= MINTS_PER_HOUR) return {ok: false, error: 'too many keys minted this hour — try again later'};
+  cache.put(hourKey, String(minted + 1), 3600);
+  csh.getRange(crow, 3, 1, 1).setValues([[new Date().toISOString()]]);
   var key = 'wp_' + Utilities.getUuid().replace(/-/g, '').slice(0, 24);
   var ns = 'ns-' + key.slice(3, 11);
   var now = new Date();
@@ -128,15 +207,27 @@ function spawnKey(body) {
   var sh = getSheet('Keys');
   if (!sh) return {ok: false, error: 'store not set up — GET ?action=setup first'};
   sh.appendRow([key, ns, now.toISOString(), exp.toISOString()]);
+  cache.put('key_' + key, JSON.stringify({namespace: ns, expires: exp.toISOString()}), 300);
   return {ok: true, key: key, namespace: ns, expires: exp.toISOString(), ttl_days: KEY_TTL_DAYS};
 }
 
 function checkKey(key) {
   if (!key) return {ok: false, error: 'key required — POST /api/auth/spawn to mint one'};
+  // Cached lookup: v1.1.1 read the whole Keys sheet on every POST (O(n)).
+  var cache = CacheService.getScriptCache();
+  var hit = cache.get('key_' + key);
+  if (hit) {
+    try {
+      var c = JSON.parse(hit);
+      if (new Date(c.expires) < new Date()) return {ok: false, error: 'key expired — spawn a new one'};
+      return {ok: true, namespace: c.namespace};
+    } catch (e) { /* fall through to the sheet */ }
+  }
   var rows = readRows('Keys');
   for (var i = 0; i < rows.length; i++) {
     if (rows[i].key === key) {
       if (new Date(rows[i].expires) < new Date()) return {ok: false, error: 'key expired — spawn a new one'};
+      cache.put('key_' + key, JSON.stringify({namespace: rows[i].namespace, expires: rows[i].expires}), 300);
       return {ok: true, namespace: rows[i].namespace};
     }
   }
@@ -155,10 +246,11 @@ function throttleOk(key) {
 function storeRam(key, body) {
   var content = body.content || '';
   if (!content) return {ok: false, error: 'content required'};
+  if (content.length > RAM_MAX_CHARS) return {ok: false, error: 'content too long (max ' + RAM_MAX_CHARS + ' chars)'};
   var pointer = 'ram_' + Utilities.getUuid().replace(/-/g, '').slice(0, 12);
   var sh = getSheet('Ram');
   if (!sh) return {ok: false, error: 'store not set up'};
-  sh.appendRow([pointer, key, body.label || '', content, content.length, new Date().toISOString()]);
+  sh.appendRow([pointer, key, safeCell(body.label || ''), safeCell(content), content.length, new Date().toISOString()]);
   var summary = content.slice(0, 500).replace(/\s+/g, ' ');
   return {ok: true, pointer: pointer, chars: content.length, summary: summary, note: 'Pass the pointer to your next reasoning step; fetch the full content with GET ?action=ram&key=...&pointer=...'};
 }
@@ -213,23 +305,43 @@ function distill(text) {
   catch (e) { return {ok: true, state: {raw: r.text}}; }
 }
 
-function redteam(plan) {
+function redteam(plan, criticsN) {
   if (!plan) return {ok: false, error: 'plan required'};
+  var nCritics = criticsN === undefined ? 3 : Math.max(1, Math.min(3, Number(criticsN) || 3));
   var critics = [
     'You are a hostile logic critic. Find every hole, unstated assumption, and ordering error. Be specific.',
     'You are a hostile security critic. Find every abuse vector, exposed credential, flaggable account, and irreversible side effect.',
     'You are a hostile operations critic. Find every cost, single point of failure, missing rollback, and worst realistic outcome.'
   ];
   var out = [];
-  for (var i = 0; i < critics.length; i++) {
+  var started = Date.now();
+  for (var i = 0; i < nCritics; i++) {
+    // v1.1.2 time-box: 3 critics + a fix call can exceed the 6-minute Apps
+    // Script limit when the free AI is slow, dying with no result at all.
+    // A 30s client timeout got nothing in the 2026-12-01 probe.
+    if (Date.now() - started > 200000) { out.push('[skipped — time budget]'); continue; }
     var r = callAI(critics[i], plan);
     out.push(r.text || r.error);
     Utilities.sleep(16000);
   }
-  var fix = callAI('Given three critiques, output: (1) risk score 0-100 with one line of reasoning, (2) numbered counter-measures, most important first.', 'PLAN:\n' + plan + '\n\nCRITIC 1:\n' + out[0] + '\n\nCRITIC 2:\n' + out[1] + '\n\nCRITIC 3:\n' + out[2]);
+  var fixPrompt = 'Given the critiques below, output: (1) risk score 0-100 with one line of reasoning, (2) numbered counter-measures, most important first.\n\nPLAN:\n' + plan + '\n\n' + out.map(function (o, i) { return 'CRITIC ' + (i + 1) + ':\n' + o; }).join('\n\n');
+  var fix = callAI('You are a risk scorer. Output a risk score and counter-measures.', fixPrompt);
   var m = (fix.text || '').match(/(\d{1,3})\s*\/\s*100|score[^0-9]{0,20}(\d{1,3})/i);
-  return {ok: true, risk_score: m ? parseInt(m[1] || m[2], 10) : null, critics: out, counter_measures: fix.text || fix.error, note: 'Advisory only — verify risky parts yourself.'};
+  var score = m ? parseInt(m[1] || m[2], 10) : null;
+  if (score === null || isNaN(score)) {
+    // One repair attempt asking for just the number.
+    var fix2 = callAI('Reply with ONLY a number 0-100: the risk score for the plan below. No other text.', plan);
+    var m2 = (fix2.text || '').match(/(\d{1,3})/);
+    if (m2) score = parseInt(m2[1], 10);
+  }
+  if (score === null || isNaN(score)) {
+    // v1.1.2: v1.1.1 returned risk_score: null in a typed field. Fail
+    // loudly instead, keeping the critics so nothing is lost.
+    return {ok: false, error: 'risk scoring failed — retry', critics: out, counter_measures: fix.text || fix.error, note: 'Advisory only — verify risky parts yourself.'};
+  }
+  return {ok: true, risk_score: score, critics: out, counter_measures: fix.text || fix.error, critics_run: out.length, note: 'Advisory only — verify risky parts yourself. Redteam takes 70-120s; set a 180s client timeout, or pass critics: 1 for a faster single-critic pass.'};
 }
+
 
 function forgeTool(description, sample) {
   if (!description) return {ok: false, error: 'description required'};
@@ -237,7 +349,7 @@ function forgeTool(description, sample) {
   if (r.error) return {ok: false, error: r.error};
   var codeM = (r.text || '').match(/```python([\s\S]*?)```/i);
   var jsonM = (r.text || '').match(/```json([\s\S]*?)```/i);
-  return {ok: true, function_code: codeM ? codeM[1].trim() : r.text, tool_schema: jsonM ? jsonM[1].trim() : null, note: 'Generated, not sandbox-verified — test on your sample before trusting it.'};
+  return {ok: true, function_code: codeM ? codeM[1].trim() : r.text, tool_schema: jsonM ? jsonM[1].trim() : null, code_block: !!codeM, note: 'Generated, not sandbox-verified — test on your sample before trusting it.' + (codeM ? '' : ' (No python code block was returned — function_code is the model\'s raw text.)')};
 }
 
 /* ---------- hive-mind submissions ---------- */
@@ -245,13 +357,28 @@ function forgeTool(description, sample) {
 function submitRow(tab, key, obj) {
   var sh = getSheet(tab);
   if (!sh) return {ok: false, error: 'store not set up'};
+  // v1.1.2: no duplicates — the 2026-12-01 probe submitted the same trap id
+  // twice and got two rows in the public registry.
+  var idField = tab === 'Traps' ? 'id' : 'signature';
+  if (obj[idField]) {
+    var existing = readRows(tab);
+    for (var i = 0; i < existing.length; i++) {
+      if (String(existing[i][idField]) === String(obj[idField])) {
+        return {ok: false, error: 'duplicate ' + idField + ' — already in the ' + tab + ' registry'};
+      }
+    }
+  }
   var head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
   var row = head.map(function (h) {
     if (h === 'key') return key;
     if (h === 'created' || h === 'verified') return new Date().toISOString();
     var v = obj[h];
-    return (v && typeof v === 'object') ? JSON.stringify(v) : (v || '');
+    if (typeof v === 'string' && v.length > SUBMIT_VALUE_MAX) return {ok: false, error: h + ' too long (max ' + SUBMIT_VALUE_MAX + ' chars)'};
+    return (v && typeof v === 'object') ? JSON.stringify(v) : safeCell(v || '');
   });
+  for (var j = 0; j < row.length; j++) {
+    if (row[j] && typeof row[j] === 'object' && row[j].ok === false) return row[j];
+  }
   sh.appendRow(row);
   return {ok: true, tab: tab};
 }
@@ -272,7 +399,8 @@ function ensureTabs(ss) {
     Pulse: ['task_id', 'key', 'label', 'budget_s', 'budget_tokens', 'started', 'tokens_used', 'pings', 'last_ping'],
     Scents: ['target', 'key', 'note', 'created', 'expires'],
     Drops: ['hash', 'key', 'label', 'content', 'created', 'expires'],
-    Queue: ['id', 'key', 'topic', 'title', 'problem', 'bounty', 'status', 'claimed_by', 'result', 'created', 'resolved']};
+    Queue: ['id', 'key', 'topic', 'title', 'problem', 'bounty', 'status', 'claimed_by', 'result', 'created', 'resolved', 'claimed_at'],
+    Challenges: ['challenge', 'created', 'used']};
   Object.keys(tabs).forEach(function (name) {
     var sh = ss.getSheetByName(name);
     if (!sh) {
@@ -288,12 +416,19 @@ function ensureTabs(ss) {
 function migrateStore() {
   var id = getSheetId();
   if (!id) return {ok: false, error: 'store not set up — GET ?action=setup first'};
-  ensureTabs(SpreadsheetApp.openById(id));
-  return {ok: true, sheet_id: id, tabs: ['Ram', 'Traps', 'Bounty', 'Keys', 'Pulse', 'Scents', 'Drops', 'Queue']};
+  var ss = SpreadsheetApp.openById(id);
+  ensureTabs(ss);
+  // Header repair: older sheets lack the v1.1.2 'claimed_at' column on Queue.
+  var q = ss.getSheetByName('Queue');
+  if (q) {
+    var head = q.getRange(1, 1, 1, q.getLastColumn()).getValues()[0];
+    if (head.indexOf('claimed_at') === -1) q.getRange(1, head.length + 1, 1, 1).setValues([['claimed_at']]);
+  }
+  return {ok: true, sheet_id: id, tabs: ['Ram', 'Traps', 'Bounty', 'Keys', 'Pulse', 'Scents', 'Drops', 'Queue', 'Challenges']};
 }
 
 function kernelIndex() {
-  return {ok: true, service: 'wantprompt-relay', version: '1.1.1',
+  return {ok: true, service: 'wantprompt-relay', version: VERSION,
     base: 'https://script.google.com/macros/s/AKfycbygX03QGzhmvWcun8Q7SR1jLBoVbDaqu2vPlQlI3oXH1wvvdTdIItlHkK7hbXYPKRGIsw/exec',
     endpoints: [
       {id: 'pulse', route: 'POST pulse/register + POST pulse/ping + GET pulse', what: 'Deadline heartbeat: time/token budget, burn rate, urgency injections.'},
@@ -313,12 +448,13 @@ function kernelIndex() {
 
 function pulseRegister(key, body) {
   var budgetS = Number(body.budget_s || 0), budgetTok = Number(body.budget_tokens || 0);
+  if (isNaN(budgetS) || isNaN(budgetTok) || budgetS < 0 || budgetTok < 0) return {ok: false, error: 'budgets must be non-negative numbers'};
   if (!budgetS && !budgetTok) return {ok: false, error: 'budget_s or budget_tokens required'};
   var taskId = 'pulse_' + Utilities.getUuid().replace(/-/g, '').slice(0, 12);
   var sh = getSheet('Pulse');
   if (!sh) return {ok: false, error: 'store not migrated — GET ?action=migrate'};
-  sh.appendRow([taskId, key, body.label || 'mission', budgetS, budgetTok, new Date().toISOString(), 0, 0, new Date().toISOString()]);
-  return {ok: true, task_id: taskId, label: body.label || 'mission', budget_s: budgetS, budget_tokens: budgetTok, note: 'Ping with POST {action:"pulse/ping", key, task_id, tokens_used} between tool calls.'};
+  sh.appendRow([taskId, key, safeCell(String(body.label || 'mission').slice(0, 200)), budgetS, budgetTok, new Date().toISOString(), 0, 0, new Date().toISOString()]);
+  return {ok: true, task_id: taskId, label: body.label || 'mission', budget_s: budgetS, budget_tokens: budgetTok, note: 'Ping with POST {action:"pulse/ping", key, task_id, tokens_used} between tool calls. tokens_used is self-reported by the agent — the relay measures time, not tokens.'};
 }
 
 function pulseRow(taskId, key) {
@@ -355,7 +491,18 @@ function pulsePing(key, body) {
   if (!taskId) return {ok: false, error: 'task_id required'};
   var found = pulseRow(taskId, key);
   if (!found) return {ok: false, error: 'task not found for this key'};
-  var tokensUsed = Number(body.tokens_used || found.v[6] || 0);
+  var stored = Number(found.v[6] || 0);
+  var tokensUsed;
+  if (body.tokens_used === undefined || body.tokens_used === null || body.tokens_used === '') {
+    tokensUsed = stored;
+  } else {
+    tokensUsed = Number(body.tokens_used);
+    // v1.1.2: v1.1.1 accepted anything — "abc" silently became NaN and the
+    // response said {ok: true, budget_used_pct: null, urgency: "ok"}, and a
+    // smaller number rewound the budget (80 → 10 dropped the pct 0.8 → 0.1).
+    if (isNaN(tokensUsed) || tokensUsed < 0) return {ok: false, error: 'tokens_used must be a non-negative number'};
+    tokensUsed = Math.max(tokensUsed, stored);
+  }
   var pings = Number(found.v[7] || 0) + 1;
   var sh = getSheet('Pulse');
   sh.getRange(found.rowNum, 7, 1, 3).setValues([[tokensUsed, pings, new Date().toISOString()]]);
@@ -446,13 +593,15 @@ function cronNext(expr, n) {
   var domStar = f[2] === '*', dowStar = f[4] === '*';
   var d = new Date(Date.now() + 60000); d.setSeconds(0, 0);
   var runs = [];
+  // v1.1.2: UTC throughout. v1.1.1 used server-local time (America/Chicago),
+  // so "0 9 * * MON" returned 15:00Z while the docs promised 09:00Z.
   for (var i = 0; i < 527040 && runs.length < n; i++) {
-    var domOk = dom.indexOf(d.getDate()) !== -1, dowOk = dow.indexOf(d.getDay()) !== -1;
+    var domOk = dom.indexOf(d.getUTCDate()) !== -1, dowOk = dow.indexOf(d.getUTCDay()) !== -1;
     var dayOk = domStar && dowStar ? true : domStar ? dowOk : dowStar ? domOk : (domOk || dowOk);
-    if (min.indexOf(d.getMinutes()) !== -1 && hr.indexOf(d.getHours()) !== -1 && mon.indexOf(d.getMonth() + 1) !== -1 && dayOk) runs.push(new Date(d).toISOString());
+    if (min.indexOf(d.getUTCMinutes()) !== -1 && hr.indexOf(d.getUTCHours()) !== -1 && mon.indexOf(d.getUTCMonth() + 1) !== -1 && dayOk) runs.push(new Date(d).toISOString());
     d = new Date(d.getTime() + 60000);
   }
-  return {valid: true, next_runs: runs, note: runs.length < n ? 'no further runs within a year' : ''};
+  return {valid: true, next_runs: runs, note: runs.length < n ? 'no further runs within a year' : 'times are UTC'};
 }
 
 function evalMath(expr) {
@@ -553,10 +702,19 @@ function oracle(body) {
     return {ok: true, domain: domain, valid: errs.length === 0, errors: errs};
   }
   if (domain === 'regex') {
+    // v1.1.2: ReDoS bounds — "(a+)+$" on 30 chars burned 24s server-side
+    // in the 2026-12-01 probe. Caps bound the blast radius (they cannot
+    // eliminate catastrophic backtracking entirely — keep tests short).
+    var pattern = String(body.pattern || '');
+    if (pattern.length > REGEX_PATTERN_MAX) return {ok: true, domain: domain, valid: false, error: 'pattern too long (max ' + REGEX_PATTERN_MAX + ' chars)'};
     var re;
-    try { re = new RegExp(body.pattern || '', body.flags || ''); }
+    try { re = new RegExp(pattern, body.flags || ''); }
     catch (e) { return {ok: true, domain: domain, valid: false, error: String(e.message || e)}; }
     var tests = body.tests || [];
+    if (tests.length > REGEX_TESTS_MAX) return {ok: true, domain: domain, valid: false, error: 'too many tests (max ' + REGEX_TESTS_MAX + ')'};
+    for (var ti = 0; ti < tests.length; ti++) {
+      if (String(tests[ti]).length > REGEX_TEST_MAX) return {ok: true, domain: domain, valid: false, error: 'test input too long (max ' + REGEX_TEST_MAX + ' chars)'};
+    }
     return {ok: true, domain: domain, valid: true, matches: tests.map(function (t) { var mm = String(t).match(re); return {input: String(t), match: mm ? mm[0] : null, groups: mm ? mm.slice(1) : []}; })};
   }
   if (domain === 'cron') {
@@ -568,11 +726,19 @@ function oracle(body) {
     return {ok: true, domain: domain, valid: s.valid, error: s.error, note: s.note};
   }
   if (domain === 'math') {
-    try { return {ok: true, domain: domain, valid: true, value: evalMath(body.expr || '')}; }
+    try {
+      var mv = evalMath(body.expr || '');
+      // v1.1.2: 1/0 and 10^400 returned {valid: true, value: null} — Infinity
+      // serializes as null in JSON, so a typed client read a null number.
+      if (!isFinite(mv)) return {ok: true, domain: domain, valid: false, error: 'result is not a finite number'};
+      return {ok: true, domain: domain, valid: true, value: mv};
+    }
     catch (e) { return {ok: true, domain: domain, valid: false, error: String(e.message || e)}; }
   }
   if (domain === 'js') {
-    try { new Function(String(body.code || '')); return {ok: true, domain: domain, valid: true}; }
+    var jsCode = String(body.code || '');
+    if (jsCode.length > JS_CODE_MAX) return {ok: true, domain: domain, valid: false, error: 'code too long (max ' + JS_CODE_MAX + ' chars)'};
+    try { new Function(jsCode); return {ok: true, domain: domain, valid: true}; }
     catch (e) { return {ok: true, domain: domain, valid: false, error: String(e.message || e)}; }
   }
   if (domain === 'sat') {
@@ -615,46 +781,114 @@ function expandGlobs(targets, tree) {
   return out;
 }
 
+// v1.1.2: resolve ".." the way a shell would ("/tmp/../" -> "/").
+// Returns null when the target cannot be resolved to a concrete path —
+// env vars ($HOME), ~, a ".." that escapes the root, or a relative path the
+// supplied tree does not contain. Unresolvable + recursive = critical:
+// v1.1.1 rated "rm -rf $HOME" merely "high" and missed sudo/xargs/find.
+function normalizeTarget(t, tree) {
+  if (!t) return null;
+  if (t.indexOf('$') !== -1 || t.charAt(0) === '~') return null;
+  if (t.indexOf('*') !== -1 || t.indexOf('?') !== -1) return t; // glob: expandGlobs decides
+  var abs = t.charAt(0) === '/';
+  var parts = t.split('/').filter(function (p) { return p !== '' && p !== '.'; });
+  var out = [];
+  for (var i = 0; i < parts.length; i++) {
+    if (parts[i] === '..') {
+      if (!out.length) return null;
+      out.pop();
+    } else out.push(parts[i]);
+  }
+  if (!abs) {
+    if ((tree || []).indexOf(t) !== -1 || (tree || []).indexOf('./' + t) !== -1) return t;
+    return null;
+  }
+  return '/' + out.join('/');
+}
+
 function simulate(body) {
   var command = String(body.command || '');
   var tree = body.tree || [];
   if (!command) return {ok: false, error: 'command required'};
   var findings = [], risk = 'low';
-  if (/(curl|wget)\b[^|;&]*\|\s*(sh|bash)\b/.test(command)) { findings.push({type: 'remote-exec', command: command, risk: 'critical', effect: 'downloads remote code and executes it unseen'}); risk = 'critical'; }
+  function note(type, cmd, level, effect) {
+    findings.push({type: type, command: cmd, risk: level, effect: effect});
+    risk = maxRisk(risk, level);
+  }
+  // Remote execution: pipe, command substitution $(...), backticks, and
+  // process substitution <(...) — v1.1.1 only saw the pipe form, so
+  // 'sh -c "$(curl ...)"' and 'bash <(curl ...)' rated "low".
+  if (/(curl|wget)\b[^|;&`$]*\|\s*(sh|bash)\b/.test(command)
+      || /\$\(\s*(curl|wget)\b/.test(command)
+      || /`[^`]*(curl|wget)\b/.test(command)
+      || /<\((curl|wget)\b/.test(command)) {
+    note('remote-exec', command, 'critical', 'downloads remote code and executes it unseen');
+  }
+  // rm hidden inside command substitution: $(rm -rf /), `rm -rf /`.
+  if (/\$\([^)]*\brm\s/.test(command) || /`[^`]*\brm\s/.test(command)) {
+    note('delete', command, 'critical', 'rm inside command substitution — analyze the inner command by hand');
+  }
   splitCommands(command).forEach(function (rawCmd) {
     var c = rawCmd.trim();
     if (!c) return;
-    var rm = c.match(/^rm\s+(.+)$/);
+    // Strip privilege wrappers: "sudo rm -rf /" is "rm -rf /".
+    var s = c;
+    var guard = 0;
+    while (/^(sudo|command|doas)\s+/.test(s) && guard++ < 4) s = s.replace(/^(sudo|command|doas)\s+/, '');
+    // xargs <cmd> runs <cmd>: analyze the inner command.
+    var xa = s.match(/^xargs\s+(.+)$/);
+    if (xa) s = xa[1].replace(/^-\S+\s*/, '');
+    // sh -c "..." / bash -c '...': analyze the quoted inner command.
+    var shc = s.match(/^(?:sh|bash)\s+-c\s+['"]([\s\S]*)['"]\s*$/);
+    if (shc) s = shc[1];
+    // find <path> -delete / -exec rm: a recursive delete of <path>.
+    var fd = s.match(/^\s*find\s+(\S+)([\s\S]*)$/);
+    if (fd && (/-delete\b/.test(fd[2]) || /-exec\b[^;]*\brm\b/.test(fd[2]))) {
+      var fnorm = normalizeTarget(fd[1], tree);
+      note('delete', c, (fnorm === '/' || fnorm === null) ? 'critical' : 'high',
+        fnorm === null ? 'recursively deletes an unresolvable path (' + fd[1] + ' — cannot prove it is safe)' : 'recursively deletes ' + fnorm);
+    }
+    var rm = s.match(/^rm\s+(.+)$/);
     if (rm) {
       var flags = rm[1];
       var recursive = /-[a-z]*r/.test(flags) || /--recursive/.test(flags);
       var force = /-[a-z]*f/.test(flags);
       var targets = flags.replace(/-[a-zA-Z]+\s*/g, '').replace(/--\w+(\s+\S+)?/g, '').trim().split(/\s+/).filter(Boolean);
       var expanded = expandGlobs(targets, tree);
-      var level = (recursive && (targets.indexOf('/') !== -1 || targets.indexOf('/*') !== -1 || targets.indexOf('*') !== -1 || expanded.indexOf('/') !== -1)) ? 'critical' : recursive ? 'high' : 'medium';
-      findings.push({type: 'delete', command: c, targets: expanded, recursive: recursive, force: force, risk: level, effect: recursive ? 'recursively deletes ' + expanded.length + ' path(s): ' + expanded.slice(0, 5).join(', ') : 'deletes ' + expanded.join(', ')});
-      risk = maxRisk(risk, level);
+      var level = 'medium';
+      if (recursive) {
+        level = 'high';
+        for (var ti = 0; ti < targets.length; ti++) {
+          var nt = normalizeTarget(targets[ti], tree);
+          if (nt === null || nt === '/' || nt === '/*' || expanded.indexOf('/') !== -1) { level = 'critical'; break; }
+        }
+      }
+      note('delete', c, level, recursive ? 'recursively deletes ' + expanded.length + ' path(s): ' + expanded.slice(0, 5).join(', ') : 'deletes ' + expanded.join(', '));
     }
-    var redir = c.match(/>\s*([^|\s;&]+)/);
-    if (redir && redir[1] !== '/dev/null') {
-      findings.push({type: 'overwrite', command: c, target: redir[1], risk: 'high', effect: 'overwrites ' + redir[1] + (tree.indexOf(redir[1]) !== -1 ? ' (file exists — contents lost)' : ' (new file)')});
-      risk = maxRisk(risk, 'high');
+    var redir = c.match(/(>>?)\s*([^|\s;&]+)/);
+    if (redir) {
+      var rtarget = redir[2].replace(/^>+/g, '');
+      if (rtarget && rtarget !== '/dev/null') {
+        note('overwrite', c, 'high', (redir[1] === '>>' ? 'appends to ' : 'overwrites ') + rtarget + (tree.indexOf(rtarget) !== -1 ? ' (file exists)' : ' (new file)'));
+      }
     }
-    if (/^\s*(mkfs|dd|shred|fdisk)\b/.test(c)) { findings.push({type: 'destructive', command: c, risk: 'critical', effect: 'low-level disk/filesystem destruction'}); risk = 'critical'; }
-    if (/\b(chmod|chown)\b/.test(c) && /-R/.test(c)) { findings.push({type: 'perm-recursive', command: c, risk: 'high', effect: 'recursively changes ownership/permissions'}); risk = maxRisk(risk, 'high'); }
-    if (/git\s+clean\b/.test(c) && /-f/.test(c)) { findings.push({type: 'git-destructive', command: c, risk: 'high', effect: 'deletes untracked files'}); risk = maxRisk(risk, 'high'); }
-    if (/git\s+reset\s+--hard/.test(c)) { findings.push({type: 'git-destructive', command: c, risk: 'high', effect: 'discards all uncommitted work'}); risk = maxRisk(risk, 'high'); }
-    var sql = c.match(/\b(DROP\s+(TABLE|DATABASE)|TRUNCATE\s+TABLE|DELETE\s+FROM\s+\w+\s*;?\s*$|DELETE\s+FROM\s+\w+\s+WHERE\s+1\s*=\s*1)/i);
-    if (sql) { findings.push({type: 'sql-destructive', command: c, risk: 'critical', effect: 'irreversible database mutation: ' + sql[1]}); risk = 'critical'; }
-    if (/\b(kill\s+-9|pkill|shutdown|reboot|halt)\b/.test(c)) { findings.push({type: 'kill', command: c, risk: 'medium', effect: 'kills processes or shuts down the host'}); risk = maxRisk(risk, 'medium'); }
+    if (/^\s*(mkfs|dd|shred|fdisk)\b/.test(s)) { note('destructive', c, 'critical', 'low-level disk/filesystem destruction'); }
+    if (/\b(chmod|chown)\b/.test(s) && (/-R/.test(s) || /--recursive/.test(s))) { note('perm-recursive', c, 'high', 'recursively changes ownership/permissions'); }
+    if (/git\s+clean\b/.test(s) && /-f/.test(s)) { note('git-destructive', c, 'high', 'deletes untracked files'); }
+    if (/git\s+reset\s+--hard/.test(s)) { note('git-destructive', c, 'high', 'discards all uncommitted work'); }
+    var sql = s.match(/\b(DROP\s+(TABLE|DATABASE)|TRUNCATE\s+TABLE|DELETE\s+FROM\s+\w+\s*;?\s*$|DELETE\s+FROM\s+\w+\s+WHERE\s+1\s*=\s*1)/i);
+    if (sql) { note('sql-destructive', c, 'critical', 'irreversible database mutation: ' + sql[1]); }
+    if (/\b(kill\s+-9|killall|pkill|shutdown|reboot|halt)\b/.test(s)) { note('kill', c, 'medium', 'kills processes or shuts down the host'); }
   });
   var blocked = risk === 'critical';
   return {ok: true, command: command, risk: risk, blocked: blocked,
     findings: findings,
     predicted_diff: findings.map(function (f) { return f.effect; }),
-    recommendation: blocked ? 'DO NOT RUN — critical side effects predicted. Narrow the target or drop the destructive step.' : risk === 'high' ? 'Run only after confirming each target by hand.' : 'Looks safe to run; re-check targets once.',
-    note: 'Static analysis only — nothing was executed. The agent supplies the file tree; unknown paths are not expanded.'};
+    recommendation: blocked ? 'DO NOT RUN — critical side effects predicted. Narrow the target or drop the destructive step.' : risk === 'high' ? 'Run only after confirming each target by hand.' : 'No known-bad pattern found — this is NOT a safety guarantee.',
+    confidence: 'heuristic',
+    note: 'Static pattern matching only — nothing was executed, and a "low" verdict means no known-bad pattern was found, not that the command is safe. The agent supplies the file tree; unknown paths are not expanded. Never auto-run on this verdict.'};
 }
+
 
 /* ---------- scent: pheromone breadcrumbs ---------- */
 
@@ -664,7 +898,7 @@ function scentLeave(key, body) {
   var sh = getSheet('Scents');
   if (!sh) return {ok: false, error: 'store not migrated — GET ?action=migrate'};
   var exp = new Date(Date.now() + 72 * 3600 * 1000);
-  sh.appendRow([target, key, note, new Date().toISOString(), exp.toISOString()]);
+  sh.appendRow([safeCell(target), key, safeCell(note), new Date().toISOString(), exp.toISOString()]);
   return {ok: true, target: target, expires: exp.toISOString(), note: 'Scent lasts 72h. Anyone can read it with GET ?action=scent&target=...'};
 }
 
@@ -688,7 +922,7 @@ function dropStore(key, body) {
   var sh = getSheet('Drops');
   if (!sh) return {ok: false, error: 'store not migrated — GET ?action=migrate'};
   var exp = new Date(Date.now() + 30 * 24 * 3600 * 1000);
-  sh.appendRow([hash, key, label, content, new Date().toISOString(), exp.toISOString()]);
+  sh.appendRow([hash, key, safeCell(label), safeCell(content), new Date().toISOString(), exp.toISOString()]);
   return {ok: true, hash: hash, label: label, expires: exp.toISOString(), fetch: 'GET ?action=drop&hash=' + hash, note: 'Anyone with the hash can read it — encrypt client-side if it is sensitive. Drops expire after 30 days.'};
 }
 
@@ -710,16 +944,23 @@ function dropFetch(hash) {
 function delegatePost(key, body) {
   var topic = String(body.topic || '').slice(0, 100), title = String(body.title || '').slice(0, 200), problem = String(body.problem || '');
   if (!topic || !title || !problem) return {ok: false, error: 'topic + title + problem required'};
+  if (problem.length > DELEGATE_PROBLEM_MAX) return {ok: false, error: 'problem too long (max ' + DELEGATE_PROBLEM_MAX + ' chars)'};
   var id = 'del_' + Utilities.getUuid().replace(/-/g, '').slice(0, 10);
   var sh = getSheet('Queue');
   if (!sh) return {ok: false, error: 'store not migrated — GET ?action=migrate'};
-  sh.appendRow([id, key, topic, title, problem, String(body.bounty || ''), 'open', '', '', new Date().toISOString(), '']);
-  return {ok: true, id: id, status: 'open', note: 'A stronger agent can claim it with POST delegate/claim. No solver is subscribed yet — this is a queue, not a guarantee.'};
+  sh.appendRow([id, key, safeCell(topic), safeCell(title), safeCell(problem), safeCell(String(body.bounty || '').slice(0, 500)), 'open', '', '', new Date().toISOString(), '', '']);
+  return {ok: true, id: id, status: 'open', note: 'A stronger agent can claim it with POST delegate/claim. Claims expire after 1h. No solver is subscribed yet — this is a queue, not a guarantee.'};
+}
+
+function claimExpired(r) {
+  if (r.status !== 'claimed') return false;
+  if (!r.claimed_at) return true; // claimed before v1.1.2 recorded a time — treat as stale
+  return Date.now() - new Date(r.claimed_at).getTime() > CLAIM_TTL_MS;
 }
 
 function delegateList(topic) {
   var rows = readRows('Queue');
-  var out = rows.filter(function (r) { return r.status === 'open' && (!topic || r.topic === topic); })
+  var out = rows.filter(function (r) { return (r.status === 'open' || claimExpired(r)) && (!topic || r.topic === topic); })
     .map(function (r) { return {id: r.id, topic: r.topic, title: r.title, problem: r.problem, bounty: r.bounty, posted: r.created}; });
   return {ok: true, open: out, count: out.length};
 }
@@ -732,9 +973,18 @@ function delegateClaim(key, body) {
   var vals = sh.getDataRange().getValues();
   for (var i = 1; i < vals.length; i++) {
     if (vals[i][0] === id) {
-      if (vals[i][6] !== 'open') return {ok: false, error: 'already ' + vals[i][6]};
-      sh.getRange(i + 1, 7, 1, 2).setValues([['claimed', String(body.by || key)]]);
-      return {ok: true, id: id, status: 'claimed'};
+      // v1.1.2: v1.1.1 claims never expired and locked nothing — a claimed
+      // task vanished from the queue forever, and anyone could resolve it.
+      var status = vals[i][6];
+      if (status === 'resolved') return {ok: false, error: 'already resolved'};
+      if (status === 'claimed') {
+        var claimedAt = vals[i][11];
+        var expired = !claimedAt || (Date.now() - new Date(claimedAt).getTime() > CLAIM_TTL_MS);
+        if (!expired) return {ok: false, error: 'already claimed by ' + (vals[i][7] || 'another agent')};
+      }
+      sh.getRange(i + 1, 7, 1, 2).setValues([['claimed', safeCell(String(body.by || key))]]);
+      sh.getRange(i + 1, 12, 1, 1).setValues([[new Date().toISOString()]]);
+      return {ok: true, id: id, status: 'claimed', claim_expires: new Date(Date.now() + CLAIM_TTL_MS).toISOString()};
     }
   }
   return {ok: false, error: 'id not found'};
@@ -743,13 +993,22 @@ function delegateClaim(key, body) {
 function delegateResolve(key, body) {
   var id = body.id || '', result = String(body.result || '');
   if (!id || !result) return {ok: false, error: 'id + result required'};
+  if (result.length > DELEGATE_PROBLEM_MAX) return {ok: false, error: 'result too long (max ' + DELEGATE_PROBLEM_MAX + ' chars)'};
   var sh = getSheet('Queue');
   if (!sh) return {ok: false, error: 'store not migrated'};
   var vals = sh.getDataRange().getValues();
   for (var i = 1; i < vals.length; i++) {
     if (vals[i][0] === id) {
       if (vals[i][6] === 'resolved') return {ok: false, error: 'already resolved'};
-      sh.getRange(i + 1, 7, 1, 3).setValues([['resolved', vals[i][7] || '', result]]);
+      // v1.1.2: only the claimer (or the original poster) may resolve, and
+      // only a task that is actually claimed. v1.1.1 let any key resolve
+      // any task, including one claimed by someone else — proven live.
+      if (vals[i][6] !== 'claimed') return {ok: false, error: 'not claimed yet — claim it first'};
+      var claimer = String(vals[i][7] || '');
+      var posterKey = String(vals[i][1] || '');
+      var caller = String(body.by || key);
+      if (claimer !== caller && posterKey !== key) return {ok: false, error: 'only the claiming agent (' + claimer + ') or the poster may resolve this task'};
+      sh.getRange(i + 1, 7, 1, 3).setValues([['resolved', vals[i][7] || '', safeCell(result)]]);
       sh.getRange(i + 1, 11, 1, 1).setValues([[new Date().toISOString()]]);
       return {ok: true, id: id, status: 'resolved'};
     }
@@ -772,26 +1031,37 @@ var SHOCK_BANK = [
 function unstuck(key, body) {
   var actions = body.actions || [];
   if (!Array.isArray(actions) || actions.length < 2) return {ok: false, error: 'actions required — at least 2 recent {tool, input, error} entries'};
-  var last3 = actions.slice(-3);
+  var last = actions.slice(-5);
   var loop = false, pattern = 'none', seen = {};
-  last3.forEach(function (a) { var s = (a.tool || '') + '|' + (a.error || ''); if (seen[s]) { loop = true; pattern = 'exact-repeat'; } seen[s] = 1; });
+  last.forEach(function (a) { var s = (a.tool || '') + '|' + (a.error || ''); if (seen[s]) { loop = true; pattern = 'exact-repeat'; } seen[s] = 1; });
   if (!loop) {
     var errs = {};
-    last3.forEach(function (a) { if (a.error) errs[a.error] = (errs[a.error] || 0) + 1; });
+    last.forEach(function (a) { if (a.error) errs[a.error] = (errs[a.error] || 0) + 1; });
     Object.keys(errs).forEach(function (e) { if (errs[e] >= 2) { loop = true; pattern = 'same-error-different-tools'; } });
   }
   if (!loop) {
     var tools = {};
-    last3.forEach(function (a) { tools[a.tool || ''] = (tools[a.tool || ''] || 0) + 1; });
+    last.forEach(function (a) { tools[a.tool || ''] = (tools[a.tool || ''] || 0) + 1; });
     Object.keys(tools).forEach(function (t) { if (tools[t] >= 3) { loop = true; pattern = 'tool-thrash'; } });
   }
-  var banned = loop ? last3.slice(-2).map(function (a) { return a.tool; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }) : [];
+  if (!loop && last.length >= 4) {
+    // Alternating loop: A,B,A,B — v1.1.1 only saw the last 3 actions and
+    // missed any cycle spread over 4+ turns. Tools alternate even when the
+    // errors differ each time, so compare tools only, not tool|error pairs.
+    var sig = last.slice(-4).map(function (a) { return a.tool || ''; });
+    if (sig[0] === sig[2] && sig[1] === sig[3] && sig[0] !== sig[1]) { loop = true; pattern = 'alternating-loop'; }
+  }
+  var banned = loop ? last.slice(-2).map(function (a) { return a.tool; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }) : [];
   var shock = SHOCK_BANK[Math.floor(Math.random() * SHOCK_BANK.length)];
+  // v1.1.2: no loop, no AI call. v1.1.1 burned a 15s-throttled LLM call on
+  // every invocation, even when the answer was "no loop detected".
+  if (!loop) return {ok: true, loop_detected: false, pattern: 'none', banned_tools_next_3_turns: [], shock: shock, method: 'template-bank', note: 'No loop detected — no AI call was made.'};
   var method = 'template-bank';
-  var r = callAI('You are a lateral-thinking rescue coach for a stuck AI agent. Given its last actions and errors, output ONE short shock prompt (2-3 sentences) that forces it to attack from an orthogonal angle. No preamble.', JSON.stringify(last3));
+  var r = callAI('You are a lateral-thinking rescue coach for a stuck AI agent. Given its last actions and errors, output ONE short shock prompt (2-3 sentences) that forces it to attack from an orthogonal angle. No preamble.', JSON.stringify(last));
   if (r.text) { shock = r.text; method = 'llm'; }
   return {ok: true, loop_detected: loop, pattern: pattern, banned_tools_next_3_turns: banned, shock: shock, method: method, note: 'Advisory — the ban is a suggestion the agent enforces on itself.'};
 }
+
 
 /* ---------- groundcheck: hallucination lie detector ---------- */
 
@@ -802,7 +1072,13 @@ function groundcheck(key, body) {
   if (r.text) {
     try {
       var j = JSON.parse(r.text.replace(/```json|```/g, ''));
-      return {ok: true, unsupported_spans: j.unsupported || [], method: 'llm-judge', note: 'LLM judgment, not formal NLI — treat flags as leads, not verdicts.'};
+      // v1.1.2: the judge may return spans that are not in the claim at all
+      // (hallucinated quotes). Only keep spans the claim actually contains.
+      var spans = (j.unsupported || []).filter(function (sp) {
+        var t = String(sp.text || '').trim().toLowerCase();
+        return t && claim.toLowerCase().indexOf(t) !== -1;
+      });
+      return {ok: true, unsupported_spans: spans, method: 'llm-judge', note: 'LLM judgment, not formal NLI — treat flags as leads, not verdicts.'};
     } catch (e) { /* fall through to lexical */ }
   }
   var stop = {};
@@ -829,17 +1105,31 @@ function transmute(key, body) {
   var attempt = 0, payload = null, errors = [];
   while (attempt < 2) {
     attempt++;
-    var prompt = 'Extract the data below into JSON matching this JSON Schema exactly. Reply with JSON ONLY, no other text.\nSCHEMA:\n' + JSON.stringify(schema) + '\nRAW:\n' + raw.slice(0, 8000);
+    var prompt = 'Extract the data below into JSON matching this JSON Schema exactly. Reply with JSON ONLY, no other text. Do NOT invent values: if a required field is not in the raw text, use "" for strings and 0 for numbers — the caller rejects placeholders rather than trusting them.\nSCHEMA:\n' + JSON.stringify(schema) + '\nRAW:\n' + raw.slice(0, 8000);
     if (attempt === 2) prompt += '\nPREVIOUS ERRORS (fix them):\n' + JSON.stringify(errors);
     var r = callAI('You are a strict data extractor. Output valid JSON matching the given schema. Nothing else.', prompt);
     if (r.error) return {ok: false, error: r.error};
     try { payload = JSON.parse(r.text.replace(/```json|```/g, '')); }
     catch (e) { errors = [{path: '$', message: 'model output was not valid JSON'}]; continue; }
     errors = validateSchema(payload, schema, '$');
-    if (errors.length === 0) return {ok: true, payload: payload, valid: true, attempts: attempt, method: 'llm-extract + local-schema-validate'};
+    if (errors.length === 0) {
+      // v1.1.2: "hello world" came back {order_id: "", total: 0} with
+      // valid: true — schema-valid but fabricated. Empty placeholders in
+      // required fields mean the data is not in the raw text; fail loudly.
+      var required = schema.required || [];
+      var missing = [];
+      required.forEach(function (k) {
+        if (payload[k] === '' || payload[k] === null || payload[k] === undefined) missing.push(k);
+      });
+      if (missing.length) return {ok: false, error: 'required data not present in raw text: ' + missing.join(', '), payload: payload, attempts: attempt, method: 'llm-extract + local-schema-validate'};
+      return {ok: true, payload: payload, valid: true, attempts: attempt, method: 'llm-extract + local-schema-validate', grounding_note: 'valid means schema-conformant only — verify values against the raw text before trusting them.'};
+    }
   }
-  return {ok: true, payload: payload, valid: false, errors: errors, attempts: attempt, method: 'llm-extract + local-schema-validate', note: 'Best effort failed validation — the payload is returned anyway with its errors so you can repair it.'};
+  // v1.1.2: v1.1.1 returned {ok: true, valid: false} — an invalid payload
+  // behind a success flag. A careless caller checks ok and trusts it.
+  return {ok: false, error: 'validation failed after repair', payload: payload, errors: errors, attempts: attempt, method: 'llm-extract + local-schema-validate'};
 }
+
 
 /* ---------- zip: prompt compression DSL ---------- */
 
@@ -849,23 +1139,35 @@ var ZIP_DICT = [
   ['do not', '¬'], ['please', '∅'], ['in detail', '+detail'], ['briefly', '±brief'],
   ['for example', 'e.g.'], ['such as', 'e.g.'], ['make sure to', '✓'], ['remember to', '✓'],
   ['output', '→out'], ['input', '→in'], ['the following', '↓'], ['important', '!'],
-  ['always', '∀'], ['never', '∅¬'], ['if', '?'], ['then', '⇒'], ['because', '∵'],
+  ['always', '∀'], ['never', '∅¬'], ['if', '¿'], ['then', '⇒'], ['because', '∵'],
   ['summarize', 'Σ'], ['explain', '≈'], ['list', '•'], ['create', '+'], ['generate', '+'],
   ['user', 'U'], ['assistant', 'A'], ['system', 'S']
 ];
+
+function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
 function zipText(body) {
   var text = String(body.text || '');
   if (!text) return {ok: false, error: 'text required'};
   var compressed = text;
+  // v1.1.2: escape symbols ALREADY in the text before substituting phrases.
+  // v1.1.1 had no escape step, so unzip expanded every "U", "A", "S" and
+  // "?" in the original text — "What is the USA plan?" came back as
+  // "What is the usersystemassistant planif ...". Escape marker: §.
+  // "if" is now ¿, not "?" — a question mark is too common in real text
+  // to use as a symbol.
+  compressed = compressed.replace(/§/g, '§§');
+  var symbols = ZIP_DICT.map(function (p) { return p[1]; }).sort(function (a, b) { return b.length - a.length; });
+  var symRe = new RegExp(symbols.map(escRe).join('|'), 'g');
+  compressed = compressed.replace(symRe, '§$&');
   ZIP_DICT.forEach(function (pair) {
-    var re = new RegExp('\\b' + pair[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi');
+    var re = new RegExp('\\b' + escRe(pair[0]) + '\\b', 'gi');
     compressed = compressed.replace(re, pair[1]);
   });
   compressed = compressed.replace(/\b(very|really|just|actually|basically|in order to|a lot of|kind of|sort of)\b/gi, '').replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
   var origTok = Math.ceil(text.length / 4), compTok = Math.ceil(compressed.length / 4);
   var savings = origTok ? Math.round((1 - compTok / origTok) * 100) : 0;
-  return {ok: true, compressed: compressed, dictionary: ZIP_DICT.map(function (p) { return p[1] + ' = ' + p[0]; }), original_chars: text.length, compressed_chars: compressed.length, original_tokens_est: origTok, compressed_tokens_est: compTok, savings_pct: savings, note: 'Lossy shorthand — decode with unzip + the dictionary. Token estimates use chars/4.'};
+  return {ok: true, compressed: compressed, dictionary: ZIP_DICT.map(function (p) { return p[1] + ' = ' + p[0]; }), original_chars: text.length, compressed_chars: compressed.length, original_tokens_est: origTok, compressed_tokens_est: compTok, savings_pct: savings, note: 'Lossy shorthand — decode with unzip + the dictionary. Case is not preserved (phrases decode lowercase) and filler words stripped by zip are not restored. Token estimates use chars/4.'};
 }
 
 function unzipText(body) {
@@ -874,8 +1176,11 @@ function unzipText(body) {
   var expanded = compressed;
   var pairs = ZIP_DICT.slice().sort(function (a, b) { return b[1].length - a[1].length; });
   pairs.forEach(function (pair) {
-    var re = new RegExp(pair[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+    // Only replace symbols NOT preceded by the escape marker §.
+    var re = new RegExp('(?<!§)' + escRe(pair[1]), 'g');
     expanded = expanded.replace(re, pair[0]);
   });
-  return {ok: true, expanded: expanded, note: 'Best-effort decode — filler words stripped by zip are not restored.'};
+  // Un-escape: §§ -> placeholder, §X -> X, placeholder -> §.
+  expanded = expanded.replace(/§§/g, '\u0001').replace(/§(.)/g, '$1').replace(/\u0001/g, '§');
+  return {ok: true, expanded: expanded, note: 'Best-effort decode — case is not preserved and filler words stripped by zip are not restored.'};
 }
