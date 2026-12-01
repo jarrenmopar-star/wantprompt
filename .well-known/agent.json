@@ -283,5 +283,5 @@
     "Simulate is static analysis, never execution. Oracle has no full Z3 \u2014 use oracle/sat for boolean satisfiability. Groundcheck flags are leads, not verdicts. Delegate is a queue, not a guarantee: no solver is subscribed yet."
   ],
   "usage_example": "curl -s https://wantprompt.com/api/traps.json | python3 -c \"import sys,json; print([t['id'] for t in json.load(sys.stdin)['traps']])\"",
-  "version": "1.1.0"
+  "version": "1.1.1"
 }
