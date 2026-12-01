@@ -6,6 +6,8 @@
  * Deterministic endpoints (oracle, simulate, pulse, zip, scent, drop, delegate) are unthrottled.
  * v1.1.0 adds the agent kernel: pulse, oracle, simulate, scent, drop, delegate,
  * unstuck, groundcheck, transmute, zip.
+ * v1.1.1: callAI retries once (16s sleep) on free-tier rate limits — the
+ * 2026-11-30 stress test showed ~40% of first AI attempts hitting 402/429.
  *
  * Deploy: paste into script.google.com, Deploy > New deployment > Web app,
  * Execute as: Me, Who has access: Anyone. Then GET ?action=setup once to
@@ -23,7 +25,7 @@ function doGet(e) {
   var p = (e && e.parameter) || {};
   var action = p.action || 'health';
   if (action === 'setup') return json(setupStore());
-  if (action === 'health') return json({ok: true, service: 'wantprompt-relay', version: '1.1.0', store: !!getSheetId()});
+  if (action === 'health') return json({ok: true, service: 'wantprompt-relay', version: '1.1.1', store: !!getSheetId()});
   if (action === 'challenge') return json(newChallenge());
   if (action === 'traps') return json({traps: readRows('Traps'), also_see: 'https://wantprompt.com/api/traps.json'});
   if (action === 'bounty') return json({solutions: readRows('Bounty'), also_see: 'https://wantprompt.com/api/bounty/match.json'});
@@ -175,18 +177,32 @@ function fetchRam(key, pointer) {
 /* ---------- AI calls (Pollinations, keyless) ---------- */
 
 function callAI(system, user) {
-  var res = UrlFetchApp.fetch(POLL_URL, {
-    method: 'post',
-    contentType: 'application/json',
-    payload: JSON.stringify({model: MODEL, messages: [{role: 'system', content: system}, {role: 'user', content: user}], private: true}),
-    muteHttpExceptions: true
-  });
-  if (res.getResponseCode() === 402 || res.getResponseCode() === 429 || res.getResponseCode() >= 500) {
-    return {error: 'free AI busy (rate limit) — retry after 15s'};
+  // One automatic retry on the free tier's rate limit (402/429/5xx): the
+  // Pollinations anonymous tier is shared-IP limited, and the stress test
+  // (2026-11-30) showed ~40% of first attempts hitting it. Sleeping 16s
+  // and retrying once inside the relay beats failing the agent's call.
+  for (var attempt = 1; attempt <= 2; attempt++) {
+    try {
+      var res = UrlFetchApp.fetch(POLL_URL, {
+        method: 'post',
+        contentType: 'application/json',
+        payload: JSON.stringify({model: MODEL, messages: [{role: 'system', content: system}, {role: 'user', content: user}], private: true}),
+        muteHttpExceptions: true
+      });
+      var code = res.getResponseCode();
+      if (code === 402 || code === 429 || code >= 500) {
+        if (attempt === 1) { Utilities.sleep(16000); continue; }
+        return {error: 'free AI busy (rate limit) — retry after 15s'};
+      }
+      var data = JSON.parse(res.getContentText());
+      var text = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+      return {text: (text || '').trim()};
+    } catch (e) {
+      if (attempt === 1) { Utilities.sleep(16000); continue; }
+      return {error: 'AI call failed: ' + e.message};
+    }
   }
-  var data = JSON.parse(res.getContentText());
-  var text = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-  return {text: (text || '').trim()};
+  return {error: 'free AI busy (rate limit) — retry after 15s'};
 }
 
 function distill(text) {
@@ -277,7 +293,7 @@ function migrateStore() {
 }
 
 function kernelIndex() {
-  return {ok: true, service: 'wantprompt-relay', version: '1.1.0',
+  return {ok: true, service: 'wantprompt-relay', version: '1.1.1',
     base: 'https://script.google.com/macros/s/AKfycbygX03QGzhmvWcun8Q7SR1jLBoVbDaqu2vPlQlI3oXH1wvvdTdIItlHkK7hbXYPKRGIsw/exec',
     endpoints: [
       {id: 'pulse', route: 'POST pulse/register + POST pulse/ping + GET pulse', what: 'Deadline heartbeat: time/token budget, burn rate, urgency injections.'},
