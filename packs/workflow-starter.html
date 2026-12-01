@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://text.pollinations.ai https://image.pollinations.ai https://formsubmit.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workflow Packs — 3 Chained Prompt Sequences — WantPrompt</title>
+<meta name="description" content="Multi-step prompt chains for bigger jobs: launch a landing page, publish a blog post, or launch a product — each in 3 steps, with a copy-and-next-step flow. Free, no signup.">
+<link rel="stylesheet" href="../styles.css?v=2">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Workflow Packs — 3 Chained Prompt Sequences","description":"Multi-step prompt chains for bigger jobs: launch a landing page, publish a blog post, or launch a product — each in 3 steps, with a copy-and-next-step flow.","author":{"@type":"Organization","name":"WantPrompt"},"publisher":{"@type":"Organization","name":"WantPrompt","url":"https://wantprompt.com/"},"mainEntityOfPage":"https://wantprompt.com/packs/workflow-starter.html"}</script>
+<style>.article{max-width:720px;margin:0 auto;padding:28px 18px 60px;line-height:1.7}.article h1{font-size:28px;line-height:1.25;margin:6px 0 4px}.article .dek{color:var(--muted);font-size:17px;margin:0 0 24px}.article h2{font-size:22px;margin:34px 0 8px;border-top:1px solid var(--border);padding-top:24px}.article h3{font-size:17px;margin:24px 0 6px}.article p{margin:0 0 14px}.article .tip{color:var(--muted);font-size:14px}.article .prompt-text{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;margin:0 0 10px;max-height:320px;overflow-y:auto}.back{color:var(--muted);font-size:14px}.chain-in{width:100%;box-sizing:border-box;font-size:14px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:10px 12px;outline:none;font-family:system-ui,sans-serif;margin:0 0 8px}.chain-in:focus{border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}.cta{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;margin:30px 0;text-align:center}</style>
+</head>
+<body>
+<header class="site-header"><div class="header-inner"><a class="logo" href="../">💡 Want<span>Prompt</span></a><div class="header-actions"><a class="btn ghost" href="../my-vault.html">♥ My Vault</a></div></div></header>
+<main class="article">
+<p><a class="back" href="../">← Back to the prompt library</a></p>
+<h1>Workflow Packs</h1>
+<p class="dek">Bigger jobs need more than one prompt. Each workflow below is a 3-step chain: copy a step, paste the result into the next one, and the job is done. No signup, no cost.</p>
+
+<h2>1. Launch a landing page</h2>
+<p>From blank page to a live page in three prompts.</p>
+
+<h3 id="s1a">Step 1 — Outline the page</h3>
+<p class="tip">💡 Fill in [product], [audience], and [tone], then copy and run it. Paste the outline into Step 2.</p>
+<pre class="prompt-text" id="w1a">Outline a landing page for [product]. Sections: hero with headline + subhead, 3 benefits, social proof, FAQ, final call to action. For each section give the goal in one line and what the visitor should feel. Audience: [audience]. Tone: [tone].</pre>
+<p><button class="btn" onclick="copyNext('w1a','s1b',this)">📋 Copy &amp; go to Step 2 →</button></p>
+
+<h3 id="s1b">Step 2 — Write the copy</h3>
+<p class="tip">💡 Paste the AI’s reply from Step 1 into the box below — Step 2 fills in automatically and unlocks.</p>
+<textarea class="chain-in" id="in1b" rows="3" data-target="w1b" data-var="step_1_output" data-btn="btn1b" placeholder="Paste the AI’s reply from Step 1 here…"></textarea>
+<pre class="prompt-text" id="w1b">Using this outline:
+{{step_1_output}}
+
+Write the full landing page copy: headline under 10 words, subhead under 25, 3 benefit blocks (headline + 2 lines each), one testimonial placeholder, FAQ with 3 questions, and a final call-to-action button label. Keep it plain and specific — no hype words.</pre>
+<p><button class="btn" id="btn1b" disabled onclick="copyNext('w1b','s1c',this)">📋 Copy &amp; go to Step 3 →</button></p>
+
+<h3 id="s1c">Step 3 — Build the HTML</h3>
+<p class="tip">💡 Paste the AI’s reply from Step 2 into the box below — Step 3 fills in automatically and unlocks.</p>
+<textarea class="chain-in" id="in1c" rows="3" data-target="w1c" data-var="step_2_output" data-btn="btn1c" placeholder="Paste the AI’s reply from Step 2 here…"></textarea>
+<pre class="prompt-text" id="w1c">Turn this copy into a single self-contained HTML file with Tailwind via CDN:
+{{step_2_output}}
+
+Responsive, mobile-first, one clear call-to-action button repeated twice, semantic headings, no external images — use colored blocks and emoji only. Return only the code.</pre>
+<p><button class="btn" id="btn1c" disabled onclick="copyPrompt('w1c',this)">📋 Copy prompt</button></p>
+
+<h2>2. Publish a blog post</h2>
+<p>From a topic to a drafted post and the posts that promote it.</p>
+
+<h3 id="s2a">Step 1 — Outline the post</h3>
+<p class="tip">💡 Fill in [topic] and [audience], then copy and run it. Paste the outline into Step 2.</p>
+<pre class="prompt-text" id="w2a">Outline a blog post about [topic] for [audience]. Give: a working title, the one idea the reader must leave with, 4 section headings with a one-line purpose each, and a closing call to action.</pre>
+<p><button class="btn" onclick="copyNext('w2a','s2b',this)">📋 Copy &amp; go to Step 2 →</button></p>
+
+<h3 id="s2b">Step 2 — Write the draft</h3>
+<p class="tip">💡 Paste the AI’s reply from Step 1 into the box below — Step 2 fills in automatically and unlocks.</p>
+<textarea class="chain-in" id="in2b" rows="3" data-target="w2b" data-var="step_1_output" data-btn="btn2b" placeholder="Paste the AI’s reply from Step 1 here…"></textarea>
+<pre class="prompt-text" id="w2b">Using this outline:
+{{step_1_output}}
+
+Write the full draft, about [800] words. Open with a specific example, not a definition. One idea per paragraph, short sentences, subheads every 200 words. End with the call to action from the outline.</pre>
+<p><button class="btn" id="btn2b" disabled onclick="copyNext('w2b','s2c',this)">📋 Copy &amp; go to Step 3 →</button></p>
+
+<h3 id="s2c">Step 3 — Turn it into social posts</h3>
+<p class="tip">💡 Paste the AI’s reply from Step 2 into the box below — Step 3 fills in automatically and unlocks.</p>
+<textarea class="chain-in" id="in2c" rows="3" data-target="w2c" data-var="step_2_output" data-btn="btn2c" placeholder="Paste the AI’s reply from Step 2 here…"></textarea>
+<pre class="prompt-text" id="w2c">Using this draft:
+{{step_2_output}}
+
+Write 3 social posts to promote it: one for X (under 280 characters, hook first), one for LinkedIn (short story + lesson), one for Instagram (caption + 5 hashtags). Each must carry the post's one big idea, not summarize everything.</pre>
+<p><button class="btn" id="btn2c" disabled onclick="copyPrompt('w2c',this)">📋 Copy prompt</button></p>
+
+<h2>3. Launch a product</h2>
+<p>From an idea to a listing and the pitch that sells it.</p>
+
+<h3 id="s3a">Step 1 — Validate the idea</h3>
+<p class="tip">💡 Fill in [idea]. If the score comes back low, kill it — that is the point of this step.</p>
+<pre class="prompt-text" id="w3a">Pressure-test this product idea: [idea]. Who is the buyer, where do they already search for this, what would the first sale look like, and what is the cheapest test under $10 that proves or kills it? End with a score out of 10.</pre>
+<p><button class="btn" onclick="copyNext('w3a','s3b',this)">📋 Copy &amp; go to Step 2 →</button></p>
+
+<h3 id="s3b">Step 2 — Write the listing</h3>
+<p class="tip">💡 Paste the AI’s reply from Step 1 into the box below — Step 2 fills in automatically and unlocks.</p>
+<textarea class="chain-in" id="in3b" rows="3" data-target="w3b" data-var="step_1_output" data-btn="btn3b" placeholder="Paste the AI’s reply from Step 1 here…"></textarea>
+<pre class="prompt-text" id="w3b">Write a sales listing for this product idea:
+{{step_1_output}}
+
+Deliver: an SEO title with the phrases buyers actually search, a benefit-led description that opens with the buyer's problem, 5 tags, and a one-line brief for the cover image. Price context: [price range].</pre>
+<p><button class="btn" id="btn3b" disabled onclick="copyNext('w3b','s3c',this)">📋 Copy &amp; go to Step 3 →</button></p>
+
+<h3 id="s3c">Step 3 — Write the outreach pitch</h3>
+<p class="tip">💡 Paste the AI’s reply from Step 2 into the box below — Step 3 fills in automatically and unlocks. Fill in [business type] and [city] in the prompt itself.</p>
+<textarea class="chain-in" id="in3c" rows="3" data-target="w3c" data-var="step_2_output" data-btn="btn3c" placeholder="Paste the AI’s reply from Step 2 here…"></textarea>
+<pre class="prompt-text" id="w3c">Using this listing:
+{{step_2_output}}
+
+Write a short pitch email to [business type] in [city]. Keep it under 120 words, specific to them — if this email could go to any other business unchanged, rewrite it. One clear next step, no hype.</pre>
+<p><button class="btn" id="btn3c" disabled onclick="copyPrompt('w3c',this)">📋 Copy prompt</button></p>
+
+<div class="cta"><p style="margin:0 0 10px"><strong>Want the other 100?</strong> The full library is free, no signup.</p><a class="btn primary" href="../">Browse all 100 prompts →</a></div>
+<p>Related: <a href="../prompt-builder.html">Prompt Builder</a> · <a href="../optimizer.html">Prompt Optimizer</a> · <a href="side-hustle-starter.html">Side Hustle Pack</a></p>
+</main>
+<footer><p>WantPrompt.com — free forever. Made for people who talk to AI. · <a href="../my-vault.html">My Vault</a></p></footer>
+<script>
+function copyPrompt(id, btn) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  var done = function(){ var old = btn.textContent; btn.textContent = '✓ Copied!'; setTimeout(function(){ btn.textContent = old; }, 1500); };
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(el.innerText).then(done); }
+  else { var r = document.createRange(); r.selectNodeContents(el); var s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); s.removeAllRanges(); done(); }
+}
+var chainOriginals = {};
+document.querySelectorAll('.chain-in').forEach(function(ta){
+  var target = document.getElementById(ta.dataset.target);
+  chainOriginals[ta.dataset.target] = target.textContent;
+  ta.addEventListener('input', function(){
+    var btn = document.getElementById(ta.dataset.btn);
+    var pasted = ta.value.trim();
+    var ph = '{{' + ta.dataset.var + '}}';
+    target.textContent = chainOriginals[ta.dataset.target].replace(ph, pasted || ph);
+    btn.disabled = !pasted;
+  });
+});
+function copyNext(id, nextId, btn) {
+  copyPrompt(id, btn);
+  setTimeout(function(){ var el = document.getElementById(nextId); if (el) el.scrollIntoView({behavior:'smooth', block:'start'}); }, 350);
+}
+</script>
+</body>
+</html>
