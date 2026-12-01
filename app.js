@@ -1,5 +1,5 @@
 /* WantPrompt — prompt library + built-in free AI + agent mode */
-const state = { prompts: [], mine: [], cat: "All", q: "", favsOnly: false, favs: new Set(), openId: null, tab: "prompt", sort: "default", votes: {}, voted: new Set() };
+const state = { prompts: [], mine: [], cat: "All", q: "", favsOnly: false, favs: new Set(), openId: null, tab: "prompt", sort: "default", votes: {}, voted: new Set(), goal: null };
 const $ = id => document.getElementById(id);
 const grid = $("grid"), catsEl = $("cats");
 
@@ -30,13 +30,13 @@ async function vote(id, btn) {
 
 /* ---------- favorites ---------- */
 function loadFavs() { try { state.favs = new Set(JSON.parse(localStorage.getItem("wp_favs") || "[]")); } catch (e) {} }
-function saveFavs() { localStorage.setItem("wp_favs", JSON.stringify([...state.favs])); }
+function saveFavs() { try { localStorage.setItem("wp_favs", JSON.stringify([...state.favs])); return true; } catch (e) { return false; } }
 function updateFavCount() { $("favCount").textContent = state.favs.size; const vc = $("vaultCount"); if (vc) vc.textContent = state.favs.size + state.mine.length; }
-function esc(s) { return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
 /* ---------- my prompts (saved in this browser) ---------- */
 function loadMine() { try { state.mine = JSON.parse(localStorage.getItem("wp_mine") || "[]"); } catch (e) { state.mine = []; } }
-function saveMine() { localStorage.setItem("wp_mine", JSON.stringify(state.mine)); }
+function saveMine() { try { localStorage.setItem("wp_mine", JSON.stringify(state.mine)); return true; } catch (e) { return false; } }
 function deleteMine(id) { state.mine = state.mine.filter(p => p.id !== id); saveMine(); render(); }
 
 /* ---------- display prefs: theme, layout, text size ---------- */
@@ -168,7 +168,7 @@ function aiLinksHTML(text) {
 }
 function syncAiLinks() {
   const p = getPrompt(); if (!p) return;
-  $("modalAiLinks").innerHTML = aiLinksHTML(fillVars(p, currentValues(p)));
+  $("modalAiLinks").innerHTML = aiLinksHTML(guardedText(p));
 }
 
 /* ---------- free image generation (Images prompts) ---------- */
@@ -248,6 +248,18 @@ function fillVars(p, values) {
   });
   return t;
 }
+/* ---------- guardrail toggles: append battle-tested rules to the prompt ---------- */
+function guardrailSuffix() {
+  const rules = [];
+  if ($("grFluff").checked) rules.push("No fluff or introduction. Get straight to the answer.");
+  if ($("grCite").checked) rules.push("Cite sources for factual claims. If you don't know something, say \"I don't know\" instead of guessing.");
+  if ($("grTable").checked) rules.push("Output the result as a Markdown table where that fits.");
+  if ($("grClarify").checked) rules.push("Ask clarifying questions first if anything in this request is ambiguous.");
+  return rules.length ? "\n\nFollow these rules:\n- " + rules.join("\n- ") : "";
+}
+function guardedText(p) { return fillVars(p, currentValues(p)) + guardrailSuffix(); }
+function b64url(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+
 function getPrompt() { return allPrompts().find(x => x.id === state.openId); }
 
 /* ---------- categories / grid ---------- */
@@ -260,11 +272,16 @@ function renderCats() {
     const n = c === "My prompts" ? state.mine.length : c === "All" ? 0 : allPrompts().filter(p => p.category === c).length;
     b.className = "cat" + (state.cat === c ? " active" : "");
     b.textContent = c + (c === "All" ? "" : " · " + n);
-    b.onclick = () => { state.cat = c; state.favsOnly = false; state.q = ""; $("search").value = ""; render(); window.scrollTo(0, 0); };
+    b.onclick = () => { state.cat = c; state.favsOnly = false; state.goal = null; state.q = ""; $("search").value = ""; render(); window.scrollTo(0, 0); };
     catsEl.appendChild(b);
   });
 }
 function filtered() {
+  if (state.goal) {
+    const byId = {};
+    allPrompts().forEach(p => { byId[p.id] = p; });
+    return state.goal.ids.map(id => byId[id]).filter(Boolean);
+  }
   const q = state.q.trim().toLowerCase();
   let list = allPrompts().filter(p => {
     if (state.favsOnly && !state.favs.has(p.id)) return false;
@@ -277,6 +294,30 @@ function filtered() {
   if (state.sort === "votes") list = [...list].sort((a, b) => (state.votes[b.id] || 0) - (state.votes[a.id] || 0));
   return list;
 }
+
+/* ---------- goal matcher: "I want an AI to..." ---------- */
+const GOAL_CATS = { write: ["Writing"], code: ["Coding"], design: ["Images"], analyze: ["Business"], brainstorm: ["Marketing"] };
+const GOAL_STOP = new Set(["a", "an", "the", "to", "for", "me", "my", "and", "of", "with", "in", "on", "i", "want", "please", "help", "can", "you", "it", "is"]);
+function runGoal() {
+  const verb = $("goalVerb").value;
+  const text = $("goalText").value.trim();
+  const words = text.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2 && !GOAL_STOP.has(w));
+  const cats = GOAL_CATS[verb] || [];
+  let pool = allPrompts().filter(p => cats.includes(p.category));
+  if (!pool.length) pool = allPrompts();
+  const scored = pool.map(p => {
+    const hay = (p.title + " " + p.desc + " " + p.prompt).toLowerCase();
+    let s = 0; words.forEach(w => { if (hay.includes(w)) s++; });
+    return { p, s };
+  });
+  scored.sort((a, b) => b.s - a.s);
+  state.goal = { verb, text, ids: scored.slice(0, 3).map(x => x.p.id) };
+  state.cat = "All"; state.q = ""; state.favsOnly = false; $("search").value = "";
+  render();
+  $("grid").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function clearGoal() { state.goal = null; render(); }
+
 function render() {
   renderCats();
   const list = filtered();
@@ -284,6 +325,12 @@ function render() {
   $("empty").hidden = list.length > 0;
   $("resultCount").textContent = list.length + " prompt" + (list.length === 1 ? "" : "s");
   $("activeFilter").textContent = state.favsOnly ? "· ♥ favorites" : (state.cat !== "All" ? "· " + state.cat : "");
+  const g = $("goalNote"), gc = $("goalClear");
+  if (state.goal) {
+    const label = state.goal.text ? state.goal.verb + " " + state.goal.text : state.goal.verb;
+    g.hidden = false; g.textContent = "Top 3 for “" + label + "” — open one and your goal is already filled into its first blank.";
+    gc.hidden = false;
+  } else { g.hidden = true; gc.hidden = true; }
   list.forEach(p => {
     const card = document.createElement("div");
     card.className = "card";
@@ -319,7 +366,7 @@ function setTab(name) {
   ["prompt", "run", "agent"].forEach(n => { $("pane-" + n).hidden = n !== name; });
   if (name === "run" && state.openId) {
     const p = getPrompt();
-    if (p) $("runPromptPreview").textContent = fillVars(p, currentValues(p));
+    if (p) $("runPromptPreview").textContent = guardedText(p);
   }
 }
 document.querySelectorAll(".tab").forEach(t => { t.onclick = () => setTab(t.dataset.tab); });
@@ -338,13 +385,17 @@ function openModal(id, tab) {
     wrap.innerHTML = "<label>[" + esc(v) + "]</label>";
     const inp = document.createElement("input");
     inp.placeholder = "Type to customize…";
-    inp.oninput = () => { $("modalText").textContent = fillVars(p, currentValues(p)); syncAiLinks(); };
+    inp.oninput = () => { $("modalText").textContent = guardedText(p); syncAiLinks(); };
     const row = document.createElement("div");
     row.className = "var-row";
     row.appendChild(inp); row.appendChild(micButton(inp));
     wrap.appendChild(row); varsBox.appendChild(wrap);
   });
-  $("modalText").textContent = p.prompt;
+  if (state.goal && state.goal.text) {
+    const first = varsBox.querySelector("input");
+    if (first) first.value = state.goal.text;
+  }
+  $("modalText").textContent = guardedText(p);
   $("copiedTip").hidden = true;
   syncModalFav(); syncAiLinks();
   $("imgGen").hidden = p.category !== "Images";
@@ -380,7 +431,7 @@ function resetRunPane() {
 }
 async function runPrompt() {
   const p = getPrompt(); if (!p) return;
-  const filled = fillVars(p, currentValues(p));
+  const filled = guardedText(p);
   $("runError").hidden = true; $("runOutput").hidden = true;
   $("runStatus").hidden = false; $("runStatusText").textContent = "Thinking…";
   $("runBtn").disabled = true; $("runRegen").hidden = true; $("runCopyResp").hidden = true;
@@ -504,7 +555,7 @@ $("mineSave").onclick = () => {
   const st = $("mineStatus");
   if (!title || !prompt) { st.textContent = "Title and prompt text are required."; st.className = "panel-status err"; return; }
   state.mine.push({ id: "mine-" + Date.now(), title, category: $("mineCat").value, desc: $("mineDesc").value.trim() || "Your custom prompt.", prompt, mine: true });
-  saveMine();
+  if (!saveMine()) { state.mine.pop(); st.textContent = "Couldn't save — browser storage is full. Export a backup, then delete old prompts."; st.className = "panel-status err"; return; }
   ["mineTitle", "mineDesc", "minePrompt"].forEach(i => $(i).value = "");
   st.textContent = "Saved — it now appears in the library."; st.className = "panel-status ok";
   render();
@@ -556,9 +607,19 @@ document.addEventListener("keydown", e => {
 $("modalFav").onclick = () => toggleFav(state.openId);
 $("modalCopy").onclick = e => {
   const p = getPrompt();
-  copyText(fillVars(p, currentValues(p)), e.target);
+  copyText(guardedText(p), e.target);
   $("copiedTip").hidden = false;
 };
+$("modalShareApp").onclick = e => {
+  const p = getPrompt(); if (!p) return;
+  const url = location.origin + location.pathname.replace(/[^/]*$/, "") + "app.html#s=" + b64url(JSON.stringify({ t: p.title, p: p.prompt }));
+  copyText(url, e.target);
+};
+$("guardrails").addEventListener("change", () => {
+  const p = getPrompt(); if (!p) return;
+  $("modalText").textContent = guardedText(p); syncAiLinks();
+  if (state.tab === "run") $("runPromptPreview").textContent = guardedText(p);
+});
 $("modalShare").onclick = e => {
   copyText(location.origin + location.pathname + "#p=" + state.openId, e.target);
 };
@@ -571,10 +632,13 @@ $("imgNew").onclick = generateImage;
 $("mineMic").onclick = e => dictateInto($("minePrompt"), e.target);
 $("runCopyResp").onclick = e => copyText($("runOutput").textContent, e.target);
 $("agentBtn").onclick = runAgent;
-$("search").oninput = e => { state.q = e.target.value; state.favsOnly = false; render(); };
+$("search").oninput = e => { state.q = e.target.value; state.favsOnly = false; state.goal = null; render(); };
+$("goalGo").onclick = runGoal;
+$("goalText").onkeydown = e => { if (e.key === "Enter") runGoal(); };
+$("goalClear").onclick = clearGoal;
 $("clearSearch").onclick = () => { $("search").value = ""; state.q = ""; render(); };
-$("homeLink").onclick = e => { e.preventDefault(); state.cat = "All"; state.q = ""; state.favsOnly = false; $("search").value = ""; render(); window.scrollTo(0, 0); };
-$("favsBtn").onclick = () => { state.favsOnly = !state.favsOnly; render(); window.scrollTo(0, 0); };
+$("homeLink").onclick = e => { e.preventDefault(); state.cat = "All"; state.q = ""; state.favsOnly = false; state.goal = null; $("search").value = ""; render(); window.scrollTo(0, 0); };
+$("favsBtn").onclick = () => { state.favsOnly = !state.favsOnly; state.goal = null; render(); window.scrollTo(0, 0); };
 $("randomBtn").onclick = () => {
   const list = filtered();
   if (list.length) openModal(list[Math.floor(Math.random() * list.length)].id, "prompt");

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://text.pollinations.ai https://image.pollinations.ai https://formsubmit.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reverse-Engineer This — Turn Writing or Code Into a Prompt — WantPrompt</title>
+<meta name="description" content="Paste writing or code you like and get the exact prompt needed to recreate that style from scratch. Free, no signup, runs on the built-in free AI.">
+<link rel="stylesheet" href="styles.css?v=2">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Reverse-Engineer This — Turn Writing or Code Into a Prompt","description":"Paste writing or code you like and get the exact prompt needed to recreate that style from scratch.","author":{"@type":"Organization","name":"WantPrompt"},"publisher":{"@type":"Organization","name":"WantPrompt","url":"https://wantprompt.com/"},"mainEntityOfPage":"https://wantprompt.com/reverse-engineer.html"}</script>
+<style>.article{max-width:720px;margin:0 auto;padding:28px 18px 60px;line-height:1.7}.article h1{font-size:28px;line-height:1.25;margin:6px 0 4px}.article .dek{color:var(--muted);font-size:17px;margin:0 0 24px}.article h2{font-size:20px;margin:28px 0 8px}.article p{margin:0 0 14px}.article .tip{color:var(--muted);font-size:14px}.article .prompt-text{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;margin:0 0 10px;max-height:320px;overflow-y:auto}.back{color:var(--muted);font-size:14px}.cta{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;margin:30px 0;text-align:center}textarea,select{width:100%;box-sizing:border-box;font-size:15px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:14px;outline:none;font-family:system-ui,sans-serif;line-height:1.5}textarea:focus,select:focus{border-color:var(--accent)}select{width:auto;margin-bottom:12px}.opt-status{color:var(--muted);font-size:14px;margin:10px 0}.opt-links a{margin:0 6px 6px 0;display:inline-block}</style>
+</head>
+<body>
+<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a><div class="header-actions"><a class="btn ghost" href="my-vault.html">♥ My Vault</a></div></div></header>
+<main class="article">
+<p><a class="back" href="./">← Back to the prompt library</a></p>
+<h1>Reverse-Engineer This</h1>
+<p class="dek">Paste writing or code you like. Get the prompt that recreates its style from scratch.</p>
+<p>Found a piece of writing, an email, or a code snippet with exactly the tone and structure you want? Paste it below and the AI will pull out what makes it work — structure, tone, sentence length, patterns — and turn it into a reusable prompt for your own topics.</p>
+<p class="tip">💡 Images aren't supported here yet — the free AI built into this site reads text only.</p>
+<h2>What are you reverse-engineering?</h2>
+<select id="srcType" aria-label="Type of source">
+  <option value="writing">Writing — an email, post, article, or story</option>
+  <option value="code">Code — a function, component, or snippet</option>
+</select>
+<textarea id="srcText" rows="8" placeholder="Paste the writing or code you like here…"></textarea>
+<p><button class="btn primary" id="revBtn" type="button">🔍 Generate the prompt</button></p>
+<p class="opt-status" id="revStatus" hidden></p>
+<pre class="prompt-text" id="revOut" hidden></pre>
+<p><button class="btn" id="revCopy" type="button" hidden>📋 Copy prompt</button></p>
+<p class="opt-links" id="revLinks"></p>
+<div class="cta"><p style="margin:0 0 10px"><strong>Want the other 100?</strong> The full library is free, no signup.</p><a class="btn primary" href="./">Browse all 100 prompts →</a></div>
+<p>Related: <a href="optimizer.html">Prompt Optimizer</a> · <a href="prompt-builder.html">Prompt Builder</a> · <a href="how-to-write-better-chatgpt-prompts.html">How to Write Better ChatGPT Prompts</a></p>
+</main>
+<footer><p>WantPrompt.com — free forever. Made for people who talk to AI. · <a href="my-vault.html">My Vault</a></p></footer>
+<script>
+var revLastAt = 0;
+function revLinks(t){var q=encodeURIComponent(t);return '<a class="btn" target="_blank" rel="noopener" href="https://chatgpt.com/?q='+q+'">Open in ChatGPT</a> <a class="btn" target="_blank" rel="noopener" href="https://claude.ai/new?q='+q+'">Open in Claude</a> <a class="btn" target="_blank" rel="noopener" href="https://www.perplexity.ai/search?q='+q+'">Open in Perplexity</a>';}
+document.getElementById('revBtn').onclick = async function(){
+  var src = document.getElementById('srcText').value.trim();
+  var type = document.getElementById('srcType').value;
+  var status = document.getElementById('revStatus');
+  var out = document.getElementById('revOut');
+  var copyBtn = document.getElementById('revCopy');
+  var btn = document.getElementById('revBtn');
+  if (!src) { status.hidden = false; status.textContent = 'Paste something first.'; return; }
+  btn.disabled = true;
+  status.hidden = false; status.textContent = 'Analyzing…';
+  out.hidden = true; copyBtn.hidden = true; document.getElementById('revLinks').innerHTML = '';
+  var gap = 15000 - (Date.now() - revLastAt);
+  if (gap > 0) { status.textContent = 'Waiting for the free AI (' + Math.ceil(gap/1000) + 's)…'; await new Promise(function(r){ setTimeout(r, gap); }); }
+  var sys = type === 'code'
+    ? 'You are a prompt engineer. The user pasted code they like. Analyze its structure, naming, patterns, and style, then write a single reusable prompt that would let someone generate code in the same style from scratch with their own requirements. Return ONLY the prompt, no explanation, no markdown fences.'
+    : 'You are a prompt engineer. The user pasted a piece of writing they like. Analyze its structure, tone, sentence length, and voice, then write a single reusable prompt that would let someone recreate that style from scratch with their own topic. Return ONLY the prompt, no explanation, no markdown fences.';
+  var msgs = [{role:'system', content: sys}, {role:'user', content: src}];
+  try {
+    revLastAt = Date.now();
+    var res = await fetch('https://text.pollinations.ai/openai', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({model:'openai-fast', messages: msgs, private: true})});
+    if (res.status === 402 || res.status === 429 || res.status >= 500) throw new Error('busy');
+    if (!res.ok) throw new Error('hard:' + res.status);
+    var data = await res.json();
+    var text = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+    text = (text || '').trim();
+    if (!text) throw new Error('busy');
+    out.textContent = text; out.hidden = false; copyBtn.hidden = false;
+    document.getElementById('revLinks').innerHTML = revLinks(text);
+    status.textContent = 'Done — copy it or open it in your AI.';
+  } catch (e) {
+    status.textContent = '⚠️ The free AI is busy right now. Wait a minute and try again.';
+  }
+  btn.disabled = false;
+};
+document.getElementById('revCopy').onclick = function(){
+  var t = document.getElementById('revOut').innerText; var b = document.getElementById('revCopy');
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(function(){ b.textContent = '✓ Copied!'; setTimeout(function(){ b.textContent = '📋 Copy prompt'; }, 1500); }); }
+  else { var r = document.createRange(); r.selectNodeContents(document.getElementById('revOut')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); s.removeAllRanges(); b.textContent = '✓ Copied!'; setTimeout(function(){ b.textContent = '📋 Copy prompt'; }, 1500); }
+};
+</script>
+</body>
+</html>

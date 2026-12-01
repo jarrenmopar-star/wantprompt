@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://text.pollinations.ai https://image.pollinations.ai https://formsubmit.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt Optimizer — Turn a Messy Prompt Into a Good One — WantPrompt</title>
+<meta name="description" content="Paste a vague, messy prompt and get a rewritten one with a clear role, task, constraints, step-by-step logic and output format. Free, no signup, runs on the built-in free AI.">
+<link rel="stylesheet" href="styles.css?v=2">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Prompt Optimizer — Turn a Messy Prompt Into a Good One","description":"Paste a vague, messy prompt and get a rewritten one with a clear role, task, constraints, step-by-step logic and output format.","author":{"@type":"Organization","name":"WantPrompt"},"publisher":{"@type":"Organization","name":"WantPrompt","url":"https://wantprompt.com/"},"mainEntityOfPage":"https://wantprompt.com/optimizer.html"}</script>
+<style>.article{max-width:720px;margin:0 auto;padding:28px 18px 60px;line-height:1.7}.article h1{font-size:28px;line-height:1.25;margin:6px 0 4px}.article .dek{color:var(--muted);font-size:17px;margin:0 0 24px}.article h2{font-size:20px;margin:28px 0 8px}.article p{margin:0 0 14px}.article .tip{color:var(--muted);font-size:14px}.article .prompt-text{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;margin:0 0 10px;max-height:320px;overflow-y:auto}.back{color:var(--muted);font-size:14px}.cta{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;margin:30px 0;text-align:center}textarea{width:100%;box-sizing:border-box;font-size:15px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:14px;outline:none;font-family:system-ui,sans-serif;line-height:1.5}textarea:focus{border-color:var(--accent)}.opt-status{color:var(--muted);font-size:14px;margin:10px 0}.opt-links a{margin:0 6px 6px 0;display:inline-block}</style>
+</head>
+<body>
+<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a><div class="header-actions"><a class="btn ghost" href="my-vault.html">♥ My Vault</a></div></div></header>
+<main class="article">
+<p><a class="back" href="./">← Back to the prompt library</a></p>
+<h1>Prompt Optimizer</h1>
+<p class="dek">Paste a messy prompt. Get a better one — with a role, a clear task, constraints, steps, and an exact output format.</p>
+<p>Most bad AI answers come from vague prompts. The optimizer rewrites yours the way a prompt engineer would: it adds who the AI should be, exactly what to do, what to avoid, and what the answer should look like. Free, no signup, runs on the same built-in free AI as the library.</p>
+<h2>Your prompt</h2>
+<textarea id="messy" rows="5" placeholder="e.g. write an email about our sale"></textarea>
+<p><button class="btn primary" id="upgradeBtn" type="button">✨ Upgrade Prompt</button></p>
+<p class="opt-status" id="optStatus" hidden></p>
+<pre class="prompt-text" id="optOut" hidden></pre>
+<p><button class="btn" id="optCopy" type="button" hidden>📋 Copy upgraded prompt</button></p>
+<p class="opt-links" id="optLinks"></p>
+<h2>Before &amp; after</h2>
+<p class="tip">💡 Before: “write an email about our sale” — no audience, no offer, no length, no tone. The AI guesses all of it.</p>
+<pre class="prompt-text">You are a friendly neighborhood bakery owner writing to regulars. Write a short email about our weekend sale: 20% off all sourdough, Saturday and Sunday only, in-store only. Audience: locals who buy bread weekly. Tone: warm and plain-spoken. Structure: one-line hook, the offer, the two days, and a one-line close telling them to come early because we sell out. Under 120 words. No exclamation marks, no hype.</pre>
+<p class="tip">💡 After: role, task, offer, audience, tone, structure, length, and a constraint — the AI has nothing left to guess.</p>
+<div class="cta"><p style="margin:0 0 10px"><strong>Want the other 100?</strong> The full library is free, no signup.</p><a class="btn primary" href="./">Browse all 100 prompts →</a></div>
+<p>Related: <a href="what-is-an-ai-prompt.html">What Is an AI Prompt?</a> · <a href="how-to-write-better-chatgpt-prompts.html">How to Write Better ChatGPT Prompts</a> · <a href="prompt-builder.html">Prompt Builder</a></p>
+</main>
+<footer><p>WantPrompt.com — free forever. Made for people who talk to AI. · <a href="my-vault.html">My Vault</a></p></footer>
+<script>
+var optLastAt = 0;
+function optLinks(t){var q=encodeURIComponent(t);return '<a class="btn" target="_blank" rel="noopener" href="https://chatgpt.com/?q='+q+'">Open in ChatGPT</a> <a class="btn" target="_blank" rel="noopener" href="https://claude.ai/new?q='+q+'">Open in Claude</a> <a class="btn" target="_blank" rel="noopener" href="https://www.perplexity.ai/search?q='+q+'">Open in Perplexity</a>';}
+document.getElementById('upgradeBtn').onclick = async function(){
+  var messy = document.getElementById('messy').value.trim();
+  var status = document.getElementById('optStatus');
+  var out = document.getElementById('optOut');
+  var copyBtn = document.getElementById('optCopy');
+  var btn = document.getElementById('upgradeBtn');
+  if (!messy) { status.hidden = false; status.textContent = 'Paste a prompt first.'; return; }
+  btn.disabled = true;
+  status.hidden = false; status.textContent = 'Upgrading…';
+  out.hidden = true; copyBtn.hidden = true; document.getElementById('optLinks').innerHTML = '';
+  var gap = 15000 - (Date.now() - optLastAt);
+  if (gap > 0) { status.textContent = 'Waiting for the free AI (' + Math.ceil(gap/1000) + 's)…'; await new Promise(function(r){ setTimeout(r, gap); }); }
+  var msgs = [{role:'system', content:'You are a prompt engineer. Rewrite the user\'s messy prompt into a clear, high-performing prompt: give it a role, a specific task, context and constraints, step-by-step logic where useful, and an exact output format. Return ONLY the rewritten prompt, no explanation, no markdown fences, no quotation marks around it.'}, {role:'user', content: messy}];
+  try {
+    optLastAt = Date.now();
+    var res = await fetch('https://text.pollinations.ai/openai', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({model:'openai-fast', messages: msgs, private: true})});
+    if (res.status === 402 || res.status === 429 || res.status >= 500) throw new Error('busy');
+    if (!res.ok) throw new Error('hard:' + res.status);
+    var data = await res.json();
+    var text = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+    text = (text || '').trim();
+    if (!text) throw new Error('busy');
+    out.textContent = text; out.hidden = false; copyBtn.hidden = false;
+    document.getElementById('optLinks').innerHTML = optLinks(text);
+    status.textContent = 'Done — copy it or open it in your AI.';
+  } catch (e) {
+    status.textContent = '⚠️ The free AI is busy right now. Wait a minute and try again — or paste your prompt into the library search instead.';
+  }
+  btn.disabled = false;
+};
+document.getElementById('optCopy').onclick = function(){
+  var t = document.getElementById('optOut').innerText; var b = document.getElementById('optCopy');
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(function(){ b.textContent = '✓ Copied!'; setTimeout(function(){ b.textContent = '📋 Copy upgraded prompt'; }, 1500); }); }
+  else { var r = document.createRange(); r.selectNodeContents(document.getElementById('optOut')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); s.removeAllRanges(); b.textContent = '✓ Copied!'; setTimeout(function(){ b.textContent = '📋 Copy upgraded prompt'; }, 1500); }
+};
+</script>
+</body>
+</html>

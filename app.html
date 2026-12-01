@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://text.pollinations.ai https://image.pollinations.ai https://formsubmit.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt App — WantPrompt</title>
+<meta name="description" content="A tiny shareable prompt app — fill in the blanks, copy it, or run it on free AI. Made with WantPrompt.">
+<link rel="stylesheet" href="styles.css?v=2">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<style>.article{max-width:720px;margin:0 auto;padding:28px 18px 60px;line-height:1.7}.article h1{font-size:28px;line-height:1.25;margin:6px 0 4px}.article .dek{color:var(--muted);font-size:17px;margin:0 0 24px}.article p{margin:0 0 14px}.article .tip{color:var(--muted);font-size:14px}.article .prompt-text{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;margin:0 0 10px;max-height:320px;overflow-y:auto}.back{color:var(--muted);font-size:14px}.var-row{display:flex;gap:8px;align-items:center;margin:0 0 8px}.var-row label{flex:0 0 130px;font-weight:600;font-size:14px}.var-row input{flex:1;font-size:15px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:10px 12px;outline:none}.var-row input:focus{border-color:var(--accent)}.opt-status{color:var(--muted);font-size:14px;margin:10px 0}.opt-links a{margin:0 6px 6px 0;display:inline-block}.ai-output{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:14px;white-space:pre-wrap;min-height:80px}</style>
+</head>
+<body>
+<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a><div class="header-actions"><a class="btn ghost" href="my-vault.html">♥ My Vault</a></div></div></header>
+<main class="article">
+<p><a class="back" href="./">← WantPrompt library</a></p>
+<div id="appBad" hidden>
+  <h1>This link doesn't carry a prompt.</h1>
+  <p>Someone shared a prompt app, but the link is missing or broken. Build a prompt in the <a href="./">WantPrompt library</a>, open it, and use “Share as app” to make your own link.</p>
+</div>
+<div id="appGood" hidden>
+  <h1 id="appTitle"></h1>
+  <p class="dek">Fill in the blanks, then copy it or run it — no signup, no cost.</p>
+  <div id="appVars"></div>
+  <pre class="prompt-text" id="appText"></pre>
+  <p><button class="btn primary" id="appCopy" type="button">📋 Copy prompt</button> <button class="btn" id="appRun" type="button">▶ Run it</button></p>
+  <p class="opt-links" id="appLinks"></p>
+  <p class="opt-status" id="appStatus" hidden></p>
+  <div class="ai-output" id="appOut" hidden></div>
+  <p class="tip">Made with <a href="./">WantPrompt</a> — 100 free prompts, a prompt builder, and more tools.</p>
+</div>
+</main>
+<footer><p>WantPrompt.com — free forever. Made for people who talk to AI. · <a href="my-vault.html">My Vault</a></p></footer>
+<script>
+function unb64(s){ s = s.replace(/-/g,'+').replace(/_/g,'/'); while (s.length % 4) s += '='; return decodeURIComponent(escape(atob(s))); }
+function varsIn(text){ var out = [], re = /\[([^\[\]\n]{1,80})\]/g, m; while ((m = re.exec(text))) if (out.indexOf(m[1]) === -1) out.push(m[1]); return out; }
+function esc(s){ return s.replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function aiLinks(t){ var q = encodeURIComponent(t); return '<a class="btn" target="_blank" rel="noopener" href="https://chatgpt.com/?q='+q+'">Open in ChatGPT</a> <a class="btn" target="_blank" rel="noopener" href="https://claude.ai/new?q='+q+'">Open in Claude</a> <a class="btn" target="_blank" rel="noopener" href="https://www.perplexity.ai/search?q='+q+'">Open in Perplexity</a>'; }
+var payload = null;
+try {
+  var m = location.hash.match(/^#s=([A-Za-z0-9\-_]+)$/);
+  if (m) payload = JSON.parse(unb64(m[1]));
+} catch (e) { payload = null; }
+if (!payload || !payload.p) {
+  document.getElementById('appBad').hidden = false;
+} else {
+  document.getElementById('appGood').hidden = false;
+  document.getElementById('appTitle').textContent = payload.t || 'Shared prompt';
+  var varsBox = document.getElementById('appVars');
+  var names = varsIn(payload.p);
+  var values = {};
+  function fill(){
+    var t = payload.p;
+    names.forEach(function(v){ var val = (values[v] || '').trim() || '[' + v + ']'; t = t.split('[' + v + ']').join(val); });
+    document.getElementById('appText').textContent = t;
+    document.getElementById('appLinks').innerHTML = aiLinks(t);
+    return t;
+  }
+  names.forEach(function(v){
+    var row = document.createElement('div');
+    row.className = 'var-row';
+    var lab = document.createElement('label');
+    lab.textContent = v;
+    var inp = document.createElement('input');
+    inp.type = 'text'; inp.placeholder = v;
+    inp.oninput = function(){ values[v] = inp.value; fill(); };
+    row.appendChild(lab); row.appendChild(inp); varsBox.appendChild(row);
+  });
+  fill();
+  document.getElementById('appCopy').onclick = function(){
+    var t = document.getElementById('appText').innerText; var b = document.getElementById('appCopy');
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(function(){ b.textContent = '✓ Copied!'; setTimeout(function(){ b.textContent = '📋 Copy prompt'; }, 1500); }); }
+  };
+  var appLastAt = 0;
+  document.getElementById('appRun').onclick = async function(){
+    var status = document.getElementById('appStatus');
+    var out = document.getElementById('appOut');
+    var btn = document.getElementById('appRun');
+    btn.disabled = true;
+    status.hidden = false; status.textContent = 'Running on the free AI…';
+    out.hidden = true;
+    var gap = 15000 - (Date.now() - appLastAt);
+    if (gap > 0) { status.textContent = 'Waiting for the free AI (' + Math.ceil(gap/1000) + 's)…'; await new Promise(function(r){ setTimeout(r, gap); }); }
+    try {
+      appLastAt = Date.now();
+      var res = await fetch('https://text.pollinations.ai/openai', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({model:'openai-fast', messages: [{role:'user', content: fill()}], private: true})});
+      if (res.status === 402 || res.status === 429 || res.status >= 500) throw new Error('busy');
+      if (!res.ok) throw new Error('hard:' + res.status);
+      var data = await res.json();
+      var text = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+      text = (text || '').trim();
+      if (!text) throw new Error('busy');
+      out.textContent = text; out.hidden = false;
+      status.textContent = 'Done.';
+    } catch (e) {
+      status.textContent = '⚠️ The free AI is busy right now. Wait a minute and try again — or open it in your own AI above.';
+    }
+    btn.disabled = false;
+  };
+}
+</script>
+</body>
+</html>

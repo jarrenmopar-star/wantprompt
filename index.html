@@ -85,6 +85,20 @@
       <input id="search" type="search" placeholder="Search prompts… try &quot;email&quot;, &quot;logo&quot;, &quot;resume&quot;" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" inputmode="search" aria-label="Search prompts">
       <span class="search-hint"><kbd>/</kbd> to search</span>
     </div>
+    <div class="goal-bar" id="goalBar">
+      <span class="goal-label">I want an AI to</span>
+      <select id="goalVerb" aria-label="What do you want the AI to do?">
+        <option value="write">write</option>
+        <option value="code">code</option>
+        <option value="design">design</option>
+        <option value="analyze">analyze</option>
+        <option value="brainstorm">brainstorm</option>
+      </select>
+      <input id="goalText" type="text" placeholder="e.g. a cold email to a bakery owner" aria-label="Your goal" enterkeyhint="go" autocomplete="off">
+      <button class="btn primary" id="goalGo" type="button">Find prompts →</button>
+      <button class="btn ghost" id="goalClear" type="button" hidden>Show all</button>
+    </div>
+    <p class="goal-note" id="goalNote" hidden></p>
     <div class="potd" id="potd" hidden>
       <span class="potd-label">✨ Prompt of the day</span>
       <button class="potd-link" id="potdLink"></button>
@@ -103,7 +117,7 @@
 
 <footer>
   <p>WantPrompt.com — free forever. Made for people who talk to AI.</p>
-  <p class="fine">Guides: <a href="how-to-write-better-chatgpt-prompts.html">How to Write Better ChatGPT Prompts</a> · <a href="what-is-an-ai-prompt.html">What Is an AI Prompt?</a> · <a href="best-ai-prompts-for-small-business.html">AI Prompts for Small Business</a> · <a href="ai-prompts-for-marketing.html">AI Prompts for Marketing</a> · <a href="ai-prompts-for-job-seekers.html">AI Prompts for Job Seekers</a> · <a href="ai-prompts-for-real-estate-agents.html">AI Prompts for Real Estate Agents</a> · <a href="ai-prompts-for-students.html">AI Prompts for Students</a> · <a href="best-free-ai-prompt-libraries.html">Best Free AI Prompt Libraries</a> · <a href="prompt-builder.html">Prompt Builder</a> · <a href="my-vault.html">My Vault</a> · <a href="packs/small-business-starter.html">Prompt Packs</a> · <a href="packs/side-hustle-starter.html">Side Hustle Pack</a> · <a href="packs/viral-trends-starter.html">Viral Trends Pack</a> · <a href="about.html">About</a> · <a href="faq.html">FAQ</a> · <a href="privacy.html">Privacy</a></p>
+  <p class="fine">Guides: <a href="how-to-write-better-chatgpt-prompts.html">How to Write Better ChatGPT Prompts</a> · <a href="what-is-an-ai-prompt.html">What Is an AI Prompt?</a> · <a href="best-ai-prompts-for-small-business.html">AI Prompts for Small Business</a> · <a href="ai-prompts-for-marketing.html">AI Prompts for Marketing</a> · <a href="ai-prompts-for-job-seekers.html">AI Prompts for Job Seekers</a> · <a href="ai-prompts-for-real-estate-agents.html">AI Prompts for Real Estate Agents</a> · <a href="ai-prompts-for-students.html">AI Prompts for Students</a> · <a href="best-free-ai-prompt-libraries.html">Best Free AI Prompt Libraries</a> · <a href="prompt-builder.html">Prompt Builder</a> · <a href="my-vault.html">My Vault</a> · <a href="packs/small-business-starter.html">Prompt Packs</a> · <a href="packs/side-hustle-starter.html">Side Hustle Pack</a> · <a href="packs/viral-trends-starter.html">Viral Trends Pack</a> · <a href="packs/workflow-starter.html">Workflow Packs</a> · <a href="optimizer.html">Prompt Optimizer</a> · <a href="reverse-engineer.html">Reverse-Engineer</a> · <a href="sandbox.html">Prompt Sandbox</a> · <a href="tools.html">Token Tools</a> · <a href="about.html">About</a> · <a href="faq.html">FAQ</a> · <a href="privacy.html">Privacy</a></p>
   <p class="fine">AI runs on a free shared service — it can be slow at peak times. Have a prompt worth adding? <a href="#" id="footerSubmit">Send it in</a> · Found a prompt that doesn't work? <a href="#" id="footerContact">Tell us</a> · <a href="mailto:hello@wantprompt.com?subject=Interested%20in%20wantprompt.com">Interested in acquiring this site?</a></p>
 </footer>
 
@@ -127,10 +141,18 @@
     <div class="tabpane" id="pane-prompt">
       <div class="vars" id="modalVars"></div>
       <pre class="prompt-text" id="modalText"></pre>
+      <div class="guardrails" id="guardrails">
+        <span class="gr-label">Add to this prompt:</span>
+        <label><input type="checkbox" id="grFluff"> No fluff / intro</label>
+        <label><input type="checkbox" id="grCite"> Cite sources or say "I don't know"</label>
+        <label><input type="checkbox" id="grTable"> Output as Markdown table</label>
+        <label><input type="checkbox" id="grClarify"> Ask clarifying questions first</label>
+      </div>
       <div class="modal-foot">
         <button class="icon-btn" id="modalFav" aria-label="Save to favorites">♡</button>
         <button class="btn primary" id="modalCopy">📋 Copy prompt</button>
         <button class="btn" id="modalShare">🔗 Share link</button>
+        <button class="btn" id="modalShareApp">📱 Share as app</button>
       </div>
       <div class="copied-tip" id="copiedTip" hidden>Copied! Paste it into ChatGPT, Claude, Gemini…</div>
       <div class="ai-links" id="modalAiLinks"></div>
@@ -175,6 +197,6 @@
   </div>
 </div>
 
-<script src="app.js?v=10"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>

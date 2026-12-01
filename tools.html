@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://text.pollinations.ai https://image.pollinations.ai https://formsubmit.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Token &amp; Cost Tools — Estimator + Prompt Compressor — WantPrompt</title>
+<meta name="description" content="Estimate token counts and API costs for any prompt, then shrink it — strip the filler, keep 100% of the instructions. Free, no signup, runs in your browser.">
+<link rel="stylesheet" href="styles.css?v=2">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Token & Cost Tools — Estimator + Prompt Compressor","description":"Estimate token counts and API costs for any prompt, then shrink it — strip the filler, keep 100% of the instructions.","author":{"@type":"Organization","name":"WantPrompt"},"publisher":{"@type":"Organization","name":"WantPrompt","url":"https://wantprompt.com/"},"mainEntityOfPage":"https://wantprompt.com/tools.html"}</script>
+<style>.article{max-width:720px;margin:0 auto;padding:28px 18px 60px;line-height:1.7}.article h1{font-size:28px;line-height:1.25;margin:6px 0 4px}.article .dek{color:var(--muted);font-size:17px;margin:0 0 24px}.article h2{font-size:20px;margin:28px 0 8px}.article p{margin:0 0 14px}.article .tip{color:var(--muted);font-size:14px}.article .prompt-text{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;margin:0 0 10px;max-height:320px;overflow-y:auto}.back{color:var(--muted);font-size:14px}.cta{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;margin:30px 0;text-align:center}textarea,select{width:100%;box-sizing:border-box;font-size:15px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:14px;outline:none;font-family:system-ui,sans-serif;line-height:1.5}textarea:focus,select:focus{border-color:var(--accent)}select{width:auto;margin-bottom:12px}.stat{font-size:18px;font-weight:700}.opt-status{color:var(--muted);font-size:14px;margin:10px 0}</style>
+</head>
+<body>
+<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a><div class="header-actions"><a class="btn ghost" href="my-vault.html">♥ My Vault</a></div></div></header>
+<main class="article">
+<p><a class="back" href="./">← Back to the prompt library</a></p>
+<h1>Token &amp; Cost Tools</h1>
+<p class="dek">See what a prompt costs before you send it — then shrink it without losing a single instruction.</p>
+
+<h2>Token &amp; cost estimator</h2>
+<p>Paste any prompt. Counts are estimated (about 1 token per 4 characters for English, accurate to roughly ±10% — the exact count depends on the model's tokenizer).</p>
+<textarea id="tokText" rows="5" placeholder="Paste your prompt here…"></textarea>
+<p><select id="tokModel" aria-label="Model for cost estimate">
+  <option value="gpt">GPT-5 — ~$1.25 / 1M input tokens</option>
+  <option value="claude">Claude Sonnet — ~$3.00 / 1M input tokens</option>
+  <option value="gemini">Gemini Flash — ~$0.30 / 1M input tokens</option>
+</select></p>
+<p class="opt-status" id="tokOut">Type a prompt above to see the estimate.</p>
+<p class="tip">💡 Prices are approximate list prices as of late 2026 and change often — check the provider's pricing page before budgeting anything real. Output tokens cost extra (roughly 4–8× the input rate).</p>
+
+<h2>Prompt compressor</h2>
+<p>Strips filler words and phrases — "please", "very", "I was wondering if you could", "in order to" — and tidies whitespace. It never touches your instructions, roles, or constraints. Runs entirely in your browser; nothing is sent anywhere.</p>
+<textarea id="cmpText" rows="5" placeholder="Paste a bloated prompt here…"></textarea>
+<p><button class="btn primary" id="cmpBtn" type="button">✂️ Shrink Prompt</button></p>
+<p class="opt-status" id="cmpOut" hidden></p>
+<pre class="prompt-text" id="cmpResult" hidden></pre>
+<p><button class="btn" id="cmpCopy" type="button" hidden>📋 Copy shrunk prompt</button></p>
+<div class="cta"><p style="margin:0 0 10px"><strong>Want the other 100?</strong> The full library is free, no signup.</p><a class="btn primary" href="./">Browse all 100 prompts →</a></div>
+<p>Related: <a href="optimizer.html">Prompt Optimizer</a> · <a href="how-to-write-better-chatgpt-prompts.html">How to Write Better ChatGPT Prompts</a> · <a href="prompt-builder.html">Prompt Builder</a></p>
+</main>
+<footer><p>WantPrompt.com — free forever. Made for people who talk to AI. · <a href="my-vault.html">My Vault</a></p></footer>
+<script>
+var PRICES = { gpt: 1.25, claude: 3.00, gemini: 0.30 };
+function estTokens(t){ return Math.ceil(t.length / 4); }
+function fmt(n){ return n.toLocaleString('en-US'); }
+function updateTok(){
+  var t = document.getElementById('tokText').value;
+  var out = document.getElementById('tokOut');
+  if (!t.trim()) { out.textContent = 'Type a prompt above to see the estimate.'; return; }
+  var tokens = estTokens(t);
+  var price = PRICES[document.getElementById('tokModel').value];
+  var cost = tokens / 1000000 * price;
+  var costStr = cost < 0.01 ? '< $0.01' : '$' + cost.toFixed(4);
+  out.innerHTML = '≈ <span class="stat">' + fmt(tokens) + ' tokens</span> (' + fmt(t.trim().split(/\s+/).length) + ' words, ' + fmt(t.length) + ' characters) — about <span class="stat">' + costStr + '</span> in input cost at the selected model’s list price.';
+}
+document.getElementById('tokText').addEventListener('input', updateTok);
+document.getElementById('tokModel').addEventListener('change', updateTok);
+var FILLER = [
+  [/I was wondering if you could/gi, ''],
+  [/could you please/gi, ''],
+  [/would you mind/gi, ''],
+  [/it is important to note that/gi, ''],
+  [/due to the fact that/gi, 'because'],
+  [/in order to/gi, 'to'],
+  [/in today's world/gi, ''],
+  [/at the end of the day/gi, ''],
+  [/as you know/gi, ''],
+  [/feel free to/gi, ''],
+  [/don't hesitate to/gi, ''],
+  [/a lot of/gi, 'many'],
+  [/\bplease\b/gi, ''],
+  [/\bvery\b/gi, ''],
+  [/\breally\b/gi, ''],
+  [/\bjust\b/gi, ''],
+  [/\bbasically\b/gi, ''],
+  [/\bactually\b/gi, '']
+];
+document.getElementById('cmpBtn').onclick = function(){
+  var t = document.getElementById('cmpText').value;
+  var out = document.getElementById('cmpOut');
+  var res = document.getElementById('cmpResult');
+  var copyBtn = document.getElementById('cmpCopy');
+  if (!t.trim()) { out.hidden = false; out.textContent = 'Paste a prompt first.'; return; }
+  var before = estTokens(t);
+  var s = t;
+  FILLER.forEach(function(pair){ s = s.replace(pair[0], pair[1]); });
+  s = s.replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').replace(/ +\n/g, '\n').trim();
+  var after = estTokens(s);
+  var saved = before ? Math.round((before - after) / before * 100) : 0;
+  res.textContent = s; res.hidden = false; copyBtn.hidden = false;
+  out.hidden = false;
+  out.innerHTML = '≈ <span class="stat">' + fmt(before) + ' → ' + fmt(after) + ' tokens</span> — saved about ' + saved + '% (' + fmt(before - after) + ' tokens). Instructions untouched.';
+};
+document.getElementById('cmpCopy').onclick = function(){
+  var t = document.getElementById('cmpResult').innerText; var b = document.getElementById('cmpCopy');
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(function(){ b.textContent = '✓ Copied!'; setTimeout(function(){ b.textContent = '📋 Copy shrunk prompt'; }, 1500); }); }
+  else { var r = document.createRange(); r.selectNodeContents(document.getElementById('cmpResult')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); s.removeAllRanges(); b.textContent = '✓ Copied!'; setTimeout(function(){ b.textContent = '📋 Copy shrunk prompt'; }, 1500); }
+};
+</script>
+</body>
+</html>

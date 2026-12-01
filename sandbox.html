@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://text.pollinations.ai https://image.pollinations.ai https://formsubmit.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt Sandbox — Run Prompt A vs Prompt B Side by Side — WantPrompt</title>
+<meta name="description" content="Test two prompts against the same free AI, side by side, with the differences highlighted. See which version actually behaves before spending your own credits.">
+<link rel="stylesheet" href="styles.css?v=2">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Prompt Sandbox — Run Prompt A vs Prompt B Side by Side","description":"Test two prompts against the same free AI, side by side, with the differences highlighted.","author":{"@type":"Organization","name":"WantPrompt"},"publisher":{"@type":"Organization","name":"WantPrompt","url":"https://wantprompt.com/"},"mainEntityOfPage":"https://wantprompt.com/sandbox.html"}</script>
+<style>.article{max-width:860px;margin:0 auto;padding:28px 18px 60px;line-height:1.7}.article h1{font-size:28px;line-height:1.25;margin:6px 0 4px}.article .dek{color:var(--muted);font-size:17px;margin:0 0 24px}.article h2{font-size:20px;margin:28px 0 8px}.article p{margin:0 0 14px}.article .tip{color:var(--muted);font-size:14px}.article .prompt-text{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;margin:0 0 10px;max-height:320px;overflow-y:auto}.back{color:var(--muted);font-size:14px}.cta{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;margin:30px 0;text-align:center}textarea{width:100%;box-sizing:border-box;font-size:15px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:14px;outline:none;font-family:system-ui,sans-serif;line-height:1.5}textarea:focus{border-color:var(--accent)}.sb-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.sb-grid{grid-template-columns:1fr}}.sb-col h3{font-size:16px;margin:0 0 6px}.sb-out{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:14px;white-space:pre-wrap;min-height:120px}.sb-out .diff-line{background:rgba(110,231,160,.18);display:block;border-radius:4px}.opt-status{color:var(--muted);font-size:14px;margin:10px 0}</style>
+</head>
+<body>
+<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a><div class="header-actions"><a class="btn ghost" href="my-vault.html">♥ My Vault</a></div></div></header>
+<main class="article">
+<p><a class="back" href="./">← Back to the prompt library</a></p>
+<h1>Prompt Sandbox</h1>
+<p class="dek">Run Prompt A vs Prompt B on the same free AI, side by side — and see which one actually behaves.</p>
+<p>Write two versions of a prompt, give them the same test input, and run both. Lines that appear in only one answer are highlighted, so the differences jump out. Use it to compare, not to judge from a single run — AI answers vary every time.</p>
+<p class="tip">💡 Both prompts run on the same free model built into this site, one after the other. The free tier needs ~15 seconds between calls, so a full test takes about a minute.</p>
+<h2>Prompt A</h2>
+<textarea id="promptA" rows="4" placeholder="e.g. Write a product description for [product]. Keep it under 80 words."></textarea>
+<h2>Prompt B</h2>
+<textarea id="promptB" rows="4" placeholder="e.g. You are a copywriter. Write a product description for [product]: one hook, three benefits, one call to action, under 80 words, no hype."></textarea>
+<h2>Test input (goes to both)</h2>
+<textarea id="testInput" rows="2" placeholder="e.g. a handmade leather wallet, $45, made in Oklahoma"></textarea>
+<p><button class="btn primary" id="sbRun" type="button">▶ Run both</button></p>
+<p class="opt-status" id="sbStatus" hidden></p>
+<div class="sb-grid" id="sbGrid" hidden>
+  <div class="sb-col"><h3>Prompt A</h3><div class="sb-out" id="outA"></div></div>
+  <div class="sb-col"><h3>Prompt B</h3><div class="sb-out" id="outB"></div></div>
+</div>
+<p class="tip" id="sbNote" hidden>💡 Highlighted lines appear in only one of the two answers. Same line in both = both prompts agree there.</p>
+<div class="cta"><p style="margin:0 0 10px"><strong>Want the other 100?</strong> The full library is free, no signup.</p><a class="btn primary" href="./">Browse all 100 prompts →</a></div>
+<p>Related: <a href="optimizer.html">Prompt Optimizer</a> · <a href="reverse-engineer.html">Reverse-Engineer This</a> · <a href="prompt-builder.html">Prompt Builder</a></p>
+</main>
+<footer><p>WantPrompt.com — free forever. Made for people who talk to AI. · <a href="my-vault.html">My Vault</a></p></footer>
+<script>
+var sbLastAt = 0;
+function esc(s){return s.replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+async function sbCall(prompt){
+  var gap = 15000 - (Date.now() - sbLastAt);
+  if (gap > 0) await new Promise(function(r){ setTimeout(r, gap); });
+  sbLastAt = Date.now();
+  var res = await fetch('https://text.pollinations.ai/openai', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({model:'openai-fast', messages: [{role:'user', content: prompt}], private: true})});
+  if (res.status === 402 || res.status === 429 || res.status >= 500) throw new Error('busy');
+  if (!res.ok) throw new Error('hard:' + res.status);
+  var data = await res.json();
+  var text = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+  return (text || '').trim();
+}
+function renderDiff(a, b){
+  var aLines = a.split('\n'), bLines = b.split('\n');
+  var bSet = {}, aSet = {};
+  bLines.forEach(function(l){ bSet[l.trim()] = true; });
+  aLines.forEach(function(l){ aSet[l.trim()] = true; });
+  document.getElementById('outA').innerHTML = aLines.map(function(l){ return l.trim() && !bSet[l.trim()] ? '<span class="diff-line">' + esc(l) + '</span>' : esc(l); }).join('\n');
+  document.getElementById('outB').innerHTML = bLines.map(function(l){ return l.trim() && !aSet[l.trim()] ? '<span class="diff-line">' + esc(l) + '</span>' : esc(l); }).join('\n');
+}
+document.getElementById('sbRun').onclick = async function(){
+  var a = document.getElementById('promptA').value.trim();
+  var b = document.getElementById('promptB').value.trim();
+  var input = document.getElementById('testInput').value.trim();
+  var status = document.getElementById('sbStatus');
+  var btn = document.getElementById('sbRun');
+  if (!a || !b) { status.hidden = false; status.textContent = 'Fill in both prompts first.'; return; }
+  btn.disabled = true;
+  status.hidden = false;
+  document.getElementById('sbGrid').hidden = false;
+  document.getElementById('outA').textContent = 'Running…';
+  document.getElementById('outB').textContent = 'Waiting…';
+  document.getElementById('sbNote').hidden = true;
+  var fullA = a + (input ? '\n\nTest input: ' + input : '');
+  var fullB = b + (input ? '\n\nTest input: ' + input : '');
+  try {
+    status.textContent = 'Running Prompt A…';
+    var resA = await sbCall(fullA);
+    document.getElementById('outA').textContent = resA || '(empty answer)';
+    status.textContent = 'Running Prompt B… (free AI needs a moment between calls)';
+    var resB = await sbCall(fullB);
+    renderDiff(resA || '', resB || '');
+    document.getElementById('sbNote').hidden = false;
+    status.textContent = 'Done — highlighted lines appear in only one answer.';
+  } catch (e) {
+    status.textContent = '⚠️ The free AI is busy right now. Wait a minute and run both again.';
+  }
+  btn.disabled = false;
+};
+</script>
+</body>
+</html>

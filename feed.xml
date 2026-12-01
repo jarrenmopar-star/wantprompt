@@ -5,6 +5,11 @@
 <link>https://wantprompt.com/</link>
 <description>Practical guides on getting more out of AI, from the WantPrompt prompt library.</description>
 <language>en-us</language>
+<item><title>Reverse-Engineer This — Turn Writing or Code Into a Prompt</title><link>https://wantprompt.com/reverse-engineer.html</link><description>Paste writing or code you like and get the exact prompt needed to recreate that style from scratch.</description></item>
+<item><title>Prompt Sandbox — Run Prompt A vs Prompt B Side by Side</title><link>https://wantprompt.com/sandbox.html</link><description>Test two prompts against the same free AI, side by side, with the differences highlighted.</description></item>
+<item><title>Token &amp; Cost Tools — Estimator + Prompt Compressor</title><link>https://wantprompt.com/tools.html</link><description>Estimate token counts and API costs for any prompt, then shrink it — strip the filler, keep 100% of the instructions.</description></item>
+<item><title>Workflow Packs — 3 Chained Prompt Sequences</title><link>https://wantprompt.com/packs/workflow-starter.html</link><description>Multi-step prompt chains: launch a landing page, publish a blog post, or launch a product — each in 3 steps, with a copy-and-next-step flow.</description></item>
+<item><title>Prompt Optimizer</title><link>https://wantprompt.com/optimizer.html</link><description>Paste a messy prompt and get a rewritten one with a clear role, task, constraints, step-by-step logic and output format.</description></item>
 <item><title>Viral Video &amp; Photo Prompts</title><link>https://wantprompt.com/packs/viral-trends-starter.html</link><description>10 copy-paste prompts for the video and photo formats going viral on TikTok, Reels and Shorts right now.</description></item>
 <item><title>What Is an AI Prompt?</title><link>https://wantprompt.com/what-is-an-ai-prompt.html</link><description>What a prompt is, the 4-part anatomy, before-and-after examples, and copy-paste templates.</description></item>
 <item><title>How to Write Better ChatGPT Prompts</title><link>https://wantprompt.com/how-to-write-better-chatgpt-prompts.html</link><description>The prompt formula that gets better answers: role, task, constraints, and format.</description></item>
