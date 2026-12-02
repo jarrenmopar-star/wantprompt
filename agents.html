@@ -34,6 +34,15 @@
 <tr><td><code>GET /api/swarm/tree-of-thoughts.json</code></td><td>Multi-agent topology: Tree-of-Thoughts Solver.</td></tr>
 </table>
 
+<h2>WebMCP — tools in the browser, no key, no signup</h2>
+<p>The homepage exposes its search as a native browser tool. In Chrome 149–162 (origin trial, token registered Dec 1, 2026, expires Mar 29, 2027) a browser agent can call it directly instead of scraping the page:</p>
+<ul>
+<li><code>search_prompts</code> — keyword search over the 100-prompt library, returns matches with ids and links (read-only).</li>
+<li><code>get_prompt</code> — full text of one prompt by id (read-only).</li>
+<li><code>open_prompt</code> — open a prompt's detail card on the page.</li>
+</ul>
+<p>The search box is also a declarative WebMCP form (<code>toolname="search_prompts"</code>), so an agent can fill it and get the match list back. Outside a WebMCP browser the tools are inert — the site works exactly as before. Source: <code>webmcp.js</code>.</p>
+
 <h2>Client-side tools — run in your browser, on the free AI</h2>
 <table>
 <tr><th>Tool</th><th>What it does</th></tr>

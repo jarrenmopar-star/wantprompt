@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="origin-trial" content="AqhjBOr5yjfKAqnF1hmMG3T+LiafQ+DsEajOj4LriJ/TXFf6ExUrMnSRyfdjpDhDXz2jwLDVD/me1dvloPuxnAIAAABOeyJvcmlnaW4iOiJodHRwczovL3dhbnRwcm9tcHQuY29tOjQ0MyIsImZlYXR1cmUiOiJXZWJNQ1AiLCJleHBpcnkiOjE4MDYzNjQ4MDB9">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://text.pollinations.ai https://image.pollinations.ai https://formsubmit.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WantPrompt — Free AI Prompt Library</title>
@@ -81,10 +82,12 @@
         <span class="panel-status" id="ctStatus"></span>
       </div>
     </div>
-    <div class="search-wrap">
-      <input id="search" type="search" placeholder="Search prompts… try &quot;email&quot;, &quot;logo&quot;, &quot;resume&quot;" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" inputmode="search" aria-label="Search prompts">
-      <span class="search-hint"><kbd>/</kbd> to search</span>
-    </div>
+    <form id="searchForm" toolname="search_prompts" tooldescription="Search the WantPrompt library of 100 free AI prompts by keyword. Returns matching prompt titles, categories, and links." toolautosubmit action="/">
+      <div class="search-wrap">
+        <input id="search" name="query" type="search" placeholder="Search prompts… try &quot;email&quot;, &quot;logo&quot;, &quot;resume&quot;" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" inputmode="search" aria-label="Search prompts" toolparamdescription="Keywords to search for, e.g. email, logo, resume.">
+        <span class="search-hint"><kbd>/</kbd> to search</span>
+      </div>
+    </form>
     <div class="goal-bar" id="goalBar">
       <span class="goal-label">I want an AI to</span>
       <select id="goalVerb" aria-label="What do you want the AI to do?">
@@ -197,6 +200,7 @@
   </div>
 </div>
 
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
+<script src="webmcp.js"></script>
 </body>
 </html>

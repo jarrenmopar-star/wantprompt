@@ -633,6 +633,22 @@ $("mineMic").onclick = e => dictateInto($("minePrompt"), e.target);
 $("runCopyResp").onclick = e => copyText($("runOutput").textContent, e.target);
 $("agentBtn").onclick = runAgent;
 $("search").oninput = e => { state.q = e.target.value; state.favsOnly = false; state.goal = null; render(); };
+
+/* WebMCP declarative search tool: the search form carries toolname /
+   tooldescription attributes (see index.html). Human behavior is unchanged
+   (submit never navigates); when an agent invokes it, the browser pre-fills
+   the query and we answer with the match list via respondWith(). */
+$("searchForm").addEventListener("submit", e => {
+  e.preventDefault();
+  state.q = $("search").value; state.cat = "All"; state.favsOnly = false; state.goal = null; render();
+  if (e.agentInvoked && typeof e.respondWith === "function") {
+    const list = filtered();
+    const top = list.slice(0, 8).map(p => p.id + ": " + p.title + " (" + p.category + ", https://wantprompt.com/#p=" + p.id + ")");
+    e.respondWith(Promise.resolve(list.length
+      ? "Found " + list.length + " prompt" + (list.length === 1 ? "" : "s") + " matching \"" + state.q.trim() + "\":\n" + top.join("\n")
+      : "No prompts match \"" + state.q.trim() + "\". Try broader keywords like email, resume, logo, or marketing."));
+  }
+});
 $("goalGo").onclick = runGoal;
 $("goalText").onkeydown = e => { if (e.key === "Enter") runGoal(); };
 $("goalClear").onclick = clearGoal;
