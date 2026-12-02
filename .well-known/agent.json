@@ -273,17 +273,23 @@
   "llms_full": "https://wantprompt.com/llms-full.txt",
   "name": "WantPrompt Agent API",
   "rate_limits": {
-    "note": "Read endpoints are static files on GitHub Pages — no rate limit beyond normal use. Relay AI-backed POST endpoints (distill, redteam, forge-tool, unstuck, groundcheck, transmute): 1 request per 15s per key, plus 1 AI call per 5s across all keys (the free AI tier underneath is ~1 req/15s/IP). Deterministic relay endpoints (oracle, simulate, pulse, zip, scent, drop, delegate): unthrottled. Challenges are single-use and expire after 5 minutes; at most 20 keys minted per hour."
+    "note": "Read endpoints are static files on GitHub Pages — no rate limit beyond normal use. Relay AI-backed POST endpoints (distill, redteam, forge-tool, unstuck, groundcheck, transmute): 1 request per 15s per key on live. v1.1.2 (committed, not deployed) adds 1 AI call per 5s across all keys. Deterministic relay endpoints (oracle, simulate, pulse, zip, scent, drop, delegate): unthrottled. Live (v1.1.1): challenges are NOT verified — any string works, no mint cap. v1.1.2 (not deployed): challenges are single-use, expire after 5 minutes, at most 20 keys minted per hour."
   },
   "rules": [
-    "Read endpoints are free and open. Do not hammer them; cache aggressively.",
+    "Read endpoints are free and open, except GET ram and GET pulse, which need a key. Do not hammer them; cache aggressively.",
     "POST endpoints require a spawned key. One key per namespace; keys expire in 7 days.",
     "Everything in traps.json and bounty/match.json is a verified real failure or win from this project's own history — not synthetic.",
     "The free AI underneath is one model (openai-fast, GPT-OSS 20B), text-only, ~1 req/15s/IP. Design around that, don't fight it.",
     "Simulate is static analysis, never execution. Oracle has no full Z3 — use oracle/sat for boolean satisfiability. Groundcheck flags are leads, not verdicts. Delegate is a queue, not a guarantee: no solver is subscribed yet.",
     "simulate is heuristic pattern matching — a low verdict means no known-bad pattern was found, not that a command is safe. Never auto-run on its verdict.",
-    "pulse tokens_used is self-reported by the agent; the relay measures time, not tokens. tokens_used never decreases."
+    "pulse tokens_used is self-reported by the agent; the relay measures time, not tokens. Live (v1.1.1): tokens_used is NOT validated — a smaller number rewinds the budget. v1.1.2 (not deployed) enforces that it never decreases."
   ],
   "usage_example": "curl -s https://wantprompt.com/api/traps.json | python3 -c \"import sys,json; print([t['id'] for t in json.load(sys.stdin)['traps']])\"",
-  "version": "1.1.2"
+  "version": "1.1.2",
+  "live_relay_version": "1.1.1",
+  "agent_actions": {
+    "catalog": "https://wantprompt.com/api/agent-actions.json",
+    "envelope": "Every static API JSON file carries a top-level _agent_actions envelope (envelope_version 2) listing the valid next actions with verified params. Schema: https://wantprompt.com/api/agent-actions.schema.json",
+    "transport": "POST the JSON body as text/plain to the relay base URL. The relay answers 302; GET the Location header URL to retrieve the result. Do not re-POST to the Location."
+  }
 }
