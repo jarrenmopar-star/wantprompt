@@ -97,6 +97,27 @@
         <span class="search-hint"><kbd>/</kbd> to search</span>
       </div>
     </form>
+<div class="free-pack" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin:24px 0">
+<div id="freePackFormView">
+<p style="margin:0 0 6px"><strong>📬 Get the free Workflow Pack</strong> — 10 prompts that chain together into real workflows.</p>
+<form id="freePackForm" method="POST" action="https://formsubmit.co/jarrenmopar@gmail.com" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 6px">
+<input type="hidden" name="_captcha" value="false">
+<input type="hidden" name="_subject" value="WantPrompt free pack signup">
+<input type="hidden" name="_template" value="table">
+<input type="email" name="email" required placeholder="Your email" aria-label="Email address" style="flex:1;min-width:200px;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px">
+<button class="btn primary" type="submit" id="freePackBtn">Send me the free pack</button>
+</form>
+<p class="tip" style="margin:0">One email with the pack. No spam, ever.</p>
+<p id="freePackErr" hidden style="color:#f87171;margin:6px 0 0"></p>
+</div>
+<div id="freePackThanks" hidden>
+<p style="margin:0"><strong>You're in! 🎉 Your free pack:</strong> <a href="packs/workflow-starter.html">Workflow Pack — 10 prompts →</a></p>
+<p class="tip" style="margin:6px 0 0">New packs land in your inbox first.</p>
+</div>
+</div>
+<script>
+(function(){var f=document.getElementById('freePackForm');if(!f)return;var b=document.getElementById('freePackBtn'),e=document.getElementById('freePackErr'),l=b.textContent;f.addEventListener('submit',function(ev){ev.preventDefault();if(b.disabled)return;b.disabled=true;b.textContent='Sending…';e.hidden=true;fetch('https://formsubmit.co/ajax/jarrenmopar@gmail.com',{method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)}).then(function(r){return r.json().catch(function(){return {}}).then(function(d){return {ok:r.ok,d:d}})}).then(function(o){if(o.ok&&o.d&&o.d.success==='true'){document.getElementById('freePackFormView').style.display='none';document.getElementById('freePackThanks').hidden=false;}else{b.disabled=false;b.textContent=l;e.textContent='Couldn’t send that — please try again in a moment.';e.hidden=false;}}).catch(function(){b.disabled=false;b.textContent=l;e.textContent='Couldn’t send that — please try again in a moment.';e.hidden=false;});});})();
+</script>
     <div class="goal-bar" id="goalBar">
       <span class="goal-label">I want an AI to</span>
       <select id="goalVerb" aria-label="What do you want the AI to do?">
