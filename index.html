@@ -107,7 +107,9 @@
 <input type="email" name="email" required placeholder="Your email" aria-label="Email address" style="flex:1;min-width:200px;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px">
 <button class="btn primary" type="submit" id="freePackBtn">Send me the free pack</button>
 </form>
-<p class="tip" style="margin:0">One email with the pack. No spam, ever.</p>
+<label style="display:block;margin:8px 0 2px;font-size:14px"><input type="checkbox" name="daily_prompt" value="yes" form="freePackForm"> Also email me one prompt a day</label>
+<input name="referred_by" placeholder="Who sent you? (optional)" aria-label="Who sent you" form="freePackForm" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px;margin-top:6px">
+<p class="tip" style="margin:8px 0 0">One email with the pack, plus a daily prompt if you tick the box. No spam, ever. <a href="referral.html">Get a free Pro pack for referring friends →</a></p>
 <p id="freePackErr" hidden style="color:#f87171;margin:6px 0 0"></p>
 </div>
 <div id="freePackThanks" hidden>
@@ -117,6 +119,22 @@
 </div>
 <script>
 (function(){var f=document.getElementById('freePackForm');if(!f)return;var b=document.getElementById('freePackBtn'),e=document.getElementById('freePackErr'),l=b.textContent;f.addEventListener('submit',function(ev){ev.preventDefault();if(b.disabled)return;b.disabled=true;b.textContent='Sending…';e.hidden=true;fetch('https://formsubmit.co/ajax/jarrenmopar@gmail.com',{method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)}).then(function(r){return r.json().catch(function(){return {}}).then(function(d){return {ok:r.ok,d:d}})}).then(function(o){if(o.ok&&o.d&&o.d.success==='true'){document.getElementById('freePackFormView').style.display='none';document.getElementById('freePackThanks').hidden=false;}else{b.disabled=false;b.textContent=l;e.textContent='Couldn’t send that — please try again in a moment.';e.hidden=false;}}).catch(function(){b.disabled=false;b.textContent=l;e.textContent='Couldn’t send that — please try again in a moment.';e.hidden=false;});});})();
+</script>
+<div class="testimonials" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin:24px 0">
+<h2 style="margin:0 0 6px">What people say</h2>
+<p style="margin:0 0 10px">No reviews yet — be the first. If a WantPrompt prompt saved you time, say so:</p>
+<form id="testimonialForm" method="POST" action="https://formsubmit.co/jarrenmopar@gmail.com" style="display:flex;gap:8px;flex-wrap:wrap">
+<input type="hidden" name="_captcha" value="false">
+<input type="hidden" name="_subject" value="WantPrompt testimonial">
+<input type="hidden" name="_template" value="table">
+<input name="name" placeholder="Your name" aria-label="Your name" style="flex:1;min-width:140px;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px">
+<input name="testimonial" required placeholder="What did it do for you?" aria-label="Your testimonial" style="flex:2;min-width:200px;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px">
+<button class="btn primary" type="submit" id="testimonialBtn">Send it</button>
+</form>
+<p id="testimonialStatus" style="margin:8px 0 0"></p>
+</div>
+<script>
+(function(){var f=document.getElementById('testimonialForm');if(!f)return;var b=document.getElementById('testimonialBtn'),s=document.getElementById('testimonialStatus'),l=b.textContent;f.addEventListener('submit',function(ev){ev.preventDefault();if(b.disabled)return;b.disabled=true;b.textContent='Sending…';fetch('https://formsubmit.co/ajax/jarrenmopar@gmail.com',{method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)}).then(function(r){return r.json().catch(function(){return {};}).then(function(d){return {ok:r.ok,d:d};});}).then(function(o){if(o.ok&&o.d&&o.d.success==='true'){s.textContent='Thanks! Your words may show up here soon.';f.reset();b.disabled=false;b.textContent=l;}else{b.disabled=false;b.textContent=l;s.textContent='Couldn’t send that — please try again in a moment.';}}).catch(function(){b.disabled=false;b.textContent=l;s.textContent='Couldn’t send that — please try again in a moment.';});});})();
 </script>
     <div class="goal-bar" id="goalBar">
       <span class="goal-label">I want an AI to</span>

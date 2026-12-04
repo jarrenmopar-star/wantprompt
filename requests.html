@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://text.pollinations.ai https://image.pollinations.ai https://formsubmit.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Request a Prompt — WantPrompt</title>
+<meta name="description" content="Tell us the prompt you need — good requests get published in the free library.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Request a Prompt", "description": "Tell us the prompt you need \u2014 good requests get published in the free library.", "author": {"@type": "Organization", "name": "WantPrompt"}, "publisher": {"@type": "Organization", "name": "WantPrompt", "url": "https://wantprompt.com/"}, "mainEntityOfPage": "https://wantprompt.com/requests.html"}</script>
+<style>.article{max-width:720px;margin:0 auto;padding:28px 18px 60px;line-height:1.7}.article h1{font-size:30px;line-height:1.25;margin:6px 0 4px}.article .dek{color:var(--muted);font-size:17px;margin:0 0 24px}.article h2{font-size:20px;margin:28px 0 8px}.article p{margin:0 0 14px}.article ul{margin:0 0 14px 20px}.article li{margin-bottom:6px}.article .cta{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;margin:30px 0;text-align:center}.back{color:var(--muted);font-size:14px}</style>
+</head>
+<body>
+<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a></div></header>
+<main class="article">
+<p><a class="back" href="./">← Back to the prompt library</a></p>
+<h1>Request a prompt</h1>
+<p class="dek">Need a prompt for something specific? Ask for it. Good requests get written up and published in the free library — and linked here so you can find yours.</p>
+<form id="reqBtnForm" method="POST" action="https://formsubmit.co/jarrenmopar@gmail.com">
+<input type="hidden" name="_captcha" value="false">
+<input type="hidden" name="_subject" value="WantPrompt prompt request">
+<input type="hidden" name="_template" value="table">
+<textarea name="request" required rows="4" placeholder="What do you need a prompt for? Be specific — the job, the audience, the output you want." style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px;margin:0 0 10px"></textarea>
+<input name="email" type="email" placeholder="Your email (optional — only if you want us to tell you when it is published)" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px;margin:0 0 10px">
+<button class="btn primary" type="submit" id="reqBtn">Send my request</button>
+</form>
+<p id="reqStatus"></p>
+<script>
+(function(){var f=document.getElementById('reqBtnForm');if(!f)return;var b=document.getElementById('reqBtn'),s=document.getElementById('reqStatus'),l=b.textContent;f.addEventListener('submit',function(ev){ev.preventDefault();if(b.disabled)return;b.disabled=true;b.textContent='Sending…';fetch('https://formsubmit.co/ajax/jarrenmopar@gmail.com',{method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)}).then(function(r){return r.json().catch(function(){return {}}).then(function(d){return {ok:r.ok,d:d}})}).then(function(o){if(o.ok&&o.d&&o.d.success==='true'){s.textContent='Got it — thanks!';f.reset();b.disabled=false;b.textContent=l;}else{b.disabled=false;b.textContent=l;s.textContent='Couldn’t send that — please try again in a moment.';}}).catch(function(){b.disabled=false;b.textContent=l;s.textContent='Couldn’t send that — please try again in a moment.';});});})();
+</script>
+<h2>Recently requested</h2>
+<p>No requests published yet — yours could be the first.</p>
+<div class="cta"><p style="margin:0 0 10px"><strong>Or browse the 100 prompts already in the library.</strong></p><a class="btn primary" href="./">Browse all 100 prompts →</a></div>
+
+</main>
+<footer><p>WantPrompt.com — free forever. Made for people who talk to AI.</p></footer>
+</body>
+</html>

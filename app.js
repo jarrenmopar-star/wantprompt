@@ -22,10 +22,20 @@ async function vote(id, btn) {
   if (state.voted.has(id)) return;
   const res = await apiPost("/api/vote", { id });
   if (res && typeof res.count === "number") {
-    state.votes[id] = res.count; state.voted.add(id);
-    try { localStorage.setItem("wp_voted", JSON.stringify([...state.voted])); } catch (e) {}
-    render();
-  } else if (btn) { btn.textContent = "▲ " + (state.votes[id] || 0) + " (offline)"; }
+    state.votes[id] = res.count;
+  } else {
+    // No backend: keep the vote on this device so the count and the
+    // "Most upvoted" sort still work. Counts are per-browser for now.
+    try {
+      const local = JSON.parse(localStorage.getItem("wp_vote_counts") || "{}");
+      local[id] = (local[id] || 0) + 1;
+      localStorage.setItem("wp_vote_counts", JSON.stringify(local));
+      state.votes[id] = (state.votes[id] || 0) + 1;
+    } catch (e) { state.votes[id] = (state.votes[id] || 0) + 1; }
+  }
+  state.voted.add(id);
+  try { localStorage.setItem("wp_voted", JSON.stringify([...state.voted])); } catch (e) {}
+  render();
 }
 
 /* ---------- favorites ---------- */
@@ -562,11 +572,17 @@ $("mineSave").onclick = () => {
 };
 async function postForm(url, body, statusEl, okMsg) {
   const st = $(statusEl);
-  if (!API_BASE) { st.innerHTML = 'Backend not connected yet — email instead: <a href="mailto:hello@wantprompt.com">hello@wantprompt.com</a>'; st.className = "panel-status err"; return; }
   st.textContent = "Sending…"; st.className = "panel-status";
-  const res = await apiPost(url, body);
-  if (res && res.ok) { st.textContent = okMsg; st.className = "panel-status ok"; }
-  else { st.textContent = "Couldn't send right now — try again later."; st.className = "panel-status err"; }
+  const fd = new FormData();
+  fd.append("_captcha", "false"); fd.append("_template", "table");
+  fd.append("_subject", url === "/api/submit" ? "WantPrompt prompt submission" : "WantPrompt contact message");
+  for (const k in body) fd.append(k, body[k]);
+  try {
+    const r = await fetch("https://formsubmit.co/ajax/jarrenmopar@gmail.com", { method: "POST", headers: { "Accept": "application/json" }, body: fd });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.success === "true") { st.textContent = okMsg; st.className = "panel-status ok"; }
+    else { st.textContent = "Couldn't send right now — try again later."; st.className = "panel-status err"; }
+  } catch (e) { st.textContent = "Couldn't send right now — try again later."; st.className = "panel-status err"; }
 }
 $("subSend").onclick = () => postForm("/api/submit",
   { title: $("subTitle").value.trim(), category: $("subCat").value, prompt: $("subPrompt").value.trim(), name: $("subName").value.trim() },
@@ -665,6 +681,7 @@ fetch("prompts.json?v=2")
   .then(data => {
     state.prompts = data; loadFavs(); loadMine();
     try { state.voted = new Set(JSON.parse(localStorage.getItem("wp_voted") || "[]")); } catch (e) {}
+    try { const lc = JSON.parse(localStorage.getItem("wp_vote_counts") || "{}"); for (const k in lc) state.votes[k] = (state.votes[k] || 0) + lc[k]; } catch (e) {}
     applyPrefs(); updateFavCount(); render(); showPotd(); fetchVotes();
     const m = location.hash.match(/^#p=([A-Za-z0-9_-]+)$/);
     if (m) openModal(m[1], "prompt");
