@@ -31,6 +31,14 @@ a{color:var(--accent)}
 .nav-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
 @media (max-width:560px){.main-nav-inner{padding:0 10px}.nav-tab{padding:10px 10px;font-size:13px}}
 
+/* for-sale strip */
+.sale-strip{display:block;text-align:center;padding:10px 16px;font-size:14px;color:var(--text);text-decoration:none;background:rgba(110,231,160,.09);border-bottom:1px solid var(--accent-dim)}
+.sale-strip:hover{background:rgba(110,231,160,.15)}
+.sale-strip strong{color:var(--accent)}
+.sale-strip .sale-price{font-weight:800;color:var(--accent)}
+@media (max-width:560px){.sale-strip{font-size:13px;padding:9px 12px}}
+.badges{margin:14px 0 4px}
+
 /* hero */
 .hero{max-width:1100px;margin:0 auto;padding:26px 20px 18px;text-align:center}
 .hero h1{font-size:clamp(28px,5vw,44px);margin:0 0 8px;font-weight:800;letter-spacing:-.5px}
