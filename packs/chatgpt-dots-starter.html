@@ -17,6 +17,7 @@
 <p><a class="back" href="../">← Back to the prompt library</a></p>
 <h1>ChatGPT Dots Prompts</h1>
 <p class="dek">10 standing tasks for Dots, ChatGPT's always-on assistant — set each one up once, and it works in the background and reports back.</p>
+<p><strong>⭐ Pro Pack:</strong> first 2 prompts free — full 10-prompt pack $5.</p>
 <p>Dots is different from a normal chat: you don't ask it a question and wait. You give it a standing job — watch this, check that, tell me when something changes — and it runs on its own. These prompts are written as delegation briefs: what to watch, what to do, and when to ask you first. The golden rule in every one: Dots never spends money, books anything, or sends a message without your approval. Swap the bracketed parts for your own details, paste the prompt into Dots, and let it run.</p>
 <h2>1. Morning Briefing <span class="cat">(Daily)</span></h2>
 <p class="tip">💡 The single best first Dots task. One briefing, every morning, before you open anything else.</p>
@@ -26,38 +27,13 @@
 <p class="tip">💡 Dots watches the inbox so you don't have to live in it. Drafts only — nothing sends without you.</p>
 <pre class="prompt-text" id="dp2">Watch my inbox continuously. Three times a day — [9 AM, 1 PM, 5 PM] — send me a triage summary: messages that need a reply today (with a one-line draft reply for each), messages that can wait, and anything that looks like spam or a scam. Flag anything from [boss / client / school] immediately, don't wait for the next summary. Never reply, archive, or delete anything yourself. If a message asks for money or a password, flag it as suspicious and do nothing else with it.</pre>
 <p><button class="btn" onclick="copyPrompt('dp2',this)">📋 Copy prompt</button></p>
-<h2>3. Price-Drop Watch <span class="cat">(Ongoing)</span></h2>
-<p class="tip">💡 Set a target price and forget it. Dots pings you the day it drops — never the day after it sells out.</p>
-<pre class="prompt-text" id="dp3">Watch the price of [exact product name + model] at [store 1], [store 2], and [store 3]. Alert me the moment the total price (including shipping and tax) drops to [target price] or below. Include a direct link to the listing in the alert. Check at least twice a day. Never buy it yourself — just alert me. If the price drops more than [20%] in one day, tell me right away even if it's still above my target, because that usually means a sale is starting.</pre>
-<p><button class="btn" onclick="copyPrompt('dp3',this)">📋 Copy prompt</button></p>
-<h2>4. Deal &amp; Coupon Hunter <span class="cat">(Ongoing)</span></h2>
-<p class="tip">💡 Give Dots a shopping list and a budget. It hunts; you approve.</p>
-<pre class="prompt-text" id="dp4">I'm looking for deals on these items: [item 1 — max $X], [item 2 — max $Y], [item 3 — max $Z]. Check [store/site 1], [store/site 2], and any major sale pages daily. Alert me only when you find one at or below my max price, or when a real coupon code appears that brings it under my max. Include the final price after the coupon, the code itself, and a direct link. Ignore refurbished and third-party marketplace sellers unless I say otherwise. Never check out or buy anything — alert only.</pre>
-<p><button class="btn" onclick="copyPrompt('dp4',this)">📋 Copy prompt</button></p>
-<h2>5. Appointment &amp; Booking Watch <span class="cat">(Ongoing)</span></h2>
-<p class="tip">💡 The hard-to-book slot is Dots' best trick: it checks while you sleep and grabs the opening the second it appears.</p>
-<pre class="prompt-text" id="dp5">Watch for an opening for [appointment type: doctor / DMV / restaurant / salon] at [place name], any time in [date range], preferably [morning / weekday evenings]. Check every [30 minutes]. The moment a slot opens, tell me immediately with the exact date, time, and booking link. Do not book it yourself — I will book it within minutes of your alert. If the place has a waitlist, join it for me using my name [name], email [email], and phone [phone].</pre>
-<p><button class="btn" onclick="copyPrompt('dp5',this)">📋 Copy prompt</button></p>
-<h2>6. Research Digest <span class="cat">(Weekly)</span></h2>
-<p class="tip">💡 One digest a week beats fifty tabs a day. Pick a topic you actually need to stay current on.</p>
-<pre class="prompt-text" id="dp6">Follow [topic / company / person] for me. Every [Friday at 4 PM], send me a digest of what actually changed this week: real news, releases, price moves, or announcements — not rumors or opinion pieces. For each item give me one sentence on what happened, one sentence on why it matters to [my situation], and a link to the source. Skip anything I would already know from last week's digest. If something genuinely big breaks mid-week (a launch, a recall, a major price change), tell me the same day instead of waiting for Friday.</pre>
-<p><button class="btn" onclick="copyPrompt('dp6',this)">📋 Copy prompt</button></p>
-<h2>7. Bill &amp; Subscription Watch <span class="cat">(Ongoing)</span></h2>
-<p class="tip">💡 The trial that quietly converts to a paid plan is the most expensive notification you'll never get — unless Dots sends it.</p>
-<pre class="prompt-text" id="dp7">Track my subscriptions and trials: [service 1 — $X/month, renews on the 1st], [service 2 — free trial ends Dec 20], [service 3 — annual, renews March 1]. Remind me 3 days before every renewal or trial end, with the amount and a link to cancel. If any bill goes up in price, tell me the old price, the new price, and the date it changes. Once a month, send me a one-line list of everything I'm paying for and the total. Never cancel anything yourself — just remind me.</pre>
-<p><button class="btn" onclick="copyPrompt('dp7',this)">📋 Copy prompt</button></p>
-<h2>8. Travel Deal Watch <span class="cat">(Ongoing)</span></h2>
-<p class="tip">💡 Set the trip once, let Dots watch fares for weeks. The alert that matters is the one that arrives before the price bounces back.</p>
-<pre class="prompt-text" id="dp8">Watch for travel deals on this trip: [from airport] to [to airport], departing around [dates, flexible ±3 days], returning around [dates], [number] travelers, [economy / hotel 3-star+]. Alert me when round-trip flights drop below $[amount] or when a hotel in [area] drops below $[amount] per night with free cancellation. Include the exact dates, the total price, and a booking link. Check daily. Never book or hold anything — alert only. If a fare drops more than $50 overnight, tell me immediately.</pre>
-<p><button class="btn" onclick="copyPrompt('dp8',this)">📋 Copy prompt</button></p>
-<h2>9. Gift Finder <span class="cat">(Seasonal)</span></h2>
-<p class="tip">💡 Give Dots the person, the occasion, and the budget — it brings back three real options with links, not a gift guide.</p>
-<pre class="prompt-text" id="dp9">Find a gift for [person: my mom / my friend / my coworker], who likes [interests], for [occasion: birthday / Christmas / graduation]. Budget: under $[amount]. Find 3 specific options I can actually buy online right now — no generic gift guides, no out-of-stock items. For each one: what it is, why it fits this person, the price including shipping, and a direct buy link. Rank them best first. Only suggest things with at least a [4-star] average rating. Never buy anything — I pick, then you can check out only if I say go.</pre>
-<p><button class="btn" onclick="copyPrompt('dp9',this)">📋 Copy prompt</button></p>
-<h2>10. Follow-Up Nudges <span class="cat">(Daily)</span></h2>
-<p class="tip">💡 The deal that dies is usually the one nobody followed up on. Dots keeps the list so nothing slips.</p>
-<pre class="prompt-text" id="dp10">Keep a running list of people I'm waiting on: [person 1 — waiting for a reply about X since Monday], [person 2 — owes me the invoice], [person 3 — promised the photos]. Every morning, remind me who has been waiting more than [2 days] and draft a short, polite follow-up message for each one. When someone replies, mark them done and stop nudging me about them. If I tell you someone replied, update the list. Never send a follow-up yourself — drafts only, I send them.</pre>
-<p><button class="btn" onclick="copyPrompt('dp10',this)">📋 Copy prompt</button></p>
+<div class="pro-lock" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px;margin:28px 0">
+<h2 style="margin-top:0">🔒 Unlock the full pack — $5</h2>
+<p>The remaining 8 prompts are in the Pro Pack Bundle — instant download, yours to keep:</p>
+<ul><li>3. Price-Drop Watch</li><li>4. Deal &amp; Coupon Hunter</li><li>5. Appointment &amp; Booking Watch</li><li>6. Research Digest</li><li>7. Bill &amp; Subscription Watch</li><li>8. Travel Deal Watch</li><li>9. Gift Finder</li><li>10. Follow-Up Nudges</li></ul>
+<p><a class="btn primary" href="https://payhip.com/b/PrO5t" target="_blank" rel="noopener">Get the full pack — $5 →</a></p>
+<p class="tip">One payment, all 3 Pro packs included (Dots, Coding Agent, Gemini Photo). Pay by card or PayPal, download immediately.</p>
+</div>
 <div class="cta"><p style="margin:0 0 10px"><strong>Want the other 100?</strong> The full library is free, no signup.</p><a class="btn primary" href="../">Browse all 100 prompts →</a></div>
 <p>Related: <a href="../what-is-an-ai-prompt.html">What Is an AI Prompt?</a> · <a href="viral-trends-starter.html">Viral Trends Pack</a> · <a href="workflow-starter.html">Workflow Packs</a> · <a href="../prompt-builder.html">Prompt Builder</a></p>
 </main>

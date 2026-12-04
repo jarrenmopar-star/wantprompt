@@ -17,6 +17,7 @@
 <p><a class="back" href="../">← Back to the prompt library</a></p>
 <h1>Coding Agent Prompts</h1>
 <p class="dek">10 prompts for Claude Code, Codex, and every AI coding tool — reviews, PRs, bug hunts, refactors, tests, migrations and handoffs.</p>
+<p><strong>⭐ Pro Pack:</strong> first 2 prompts free — full 10-prompt pack $5.</p>
 <p>Coding agents are only as good as the brief you give them. A vague "fix this" gets a vague fix; a tight brief with the goal, the constraints, and the definition of done gets real work. These prompts are written as agent briefs: paste one into your coding agent with the files attached, and it knows what to do, what not to touch, and how to prove the work is done. Every prompt ends with the same rule: show the evidence — tests, output, or a diff — before calling it finished.</p>
 <h2>1. Code Review <span class="cat">(Review)</span></h2>
 <p class="tip">💡 Point the agent at a pull request or a folder. It reviews like a senior dev who actually read the code.</p>
@@ -26,38 +27,13 @@
 <p class="tip">💡 The PR description nobody wants to write, done in seconds — with a live preview of what changed.</p>
 <pre class="prompt-text" id="cp2">Write the pull request description for this change: [branch name / diff summary]. The PR should have: a one-line summary, a short "What changed" section with bullets, a "Why" section explaining the reason, a "How to test" section with exact steps, and a "Risks" section naming anything that could break. Keep it under 200 words, plain language, no hype. Base everything on the actual diff — do not invent features or fixes that aren't in the change. If the diff touches tests, say which ones and whether they pass.</pre>
 <p><button class="btn" onclick="copyPrompt('cp2',this)">📋 Copy prompt</button></p>
-<h2>3. Bug Hunt <span class="cat">(Debugging)</span></h2>
-<p class="tip">💡 Give the agent the symptom, the error, and the reproduction — it finds the cause instead of guessing.</p>
-<pre class="prompt-text" id="cp3">Find and fix this bug. Symptom: [what goes wrong, in plain words]. Error message (if any): [paste it]. Steps to reproduce: [1. 2. 3.]. Relevant files: [list them]. First reproduce the bug yourself and confirm you see the same behavior. Then find the root cause — not just the line that crashes, but why the bad state happens. Fix the root cause with the smallest change that works, add a test that fails before the fix and passes after it, and run the test suite for the affected area. Show me the failing test output before the fix and the passing output after. Do not change unrelated code.</pre>
-<p><button class="btn" onclick="copyPrompt('cp3',this)">📋 Copy prompt</button></p>
-<h2>4. Refactor Plan <span class="cat">(Refactoring)</span></h2>
-<p class="tip">💡 Refactors go wrong when the agent rewrites everything at once. This one plans first, then moves in small steps.</p>
-<pre class="prompt-text" id="cp4">Refactor [module / file / function] to [goal: make it testable / remove duplication / split it into smaller pieces]. Before changing anything, give me a short plan: what the current structure is, what you will change, and the order you will do it in. Then make the changes one small step at a time, running the tests after each step. Behavior must not change — if a test fails, stop and tell me. Do not rename public APIs, do not change the database schema, and do not add new dependencies without asking. At the end, summarize what changed and show the test results.</pre>
-<p><button class="btn" onclick="copyPrompt('cp4',this)">📋 Copy prompt</button></p>
-<h2>5. Test Generator <span class="cat">(Testing)</span></h2>
-<p class="tip">💡 Tests the agent writes are only useful if they test the real behavior. This prompt tells it what "real" means.</p>
-<pre class="prompt-text" id="cp5">Write tests for [function / module / endpoint]. Cover: the happy path, the main error cases, and at least 3 edge cases (empty input, bad input, boundary values). Use the test framework already in this repo: [framework name]. Match the style of the existing tests in [test folder]. Each test must assert on real behavior, not on implementation details — if the test would pass with a broken implementation, it's a bad test, rewrite it. Run the new tests and show me the output. Do not change the code under test to make the tests pass.</pre>
-<p><button class="btn" onclick="copyPrompt('cp5',this)">📋 Copy prompt</button></p>
-<h2>6. New-Feature Build <span class="cat">(Building)</span></h2>
-<p class="tip">💡 The full build brief: goal, constraints, and a definition of done the agent can actually check.</p>
-<pre class="prompt-text" id="cp6">Build this feature: [what it does, in plain words]. Requirements: [1. 2. 3.]. Constraints: use the existing [framework / patterns] in this repo, match the style of [similar existing feature], do not add new dependencies, do not change the database schema. Definition of done: the feature works end to end, tests cover the happy path and one error case, and the existing test suite still passes. Work in small steps and run the tests as you go. When you're done, show me how to try it out (exact commands or clicks) and the test output.</pre>
-<p><button class="btn" onclick="copyPrompt('cp6',this)">📋 Copy prompt</button></p>
-<h2>7. Codebase Explainer <span class="cat">(Onboarding)</span></h2>
-<p class="tip">💡 New repo, new job, new contractor — this prompt turns the agent into your onboarding guide.</p>
-<pre class="prompt-text" id="cp7">Explain this codebase to me like I'm a new developer joining the team. Start with a one-paragraph overview: what the project does and who uses it. Then map the structure: the main folders, what each one is for, and how data flows through the system. Then explain [the part I need to work on: feature / module] in detail — the key files, the important functions, and the tricky parts. End with a list of things I should read first, in order, and any gotchas a newcomer usually hits. Base everything on the actual code — if you're unsure about something, say so instead of guessing.</pre>
-<p><button class="btn" onclick="copyPrompt('cp7',this)">📋 Copy prompt</button></p>
-<h2>8. Migration Plan <span class="cat">(Migrations)</span></h2>
-<p class="tip">💡 Migrations are where agents cause real damage. This one makes the agent prove the safe path before it touches anything.</p>
-<pre class="prompt-text" id="cp8">Plan the migration from [old: library / framework / API version] to [new: version]. First, audit the codebase and list every place that uses the old one, with file and line. Then check the new version's changelog for breaking changes that affect us. Then give me a step-by-step plan: the order to migrate in, what to change at each step, and how to verify each step works. Flag anything that has no safe automatic path and needs a human decision. Do not start the migration — plan only. Include a rollback plan for each step: how to undo it if something breaks.</pre>
-<p><button class="btn" onclick="copyPrompt('cp8',this)">📋 Copy prompt</button></p>
-<h2>9. Security Audit <span class="cat">(Security)</span></h2>
-<p class="tip">💡 A fast first pass over the code that handles user input, money, or auth. It finds the obvious holes before a real audit does.</p>
-<pre class="prompt-text" id="cp9">Audit this code for security problems: [folder / files that handle auth, user input, payments, or secrets]. Check for: injection (SQL, command, template), broken authentication or authorization, secrets or keys in code, unsafe deserialization, missing input validation, and insecure defaults. For each finding give me the file and line, the attack in plain words (what an attacker could actually do), the severity, and the fix. Only report real findings — do not pad the list with theoretical issues that don't apply here. Do not change any code — audit only.</pre>
-<p><button class="btn" onclick="copyPrompt('cp9',this)">📋 Copy prompt</button></p>
-<h2>10. Agent Handoff Brief <span class="cat">(Handoffs)</span></h2>
-<p class="tip">💡 When one agent session ends and another begins, this brief carries the context so the next session doesn't start from zero.</p>
-<pre class="prompt-text" id="cp10">Write a handoff brief for the next agent session working on [project / task]. Include: (1) Goal — what we're building and why, in 3 sentences. (2) Current state — what's done, what's half-done, and what hasn't started. (3) Key decisions — the choices already made and why (framework, file layout, naming). (4) Open questions — what still needs a human decision. (5) Gotchas — the traps, quirks, and things that already went wrong once. (6) How to verify — the exact commands to run the tests and check the work. Base everything on the actual repo state, not on what the plan said. Keep it under 400 words.</pre>
-<p><button class="btn" onclick="copyPrompt('cp10',this)">📋 Copy prompt</button></p>
+<div class="pro-lock" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px;margin:28px 0">
+<h2 style="margin-top:0">🔒 Unlock the full pack — $5</h2>
+<p>The remaining 8 prompts are in the Pro Pack Bundle — instant download, yours to keep:</p>
+<ul><li>3. Bug Hunt</li><li>4. Refactor Plan</li><li>5. Test Generator</li><li>6. New-Feature Build</li><li>7. Codebase Explainer</li><li>8. Migration Plan</li><li>9. Security Audit</li><li>10. Agent Handoff Brief</li></ul>
+<p><a class="btn primary" href="https://payhip.com/b/PrO5t" target="_blank" rel="noopener">Get the full pack — $5 →</a></p>
+<p class="tip">One payment, all 3 Pro packs included (Dots, Coding Agent, Gemini Photo). Pay by card or PayPal, download immediately.</p>
+</div>
 <div class="cta"><p style="margin:0 0 10px"><strong>Want the other 100?</strong> The full library is free, no signup.</p><a class="btn primary" href="../">Browse all 100 prompts →</a></div>
 <p>Related: <a href="chatgpt-dots-starter.html">ChatGPT Dots Pack</a> · <a href="workflow-starter.html">Workflow Packs</a> · <a href="../prompt-builder.html">Prompt Builder</a></p>
 </main>
