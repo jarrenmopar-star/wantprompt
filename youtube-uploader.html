@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://text.pollinations.ai https://image.pollinations.ai https://formsubmit.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shorts Uploader — WantPrompt</title>
+<meta name="description" content="WantPrompt Shorts Uploader: a personal automation tool that publishes the owner's own short-form videos to his YouTube channel via the YouTube Data API.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<style>.article{max-width:720px;margin:0 auto;padding:28px 18px 60px;line-height:1.7}.article h1{font-size:30px;line-height:1.25;margin:6px 0 4px}.article h2{font-size:20px;margin:28px 0 8px}.article p{margin:0 0 14px}.article ul{margin:0 0 14px 20px}.article li{margin-bottom:6px}.back{color:var(--muted);font-size:14px}</style>
+</head>
+<body>
+<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a></div></header>
+<main class="article">
+<p><a class="back" href="./">← Back to the prompt library</a></p>
+<h1>Shorts Uploader</h1>
+<p>A personal automation tool by WantPrompt that publishes the owner's own short-form videos to his YouTube channel.</p>
+
+<h2>What it does</h2>
+<p>Shorts Uploader takes videos the owner has already produced and uploads them to his YouTube channel, <strong>@politicalshorts2026</strong>, using the YouTube Data API. For each upload it can also set the video's custom thumbnail and post a single comment on the video. That is the whole job — upload, thumbnail, comment.</p>
+
+<h2>Who it is for</h2>
+<p>One person: the owner of this site and channel. Shorts Uploader is a private, single-user tool. There is no sign-up, no public access, and no other account can use it. It exists so uploads keep working without repeated manual sign-ins.</p>
+
+<h2>How it works</h2>
+<ul>
+<li>The owner signs in once with his Google account and grants the app permission to upload videos to his YouTube channel.</li>
+<li>The app stores that permission securely on the owner's own private server and reuses it for future uploads — no sign-in is needed again unless the permission is revoked.</li>
+<li>Videos are published to the owner's channel only, with the titles, descriptions, and tags he wrote for them.</li>
+</ul>
+
+<h2>Data and privacy</h2>
+<p>The app accesses only what it needs to upload: the channel's identity, so it can confirm it is uploading to the right channel, and the ability to insert videos, set thumbnails, and post comments on the owner's own uploads. It does not read, store, or share anyone else's data. Full details are in the <a href="youtube-uploader-privacy.html">Shorts Uploader privacy policy</a>.</p>
+
+<h2>Contact</h2>
+<p>Questions about this app: <a href="mailto:hello@wantprompt.com">hello@wantprompt.com</a></p>
+</main>
+<footer><p>WantPrompt.com — free forever. Made for people who talk to AI.</p></footer>
+</body>
+</html>

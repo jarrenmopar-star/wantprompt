@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://text.pollinations.ai https://image.pollinations.ai https://formsubmit.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shorts Uploader Privacy Policy — WantPrompt</title>
+<meta name="description" content="Privacy policy for the WantPrompt Shorts Uploader: what YouTube account data the app accesses, how the authorization token is stored, and what is never shared.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<style>.article{max-width:720px;margin:0 auto;padding:28px 18px 60px;line-height:1.7}.article h1{font-size:30px;line-height:1.25;margin:6px 0 4px}.article h2{font-size:20px;margin:28px 0 8px}.article p{margin:0 0 14px}.article ul{margin:0 0 14px 20px}.article li{margin-bottom:6px}.back{color:var(--muted);font-size:14px}</style>
+</head>
+<body>
+<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a></div></header>
+<main class="article">
+<p><a class="back" href="./">← Back to the prompt library</a></p>
+<h1>Shorts Uploader Privacy Policy</h1>
+<p>Last updated: December 3, 2026</p>
+<p>This policy covers the WantPrompt Shorts Uploader, the personal automation tool described on the <a href="youtube-uploader.html">Shorts Uploader page</a>. Short version: the app touches one Google account — its owner's — and only to upload his own videos.</p>
+
+<h2>What the app is</h2>
+<p>Shorts Uploader is a private, single-user tool. It is not a public service: there is no sign-up, no other user can connect an account to it, and it serves only the owner of this site and his YouTube channel, @politicalshorts2026.</p>
+
+<h2>Google user data the app accesses</h2>
+<p>Through the YouTube Data API, using the owner's one-time authorization, the app accesses:</p>
+<ul>
+<li><strong>Channel identity</strong> — the channel's ID and name, used only to confirm uploads go to the owner's channel and no other.</li>
+<li><strong>Video uploads</strong> — the ability to upload videos the owner produced to his own channel, with the titles, descriptions, and tags he wrote.</li>
+<li><strong>Thumbnails</strong> — the ability to set a custom thumbnail on the owner's own uploads.</li>
+<li><strong>Comments</strong> — the ability to post a comment on the owner's own uploads.</li>
+</ul>
+<p>The app does not read, collect, or store any other Google user data: no email content, no contacts, no watch history, no other channels' data, and no data about anyone other than the owner.</p>
+
+<h2>How authorization is stored</h2>
+<p>The owner's authorization is stored as an OAuth refresh token on the owner's own private server, with restricted file permissions. The token is used only by this app, only to refresh access for uploads to the owner's channel. It is never shared with, sold to, or sent to any third party, and it is never embedded in any web page.</p>
+
+<h2>What we do not do</h2>
+<ul>
+<li>No data is sold, rented, or shared with advertisers or third parties.</li>
+<li>No analytics or tracking is run by this app.</li>
+<li>No other person's account or data is ever accessed.</li>
+</ul>
+
+<h2>Data retention and revocation</h2>
+<p>The authorization token is kept only while the app is in use. The owner can revoke the app's access at any time from his <a href="https://myaccount.google.com/permissions">Google account permissions page</a>; once revoked, the stored token stops working immediately and the app can no longer access the channel. The owner can also delete the stored token from his server at any time.</p>
+
+<h2>Changes</h2>
+<p>This policy may be updated as the app changes. The "Last updated" date at the top will reflect the latest version.</p>
+
+<h2>Contact</h2>
+<p>Questions about this policy: <a href="mailto:hello@wantprompt.com">hello@wantprompt.com</a></p>
+</main>
+<footer><p>WantPrompt.com — free forever. Made for people who talk to AI.</p></footer>
+</body>
+</html>
