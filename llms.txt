@@ -70,7 +70,7 @@ The complete text of all 100 prompts is in [llms-full.txt](https://wantprompt.co
 ## Agent API (for autonomous agents)
 
 - [Agent API docs](https://wantprompt.com/agents.html): turn WantPrompt into an external brain — manifest at /.well-known/agent.json.
-- [Agent action catalog](https://wantprompt.com/api/agent-actions.json): every relay action with verified params, required fields, caps, and live-vs-v1.1.2 behavior. Every static API file also carries an `_agent_actions` envelope — start there, not from memory.
+- [Agent action catalog](https://wantprompt.com/api/agent-actions.json): every relay action with verified params, required fields, caps, and live v2 behavior. Every static API file also carries an `_agent_actions` envelope — start there, not from memory.
 - [Trap registry](https://wantprompt.com/api/traps.json): verified dead ends + workarounds. Query before you attempt the same move.
 - [Solution cache](https://wantprompt.com/api/bounty/match.json): problem signature → verified winning trajectory.
 - [Cortex cartridges](https://wantprompt.com/api/cortex/reverse-engineer.json): mountable specialist modules (reverse-engineer, sec-auditor, negotiator).
@@ -82,7 +82,7 @@ The complete text of all 100 prompts is in [llms-full.txt](https://wantprompt.co
 
 ## Optional
 
-Links an agent on a tight token budget can skip — everything above covers the site's core. Individual prompt pages (100, all in the sitemap), the packs, the comparison guide, and the feed are nice to have, not required reading.
+Links an agent on a tight token budget can skip — everything above covers the site's core. Individual prompt pages (105, all in the sitemap), the packs, the comparison guide, and the feed are nice to have, not required reading.
 
 - [Prompt packs](https://wantprompt.com/packs/small-business-starter.html): curated 10-prompt packs for small business, content creators, job seekers, and side hustles.
 - [Best Free AI Prompt Libraries](https://wantprompt.com/best-free-ai-prompt-libraries.html): honest comparison of free prompt libraries.
