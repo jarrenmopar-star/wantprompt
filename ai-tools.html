@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://text.pollinations.ai https://image.pollinations.ai https://api.duckduckgo.com https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free AI Tools — Chat, Research, Summarizer, Transcriber, Image Generator &amp; More — WantPrompt</title>
+<meta name="description" content="Nine free AI tools in your browser: chat, cited research, summarizer, grammar &amp; tone, live meeting transcription, image generation, voiceover studio, snippet manager and email drafter. No signup, no key, $0.">
+<meta property="og:title" content="Free AI Tools — WantPrompt">
+<meta property="og:description" content="Same jobs as the $10–$30/mo tools — free, in your browser, no signup, no key.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wantprompt.com/ai-tools.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"WantPrompt AI Tools","url":"https://wantprompt.com/ai-tools.html","description":"Nine free AI tools in the browser: chat, research, summarizer, grammar, transcription, image generation, voiceover, snippets, email drafting. No signup, no key.","applicationCategory":"UtilitiesApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<link rel="stylesheet" href="styles.css?v=2">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<style>
+.ai-tools{max-width:900px;margin:0 auto;padding:28px 18px 60px}
+.ai-tools h1{font-size:clamp(26px,4.5vw,36px);margin:0 0 8px;font-weight:800;letter-spacing:-.5px}
+.ai-tools h1 em{color:var(--accent);font-style:normal}
+.ai-tools .dek{color:var(--muted);font-size:17px;margin:0 0 20px}
+.compare{width:100%;border-collapse:collapse;margin:0 0 24px;font-size:14px}
+.compare th,.compare td{border:1px solid var(--border);padding:9px 12px;text-align:left}
+.compare th{background:var(--surface);color:var(--text)}
+.compare td{color:var(--muted)}
+.compare td.price{color:var(--text);font-weight:700;white-space:nowrap}
+.compare tr.free td{color:var(--accent);font-weight:700}
+.tool-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
+.tool-tab{background:var(--surface);border:1px solid var(--border);color:var(--muted);border-radius:999px;padding:8px 14px;font-size:13.5px;font-weight:700;cursor:pointer}
+.tool-tab:hover{color:var(--text);border-color:var(--muted)}
+.tool-tab.active{background:var(--accent);color:#0a0f0a;border-color:var(--accent)}
+.tool-panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px}
+.tool-panel[hidden]{display:none}
+.tool-panel h2{margin:0 0 4px;font-size:19px}
+.tool-limit{color:var(--amber);font-size:13.5px;margin:0 0 16px}
+.tool-panel .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.tool-panel input[type=text],.tool-panel input[type=search],.tool-panel select,.tool-panel textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 12px;font-size:15px;font-family:inherit}
+.tool-panel input:focus,.tool-panel select:focus,.tool-panel textarea:focus{border-color:var(--accent);outline:none}
+.tool-panel select{width:auto}
+.tool-panel textarea{min-height:120px;resize:vertical}
+.tool-panel label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:12px 0 4px}
+.chat-log{display:flex;flex-direction:column;gap:10px;max-height:46vh;overflow-y:auto;margin-bottom:12px}
+.chat-msg{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:14.5px;white-space:pre-wrap;word-break:break-word}
+.chat-msg.user{border-color:var(--accent-dim)}
+.chat-msg .who{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--accent);display:block;margin-bottom:4px}
+.chat-msg.user .who{color:var(--amber)}
+.out{background:var(--bg);border:1px solid var(--accent-dim);border-radius:12px;padding:14px 16px;font-size:14.5px;white-space:pre-wrap;word-break:break-word;margin-top:14px;max-height:46vh;overflow-y:auto}
+.out[hidden]{display:none}
+.err{background:rgba(255,107,129,.08);border:1px solid rgba(255,107,129,.4);color:#ffb3c0;border-radius:12px;padding:12px 14px;font-size:13.5px;margin-top:12px}
+.err[hidden]{display:none}
+.status{color:var(--muted);font-size:13.5px;margin-top:10px}
+.status[hidden]{display:none}
+.src-list{list-style:none;padding:0;margin:12px 0 0}
+.src-list li{margin-bottom:8px;font-size:14px}
+.src-list a{font-weight:600}
+.src-list .src-text{color:var(--muted);display:block;font-size:13px}
+.gen-img{max-width:100%;border-radius:12px;border:1px solid var(--border);margin-top:14px;display:block}
+.snip-item{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;margin-top:10px}
+.snip-item h3{margin:0 0 4px;font-size:15px}
+.snip-item pre{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:13.5px;color:var(--muted);margin:0 0 8px;max-height:120px;overflow-y:auto}
+.snip-item .row{margin-top:6px}
+.transcript{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:14.5px;min-height:120px;white-space:pre-wrap;word-break:break-word;margin-top:12px;max-height:40vh;overflow-y:auto}
+.transcript .interim{color:var(--muted)}
+.rec-on{color:#e5484d !important;border-color:#e5484d !important;animation:micpulse 1s infinite}
+.voice-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.voice-row label{margin:0;font-weight:600}
+.voice-row input[type=range]{width:140px;accent-color:var(--accent)}
+@media (max-width:560px){
+  .ai-tools{padding:20px 14px 48px}
+  .tool-panel{padding:16px}
+  .compare{font-size:13px}
+  .compare th,.compare td{padding:7px 9px}
+  input,select,textarea{font-size:16px}
+  .tool-tab{padding:8px 11px;font-size:13px}
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="./">💡 Want<span>Prompt</span></a>
+    <div class="header-actions">
+      <a class="btn ghost" href="my-vault.html">♥ My Vault</a>
+    </div>
+  </div>
+  <nav class="main-nav" aria-label="Sections"><div class="main-nav-inner">
+    <a class="nav-tab" href="./">📚 Library</a>
+    <a class="nav-tab" href="packs/">📦 Packs</a>
+    <a class="nav-tab" href="guides.html">📖 Guides</a>
+    <a class="nav-tab active" href="tools-hub.html">🛠 Tools</a>
+    <a class="nav-tab" href="data-vault.html">💾 Data Vault</a>
+    <a class="nav-tab" href="agents.html">🤖 Agent API</a>
+  </div></nav>
+</header>
+
+<main class="ai-tools">
+  <p><a href="tools-hub.html" style="color:var(--muted);font-size:14px">← Back to Tools</a></p>
+  <h1>Free AI tools, <em>no subscription.</em></h1>
+  <p class="dek">Same jobs as the $10–$30/mo tools — free, in your browser, no signup, no key.</p>
+
+  <table class="compare">
+    <tr><th>Paid tool</th><th>What it does</th><th class="price">Price</th></tr>
+    <tr><td>ChatGPT Plus</td><td>Chat assistant</td><td class="price">$20/mo</td></tr>
+    <tr><td>Perplexity Pro</td><td>Cited web research</td><td class="price">$20/mo</td></tr>
+    <tr><td>Otter.ai Pro</td><td>Meeting transcription</td><td class="price">$17/mo</td></tr>
+    <tr><td>Midjourney</td><td>Image generation</td><td class="price">$30/mo</td></tr>
+    <tr><td>Canva Pro</td><td>Design &amp; templates</td><td class="price">$15/mo</td></tr>
+    <tr><td>Notion AI</td><td>Summaries &amp; writing help</td><td class="price">$10/mo</td></tr>
+    <tr class="free"><td>This suite</td><td>All nine tools below</td><td class="price">$0</td></tr>
+  </table>
+  <p class="dek" style="font-size:14px">Honest note: the free models behind these tools are smaller and slower than the paid ones, and the shared free tier can be rate-limited at busy times. What you get is the same job done, for $0, with the limits stated on each tool.</p>
+
+  <div class="tool-tabs" role="tablist" aria-label="AI tools">
+    <button class="tool-tab active" data-tool="chat" role="tab">💬 AI Chat</button>
+    <button class="tool-tab" data-tool="research" role="tab">🔍 Research</button>
+    <button class="tool-tab" data-tool="summarize" role="tab">📝 Summarizer</button>
+    <button class="tool-tab" data-tool="grammar" role="tab">✍️ Grammar &amp; Tone</button>
+    <button class="tool-tab" data-tool="transcribe" role="tab">🎙️ Meeting Transcriber</button>
+    <button class="tool-tab" data-tool="image" role="tab">🎨 Image Generator</button>
+    <button class="tool-tab" data-tool="voice" role="tab">🔊 Voiceover Studio</button>
+    <button class="tool-tab" data-tool="snippets" role="tab">📋 Snippet Manager</button>
+    <button class="tool-tab" data-tool="email" role="tab">✉️ Email Drafter</button>
+  </div>
+
+  <!-- 1. AI CHAT -->
+  <section class="tool-panel" id="panel-chat">
+    <h2>💬 AI Chat</h2>
+    <p class="tool-limit">Limit: free model, answers can be wrong — verify important facts.</p>
+    <div class="chat-log" id="chatLog" aria-live="polite"></div>
+    <div class="row">
+      <input type="text" id="chatInput" placeholder="Ask anything…" autocomplete="off" aria-label="Message">
+      <button class="btn primary" id="chatSend">Send</button>
+      <button class="btn ghost" id="chatClear">Clear chat</button>
+    </div>
+    <p class="status" id="chatStatus" hidden>Thinking…</p>
+    <p class="err" id="chatErr" hidden></p>
+  </section>
+
+  <!-- 2. RESEARCH -->
+  <section class="tool-panel" id="panel-research" hidden>
+    <h2>🔍 Research</h2>
+    <p class="tool-limit">Limit: sources come from DuckDuckGo's free instant answers — thin on niche or breaking topics, and the AI only summarizes what those sources say.</p>
+    <div class="row">
+      <input type="text" id="resQuery" placeholder="What do you want researched?" autocomplete="off" aria-label="Research topic">
+      <button class="btn primary" id="resGo">Research</button>
+    </div>
+    <p class="status" id="resStatus" hidden>Searching…</p>
+    <p class="err" id="resErr" hidden></p>
+    <ul class="src-list" id="resSources"></ul>
+    <div class="out" id="resOut" hidden></div>
+  </section>
+
+  <!-- 3. SUMMARIZER -->
+  <section class="tool-panel" id="panel-summarize" hidden>
+    <h2>📝 Summarizer</h2>
+    <p class="tool-limit">Limit: paste the text yourself — it can't fetch a URL for you. Long texts may be cut off by the free model's context.</p>
+    <label for="sumInput">Text to summarize</label>
+    <textarea id="sumInput" rows="8" placeholder="Paste an article, notes, or a long email here…"></textarea>
+    <div class="row">
+      <button class="btn primary" id="sumGo">Summarize</button>
+      <button class="btn ghost" id="sumCopy" hidden>📋 Copy summary</button>
+    </div>
+    <p class="status" id="sumStatus" hidden>Summarizing…</p>
+    <p class="err" id="sumErr" hidden></p>
+    <div class="out" id="sumOut" hidden></div>
+  </section>
+
+  <!-- 4. GRAMMAR & TONE -->
+  <section class="tool-panel" id="panel-grammar" hidden>
+    <h2>✍️ Grammar &amp; Tone</h2>
+    <p class="tool-limit">Limit: a free model rewrite — good for everyday text, not a substitute for a human editor on anything that matters.</p>
+    <label for="grInput">Your text</label>
+    <textarea id="grInput" rows="6" placeholder="Paste the text to clean up…"></textarea>
+    <div class="row">
+      <select id="grTone" aria-label="Tone">
+        <option value="Professional">Professional</option>
+        <option value="Friendly">Friendly</option>
+        <option value="Concise">Concise</option>
+      </select>
+      <button class="btn primary" id="grGo">Fix it</button>
+      <button class="btn ghost" id="grCopy" hidden>📋 Copy rewrite</button>
+    </div>
+    <p class="status" id="grStatus" hidden>Rewriting…</p>
+    <p class="err" id="grErr" hidden></p>
+    <div class="out" id="grOut" hidden></div>
+  </section>
+
+  <!-- 5. MEETING TRANSCRIBER -->
+  <section class="tool-panel" id="panel-transcribe" hidden>
+    <h2>🎙️ Meeting Transcriber</h2>
+    <p class="tool-limit">Limit: works in Chrome/Edge; needs mic permission; transcription happens in your browser. Accuracy is browser speech recognition, not a human — expect errors with accents and crosstalk.</p>
+    <div class="row">
+      <button class="btn primary" id="trStart">🎤 Start recording</button>
+      <button class="btn ghost" id="trStop" disabled>■ Stop</button>
+    </div>
+    <p class="status" id="trStatus">Press Start and speak — or play a meeting through your speakers.</p>
+    <div class="transcript" id="trLog" aria-live="polite"></div>
+    <div class="row">
+      <button class="btn ghost" id="trCopy">📋 Copy transcript</button>
+      <button class="btn ghost" id="trDlTxt">⬇ Download .txt</button>
+      <button class="btn ghost" id="trDlMd">⬇ Download .md</button>
+      <button class="btn primary" id="trSum">Summarize transcript</button>
+    </div>
+    <p class="err" id="trErr" hidden></p>
+    <div class="out" id="trOut" hidden></div>
+  </section>
+
+  <!-- 6. IMAGE GENERATOR -->
+  <section class="tool-panel" id="panel-image" hidden>
+    <h2>🎨 Image Generator</h2>
+    <p class="tool-limit">Limit: free Pollinations model, images may vary — it can't match Midjourney quality, and text inside images often comes out garbled.</p>
+    <label for="imgPrompt">Image prompt</label>
+    <textarea id="imgPrompt" rows="3" placeholder="A cozy cabin in the woods at sunset, watercolor style…"></textarea>
+    <div class="row">
+      <button class="btn primary" id="imgGo">Generate image</button>
+      <a class="btn ghost" id="imgDl" href="#" download="wantprompt-image.png" hidden>⬇ Download</a>
+    </div>
+    <p class="status" id="imgStatus" hidden>Generating…</p>
+    <p class="err" id="imgErr" hidden></p>
+    <img class="gen-img" id="imgOut" alt="Generated image" hidden>
+  </section>
+
+  <!-- 7. VOICEOVER STUDIO -->
+  <section class="tool-panel" id="panel-voice" hidden>
+    <h2>🔊 Voiceover Studio</h2>
+    <p class="tool-limit">Limit: plays aloud in your browser (no audio file download — browsers can't record speechSynthesis). Voices are the ones installed on your device.</p>
+    <label for="voText">Script</label>
+    <textarea id="voText" rows="6" placeholder="Type or paste the script to read aloud…"></textarea>
+    <div class="voice-row">
+      <label for="voVoice">Voice</label>
+      <select id="voVoice"></select>
+    </div>
+    <div class="voice-row">
+      <label for="voRate">Speed <span id="voRateVal">1.0</span></label>
+      <input type="range" id="voRate" min="0.5" max="2" step="0.1" value="1">
+      <label for="voPitch">Pitch <span id="voPitchVal">1.0</span></label>
+      <input type="range" id="voPitch" min="0.5" max="2" step="0.1" value="1">
+    </div>
+    <div class="row">
+      <button class="btn primary" id="voPlay">▶ Play</button>
+      <button class="btn ghost" id="voStop">■ Stop</button>
+    </div>
+    <p class="err" id="voErr" hidden></p>
+  </section>
+
+  <!-- 8. SNIPPET MANAGER -->
+  <section class="tool-panel" id="panel-snippets" hidden>
+    <h2>📋 Snippet Manager</h2>
+    <p class="tool-limit">Limit: stored only in this browser (localStorage) — snippets don't sync to other devices and disappear if you clear browser data.</p>
+    <label for="snName">Snippet name</label>
+    <input type="text" id="snName" placeholder="e.g. Cold outreach opener" autocomplete="off">
+    <label for="snText">Text</label>
+    <textarea id="snText" rows="4" placeholder="The text you reuse…"></textarea>
+    <div class="row">
+      <button class="btn primary" id="snSave">Save snippet</button>
+    </div>
+    <label for="snSearch">Search snippets</label>
+    <input type="search" id="snSearch" placeholder="Search by name or text…" autocomplete="off">
+    <div id="snList"></div>
+    <p class="status" id="snStatus">No snippets yet.</p>
+  </section>
+
+  <!-- 9. EMAIL DRAFTER -->
+  <section class="tool-panel" id="panel-email" hidden>
+    <h2>✉️ Email Drafter</h2>
+    <p class="tool-limit">Limit: drafts only — it never sends anything. Read the draft before you use it; the free model can invent details that weren't in your email.</p>
+    <label for="emInput">Original email (paste it here)</label>
+    <textarea id="emInput" rows="6" placeholder="Paste the email you're replying to, or describe the situation…"></textarea>
+    <div class="row">
+      <select id="emIntent" aria-label="Intent">
+        <option value="Reply">Reply</option>
+        <option value="Follow-up">Follow-up</option>
+        <option value="Cold outreach">Cold outreach</option>
+      </select>
+      <button class="btn primary" id="emGo">Draft it</button>
+      <button class="btn ghost" id="emCopy" hidden>📋 Copy draft</button>
+    </div>
+    <p class="status" id="emStatus" hidden>Drafting…</p>
+    <p class="err" id="emErr" hidden></p>
+    <div class="out" id="emOut" hidden></div>
+  </section>
+</main>
+
+<footer>
+  <p>WantPrompt.com — free forever. Made for people who talk to AI.</p>
+  <p class="fine"><a href="./">Prompt library</a> · <a href="tools-hub.html">All tools</a> · <a href="generator.html">Prompt generator</a> · <a href="podcast-creator.html">Podcast Creator</a> · <a href="about.html">About</a> · <a href="faq.html">FAQ</a> · <a href="privacy.html">Privacy</a></p>
+  <p class="fine">AI runs on free shared services — they can be slow or rate-limited at peak times. Transcription and voiceover run entirely in your browser.</p>
+</footer>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var RATE_MSG="The free model is busy or rate-limited — wait ~15 seconds and try again.";
+
+/* ---------- tab switcher ---------- */
+var tabs=document.querySelectorAll(".tool-tab");
+tabs.forEach(function(t){
+  t.addEventListener("click",function(){
+    tabs.forEach(function(x){x.classList.remove("active");});
+    t.classList.add("active");
+    document.querySelectorAll(".tool-panel").forEach(function(p){p.hidden=true;});
+    $("panel-"+t.getAttribute("data-tool")).hidden=false;
+  });
+});
+
+/* ---------- shared free-AI call ---------- */
+async function callAI(messages){
+  var res=await fetch("https://text.pollinations.ai/openai",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({model:"openai-fast",messages:messages,private:true})
+  });
+  if(!res.ok){
+    var txt="";
+    try{txt=await res.text();}catch(e){}
+    throw new Error(res.status===402||res.status===429?RATE_MSG:("AI request failed (HTTP "+res.status+")"+(txt?" — "+txt.slice(0,120):"")));
+  }
+  var data=await res.json();
+  var c=data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
+  if(!c) throw new Error("The AI returned an empty response — try again.");
+  return c;
+}
+function showErr(el,msg){el.textContent=msg;el.hidden=false;}
+function hideErr(el){el.hidden=true;el.textContent="";}
+function copyText(text,btn){
+  var done=function(){if(btn){var l=btn.textContent;btn.textContent="✓ Copied";setTimeout(function(){btn.textContent=l;},1500);}};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done, function(){fallbackCopy(text);done();});}
+  else{fallbackCopy(text);done();}
+}
+function fallbackCopy(text){
+  var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");}catch(e){}
+  document.body.removeChild(ta);
+}
+
+/* ---------- 1. AI CHAT ---------- */
+var chatHistory=[];
+function addChatMsg(role,text){
+  var d=document.createElement("div");d.className="chat-msg"+(role==="user"?" user":"");
+  var w=document.createElement("span");w.className="who";w.textContent=role==="user"?"You":"AI";
+  var b=document.createElement("span");b.textContent=text;
+  d.appendChild(w);d.appendChild(b);
+  $("chatLog").appendChild(d);
+  $("chatLog").scrollTop=$("chatLog").scrollHeight;
+}
+async function sendChat(){
+  var inp=$("chatInput");var msg=inp.value.trim();
+  if(!msg)return;
+  hideErr($("chatErr"));inp.value="";
+  addChatMsg("user",msg);
+  chatHistory.push({role:"user",content:msg});
+  if(chatHistory.length>12)chatHistory=chatHistory.slice(-12);
+  $("chatStatus").hidden=false;$("chatSend").disabled=true;
+  try{
+    var out=await callAI([{role:"system",content:"You are a helpful assistant. Keep answers short and plain. If you are not sure about a fact, say so."}].concat(chatHistory));
+    chatHistory.push({role:"assistant",content:out});
+    addChatMsg("assistant",out);
+  }catch(e){showErr($("chatErr"),e.message);}
+  $("chatStatus").hidden=true;$("chatSend").disabled=false;
+  inp.focus();
+}
+$("chatSend").addEventListener("click",sendChat);
+$("chatInput").addEventListener("keydown",function(e){if(e.key==="Enter")sendChat();});
+$("chatClear").addEventListener("click",function(){
+  chatHistory=[];$("chatLog").innerHTML="";hideErr($("chatErr"));
+});
+
+/* ---------- 2. RESEARCH ---------- */
+$("resGo").addEventListener("click",async function(){
+  var q=$("resQuery").value.trim();
+  if(!q)return;
+  hideErr($("resErr"));$("resOut").hidden=true;$("resSources").innerHTML="";
+  $("resStatus").textContent="Searching…";$("resStatus").hidden=false;
+  $("resGo").disabled=true;
+  try{
+    var url="https://api.duckduckgo.com/?q="+encodeURIComponent(q)+"&format=json&no_html=1";
+    var res=await fetch(url);
+    if(!res.ok)throw new Error("Search request failed (HTTP "+res.status+"). Try again in a moment.");
+    var data=await res.json();
+    var sources=[];
+    if(data.AbstractText&&data.AbstractURL)sources.push({text:data.AbstractText,url:data.AbstractURL});
+    (data.RelatedTopics||[]).forEach(function(t){
+      if(t.Text&&t.FirstURL)sources.push({text:t.Text,url:t.FirstURL});
+      else if(t.Topics)(t.Topics||[]).forEach(function(s){
+        if(s.Text&&s.FirstURL)sources.push({text:s.Text,url:s.FirstURL});
+      });
+    });
+    sources=sources.slice(0,8);
+    if(!sources.length)throw new Error("No instant-answer sources found for that query. Try a broader topic.");
+    var list=$("resSources");
+    sources.forEach(function(s){
+      var li=document.createElement("li");
+      var a=document.createElement("a");a.href=s.url;a.target="_blank";a.rel="noopener";a.textContent=s.url;
+      var st=document.createElement("span");st.className="src-text";st.textContent=s.text;
+      li.appendChild(a);li.appendChild(st);list.appendChild(li);
+    });
+    $("resStatus").textContent="Summarizing the sources…";
+    var srcText=sources.map(function(s,i){return "["+(i+1)+"] "+s.text+" ("+s.url+")";}).join("\n");
+    var synthesis=await callAI([
+      {role:"system",content:"You summarize web search results. Use ONLY the sources provided below. Cite them as [1], [2], etc. If the sources do not answer something, say it is unverified — never invent a fact or a citation."},
+      {role:"user",content:"Topic: "+q+"\n\nSources:\n"+srcText+"\n\nWrite a short research summary with citations."}
+    ]);
+    $("resOut").textContent=synthesis;$("resOut").hidden=false;
+  }catch(e){showErr($("resErr"),e.message);}
+  $("resStatus").hidden=true;$("resGo").disabled=false;
+});
+
+/* ---------- 3. SUMMARIZER ---------- */
+$("sumGo").addEventListener("click",async function(){
+  var text=$("sumInput").value.trim();
+  if(!text)return;
+  hideErr($("sumErr"));$("sumOut").hidden=true;$("sumCopy").hidden=true;
+  $("sumStatus").hidden=false;$("sumGo").disabled=true;
+  try{
+    var out=await callAI([
+      {role:"system",content:"Summarize the text the user pastes. Give a short summary (3-6 sentences), then a 'Key points' list, then an 'Action items' list. Only use what is in the text."},
+      {role:"user",content:text.slice(0,12000)}
+    ]);
+    $("sumOut").textContent=out;$("sumOut").hidden=false;$("sumCopy").hidden=false;
+  }catch(e){showErr($("sumErr"),e.message);}
+  $("sumStatus").hidden=true;$("sumGo").disabled=false;
+});
+$("sumCopy").addEventListener("click",function(){copyText($("sumOut").textContent,$("sumCopy"));});
+
+/* ---------- 4. GRAMMAR & TONE ---------- */
+$("grGo").addEventListener("click",async function(){
+  var text=$("grInput").value.trim();
+  if(!text)return;
+  var tone=$("grTone").value;
+  hideErr($("grErr"));$("grOut").hidden=true;$("grCopy").hidden=true;
+  $("grStatus").hidden=false;$("grGo").disabled=true;
+  try{
+    var out=await callAI([
+      {role:"system",content:"Fix grammar, spelling and punctuation, and rewrite in a "+tone+" tone. Return ONLY the corrected rewrite, no explanation."},
+      {role:"user",content:text.slice(0,8000)}
+    ]);
+    $("grOut").textContent=out;$("grOut").hidden=false;$("grCopy").hidden=false;
+  }catch(e){showErr($("grErr"),e.message);}
+  $("grStatus").hidden=true;$("grGo").disabled=false;
+});
+$("grCopy").addEventListener("click",function(){copyText($("grOut").textContent,$("grCopy"));});
+
+/* ---------- 5. MEETING TRANSCRIBER ---------- */
+var recog=null,recording=false,finalText="",interimText="";
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){
+  $("trStatus").textContent="Speech recognition is not available in this browser — try Chrome or Edge on desktop.";
+  $("trStart").disabled=true;
+}else{
+  recog=new SR();
+  recog.continuous=true;recog.interimResults=true;recog.lang="en-US";
+  recog.onresult=function(ev){
+    var interim="";
+    for(var i=ev.resultIndex;i<ev.results.length;i++){
+      var r=ev.results[i];
+      if(r.isFinal){finalText+=r[0].transcript+" ";}
+      else{interim+=r[0].transcript;}
+    }
+    interimText=interim;
+    renderTranscript();
+  };
+  recog.onerror=function(ev){
+    var m="Transcription error: "+ev.error+".";
+    if(ev.error==="not-allowed")m+=" Mic permission was denied — allow the microphone and try again.";
+    if(ev.error==="no-speech")m=" No speech heard — check your mic and try again.";
+    showErr($("trErr"),m);
+    stopRec();
+  };
+  recog.onend=function(){if(recording){try{recog.start();}catch(e){stopRec();}}};
+}
+function renderTranscript(){
+  var log=$("trLog");log.innerHTML="";
+  var f=document.createElement("span");f.textContent=finalText;
+  var it=document.createElement("span");it.className="interim";it.textContent=interimText;
+  log.appendChild(f);log.appendChild(it);
+  log.scrollTop=log.scrollHeight;
+}
+function startRec(){
+  hideErr($("trErr"));
+  try{
+    recog.start();recording=true;
+    $("trStart").disabled=true;$("trStart").classList.add("rec-on");
+    $("trStop").disabled=false;
+    $("trStatus").textContent="● Recording… speak or play audio near the mic.";
+  }catch(e){showErr($("trErr"),"Could not start the microphone: "+e.message);}
+}
+function stopRec(){
+  recording=false;
+  try{if(recog)recog.stop();}catch(e){}
+  $("trStart").disabled=false;$("trStart").classList.remove("rec-on");
+  $("trStop").disabled=true;
+  $("trStatus").textContent="Stopped. Transcript is below — copy, download, or summarize it.";
+  renderTranscript();
+}
+$("trStart").addEventListener("click",startRec);
+$("trStop").addEventListener("click",stopRec);
+$("trCopy").addEventListener("click",function(){copyText(finalText.trim(),$("trCopy"));});
+function downloadFile(name,content,type){
+  var blob=new Blob([content],{type:type});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+}
+$("trDlTxt").addEventListener("click",function(){downloadFile("transcript.txt",finalText.trim(),"text/plain");});
+$("trDlMd").addEventListener("click",function(){
+  downloadFile("transcript.md","# Transcript\n\n"+new Date().toLocaleString()+"\n\n"+finalText.trim()+"\n","text/markdown");
+});
+$("trSum").addEventListener("click",async function(){
+  var text=finalText.trim();
+  if(!text){showErr($("trErr"),"Nothing to summarize yet — record some speech first.");return;}
+  hideErr($("trErr"));$("trOut").hidden=true;
+  $("trStatus").textContent="Summarizing transcript…";
+  try{
+    var out=await callAI([
+      {role:"system",content:"Summarize this meeting transcript. Give a short summary, key decisions, and action items. Only use what is in the transcript; mark anything unclear as [unclear]."},
+      {role:"user",content:text.slice(0,12000)}
+    ]);
+    $("trOut").textContent=out;$("trOut").hidden=false;
+    $("trStatus").textContent="Summary ready below.";
+  }catch(e){showErr($("trErr"),e.message);$("trStatus").textContent="";}
+});
+
+/* ---------- 6. IMAGE GENERATOR ---------- */
+$("imgGo").addEventListener("click",function(){
+  var prompt=$("imgPrompt").value.trim();
+  if(!prompt)return;
+  hideErr($("imgErr"));$("imgOut").hidden=true;$("imgDl").hidden=true;
+  $("imgStatus").textContent="Generating…";$("imgStatus").hidden=false;
+  $("imgGo").disabled=true;
+  var url="https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+"?width=1024&height=1024&model=flux";
+  var img=$("imgOut");
+  img.onload=function(){
+    $("imgStatus").hidden=true;$("imgGo").disabled=false;
+    img.hidden=false;
+    var dl=$("imgDl");dl.href=url;dl.hidden=false;
+  };
+  img.onerror=function(){
+    $("imgStatus").hidden=true;$("imgGo").disabled=false;
+    showErr($("imgErr"),"Image generation failed — the free image service may be busy. Try again in a moment.");
+  };
+  img.src=url;
+});
+
+/* ---------- 7. VOICEOVER STUDIO ---------- */
+var voices=[];
+function loadVoices(){
+  voices=window.speechSynthesis?speechSynthesis.getVoices():[];
+  var sel=$("voVoice");sel.innerHTML="";
+  if(!voices.length){
+    var o=document.createElement("option");o.textContent="No voices found on this device";sel.appendChild(o);return;
+  }
+  voices.forEach(function(v,i){
+    var o=document.createElement("option");o.value=i;
+    o.textContent=v.name+" ("+v.lang+")"+(v.default?" — default":"");
+    sel.appendChild(o);
+  });
+  var en=voices.findIndex(function(v){return v.lang&&v.lang.indexOf("en")==0;});
+  if(en>=0)sel.value=String(en);
+}
+if("speechSynthesis" in window){
+  loadVoices();
+  speechSynthesis.onvoiceschanged=loadVoices;
+}else{
+  showErr($("voErr"),"Speech synthesis is not available in this browser.");
+  $("voPlay").disabled=true;
+}
+$("voRate").addEventListener("input",function(){$("voRateVal").textContent=$("voRate").value;});
+$("voPitch").addEventListener("input",function(){$("voPitchVal").textContent=$("voPitch").value;});
+$("voPlay").addEventListener("click",function(){
+  var text=$("voText").value.trim();
+  if(!text||!("speechSynthesis" in window))return;
+  hideErr($("voErr"));
+  speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(text);
+  var v=voices[parseInt($("voVoice").value,10)];
+  if(v)u.voice=v;
+  u.rate=parseFloat($("voRate").value);
+  u.pitch=parseFloat($("voPitch").value);
+  u.onerror=function(){showErr($("voErr"),"Playback failed on this device.");};
+  speechSynthesis.speak(u);
+});
+$("voStop").addEventListener("click",function(){if("speechSynthesis" in window)speechSynthesis.cancel();});
+
+/* ---------- 8. SNIPPET MANAGER ---------- */
+var SNIP_KEY="wp_snippets";
+function loadSnips(){
+  try{return JSON.parse(localStorage.getItem(SNIP_KEY)||"[]");}catch(e){return [];}
+}
+function saveSnips(list){localStorage.setItem(SNIP_KEY,JSON.stringify(list));}
+function renderSnips(){
+  var q=($("snSearch").value||"").toLowerCase();
+  var list=loadSnips().filter(function(s){
+    return !q||s.name.toLowerCase().indexOf(q)>=0||s.text.toLowerCase().indexOf(q)>=0;
+  });
+  var box=$("snList");box.innerHTML="";
+  $("snStatus").textContent=list.length?list.length+" snippet"+(list.length>1?"s":"")+" saved in this browser.":"No snippets yet.";
+  list.forEach(function(s){
+    var d=document.createElement("div");d.className="snip-item";
+    var h=document.createElement("h3");h.textContent=s.name;
+    var p=document.createElement("pre");p.textContent=s.text;
+    var row=document.createElement("div");row.className="row";
+    var cp=document.createElement("button");cp.className="btn ghost";cp.textContent="📋 Copy";
+    cp.addEventListener("click",function(){copyText(s.text,cp);});
+    var del=document.createElement("button");del.className="btn ghost";del.textContent="🗑 Delete";
+    del.addEventListener("click",function(){
+      saveSnips(loadSnips().filter(function(x){return x.id!==s.id;}));
+      renderSnips();
+    });
+    row.appendChild(cp);row.appendChild(del);
+    d.appendChild(h);d.appendChild(p);d.appendChild(row);
+    box.appendChild(d);
+  });
+}
+$("snSave").addEventListener("click",function(){
+  var name=$("snName").value.trim(),text=$("snText").value.trim();
+  if(!name||!text)return;
+  var list=loadSnips();
+  list.unshift({id:Date.now(),name:name,text:text});
+  saveSnips(list);
+  $("snName").value="";$("snText").value="";
+  renderSnips();
+});
+$("snSearch").addEventListener("input",renderSnips);
+renderSnips();
+
+/* ---------- 9. EMAIL DRAFTER ---------- */
+$("emGo").addEventListener("click",async function(){
+  var text=$("emInput").value.trim();
+  if(!text)return;
+  var intent=$("emIntent").value;
+  hideErr($("emErr"));$("emOut").hidden=true;$("emCopy").hidden=true;
+  $("emStatus").hidden=false;$("emGo").disabled=true;
+  try{
+    var out=await callAI([
+      {role:"system",content:"You draft emails. Write a "+intent+" email based on what the user pastes. Use only facts present in their input — never invent names, dates, prices or promises. Keep it short and plain. Return only the email draft."},
+      {role:"user",content:text.slice(0,8000)}
+    ]);
+    $("emOut").textContent=out;$("emOut").hidden=false;$("emCopy").hidden=false;
+  }catch(e){showErr($("emErr"),e.message);}
+  $("emStatus").hidden=true;$("emGo").disabled=false;
+});
+$("emCopy").addEventListener("click",function(){copyText($("emOut").textContent,$("emCopy"));});
+})();
+</script>
+</body>
+</html>
