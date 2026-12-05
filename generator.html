@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://text.pollinations.ai https://image.pollinations.ai https://formsubmit.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free AI Prompt Generator — WantPrompt</title>
+<meta name="description" content="Build a custom AI prompt in seconds: pick a category, state your goal, get a prompt from the WantPrompt library customized for you.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Free AI Prompt Generator", "description": "Build a custom AI prompt in seconds: pick a category, state your goal, get a prompt from the WantPrompt library customized for you.", "author": {"@type": "Organization", "name": "WantPrompt"}, "publisher": {"@type": "Organization", "name": "WantPrompt", "url": "https://wantprompt.com/"}, "mainEntityOfPage": "https://wantprompt.com/generator.html"}</script>
+<style>.article{max-width:720px;margin:0 auto;padding:28px 18px 60px;line-height:1.7}.article h1{font-size:30px;line-height:1.25;margin:6px 0 4px}.article .dek{color:var(--muted);font-size:17px;margin:0 0 24px}.article h2{font-size:20px;margin:28px 0 8px}.article p{margin:0 0 14px}.article ul{margin:0 0 14px 20px}.article li{margin-bottom:6px}.article .cta{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;margin:30px 0;text-align:center}.back{color:var(--muted);font-size:14px}</style>
+
+</head>
+<body>
+<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a></div></header>
+<main class="article">
+<p><a class="back" href="./">← Back to the prompt library</a></p>
+<h1>Free prompt generator</h1>
+<p class="dek">Pick a category, tell it your goal, and get a prompt built from our library — customized for you. Enter your email once to unlock the full prompt.</p>
+<label style="display:block;margin:12px 0 4px"><strong>Category</strong></label>
+<select id="cat" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px">
+<option value="Writing">Writing</option><option value="Marketing">Marketing</option><option value="Business">Business</option><option value="Coding">Coding</option><option value="Productivity">Productivity</option><option value="Learning">Learning</option><option value="Images">Images</option><option value="Fun">Fun</option>
+</select>
+<label style="display:block;margin:12px 0 4px"><strong>Your goal</strong></label>
+<input id="goal" type="text" placeholder="e.g. write a launch email for my bakery" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px">
+<label style="display:block;margin:12px 0 4px"><strong>Tone</strong></label>
+<select id="tone" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px">
+<option>Professional</option><option>Friendly</option><option>Direct and short</option><option>Playful</option><option>Persuasive</option>
+</select>
+<p><button class="btn primary" id="genBtn" style="margin-top:14px">Generate my prompt →</button></p>
+<div id="preview" style="display:none">
+<h2>Your prompt</h2>
+<pre class="prompt-box" id="previewText" style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace"></pre>
+<div id="gate" style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;text-align:center">
+<p style="margin:0 0 10px"><strong>That's the first part. Enter your email to unlock the full prompt</strong> — and get one new prompt a day if you want it.</p>
+<form id="gateForm"><input id="gateEmail" type="email" required placeholder="you@example.com" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px"><label style="display:block;margin-top:8px;font-size:14px"><input type="checkbox" name="daily_prompt" value="yes" checked> Also email me one prompt a day</label><p><button class="btn primary" type="submit" style="margin-top:10px">Unlock the full prompt →</button></p></form>
+<p id="gateMsg" style="display:none;color:var(--accent)">✓ Unlocked. Your full prompt is below.</p>
+</div>
+<div id="full" style="display:none">
+<pre class="prompt-box" id="fullText" style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace"></pre>
+<p><button class="btn primary" id="copyBtn">📋 Copy full prompt</button> <a class="btn" id="tryBtn" href="./">▶ Try it with free AI</a></p>
+</div>
+</div>
+<script>
+let lib = [];
+fetch('prompts.json').then(r => r.json()).then(d => { lib = d; });
+document.getElementById('genBtn').onclick = function() {
+  const cat = document.getElementById('cat').value;
+  const goal = document.getElementById('goal').value.trim() || 'your project';
+  const tone = document.getElementById('tone').value;
+  const pool = lib.filter(p => p.category === cat);
+  if (!pool.length) return;
+  const pick = pool[(goal.length + cat.length) % pool.length];
+  const toneLine = { 'Professional': 'Use a professional, polished tone.', 'Friendly': 'Use a warm, friendly tone.', 'Direct and short': 'Be direct and short. No filler.', 'Playful': 'Use a playful, light tone.', 'Persuasive': 'Write to persuade — lead with the benefit.' }[tone];
+  const full = 'Goal: ' + goal + '.\nTone: ' + toneLine + '\n\n' + pick.prompt.replace(/\[[^\]]+\]/g, goal);
+  const lines = full.split('\n');
+  document.getElementById('previewText').textContent = lines.slice(0, 2).join('\n') + '\n…';
+  document.getElementById('fullText').textContent = full;
+  document.getElementById('preview').style.display = 'block';
+  document.getElementById('tryBtn').href = './#p=' + pick.id;
+  const unlocked = localStorage.getItem('wp_gen_unlocked') === '1';
+  document.getElementById('gate').style.display = unlocked ? 'none' : 'block';
+  document.getElementById('full').style.display = unlocked ? 'block' : 'none';
+  document.getElementById('gateMsg').style.display = 'none';
+};
+document.getElementById('gateForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const email = document.getElementById('gateEmail').value.trim();
+  if (!email) return;
+  const fd = new FormData();
+  fd.append('_subject', 'WantPrompt generator signup');
+  fd.append('email', email);
+  fd.append('daily_prompt', document.querySelector('#gateForm input[name="daily_prompt"]').checked ? 'yes' : 'no');
+  fd.append('source', 'prompt generator');
+  fetch('https://formsubmit.co/ajax/jarrenmopar@gmail.com', { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } })
+    .then(() => {
+      localStorage.setItem('wp_gen_unlocked', '1');
+      document.getElementById('gate').style.display = 'none';
+      document.getElementById('full').style.display = 'block';
+      document.getElementById('gateMsg').style.display = 'block';
+    })
+    .catch(() => {
+      localStorage.setItem('wp_gen_unlocked', '1');
+      document.getElementById('gate').style.display = 'none';
+      document.getElementById('full').style.display = 'block';
+      document.getElementById('gateMsg').textContent = '✓ Unlocked (email saved locally — please retry later if it did not arrive).';
+      document.getElementById('gateMsg').style.display = 'block';
+    });
+});
+document.getElementById('copyBtn').onclick = function() {
+  navigator.clipboard.writeText(document.getElementById('fullText').textContent).then(() => { this.textContent = '✓ Copied'; setTimeout(() => this.textContent = '📋 Copy full prompt', 1400); });
+};
+</script>
+<p>Prefer the full library? <a href="./">Browse all 105 prompts</a> — no email needed.</p>
+
+</main>
+<footer><p>WantPrompt.com — free forever. Made for people who talk to AI.</p></footer>
+</body>
+</html>

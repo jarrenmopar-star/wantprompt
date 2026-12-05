@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://text.pollinations.ai https://image.pollinations.ai https://formsubmit.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Make an Offer for WantPrompt — WantPrompt</title>
+<meta name="description" content="Want to buy WantPrompt? Make an offer — the whole site, including the prompt library, agent API, packs, and Data Vault.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Make an Offer for WantPrompt", "description": "Want to buy WantPrompt? Make an offer \u2014 the whole site, including the prompt library, agent API, packs, and Data Vault.", "author": {"@type": "Organization", "name": "WantPrompt"}, "publisher": {"@type": "Organization", "name": "WantPrompt", "url": "https://wantprompt.com/"}, "mainEntityOfPage": "https://wantprompt.com/offer.html"}</script>
+<style>.article{max-width:720px;margin:0 auto;padding:28px 18px 60px;line-height:1.7}.article h1{font-size:30px;line-height:1.25;margin:6px 0 4px}.article .dek{color:var(--muted);font-size:17px;margin:0 0 24px}.article h2{font-size:20px;margin:28px 0 8px}.article p{margin:0 0 14px}.article ul{margin:0 0 14px 20px}.article li{margin-bottom:6px}.article .cta{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;margin:30px 0;text-align:center}.back{color:var(--muted);font-size:14px}</style>
+
+</head>
+<body>
+<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a></div></header>
+<main class="article">
+<p><a class="back" href="./">← Back to the prompt library</a></p>
+<h1>Make an offer for WantPrompt</h1>
+<p class="dek">The whole site is for sale — the prompt library, the agent API, the packs, and the Data Vault. The listed price is $299 on Sedo, but if you'd rather deal directly, make an offer here.</p>
+<form id="offerForm">
+<label style="display:block;margin:12px 0 4px"><strong>Your name</strong></label>
+<input name="name" required style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px">
+<label style="display:block;margin:12px 0 4px"><strong>Your email</strong></label>
+<input name="email" type="email" required style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px">
+<label style="display:block;margin:12px 0 4px"><strong>Your offer (USD)</strong></label>
+<input name="offer" type="number" min="1" required placeholder="299" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px">
+<label style="display:block;margin:12px 0 4px"><strong>Anything else?</strong></label>
+<textarea name="message" rows="4" placeholder="What would you do with the site?" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px"></textarea>
+<p><button class="btn primary" type="submit" style="margin-top:10px">Send my offer →</button></p>
+</form>
+<p id="offerMsg" style="display:none;color:var(--accent)">✓ Offer sent. You'll hear back within a few days.</p>
+<script>
+document.getElementById('offerForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const fd = new FormData(this);
+  fd.append('_subject', 'WantPrompt offer');
+  fetch('https://formsubmit.co/ajax/jarrenmopar@gmail.com', { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } })
+    .then(() => { document.getElementById('offerForm').style.display = 'none'; document.getElementById('offerMsg').style.display = 'block'; })
+    .catch(() => { document.getElementById('offerMsg').textContent = 'Something went wrong — please email jarrenmopar@gmail.com directly.'; document.getElementById('offerMsg').style.display = 'block'; });
+});
+</script>
+<p>Prefer the marketplace? <a href="https://sedo.com/search/details/?domain=wantprompt.com" target="_blank" rel="noopener">$299 Buy Now on Sedo →</a> Or see the numbers first: <a href="stats.html">public stats</a>.</p>
+
+</main>
+<footer><p>WantPrompt.com — free forever. Made for people who talk to AI.</p></footer>
+</body>
+</html>

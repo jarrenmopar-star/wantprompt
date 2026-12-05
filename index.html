@@ -8,10 +8,10 @@
 <title>WantPrompt — Free AI Prompt Library</title>
 <meta name="description" content="WantPrompt is a free, searchable library of high-quality AI prompts for writing, marketing, business, coding, image generation and more. Copy, customize, run them with built-in free AI, or let Agent Mode draft, critique and polish for you.">
 <meta property="og:title" content="WantPrompt — Free AI Prompt Library">
-<meta property="og:description" content="100 hand-crafted AI prompts. Search, customize, run with free built-in AI, or use Agent Mode. No signup.">
+<meta property="og:description" content="105 hand-crafted AI prompts. Search, customize, run with free built-in AI, or use Agent Mode. No signup.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://wantprompt.com/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"WantPrompt","url":"https://wantprompt.com/","description":"A free library of 100 hand-crafted AI prompts. Search, customize, run with free built-in AI, or use Agent Mode. No signup.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"WantPrompt","url":"https://wantprompt.com/","description":"A free library of 105 hand-crafted AI prompts. Search, customize, run with free built-in AI, or use Agent Mode. No signup.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <link rel="stylesheet" href="styles.css?v=2">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0e1116">
@@ -36,11 +36,11 @@
     <a class="nav-tab" href="agents.html">🤖 Agent API</a>
   </div></nav>
 </header>
-  <a class="sale-strip" href="https://sedo.com/search/details/?domain=wantprompt.com" target="_blank" rel="noopener">💡 <strong>WantPrompt is for sale</strong> — own the whole site: 100 prompts, 140 pages, agent API, 10 guides, 10 packs. <span class="sale-price">$299 Buy Now on Sedo →</span></a>
+  <a class="sale-strip" href="https://sedo.com/search/details/?domain=wantprompt.com" target="_blank" rel="noopener">💡 <strong>WantPrompt is for sale</strong> — own the whole site: 105 prompts, 171 pages, agent API, 10 guides, 10 packs. <span class="sale-price">$299 Buy Now on Sedo →</span></a> <a href="offer.html" style="color:var(--muted);font-size:13px">or make an offer →</a>
   <div class="hero">
     <h1>Find the right prompt, <em>run it instantly.</em></h1>
     <p>A free library of hand-crafted AI prompts. Pick one, customize the <code>[variables]</code>, and run it right here with free built-in AI — no signup, no key. Or let <strong>Agent Mode</strong> draft, critique &amp; polish it for you.</p>
-    <p class="trust-strip">No signup · No paywall · No extension · 100 hand-picked prompts — not 10,000 unfiltered ones</p>
+    <p class="trust-strip">No signup · No paywall · No extension · 105 hand-picked prompts — not 10,000 unfiltered ones</p>
     <div class="toolbar">
       <button class="tool-btn" id="themeBtn" title="Toggle light / dark mode">☀️ Light</button>
       <button class="tool-btn" id="layoutBtn" title="Toggle grid / list layout">☰ List</button>
@@ -91,7 +91,7 @@
         <span class="panel-status" id="ctStatus"></span>
       </div>
     </div>
-    <form id="searchForm" toolname="search_prompts" tooldescription="Search the WantPrompt library of 100 free AI prompts by keyword. Returns matching prompt titles, categories, and links." toolautosubmit action="/">
+    <form id="searchForm" toolname="search_prompts" tooldescription="Search the WantPrompt library of 105 free AI prompts by keyword. Returns matching prompt titles, categories, and links." toolautosubmit action="/">
       <div class="search-wrap">
         <input id="search" name="query" type="search" placeholder="Search prompts… try &quot;email&quot;, &quot;logo&quot;, &quot;resume&quot;" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" inputmode="search" aria-label="Search prompts" toolparamdescription="Keywords to search for, e.g. email, logo, resume.">
         <span class="search-hint"><kbd>/</kbd> to search</span>
@@ -159,7 +159,18 @@
 
 <main>
   <div class="result-meta"><span id="resultCount"></span><span id="activeFilter"></span></div>
-  <div class="grid" id="grid"></div>
+  <section id="new-this-week" style="margin:28px 0">
+<h2 style="font-size:20px;margin:0 0 4px">🆕 New this week</h2>
+<p style="color:var(--muted);margin:0 0 12px">Five fresh prompts, added December 4, 2026.</p>
+<ul style="list-style:none;padding:0;margin:0">
+<li style="margin-bottom:6px"><a href="prompt/b13.html"><strong>Client Onboarding Checklist</strong></a> — turn a new client into a smooth first week. <span style="color:var(--muted)">Business</span></li>
+<li style="margin-bottom:6px"><a href="prompt/c13.html"><strong>Bug Report to Fix</strong></a> — paste a bug report and the code, get a diagnosis and a fix. <span style="color:var(--muted)">Coding</span></li>
+<li style="margin-bottom:6px"><a href="prompt/m14.html"><strong>Launch Announcement Kit</strong></a> — one launch, copy for email, social, and your site. <span style="color:var(--muted)">Marketing</span></li>
+<li style="margin-bottom:6px"><a href="prompt/w14.html"><strong>Rewrite in My Voice</strong></a> — your writing sample + a draft, back in your voice. <span style="color:var(--muted)">Writing</span></li>
+<li style="margin-bottom:6px"><a href="prompt/p13.html"><strong>Weekly Review in 15 Minutes</strong></a> — your week, reviewed, plus next week's top 3. <span style="color:var(--muted)">Productivity</span></li>
+</ul>
+</section>
+<div class="grid" id="grid"></div>
   <div class="empty" id="empty" hidden>
     <p>😶 No prompts match that search.</p>
     <button class="btn" id="clearSearch">Clear search</button>
@@ -172,7 +183,7 @@
   <p class="fine"><a href="https://www.toolpilot.ai" target="_blank" rel="noopener"><img src="/assets/toolpilot-badge.svg" alt="Powered by ToolPilot.ai" width="150" height="41" loading="lazy"></a></p>
   <p class="fine">AI runs on a free shared service — it can be slow at peak times. Have a prompt worth adding? <a href="#" id="footerSubmit">Send it in</a> · Found a prompt that doesn't work? <a href="#" id="footerContact">Tell us</a> · <a href="mailto:hello@wantprompt.com?subject=Interested%20in%20wantprompt.com">Interested in acquiring this site?</a></p>
   <p class="badges"><a href="https://altern.ai/ai/wantprompt" target="_blank" rel="noopener"><img src="https://data.altern.ai/alternbadge.png" alt="Featured on Altern" width="200" height="43"></a></p>
-<p style="margin-top:8px"><a href="services.html">Custom prompts ($50)</a> · <a href="community.html">Discord community</a> · <a href="extensions.html">Chrome extension</a> · <a href="stats.html">Stats</a> · <a href="es/">En español</a></p></footer>
+<p style="margin-top:8px"><a href="services.html">Custom prompts ($50)</a> · <a href="community.html">Discord community</a> · <a href="extensions.html">Chrome extension</a> · <a href="stats.html">Stats</a> · <a href="es/">En español</a></p><p style="margin-top:8px"><a href="generator.html">Free prompt generator</a> · <a href="offer.html">Make an offer</a> · <a href="teams.html">Teams — $99</a></p></footer>
 
 <div class="modal-backdrop" id="modalBackdrop" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
