@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://text.pollinations.ai https://image.pollinations.ai https://formsubmit.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Podcast Creator — Turn Any Topic Into a Two-Host Debate Podcast — WantPrompt</title>
+<meta name="description" content="Free podcast creator: type any topic and get a full two-host debate script — intro, rebuttals, a money angle and an outro — then listen to it read aloud in your browser. No signup, no audio files, no cost.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Podcast Creator — Turn Any Topic Into a Two-Host Debate Podcast","description":"Type any topic and get a full two-host debate podcast script — intro, rebuttals, a money angle and an outro — then listen to it read aloud in your browser.","author":{"@type":"Organization","name":"WantPrompt"},"publisher":{"@type":"Organization","name":"WantPrompt","url":"https://wantprompt.com/"},"mainEntityOfPage":"https://wantprompt.com/podcast-creator.html"}</script>
+<style>.article{max-width:720px;margin:0 auto;padding:28px 18px 60px;line-height:1.7}.article h1{font-size:30px;line-height:1.25;margin:6px 0 4px}.article .dek{color:var(--muted);font-size:17px;margin:0 0 24px}.article h2{font-size:20px;margin:28px 0 8px}.article p{margin:0 0 14px}.builder{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px;margin:0 0 14px}.builder label{font-size:13px;font-weight:700;color:var(--amber)}.builder input,.builder select,.builder textarea{background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 12px;font-size:14px;font-family:inherit}.builder input:focus,.builder select:focus,.builder textarea:focus{border-color:var(--accent);outline:none}.builder .row{display:flex;gap:8px;flex-wrap:wrap}.builder .row>div{flex:1;min-width:140px;display:flex;flex-direction:column;gap:6px}.hint{color:var(--muted);font-size:13px}.back{color:var(--muted);font-size:14px}.cta{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;margin:30px 0;text-align:center}.script-box{background:var(--bg);border:1px solid var(--accent-dim);border-radius:12px;padding:8px 16px 16px;font-size:14px;margin:0 0 14px}.script-box .beat{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--amber);margin:16px 0 6px}.line{padding:8px 10px;border-radius:8px;margin:0 0 6px;line-height:1.55}.line .sp{font-weight:800}.line .tm{color:var(--muted);font-size:12px;font-family:ui-monospace,Menlo,Consolas,monospace}.line.speaking{background:rgba(110,231,160,.14);outline:1px solid var(--accent-dim)}.line .sp-a{color:var(--accent)}.line .sp-b{color:#f0a6ff}.line .sp-g{color:var(--amber)}.prog{height:8px;background:var(--surface2);border-radius:999px;overflow:hidden;margin:10px 0 4px}.prog>div{height:100%;background:var(--accent);width:0%}.prog-meta{color:var(--muted);font-size:13px}.note{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--muted);margin:0 0 14px}.status{color:var(--muted);font-size:14px}.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}.btn:disabled{opacity:.5;cursor:default}</style>
+</head>
+<body>
+<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a><div class="header-actions"><a class="btn ghost" href="my-vault.html">♥ My Vault</a></div></div></header>
+<main class="article">
+<p><a class="back" href="./">← Back to the prompt library</a></p>
+<h1>🎙️ Podcast Creator</h1>
+<p class="dek">Type any topic and get a full two-host debate podcast script — intro hook, positions, rebuttal rounds, a money angle, and an outro with a subscribe call — then listen to it read aloud right here in your browser. Free, no signup, nothing to install.</p>
+<div class="builder">
+  <label>Topic — what should the episode be about? *</label>
+  <input id="pTopic" placeholder="e.g. AI side hustles, electric bikes, meal prepping">
+  <label>Format</label>
+  <select id="pFormat">
+    <option value="debate" selected>Debate — two hosts argue it out</option>
+    <option value="solo">Solo host — one host argues both sides</option>
+    <option value="interview">Interview Q&amp;A — host questions, guest answers</option>
+  </select>
+  <p class="hint" id="pFormatHint" style="margin:0">Marcus is the calm optimist, Maya is the sharp skeptic — they argue, they push back, and the listener decides.</p>
+  <label>Tone</label>
+  <select id="pTone">
+    <option value="default" selected>Calm optimist vs sharp skeptic</option>
+    <option value="friendly">Friendly and curious</option>
+    <option value="heated">Heated and competitive</option>
+    <option value="playful">Playful and witty</option>
+  </select>
+  <div class="row">
+    <div><label id="pHostALabel">Host 1 (optimist)</label><input id="pHostA" value="Marcus"></div>
+    <div id="pHostBWrap"><label>Host 2 (skeptic)</label><input id="pHostB" value="Maya"></div>
+    <div id="pGuestWrap" hidden><label>Guest name</label><input id="pGuest" value="Guest"></div>
+  </div>
+  <label>Length</label>
+  <select id="pLength">
+    <option value="short">Short — ~3 minutes</option>
+    <option value="medium" selected>Medium — ~6 minutes</option>
+    <option value="long">Long — ~10 minutes</option>
+  </select>
+  <button class="btn primary" id="pBuild">🎙️ Generate my episode →</button>
+</div>
+
+<div id="pVoiceNote" class="note" hidden>🔇 This browser didn't expose any speech voices, so playback isn't available here — try Chrome or Edge on desktop. Your script still generates and exports fine below.</div>
+
+<h2>Your episode script</h2>
+<p class="status" id="pStatus">Fill in a topic above and press "Generate my episode".</p>
+<div class="script-box" id="pOut" hidden></div>
+<div id="pPlayer" hidden>
+  <div class="btnrow">
+    <button class="btn primary" id="pPlay">▶ Play</button>
+    <button class="btn" id="pPause" disabled>⏸ Pause</button>
+    <button class="btn" id="pStop" disabled>⏹ Stop</button>
+  </div>
+  <div class="prog"><div id="pProgBar"></div></div>
+  <p class="prog-meta" id="pProgMeta">0:00 / 0:00</p>
+  <p class="hint" style="margin:0">Playback uses your browser's built-in speech voices — one voice per host where available. It plays aloud only; it can't be recorded or downloaded as audio.</p>
+</div>
+<p class="btnrow" id="pExports" hidden>
+  <button class="btn primary" id="pCopy">📋 Copy script</button>
+  <button class="btn" id="pDlTxt">⬇ Download .txt</button>
+  <button class="btn" id="pDlMd">⬇ Download .md</button>
+</p>
+
+<h2>How it works</h2>
+<p>Every beat of the script is built around your exact topic — the hook, the arguments, the rebuttals and the money angle all name it, so the episode couldn't be about anything else. The debate format is one calm optimist against one sharp skeptic: the optimist makes the case, the skeptic stress-tests it, and the money beat turns the argument into a practical first step. Playback reads the script aloud with two distinct voices when your browser has them; if it only has one voice, the hosts are separated by pitch and speed instead.</p>
+<div class="cta"><p style="margin:0 0 10px"><strong>Want prompts already built for you?</strong> 100 hand-written prompts, free forever, no signup.</p><a class="btn primary" href="./">Browse the library →</a></div>
+<p>Related: <a href="./prompt-builder.html">Prompt Builder</a> · <a href="./optimizer.html">Prompt Optimizer</a></p>
+</main>
+<footer><p>WantPrompt.com — free forever. Made for people who talk to AI. · <a href="my-vault.html">My Vault</a></p></footer>
+<script>
+/* ---- pure script generator (no DOM) ---- */
+function hashStr(s){var h=7;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))>>>0;}return h;}
+function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s;}
+function fill(tpl,v){return tpl.replace(/\{t\}/g,v.t).replace(/\{T\}/g,v.T).replace(/\{A\}/g,v.A).replace(/\{B\}/g,v.B).replace(/\{G\}/g,v.G);}
+function pickN(pool,h,n,off){var out=[],i=0,guard=0;while(out.length<n&&guard<pool.length*2){var line=pool[(h+off+i)%pool.length];if(out.indexOf(line)===-1)out.push(line);i++;guard++;}return out;}
+function wpmWords(s){return s.trim().split(/\s+/).length;}
+
+var POOLS={
+introA:["Welcome back to the show. Today we're settling one question: is {t} actually worth your time, or just the latest thing everyone is pretending to understand?",
+"Welcome back. One topic today: {t}. By the end of this episode you'll know whether it's worth your time — and whether it can pay.",
+"Welcome back to the show. Today it's all about {t} — the hype, the reality, and the money."],
+introA2:["I'm {A}, and I'll say it plainly: I think {t} is one of the most underrated opportunities out there right now.",
+"I'm {A}. My position is simple — {t} is a real opportunity, and the people who start now get the head start.",
+"I'm {A}, and I think {t} rewards the people who actually do it, not the people who just talk about it."],
+introB:["And I'm {B}, and I think {t} is mostly hype with a good marketing team behind it.",
+"I'm {B}. I think {t} is oversold, and most people who try it will wish they'd spent the time elsewhere.",
+"And I'm {B}. I like {t} less than {A} does — a lot less — and I'll tell you why."],
+posA:["Here's my case for {t}: the barrier to entry has never been lower, and the people who start now get the compounding advantage.",
+"Look at {t} right now — the tools are cheaper, the audience is bigger, and the first movers are already seeing results.",
+"The real story of {t} isn't the hype. It's that ordinary people can now do what used to take a team and a budget.",
+"If you ignore {t} for another year, you won't be early anymore — you'll be late, competing with everyone who started today.",
+"The best time to get good at {t} was two years ago. The second best time is this week, while most people are still just watching videos about it.",
+"What excites me about {t} is how fast a beginner can get to a real result. You don't need permission, a degree, or a big budget — you need a weekend and a plan.",
+"And here's the part people miss about {t}: the people winning at it aren't geniuses. They're just the ones who kept going after the excitement wore off.",
+"Every trend has its {t} moment. The difference is, {t} has real fundamentals underneath the noise — real customers, real problems, real money changing hands."],
+posB:["That's the sales pitch for {t}. The reality is most people who jump in quit within a month, because the work is boring and the results are slow.",
+"Everyone loves {t} until they have to do it every day. The excitement wears off. The grind doesn't.",
+"The problem with {t} is survivorship bias. You hear about the one person who made it work and never hear about the ninety-nine who burned time and money on it.",
+"Show me someone making real money from {t} — not selling a course about {t}, actually doing {t} — and I'll take it seriously.",
+"Here's what nobody selling {t} will tell you: the costs are real, the learning curve is real, and the market doesn't care about your enthusiasm.",
+"Every few years there's a new {t}-shaped gold rush, and every time, the people selling shovels do better than the people digging.",
+"Fundamentals don't pay the bills in {t} — customers do. And customers in {t} are harder to win than the success stories make it sound.",
+"The barrier to entry for {t} being low is not a good thing. It means everyone can enter — including the ten thousand people who started last week."],
+reb1A:["That's a fair complaint about {t}, but it proves my point — the people who quit are the ones who expected overnight results. {t} rewards patience, not hype.",
+"You keep describing the worst version of {t}. Done badly, sure, it's a waste of time. Done with a plan, it's a skill that pays for years.",
+"Quitting in a month doesn't prove {t} doesn't work. It proves a month isn't enough to judge anything.",
+"If {t} were easy, everyone would already be doing it. The difficulty is the moat — it's what keeps the rewards for the people who stick around."],
+reb1B:["Patience is what people say when the numbers don't work yet. If {t} were such a sure thing, you wouldn't need to keep convincing people.",
+"A plan doesn't fix {t} if the market is already crowded. By the time the average person hears about it, the easy money is gone.",
+"Calling the difficulty a moat is convenient. It's also what every {t} guru says right before selling you the map.",
+"Six months of patience in {t} is six months of evenings and weekends. That's a real cost, and most people can't afford to spend it on a maybe."],
+reb2A:["The market for {t} isn't crowded — it's noisy. Most people in it are unserious. Being consistent for six months puts you ahead of ninety percent of them.",
+"Nobody said {t} was free. But compare it to the alternatives — a second job, another degree. {t} costs less and teaches you a real skill.",
+"The people making money in {t} aren't the loudest ones. They're the quiet ones who showed up every week while everyone else moved on to the next trend.",
+"You don't need {t} to make you rich. You need it to pay for itself, then grow. That's a much lower bar — and a much more honest one."],
+reb2B:["Six months of consistency in {t} is exactly what most people can't afford — six months of evenings with nothing to show for it.",
+"A real skill that pays is great. My question is whether {t} is that skill, or just the one with the loudest influencers this year.",
+"Being ahead of ninety percent of unserious people in {t} still leaves you competing with the ten percent who are actually good at it.",
+"Lower bar or not, {t} still has to beat doing nothing — and doing nothing costs zero dollars and zero weekends."],
+reb3A:["Here's the thing about {t}: the skeptics are right about the hype and wrong about the opportunity. Both can be true at the same time.",
+"You don't have to love {t} to profit from it. You have to be useful inside it — and usefulness is a much smaller, much more achievable goal."],
+reb3B:["Both can be true — and that's exactly why most people should wait. Let the hype burn off, then judge {t} on its boring, unglamorous merits.",
+"Useful inside {t} still means competing with people who've been useful at it for years. That's not a beginner's game."],
+wrongA:["The biggest mistake people make with {t} is treating it like a lottery ticket. It's a skill. Skills pay slowly, then all at once."],
+wrongB:["Or the biggest mistake is starting {t} at all before checking whether anyone will pay for it. Enthusiasm isn't demand."],
+listenerA:["We got a listener question about {t}: 'I've been thinking about starting, but I don't know if I'm too late.' What do you say, {B}?",
+"We got a listener question about {t}: 'Is it worth spending money to get started, or should I try it for free first?' {B}, you first.",
+"Another listener question about {t}: 'How much money do I actually need to start?' {B}, what's the honest answer?",
+"Listener question number two on {t}: 'What if I try it and I'm just bad at it?'"],
+listenerB:["Too late for the easy money in {t}? Yes. Too late to build something real? No — but it takes longer now, and the bar is higher.",
+"Try {t} for free first. If you won't do it for free, you won't do it when you've paid for it either.",
+"Honest answer: less than you think to start {t}, more than you think to keep going. The ongoing costs are the ones that sink people.",
+"Then you find out fast and move on. Being bad at {t} for a month is cheap information. Being bad at it for a year is expensive."],
+listenerA2:["I'd say the opposite: you're not too late, you're right on time — because most of the people who rushed into {t} have already quit.",
+"Fair point — but a small spend on {t} can buy you the tool that saves ten hours. Spend on leverage, not on motivation.",
+"I'd say start {t} with whatever you already have. The gear doesn't make the result — the reps do.",
+"Being bad at {t} at the start is the normal state. Everyone good at it was terrible at it first — they just didn't quit on day three."],
+moneyA:["Here's the practical part. If you want {t} to pay, don't start by buying gear or courses. Start by finding one person who will pay you for the result of {t} — one customer, one client, one sale.",
+"Price it simply: charge for the outcome of {t}, not your time. One paying customer teaches you more about {t} than a month of planning.",
+"The fastest way to make money from {t} is the most boring one: do it for one real person, do it well, and ask them to tell someone else.",
+"Treat {t} like a business from day one. Track what you spend, track what you earn, and if the second number isn't catching the first within a few months, change something.",
+"Don't buy the premium version of anything for {t} until the free version has made you your first dollar. Let the results fund the upgrades.",
+"One more practical rule for {t}: if you can't explain in one sentence how it makes money, you don't have a business yet — you have a hobby with expenses."],
+moneyB:["And be honest about the math. Add up what {t} costs you — the gear, the fees, the hours — and check whether the money coming in actually beats it. Most people never do that math.",
+"One customer is a good start. But one customer isn't a business. Before you go all in on {t}, make sure the second and third customers actually exist.",
+"If {t} only pays when everything goes right, it's not a plan — it's a hope with a spreadsheet."],
+moneyA2:["First step this week: spend one hour on {t} with a single goal — talk to one real customer, make one real thing, or sell one real item. That's how you find out if it's real.",
+"Your homework: one hour, one real attempt at {t}, one honest note about what it cost and what it earned. Then decide.",
+"Start small, start this week, and let the results of {t} — not the hype around it — tell you whether to keep going."],
+deepA:["Let me lay out the actual plan for {t}, step by step. Step one: pick one narrow slice of {t} — not all of it, one piece you can get good at fast.",
+"Step two: do that one slice of {t} for free, once, for someone real — so you have proof it works and a testimonial that isn't from your mum.",
+"Step three: charge the next person. Not a lot — enough that it stings a little if they say no. That's when {t} stops being a hobby.",
+"Step four: repeat the whole loop with the next slice of {t}. That's how a side project becomes a real income stream.",
+"And step zero, the one everyone skips: write down what success in {t} looks like in one sentence, with a number in it."],
+deepB:["That's a decent plan for {t}, I'll admit. It's also a plan most people will abandon at step one, because step one is boring and nobody claps for it."],
+deepA2:["Boring is the point. The boring steps are the ones your competition skips — that's why they work."],
+whoA:["Who should try {t}? Someone with a few free hours a week, a bit of patience, and no illusions about getting rich by Friday.",
+"Fair. {t} isn't for everyone. It's for the person who'll still be doing it in six months when the novelty is gone.",
+"The honest test for {t}: if you had to do it for free for a month, would you still show up? If yes, it might be your thing."],
+whoB:["And who should skip {t}? Anyone who needs money next month, anyone who hates the boring parts, and anyone who's already tried three 'opportunities' this year."],
+recapA:["Quick recap — my case for {t}: low barrier, real skill, and the patient people win."],
+recapB:["And my case against {t}: slow results, real costs, and a market full of people selling the dream instead of doing the work."],
+outroA:["So that's our debate on {t}. I say it's a real opportunity if you treat it like work. {B} says it's hype until proven otherwise.",
+"That's the debate on {t}: I'm buying in, {B} is holding out, and the truth is probably somewhere in the middle — closer to my side.",
+"We've argued about {t} from every angle. My verdict: worth trying, with your eyes open and your wallet half-closed."],
+outroB:["Try {t} if you want — but track the money and the hours, and quit fast if the numbers don't work.",
+"My final word on {t}: the hype will fade. What's left after that is the only part worth judging.",
+"If you try {t}, do it with a deadline and a budget. That's the difference between an experiment and a money pit."],
+outroCTA:["If this helped, subscribe — next episode we take on another topic the same way: one optimist, one skeptic, no fluff.",
+"Subscribe for the next debate, and tell us in the comments: are you team {A} or team {B} on {t}?",
+"Hit subscribe and drop your next debate topic in the comments — the best one becomes next week's episode."],
+jabs:{
+default:["That's the pitch. Here's the reality check.","Lovely speech. Now the awkward questions.","I admire the optimism. I don't share it."],
+friendly:["I love the enthusiasm — and I'm going to gently poke holes in it.","Okay, I like where your head's at. But let's stress-test it.","Great energy. Now let's see if it survives contact with reality."],
+heated:["That is nonsense, and here's why.","No. Just no. Let me explain what's actually going on with {t}.","You can't be serious about {t}. Let me tear this apart."],
+playful:["Oh, I love this one. Let me pop that balloon.","Cute. Now watch me ruin {t} for everyone.","I was waiting for this take. Grab your popcorn."]},
+soloIntro:["Welcome to the show. Today: {t} — is it worth your time, and could it actually pay? I'll make the case, then argue against myself.",
+"One topic today: {t}. I'm going to tell you why it might be a real opportunity — and then why it might be a trap."],
+soloOutro:["My honest verdict on {t}: worth a small, time-boxed experiment. Spend a few hours, track the results, and let the numbers decide.",
+"That's {t}, both sides. If you try it, start small, track everything, and subscribe for the next one."],
+intIntroH:["Today I'm talking with {G}, who knows {t} inside out. {G}, give it to me straight — is {t} worth it, or is it hype?",
+"My guest today is {G}, and we're talking {t}. {G}, let's start with the big question: should anyone bother with {t} right now?"],
+intMoneyQ:["Let's talk money. If someone wants {t} to actually pay, where do they start?",
+"Practical question: how does someone turn {t} into income without wasting a year on it?"],
+intOutroH:["That's {t} with {G}. Subscribe for the next interview, and tell us what topic we should tackle next.",
+"{G}, thanks for this. If you got something out of our {t} conversation, subscribe — next week we do it all over again with a new topic."]
+};
+
+var BEATS={
+debate:{
+short:[['Intro','A','introA',1],['Intro','A','introA2',1],['Intro','B','introB',1],['The case for','A','posA',1],['The case against','B','posB',1],['Rebuttal — round 1','A','reb1A',1],['Rebuttal — round 1','B','reb1B',1],['Rebuttal — round 2','A','reb2A',1],['Rebuttal — round 2','B','reb2B',1],['The money angle','A','moneyA',1],['The money angle','B','moneyB',1],['The money angle','A','moneyA2',1],['Outro','A','outroA',1],['Outro','A','outroCTA',1]],
+medium:[['Intro','A','introA',1],['Intro','A','introA2',1],['Intro','B','introB',1],['The case for','A','posA',4],['The case against','B','posB',4],['Rebuttal — round 1','A','reb1A',2],['Rebuttal — round 1','B','reb1B',2],['Rebuttal — round 2','A','reb2A',2],['Rebuttal — round 2','B','reb2B',2],['Listener question','A','listenerA',1],['Listener question','B','listenerB',1],['Listener question','A','listenerA2',1],['The money angle','A','moneyA',2],['The money angle','B','moneyB',1],['The money angle','A','moneyA2',1],['Recap','A','recapA',1],['Recap','B','recapB',1],['Outro','A','outroA',1],['Outro','B','outroB',1],['Outro','A','outroCTA',1]],
+long:[['Intro','A','introA',1],['Intro','A','introA2',1],['Intro','B','introB',1],['The case for','A','posA',4],['The case against','B','posB',4],['Rebuttal — round 1','A','reb1A',3],['Rebuttal — round 1','B','reb1B',3],['Rebuttal — round 2','A','reb2A',3],['Rebuttal — round 2','B','reb2B',3],['Rebuttal — round 3','A','reb3A',1],['Rebuttal — round 3','B','reb3B',1],['What people get wrong','A','wrongA',1],['What people get wrong','B','wrongB',1],['Listener question','A','listenerA',1],['Listener question','B','listenerB',1],['Listener question','A','listenerA2',1],['Listener question','A','listenerA',1],['Listener question','B','listenerB',1],['Listener question','A','listenerA2',1],['The money angle','A','moneyA',3],['The money angle','B','moneyB',1],['The money angle','A','moneyA2',1],['The step-by-step plan','A','deepA',3],['The step-by-step plan','B','deepB',1],['The step-by-step plan','A','deepA2',1],['The step-by-step plan','A','deepA',1],['Who should try it','A','whoA',1],['Who should try it','B','whoB',1],['Who should try it','A','whoA',1],['Recap','A','recapA',1],['Recap','B','recapB',1],['Outro','A','outroA',1],['Outro','B','outroB',1],['Outro','A','outroCTA',1]]},
+solo:{
+short:[['Intro','H','soloIntro',2],['The case for','H','posA',2],['The honest problem','H','posB',2],['The honest problem','H','reb1B',1],['Answering the doubts','H','reb1A',1],['Answering the doubts','H','reb2A',1],['The money angle','H','moneyA',2],['The money angle','H','moneyA2',1],['Outro','H','soloOutro',1]],
+medium:[['Intro','H','soloIntro',2],['The case for','H','posA',4],['The honest problem','H','posB',3],['The honest problem','H','reb1B',2],['The honest problem','H','reb2B',2],['Answering the doubts','H','reb1A',2],['Answering the doubts','H','reb2A',2],['Listener question','H','listenerA',1],['Listener question','H','listenerA2',1],['Listener question','H','reb2A',1],['What people get wrong','H','wrongA',1],['What people get wrong','H','wrongB',1],['The money angle','H','moneyA',3],['The money angle','H','moneyB',1],['The money angle','H','moneyA2',1],['The step-by-step plan','H','deepA',2],['The step-by-step plan','H','deepA2',1],['Recap','H','recapA',1],['Outro','H','soloOutro',1]],
+long:[['Intro','H','soloIntro',2],['The case for','H','posA',5],['The honest problem','H','posB',4],['The honest problem','H','reb1B',3],['The honest problem','H','reb2B',2],['Answering the doubts','H','reb1A',3],['Answering the doubts','H','reb2A',3],['Rebuttal — round 3','H','reb3A',1],['What people get wrong','H','wrongA',1],['What people get wrong','H','wrongB',1],['Listener question','H','listenerA',1],['Listener question','H','listenerA2',1],['Listener question','H','reb2A',1],['Listener question','H','listenerA',1],['Listener question','H','listenerB',1],['Listener question','H','listenerA2',1],['The money angle','H','moneyA',4],['The money angle','H','moneyB',1],['The money angle','H','moneyA2',1],['The step-by-step plan','H','deepA',3],['The step-by-step plan','H','deepA2',1],['Who should try it','H','whoA',2],['Who should try it','H','whoB',1],['Recap','H','recapA',1],['Outro','H','soloOutro',1]]},
+interview:{
+short:[['Intro','H','intIntroH',1],['The case for','G','posA',2],['The pushback','H','posB',2],['The response','G','reb1A',1],['The response','G','reb2A',1],['The money angle','H','intMoneyQ',1],['The money angle','G','moneyA',2],['The money angle','G','moneyA2',1],['Outro','H','intOutroH',1]],
+medium:[['Intro','H','intIntroH',1],['The case for','G','posA',3],['The pushback','H','posB',4],['The response','G','reb1A',2],['The response','G','reb2A',3],['Listener question','H','listenerA',1],['Listener question','G','listenerA2',1],['Listener question','H','listenerB',1],['The money angle','H','intMoneyQ',1],['The money angle','G','moneyA',3],['The money angle','H','moneyB',1],['The money angle','G','moneyA2',1],['What people get wrong','G','wrongA',1],['What people get wrong','H','wrongB',1],['The step-by-step plan','G','deepA',3],['The step-by-step plan','G','deepA2',1],['Recap','G','recapA',1],['Outro','H','intOutroH',1]],
+long:[['Intro','H','intIntroH',1],['The case for','G','posA',4],['The pushback','H','posB',4],['The pushback','H','reb1B',2],['The response','G','reb1A',4],['The response','G','reb2A',3],['The response','G','reb3A',1],['What people get wrong','G','wrongA',1],['What people get wrong','H','wrongB',1],['Listener question','H','listenerA',1],['Listener question','G','listenerA2',1],['Listener question','H','listenerB',1],['Listener question','H','listenerA',1],['Listener question','G','listenerA2',1],['Listener question','H','listenerB',1],['The money angle','H','intMoneyQ',1],['The money angle','G','moneyA',5],['The money angle','H','moneyB',1],['The money angle','G','moneyA2',1],['The step-by-step plan','G','deepA',4],['The step-by-step plan','G','deepA2',1],['Who should try it','G','whoA',1],['Who should try it','H','whoB',1],['Who should try it','G','whoA',1],['Recap','G','recapA',1],['Outro','H','intOutroH',1],['Outro','H','outroCTA',1]]}
+};
+
+function buildScript(opts){
+  var topic=(opts.topic||'').trim();
+  var v={t:topic,T:cap(topic),A:opts.hostA||'Marcus',B:opts.hostB||'Maya',G:opts.guest||'Guest'};
+  var h=hashStr(topic.toLowerCase());
+  var seq=BEATS[opts.format][opts.length];
+  var lines=[],off=0;
+  seq.forEach(function(b){
+    var pool=POOLS[b[2]];
+    pickN(pool,h,b[3],off).forEach(function(tpl){
+      lines.push({sp:b[1],beat:b[0],text:fill(tpl,v)});
+    });
+    off+=b[3]*3+1;
+  });
+  /* tone jab: skeptic interjection before the money beat (debate, medium/long) */
+  if(opts.format==='debate'&&opts.length!=='short'){
+    var jab=pickN(POOLS.jabs[opts.tone]||POOLS.jabs.default,h,1,5)[0];
+    var idx=-1;
+    for(var i=0;i<lines.length;i++){if(lines[i].beat==='The money angle'){idx=i;break;}}
+    if(idx>0)lines.splice(idx,0,{sp:'B',beat:'The money angle',text:fill(jab,v)});
+  }
+  /* drop any line whose exact text already appeared (pools are drawn per-beat) */
+  var seen={},deduped=[];
+  lines.forEach(function(l){if(!seen[l.text]){seen[l.text]=1;deduped.push(l);}});
+  lines=deduped;
+  var t=0;
+  lines.forEach(function(l){var w=wpmWords(l.text);l.dur=w/140*60;l.start=t;t+=l.dur;}); /* ~140 wpm: natural conversational pace with pauses */
+  var words=0;lines.forEach(function(l){words+=wpmWords(l.text);});
+  var titles=["The Great "+v.T+" Debate",""+v.T+": Worth the Hype?",""+v.T+" — Hype or Real Opportunity?"];
+  var title=opts.format==='debate'?titles[h%titles.length]:(opts.format==='solo'?"The Truth About "+v.T:""+v.T+", Explained — An Interview with "+v.G);
+  return {title:title,topic:topic,format:opts.format,length:opts.length,hostA:v.A,hostB:v.B,guest:v.G,tone:opts.tone,lines:lines,words:words,seconds:t};
+}
+function fmtTime(s){s=Math.round(s);var m=Math.floor(s/60);var r=s%60;return m+":"+(r<10?"0":"")+r;}
+function speakerName(sp,sc){return sp==='A'?sc.hostA:(sp==='B'?sc.hostB:(sp==='G'?sc.guest:sc.hostA));}
+function scriptText(sc){
+  var out="Podcast Script: "+sc.title+"\nTopic: "+sc.topic+" · Format: "+sc.format+" · Length: "+sc.length+" (~"+fmtTime(sc.seconds)+") · Hosts: "+sc.hostA+(sc.format==='debate'?" & "+sc.hostB:(sc.format==='interview'?" & "+sc.guest:""))+"\nEstimated runtime: "+fmtTime(sc.seconds)+" · "+sc.words+" words\n\n";
+  var lastBeat="";
+  sc.lines.forEach(function(l){if(l.beat!==lastBeat){out+="--- "+l.beat.toUpperCase()+" ---\n";lastBeat=l.beat;}out+="["+fmtTime(l.start)+"] "+speakerName(l.sp,sc).toUpperCase()+": "+l.text+"\n\n";});
+  return out;
+}
+function scriptMd(sc){
+  var out="# "+sc.title+"\n\n*Topic: "+sc.topic+" · Format: "+sc.format+" · Length: "+sc.length+" · Estimated runtime: "+fmtTime(sc.seconds)+" · "+sc.words+" words*\n\n";
+  var lastBeat="";
+  sc.lines.forEach(function(l){if(l.beat!==lastBeat){out+="## "+l.beat+"\n\n";lastBeat=l.beat;}out+="**"+speakerName(l.sp,sc)+" ["+fmtTime(l.start)+"]:** "+l.text+"\n\n";});
+  return out;
+}
+function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'episode';}
+
+/* ---- page wiring ---- */
+var current=null, playIdx=0, playing=false, paused=false, elapsedBase=0, elapsedStart=0, progTimer=null;
+var voiceA=null, voiceB=null, sameVoice=false;
+
+function $(id){return document.getElementById(id);}
+function hasSpeech(){return (typeof window!=='undefined')&&('speechSynthesis' in window);}
+function isFemaleName(n){return /female|samantha|zira|aria|jenny|susan|karen|moira|tessa|veena|fiona|google uk english female|microsoft zira|allison|ava|sophie|serena/i.test(n);}
+function isMaleName(n){return /male|david|mark|alex|daniel|fred|james|google us english|guy|ryan|microsoft david|microsoft guy|microsoft mark/i.test(n);}
+function chooseVoices(){
+  if(!hasSpeech())return;
+  var vs=window.speechSynthesis.getVoices()||[];
+  var en=vs.filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf('en')===0;});
+  var us=en.filter(function(v){return v.lang.toLowerCase()==='en-us';});
+  if(us.length)en=us;
+  var males=en.filter(function(v){return isMaleName(v.name);});
+  var females=en.filter(function(v){return isFemaleName(v.name);});
+  voiceA=males[0]||en[0]||null;
+  voiceB=females[0]||null;
+  if(!voiceB){var rest=en.filter(function(v){return v!==voiceA;});voiceB=rest[0]||null;}
+  sameVoice=!voiceB||voiceA===voiceB;
+  if(!voiceB)voiceB=voiceA;
+  if(!vs.length)$('pVoiceNote').hidden=false;
+}
+function updateFormatUI(){
+  var f=$('pFormat').value;
+  $('pHostBWrap').hidden=(f==='solo');
+  $('pGuestWrap').hidden=(f!=='interview');
+  $('pHostALabel').textContent=f==='interview'?'Host':(f==='solo'?'Host':'Host 1 (optimist)');
+  $('pFormatHint').textContent=f==='debate'?'Marcus is the calm optimist, Maya is the sharp skeptic — they argue, they push back, and the listener decides.':(f==='solo'?'One host makes the case, then argues against themselves — both sides, one voice.':'The host asks the hard questions and the guest defends the topic.');
+}
+function renderScript(){
+  var out=$('pOut');
+  var html='<p style="color:var(--muted);font-size:13px;margin:12px 0 0"><strong style="color:var(--text)">'+current.title+'</strong> · '+current.words+' words · ~'+fmtTime(current.seconds)+' · '+current.lines.length+' lines</p>';
+  var lastBeat="";
+  current.lines.forEach(function(l,i){
+    if(l.beat!==lastBeat){html+='<div class="beat">'+l.beat+'</div>';lastBeat=l.beat;}
+    var cls=l.sp==='A'?'sp-a':(l.sp==='B'?'sp-b':'sp-g');
+    html+='<div class="line" id="line-'+i+'"><span class="sp '+cls+'">'+speakerName(l.sp,current)+'</span> <span class="tm">['+fmtTime(l.start)+']</span> '+l.text+'</div>';
+  });
+  out.innerHTML=html;
+  out.hidden=false;
+  $('pStatus').textContent='Done — listen below, or copy / download the script.';
+  $('pPlayer').hidden=false;
+  $('pExports').hidden=false;
+  setProgress(0);
+}
+function setProgress(sec){
+  if(!current)return;
+  var total=current.seconds||1;
+  $('pProgBar').style.width=Math.min(100,sec/total*100)+'%';
+  $('pProgMeta').textContent=fmtTime(sec)+' / '+fmtTime(total)+' · line '+(playing||paused?Math.min(playIdx+1,current.lines.length):0)+' of '+current.lines.length;
+}
+function highlight(i){
+  var els=document.querySelectorAll('.line');
+  for(var j=0;j<els.length;j++)els[j].classList.remove('speaking');
+  var el=$('line-'+i);
+  if(el){el.classList.add('speaking');el.scrollIntoView({block:'nearest'});}
+}
+function stopPlayback(reset){
+  if(hasSpeech())window.speechSynthesis.cancel();
+  playing=false;paused=false;
+  if(progTimer){clearInterval(progTimer);progTimer=null;}
+  if(reset){playIdx=0;elapsedBase=0;setProgress(0);var els=document.querySelectorAll('.line');for(var j=0;j<els.length;j++)els[j].classList.remove('speaking');}
+  $('pPlay').textContent='▶ Play';
+  $('pPause').disabled=true;$('pStop').disabled=true;
+  $('pPause').textContent='⏸ Pause';
+}
+function speakLine(i){
+  if(!current||i>=current.lines.length){stopPlayback(true);$('pStatus').textContent='Finished — '+current.title;return;}
+  playIdx=i;
+  highlight(i);
+  var l=current.lines[i];
+  var u=new SpeechSynthesisUtterance(l.text);
+  u.lang='en-US';
+  var v=(l.sp==='B')?voiceB:voiceA;
+  if(v)u.voice=v;
+  if(sameVoice){u.pitch=(l.sp==='B')?1.35:0.9;u.rate=(l.sp==='B')?0.92:1.0;}
+  else{u.pitch=(l.sp==='B')?1.15:1.0;u.rate=(l.sp==='B')?0.95:1.0;}
+  u.onend=function(){if(playing&&!paused)speakLine(i+1);};
+  u.onerror=function(){if(playing&&!paused)speakLine(i+1);};
+  window.speechSynthesis.speak(u);
+}
+function startPlayback(){
+  if(!current)return;
+  if(!hasSpeech()||!voiceA){$('pStatus').textContent='Playback needs a browser with speech voices — the script above still exports fine.';return;}
+  if(paused){paused=false;playing=true;window.speechSynthesis.resume();elapsedStart=Date.now();$('pPlay').textContent='▶ Playing…';$('pPause').textContent='⏸ Pause';return;}
+  stopPlayback(false);
+  playing=true;playIdx=0;elapsedBase=0;elapsedStart=Date.now();
+  $('pPlay').textContent='▶ Playing…';
+  $('pPause').disabled=false;$('pStop').disabled=false;
+  progTimer=setInterval(function(){if(playing&&!paused)setProgress(elapsedBase+(Date.now()-elapsedStart)/1000);},250);
+  speakLine(0);
+}
+function pausePlayback(){
+  if(!playing)return;
+  if(paused){paused=false;window.speechSynthesis.resume();elapsedStart=Date.now();$('pPause').textContent='⏸ Pause';}
+  else{paused=true;window.speechSynthesis.pause();elapsedBase+=(Date.now()-elapsedStart)/1000;$('pPause').textContent='▶ Resume';}
+}
+function download(name,text,mime){
+  var blob=new Blob([text],{type:mime||'text/plain'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+}
+function flashBtn(b,txt){
+  var old=b.textContent;b.textContent=txt;setTimeout(function(){b.textContent=old;},1500);
+}
+function generate(){
+  var topic=$('pTopic').value.trim();
+  if(!topic){$('pStatus').textContent='Type a topic first — e.g. AI side hustles, electric bikes, meal prepping.';$('pTopic').focus();return;}
+  stopPlayback(true);
+  current=buildScript({topic:topic,format:$('pFormat').value,tone:$('pTone').value,hostA:$('pHostA').value.trim()||'Marcus',hostB:$('pHostB').value.trim()||'Maya',guest:$('pGuest').value.trim()||'Guest',length:$('pLength').value});
+  renderScript();
+}
+$('pBuild').onclick=generate;
+$('pFormat').onchange=updateFormatUI;
+$('pPlay').onclick=startPlayback;
+$('pPause').onclick=pausePlayback;
+$('pStop').onclick=function(){stopPlayback(true);};
+$('pCopy').onclick=function(){
+  var t=scriptText(current);
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){flashBtn($('pCopy'),'✓ Copied!');});}
+  else{var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();flashBtn($('pCopy'),'✓ Copied!');}
+};
+$('pDlTxt').onclick=function(){download('podcast-script-'+slug(current.topic)+'.txt',scriptText(current),'text/plain');};
+$('pDlMd').onclick=function(){download('podcast-script-'+slug(current.topic)+'.md',scriptMd(current),'text/markdown');};
+updateFormatUI();
+if(hasSpeech()){
+  chooseVoices();
+  window.speechSynthesis.onvoiceschanged=chooseVoices;
+  setTimeout(function(){chooseVoices();if(!window.speechSynthesis.getVoices().length)$('pVoiceNote').hidden=false;},1500);
+}else{
+  $('pVoiceNote').hidden=false;
+}
+</script>
+</body>
+</html>
