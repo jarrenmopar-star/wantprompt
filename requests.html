@@ -5,18 +5,25 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://text.pollinations.ai https://image.pollinations.ai https://formsubmit.co https://fonts.googleapis.com https://fonts.gstatic.com https://cloudflareinsights.com; worker-src 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Request a Prompt — WantPrompt</title>
-<meta name="description" content="Tell us the prompt you need — good requests get published in the free library.">
+<meta name="description" content="See what others requested, vote for the prompts you want built, or ask for your own — good requests get published in the free library.">
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Request a Prompt", "description": "Tell us the prompt you need \u2014 good requests get published in the free library.", "author": {"@type": "Organization", "name": "WantPrompt"}, "publisher": {"@type": "Organization", "name": "WantPrompt", "url": "https://wantprompt.com/"}, "mainEntityOfPage": "https://wantprompt.com/requests.html"}</script>
-<style>.article{max-width:720px;margin:0 auto;padding:28px 18px 60px;line-height:1.7}.article h1{font-size:30px;line-height:1.25;margin:6px 0 4px}.article .dek{color:var(--muted);font-size:17px;margin:0 0 24px}.article h2{font-size:20px;margin:28px 0 8px}.article p{margin:0 0 14px}.article ul{margin:0 0 14px 20px}.article li{margin-bottom:6px}.article .cta{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;margin:30px 0;text-align:center}.back{color:var(--muted);font-size:14px}</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Request a Prompt", "description": "See what others requested, vote for the prompts you want built, or ask for your own \u2014 good requests get published in the free library.", "author": {"@type": "Organization", "name": "WantPrompt"}, "publisher": {"@type": "Organization", "name": "WantPrompt", "url": "https://wantprompt.com/"}, "mainEntityOfPage": "https://wantprompt.com/requests.html"}</script>
+<style>.article{max-width:720px;margin:0 auto;padding:28px 18px 60px;line-height:1.7}.article h1{font-size:30px;line-height:1.25;margin:6px 0 4px}.article .dek{color:var(--muted);font-size:17px;margin:0 0 24px}.article h2{font-size:20px;margin:28px 0 8px}.article p{margin:0 0 14px}.article ul{margin:0 0 14px 20px}.article li{margin-bottom:6px}.article .cta{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;margin:30px 0;text-align:center}.back{color:var(--muted);font-size:14px}.listing{border:1px solid var(--border);border-radius:12px;padding:18px;margin:0 0 16px}.listing h3{margin:0 0 6px;font-size:19px}.listing .meta{color:var(--muted);font-size:14px;margin:0 0 8px}.status{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:20px;border:1px solid var(--border);margin-left:8px;vertical-align:middle}.status-requested{color:var(--muted)}.status-progress{color:var(--amber);border-color:var(--amber)}.status-built{color:var(--accent);border-color:var(--accent-dim)}.vote-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}.vote-note{color:var(--muted);font-size:13px;margin:0}.vote-msg{font-size:14px;color:var(--accent);margin:0}.vote-msg.error{color:#f0887a}.btn.voted{border-color:var(--accent-dim);color:var(--accent);cursor:default}</style>
 </head>
 <body>
 <header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a></div></header>
 <main class="article">
 <p><a class="back" href="./">← Back to the prompt library</a></p>
 <h1>Request a prompt</h1>
-<p class="dek">Need a prompt for something specific? Ask for it. Good requests get written up and published in the free library — and linked here so you can find yours.</p>
+<p class="dek">Need a prompt for something specific? Ask for it — or vote for one someone else already asked for. Good requests get written up and published in the free library, and linked here so you can find yours.</p>
+
+<h2>Requested prompts</h2>
+<p class="vote-note">Votes are tallied by hand from the emails your vote sends. Your vote is saved in this browser so you don't vote twice from here — clearing your browser data resets that, and a vote from another browser or device counts separately. This page shows no public vote total, because it can't count other visitors' votes. The board updates as requests get built.</p>
+<div id="boardList"></div>
+<p id="boardEmpty">No requests published yet — yours could be the first. Requests arrive by email and get added here as they come in.</p>
+
+<h2>Request a new prompt</h2>
 <form id="reqBtnForm" method="POST" action="https://formsubmit.co/jarrenmopar@gmail.com">
 <input type="hidden" name="_captcha" value="false">
 <input type="hidden" name="_subject" value="WantPrompt prompt request">
@@ -26,15 +33,181 @@
 <button class="btn primary" type="submit" id="reqBtn">Send my request</button>
 </form>
 <p id="reqStatus"></p>
-<script>
-(function(){var f=document.getElementById('reqBtnForm');if(!f)return;var b=document.getElementById('reqBtn'),s=document.getElementById('reqStatus'),l=b.textContent;f.addEventListener('submit',function(ev){ev.preventDefault();if(b.disabled)return;b.disabled=true;b.textContent='Sending…';fetch('https://formsubmit.co/ajax/jarrenmopar@gmail.com',{method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)}).then(function(r){return r.json().catch(function(){return {}}).then(function(d){return {ok:r.ok,d:d}})}).then(function(o){if(o.ok&&o.d&&o.d.success==='true'){s.textContent='Got it — thanks!';f.reset();b.disabled=false;b.textContent=l;}else{b.disabled=false;b.textContent=l;s.textContent='Couldn’t send that — please try again in a moment.';}}).catch(function(){b.disabled=false;b.textContent=l;s.textContent='Couldn’t send that — please try again in a moment.';});});})();
-</script>
-<h2>Recently requested</h2>
-<p>No requests published yet — yours could be the first.</p>
-<div class="cta"><p style="margin:0 0 10px"><strong>Or browse the 100 prompts already in the library.</strong></p><a class="btn primary" href="./">Browse all 100 prompts →</a></div>
+
+<div class="cta"><p style="margin:0 0 10px"><strong>Or browse the 110 prompts already in the library.</strong></p><a class="btn primary" href="./">Browse all 110 prompts →</a></div>
 
 </main>
 <footer><p>WantPrompt.com — free forever. Made for people who talk to AI.</p></footer>
+<script>
+/*
+ * PUBLIC REQUESTS BOARD — how to add a request:
+ * Add one entry per real request below. NEVER invent requests, votes, or
+ * requesters. The page enforces this format — an entry that breaks a rule
+ * is skipped (with a console warning) instead of breaking the board:
+ *   "id"     — required, short and unique, e.g. "r1". It is what votes
+ *              are counted against; a duplicate id is skipped.
+ *   "title"  — required, the request as written, e.g. "Wedding vow writer".
+ *   "detail" — optional, one line of context.
+ *   "status" — required, exactly one of these true values:
+ *     "Requested"   — asked for, not started
+ *     "In progress" — being written
+ *     "Built"       — published; set "link" to the real prompt page.
+ *   "link"   — only for "Built". Must be a prompt page on this site,
+ *              e.g. "prompt/f13.html". Anything else (a javascript: URL,
+ *              an external site, a mistyped path) is treated as no link.
+ * Example entry:
+ *   { id: "r1", title: "Wedding vow writer", detail: "Short vows for a beach ceremony.", status: "Built", link: "prompt/f13.html" }
+ */
+var REQUESTS = [];
+</script>
+<script>
+(function(){
+  var boardList = document.getElementById('boardList');
+  var boardEmpty = document.getElementById('boardEmpty');
+  var VOTE_KEY = 'wp_voted_requests';
+  var STATUS_CLASS = { 'Requested': 'status-requested', 'In progress': 'status-progress', 'Built': 'status-built' };
+  var seenIds = {};
+  function isSafePromptLink(link) {
+    return typeof link === 'string' && /^prompt\/[a-z]+\d+\.html$/.test(link);
+  }
+  function isValidRequest(req) {
+    if (!req || typeof req !== 'object') { console.warn('Requests board: skipping an entry — not an object'); return false; }
+    if (typeof req.id !== 'string' || !req.id.trim()) { console.warn('Requests board: skipping an entry — missing or empty id'); return false; }
+    if (typeof req.title !== 'string' || !req.title.trim()) { console.warn('Requests board: skipping request "' + req.id + '" — missing or empty title'); return false; }
+    if (!STATUS_CLASS[req.status]) { console.warn('Requests board: skipping request "' + req.id + '" — unknown status "' + req.status + '"'); return false; }
+    if (seenIds[req.id]) { console.warn('Requests board: skipping request "' + req.id + '" — duplicate id'); return false; }
+    seenIds[req.id] = true;
+    return true;
+  }
+
+  function loadVoted(){
+    try {
+      var v = JSON.parse(localStorage.getItem(VOTE_KEY) || '[]');
+      return Array.isArray(v) ? v : [];
+    } catch (e) { return []; }
+  }
+  function saveVoted(ids){
+    try { localStorage.setItem(VOTE_KEY, JSON.stringify(ids)); } catch (e) { /* storage unavailable — vote was still sent */ }
+  }
+
+  function renderBoard(){
+    if (!boardList) return;
+    boardList.textContent = '';
+    var voted = loadVoted();
+    seenIds = {};
+    if (!REQUESTS || !Array.isArray(REQUESTS) || !REQUESTS.length) { boardEmpty.style.display = ''; return; }
+    boardEmpty.style.display = 'none';
+    REQUESTS.forEach(function(req){
+      if (!isValidRequest(req)) return;
+      var card = document.createElement('div');
+      card.className = 'listing';
+      var h = document.createElement('h3');
+      h.textContent = req.title;
+      var badge = document.createElement('span');
+      badge.className = 'status ' + (STATUS_CLASS[req.status] || 'status-requested');
+      badge.textContent = req.status;
+      h.appendChild(badge);
+      card.appendChild(h);
+      if (req.detail) {
+        var d = document.createElement('p');
+        d.className = 'meta';
+        d.textContent = req.detail;
+        card.appendChild(d);
+      }
+      var row = document.createElement('div');
+      row.className = 'vote-row';
+      if (req.status === 'Built') {
+        if (isSafePromptLink(req.link)) {
+          var a = document.createElement('a');
+          a.className = 'btn primary';
+          a.href = req.link;
+          a.textContent = 'See the prompt →';
+          row.appendChild(a);
+        } else {
+          var lib = document.createElement('a');
+          lib.className = 'vote-note';
+          lib.href = './';
+          lib.textContent = 'Built — find it in the prompt library →';
+          row.appendChild(lib);
+        }
+      } else {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn';
+        btn.textContent = '▲ Vote for this';
+        var msg = document.createElement('p');
+        msg.className = 'vote-msg';
+        if (voted.indexOf(req.id) !== -1) {
+          btn.disabled = true;
+          btn.classList.add('voted');
+          btn.textContent = '✓ You voted';
+          msg.textContent = 'Vote recorded — thanks!';
+        }
+        btn.addEventListener('click', function(){ sendVote(req, btn, msg); });
+        row.appendChild(btn);
+        row.appendChild(msg);
+      }
+      card.appendChild(row);
+      boardList.appendChild(card);
+    });
+  }
+
+  function sendVote(req, btn, msg){
+    if (btn.disabled) return;
+    btn.disabled = true;
+    var label = btn.textContent;
+    btn.textContent = 'Sending…';
+    msg.textContent = '';
+    msg.classList.remove('error');
+    var fd = new FormData();
+    fd.append('_captcha', 'false');
+    fd.append('_subject', 'WantPrompt vote: ' + req.title.slice(0, 60));
+    fd.append('_template', 'table');
+    fd.append('request_id', req.id);
+    fd.append('request_title', req.title);
+    fd.append('vote', '1');
+    var controller = null, timer = null;
+    if (typeof AbortController !== 'undefined') {
+      controller = new AbortController();
+      timer = setTimeout(function(){ controller.abort(); }, 20000);
+    }
+    var fetchOpts = { method: 'POST', headers: { 'Accept': 'application/json' }, body: fd };
+    if (controller) fetchOpts.signal = controller.signal;
+    fetch('https://formsubmit.co/ajax/jarrenmopar@gmail.com', fetchOpts)
+      .then(function(r){ if (timer) clearTimeout(timer); return r.json().catch(function(){ return {}; }).then(function(d){ return { ok: r.ok, d: d }; }); })
+      .then(function(o){
+        if (o.ok && o.d && o.d.success === 'true') {
+          var voted = loadVoted();
+          if (voted.indexOf(req.id) === -1) { voted.push(req.id); saveVoted(voted); }
+          btn.classList.add('voted');
+          btn.textContent = '✓ You voted';
+          if (loadVoted().indexOf(req.id) === -1) {
+            msg.textContent = 'Vote recorded — thanks! Note: this browser could not save the vote, so it may let you vote again here.';
+          } else {
+            msg.textContent = 'Vote recorded — thanks!';
+          }
+        } else {
+          btn.disabled = false;
+          btn.textContent = label;
+          msg.textContent = 'Couldn’t record that vote — please try again in a moment.';
+          msg.classList.add('error');
+        }
+      })
+      .catch(function(){
+        if (timer) clearTimeout(timer);
+        btn.disabled = false;
+        btn.textContent = label;
+        msg.textContent = 'Couldn’t record that vote — please try again in a moment.';
+        msg.classList.add('error');
+      });
+  }
+
+  renderBoard();
+})();
+</script>
+<script>
+(function(){var f=document.getElementById('reqBtnForm');if(!f)return;var b=document.getElementById('reqBtn'),s=document.getElementById('reqStatus'),l=b.textContent;f.addEventListener('submit',function(ev){ev.preventDefault();if(b.disabled)return;b.disabled=true;b.textContent='Sending…';var controller=null,timer=null;if(typeof AbortController!=='undefined'){controller=new AbortController();timer=setTimeout(function(){controller.abort();},20000);}var opts={method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)};if(controller)opts.signal=controller.signal;fetch('https://formsubmit.co/ajax/jarrenmopar@gmail.com',opts).then(function(r){if(timer)clearTimeout(timer);return r.json().catch(function(){return {}}).then(function(d){return {ok:r.ok,d:d}})}).then(function(o){if(o.ok&&o.d&&o.d.success==='true'){s.textContent='Got it — thanks!';f.reset();b.disabled=false;b.textContent=l;}else{b.disabled=false;b.textContent=l;s.textContent='Couldn’t send that — please try again in a moment.';}}).catch(function(){if(timer)clearTimeout(timer);b.disabled=false;b.textContent=l;s.textContent='Couldn’t send that — please try again in a moment.';});});})();
+</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "061d552496974c1095cabc9e6faf04b7"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
