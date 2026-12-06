@@ -82,7 +82,7 @@ The complete text of all 100 prompts is in [llms-full.txt](https://wantprompt.co
 
 ## Optional
 
-Links an agent on a tight token budget can skip — everything above covers the site's core. Individual prompt pages (105, all in the sitemap), the packs, the comparison guide, and the feed are nice to have, not required reading.
+Links an agent on a tight token budget can skip — everything above covers the site's core. Individual prompt pages (110, all in the sitemap), the packs, the comparison guide, and the feed are nice to have, not required reading.
 
 - [Prompt packs](https://wantprompt.com/packs/small-business-starter.html): curated 10-prompt packs for small business, content creators, job seekers, and side hustles.
 - [Best Free AI Prompt Libraries](https://wantprompt.com/best-free-ai-prompt-libraries.html): honest comparison of free prompt libraries.
