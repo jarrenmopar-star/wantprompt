@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://text.pollinations.ai https://image.pollinations.ai https://formsubmit.co https://fonts.googleapis.com https://fonts.gstatic.com https://cloudflareinsights.com; worker-src 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Privacy Policy — WantPrompt</title>
 <meta name="description" content="WantPrompt privacy policy: what data the site collects (almost none), how the free AI feature works, and how advertising and affiliate links work if enabled.">
@@ -14,18 +15,21 @@
 <main class="article">
 <p><a class="back" href="./">← Back to the prompt library</a></p>
 <h1>Privacy Policy</h1>
-<p>Last updated: October 18, 2026</p>
+<p>Last updated: December 6, 2026</p>
 <p>WantPrompt is a free prompt library. This policy explains in plain language what data is involved when you use it. Short version: the site itself collects almost nothing.</p>
 
 <h2>What we collect</h2>
 <ul>
 <li><strong>No accounts, no sign-ups.</strong> You never enter a name, email, or password to use the site.</li>
 <li><strong>Favorites stay in your browser.</strong> When you tap the heart on a prompt, the saved list is stored in your own browser's local storage. It is never sent to us.</li>
-<li><strong>No analytics or tracking by this site.</strong> We do not run our own analytics, fingerprinting, or tracking scripts.</li>
+<li><strong>Page-view analytics, no personal data.</strong> The site runs Cloudflare Web Analytics, which counts page visits without cookies, fingerprinting, or personal data. It does not track you across other sites.</li>
 </ul>
 
 <h2>Try with AI</h2>
 <p>When you run a prompt with the built-in AI, the prompt text is sent to Pollinations, a third-party AI service, so it can generate a response. Pollinations processes the request under its own privacy policy. Don't paste passwords, private data, or anything sensitive into the AI feature — treat it like any public AI chatbot.</p>
+
+<h2>Running prompts elsewhere</h2>
+<p>Two more places your prompt text can go, if you choose them. <strong>"Run it in your AI" links</strong> open ChatGPT, Claude, or Perplexity with your filled-in prompt in the page address — the prompt text is visible in that service's address bar and logs, so don't put anything sensitive in it. On image prompts, <strong>"Start from an image"</strong> sends the image address you paste to Pollinations along with the prompt so it can use it as a starting point. The waitlist page loads fonts from Google, so Google sees a visit to that page the same way any site using Google Fonts does.</p>
 
 <h2>Advertising</h2>
 <p>If advertising is enabled on this site, Google AdSense may use cookies to serve and measure ads, including personalized ads based on your visits to this and other sites. You can opt out of personalized advertising in your <a href="https://adssettings.google.com/">Google ad settings</a>. See <a href="https://policies.google.com/technologies/ads">Google's advertising policies</a> for details.</p>
@@ -40,5 +44,6 @@
 <p>Questions about this policy: <a href="mailto:hello@wantprompt.com">hello@wantprompt.com</a></p>
 </main>
 <footer><p>WantPrompt.com — free forever. Made for people who talk to AI.</p></footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "061d552496974c1095cabc9e6faf04b7"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

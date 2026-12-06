@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://text.pollinations.ai https://image.pollinations.ai https://formsubmit.co https://fonts.googleapis.com https://fonts.gstatic.com https://cloudflareinsights.com; worker-src 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI Prompt Builder — Build a Better Prompt in 30 Seconds — WantPrompt</title>
 <meta name="description" content="Free AI prompt builder: pick your goal, topic, audience, tone and format, and get a structured prompt built on the role + task + constraints + format formula. Copy it into ChatGPT, Claude or Gemini.">
@@ -81,5 +82,6 @@ document.getElementById("bTopicMic").onclick=function(){
 };
 document.getElementById("bCopy").onclick=function(){var t=document.getElementById("bOut").textContent;navigator.clipboard.writeText(t).then(()=>{this.textContent="✓ Copied";var b=this;setTimeout(()=>b.textContent="📋 Copy prompt",1400);});};
 </script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "061d552496974c1095cabc9e6faf04b7"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://text.pollinations.ai https://image.pollinations.ai https://formsubmit.co https://fonts.googleapis.com https://fonts.gstatic.com https://cloudflareinsights.com; worker-src 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
@@ -305,6 +306,12 @@
       .submit-btn:hover { filter: brightness(1.08); }
       .submit-btn:active { filter: brightness(0.96); }
       .submit-btn:disabled { opacity: 0.6; cursor: default; }
+      .form-error {
+        margin: 14px 0 0;
+        font-size: 14.5px;
+        color: #f87171;
+        text-align: center;
+      }
       .fineprint {
         margin: 14px 0 0;
         font-size: 13.5px;
@@ -410,10 +417,11 @@ nothing changes until you approve the preview</pre>
           <h2 id="signup-heading">Join the waitlist — first 10 migrations get a founding slot at $49.</h2>
           <p class="lede">Hermes migration isn't live yet. Join the waitlist and you'll be first in line when founding slots open — no payment now, the waitlist just holds your place.</p>
 
-          <form id="waitlist-form" method="POST" action="https://formsubmit.co/jarrenmopar@gmail.com" target="fs-sink">
+          <form id="waitlist-form" method="POST" action="https://formsubmit.co/jarrenmopar@gmail.com">
             <input type="hidden" name="_captcha" value="false" />
             <input type="hidden" name="_subject" value="Hermes waitlist signup" />
             <input type="hidden" name="_template" value="table" />
+            <input type="text" name="_honeypot" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
             <div class="field">
               <label for="email">Email address</label>
@@ -439,6 +447,7 @@ nothing changes until you approve the preview</pre>
             </fieldset>
 
             <button type="submit" class="submit-btn" id="submit-btn">Join the waitlist — first 10 migrations get a founding slot at $49</button>
+            <p class="form-error" id="form-error" role="alert" hidden></p>
             <p class="fineprint">One email when your slot opens. Nothing else.</p>
           </form>
         </div>
@@ -460,39 +469,56 @@ nothing changes until you approve the preview</pre>
 
     </main>
 
-    <!-- The form posts to FormSubmit in this hidden frame so the visitor
-         stays on the page and sees the confirmation below. -->
-    <iframe name="fs-sink" id="fs-sink" title="" aria-hidden="true" style="display:none"></iframe>
-
     <script>
+      // Submits via FormSubmit's AJAX endpoint so the "you're on the list"
+      // message only shows after the signup is actually accepted — the old
+      // hidden-iframe flow confirmed success on a timer even when the
+      // submission failed. _honeypot catches naive bots; _captcha stays off
+      // because CAPTCHA does not work with AJAX submissions. Without JS the
+      // plain form POST still works as a fallback.
       (function () {
         var form = document.getElementById('waitlist-form');
         var btn = document.getElementById('submit-btn');
-        var sink = document.getElementById('fs-sink');
-        var submitted = false;
-        var shown = false;
+        var err = document.getElementById('form-error');
+        var btnLabel = btn.textContent;
 
         function showThanks() {
-          if (shown) return;
-          shown = true;
           document.getElementById('form-view').style.display = 'none';
           document.getElementById('thanks-view').classList.add('show');
           document.getElementById('thanks-view').scrollIntoView({ block: 'center', behavior: 'smooth' });
         }
 
-        form.addEventListener('submit', function () {
-          submitted = true;
-          btn.disabled = true;
-          btn.textContent = 'Joining…';
-          // Fallback: if the sink frame's load event is suppressed by the
-          // remote page's framing headers, still confirm after a beat.
-          setTimeout(showThanks, 1800);
-        });
+        function showError() {
+          btn.disabled = false;
+          btn.textContent = btnLabel;
+          err.textContent = 'Couldn\u2019t save your spot \u2014 please try again in a moment.';
+          err.hidden = false;
+        }
 
-        sink.addEventListener('load', function () {
-          if (submitted) showThanks();
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (btn.disabled) return;
+          btn.disabled = true;
+          btn.textContent = 'Joining\u2026';
+          err.hidden = true;
+          fetch('https://formsubmit.co/ajax/jarrenmopar@gmail.com', {
+            method: 'POST',
+            headers: { 'Accept': 'application/json' },
+            body: new FormData(form)
+          })
+            .then(function (res) {
+              return res.json().catch(function () { return {}; }).then(function (data) {
+                return { ok: res.ok, data: data };
+              });
+            })
+            .then(function (out) {
+              if (out.ok && out.data && out.data.success === 'true') showThanks();
+              else showError();
+            })
+            .catch(function () { showError(); });
         });
       })();
     </script>
-  </body>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "061d552496974c1095cabc9e6faf04b7"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
 </html>
