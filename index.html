@@ -118,23 +118,32 @@
 </div>
 </div>
 <script>
-(function(){var f=document.getElementById('freePackForm');if(!f)return;var b=document.getElementById('freePackBtn'),e=document.getElementById('freePackErr'),l=b.textContent;f.addEventListener('submit',function(ev){ev.preventDefault();if(b.disabled)return;b.disabled=true;b.textContent='Sending…';e.hidden=true;fetch('https://formsubmit.co/ajax/jarrenmopar@gmail.com',{method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)}).then(function(r){return r.json().catch(function(){return {}}).then(function(d){return {ok:r.ok,d:d}})}).then(function(o){if(o.ok&&o.d&&o.d.success==='true'){document.getElementById('freePackFormView').style.display='none';document.getElementById('freePackThanks').hidden=false;}else{b.disabled=false;b.textContent=l;e.textContent='Couldn’t send that — please try again in a moment.';e.hidden=false;}}).catch(function(){b.disabled=false;b.textContent=l;e.textContent='Couldn’t send that — please try again in a moment.';e.hidden=false;});});})();
+(function(){var f=document.getElementById('freePackForm');if(!f)return;var b=document.getElementById('freePackBtn'),e=document.getElementById('freePackErr'),l=b.textContent;f.addEventListener('submit',function(ev){ev.preventDefault();if(b.disabled)return;b.disabled=true;b.textContent='Sending…';e.hidden=true;var controller=null,timer=null;if(typeof AbortController!=='undefined'){controller=new AbortController();timer=setTimeout(function(){controller.abort();},20000);}var opts={method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)};if(controller)opts.signal=controller.signal;fetch('https://formsubmit.co/ajax/jarrenmopar@gmail.com',opts).then(function(r){if(timer)clearTimeout(timer);return r.json().catch(function(){return {}}).then(function(d){return {ok:r.ok,d:d}})}).then(function(o){if(o.ok&&o.d&&(o.d.success==='true'||o.d.success===true)){document.getElementById('freePackFormView').style.display='none';document.getElementById('freePackThanks').hidden=false;}else{b.disabled=false;b.textContent=l;e.textContent='Couldn’t send that — please try again in a moment.';e.hidden=false;}}).catch(function(){if(timer)clearTimeout(timer);b.disabled=false;b.textContent=l;e.textContent='Couldn’t send that — please try again in a moment.';e.hidden=false;});});})();
 </script>
 <div class="testimonials" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin:24px 0">
 <h2 style="margin:0 0 6px">What people say</h2>
-<p style="margin:0 0 10px">No reviews yet — be the first. If a WantPrompt prompt saved you time, say so:</p>
+<p style="margin:0 0 10px">If a WantPrompt prompt saved you time, say so — or <a href="testimonials.html">leave a longer testimonial</a>:</p>
 <form id="testimonialForm" method="POST" action="https://formsubmit.co/jarrenmopar@gmail.com" style="display:flex;gap:8px;flex-wrap:wrap">
 <input type="hidden" name="_captcha" value="false">
 <input type="hidden" name="_subject" value="WantPrompt testimonial">
 <input type="hidden" name="_template" value="table">
-<input name="name" placeholder="Your name" aria-label="Your name" style="flex:1;min-width:140px;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px">
-<input name="testimonial" required placeholder="What did it do for you?" aria-label="Your testimonial" style="flex:2;min-width:200px;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px">
+<input name="name" required maxlength="100" placeholder="Your name" aria-label="Your name" style="flex:1;min-width:140px;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px">
+<select name="used" required aria-label="What did you use?" style="flex:1;min-width:160px;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px">
+<option value="" selected>What did you use?</option>
+<option value="Free prompt library">Free prompt library</option>
+<option value="Prompt pack">Prompt pack</option>
+<option value="AI tool">AI tool</option>
+<option value="API Pass">API Pass</option>
+<option value="Custom prompt set">Custom prompt set</option>
+<option value="Other">Other</option>
+</select>
+<input name="testimonial" required maxlength="2000" placeholder="What did it do for you?" aria-label="Your testimonial" style="flex:2;min-width:200px;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px">
 <button class="btn primary" type="submit" id="testimonialBtn">Send it</button>
 </form>
 <p id="testimonialStatus" style="margin:8px 0 0"></p>
 </div>
 <script>
-(function(){var f=document.getElementById('testimonialForm');if(!f)return;var b=document.getElementById('testimonialBtn'),s=document.getElementById('testimonialStatus'),l=b.textContent;f.addEventListener('submit',function(ev){ev.preventDefault();if(b.disabled)return;b.disabled=true;b.textContent='Sending…';fetch('https://formsubmit.co/ajax/jarrenmopar@gmail.com',{method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)}).then(function(r){return r.json().catch(function(){return {};}).then(function(d){return {ok:r.ok,d:d};});}).then(function(o){if(o.ok&&o.d&&o.d.success==='true'){s.textContent='Thanks! Your words may show up here soon.';f.reset();b.disabled=false;b.textContent=l;}else{b.disabled=false;b.textContent=l;s.textContent='Couldn’t send that — please try again in a moment.';}}).catch(function(){b.disabled=false;b.textContent=l;s.textContent='Couldn’t send that — please try again in a moment.';});});})();
+(function(){var f=document.getElementById('testimonialForm');if(!f)return;var b=document.getElementById('testimonialBtn'),s=document.getElementById('testimonialStatus'),l=b.textContent;f.addEventListener('submit',function(ev){ev.preventDefault();if(b.disabled)return;b.disabled=true;b.textContent='Sending…';var controller=null,timer=null;if(typeof AbortController!=='undefined'){controller=new AbortController();timer=setTimeout(function(){controller.abort();},20000);}var opts={method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)};if(controller)opts.signal=controller.signal;fetch('https://formsubmit.co/ajax/jarrenmopar@gmail.com',opts).then(function(r){if(timer)clearTimeout(timer);return r.json().catch(function(){return {};}).then(function(d){return {ok:r.ok,d:d};});}).then(function(o){if(o.ok&&o.d&&(o.d.success==='true'||o.d.success===true)){s.textContent='Thanks! Your words will be reviewed before anything appears here.';f.reset();b.disabled=false;b.textContent=l;}else{b.disabled=false;b.textContent=l;s.textContent='Couldn’t send that — please try again in a moment.';}}).catch(function(){if(timer)clearTimeout(timer);b.disabled=false;b.textContent=l;s.textContent='Couldn’t send that — please try again in a moment.';});});})();
 </script>
     <div class="goal-bar" id="goalBar">
       <span class="goal-label">I want an AI to</span>
@@ -183,7 +192,7 @@
   <p class="fine"><a href="https://www.toolpilot.ai" target="_blank" rel="noopener"><img src="/assets/toolpilot-badge.svg" alt="Powered by ToolPilot.ai" width="150" height="41" loading="lazy"></a></p>
   <p class="fine">AI runs on a free shared service — it can be slow at peak times. Have a prompt worth adding? <a href="#" id="footerSubmit">Send it in</a> · Found a prompt that doesn't work? <a href="#" id="footerContact">Tell us</a> · <a href="mailto:hello@wantprompt.com?subject=Interested%20in%20wantprompt.com">Interested in acquiring this site?</a></p>
   <p class="badges"><a href="https://altern.ai/ai/wantprompt" target="_blank" rel="noopener"><img src="https://data.altern.ai/alternbadge.png" alt="Featured on Altern" width="200" height="43"></a></p>
-<p style="margin-top:8px"><a href="services.html">Custom prompts ($50)</a> · <a href="community.html">Discord community</a> · <a href="extensions.html">Chrome extension</a> · <a href="stats.html">Stats</a> · <a href="es/">En español</a></p><p style="margin-top:8px"><a href="generator.html">Free prompt generator</a> · <a href="offer.html">Make an offer</a> · <a href="teams.html">Teams — $99</a></p><p style="margin-top:8px"><a href="sites-for-sale.html">Sites for sale (WantFlip)</a></p><p style="margin-top:8px"><a href="adforge.html">AdForge — video ads from $29</a> · <a href="advertise.html">Advertise on WantPrompt ($19/mo)</a></p></footer>
+<p style="margin-top:8px"><a href="services.html">Custom prompts ($50)</a> · <a href="community.html">Discord community</a> · <a href="extensions.html">Chrome extension</a> · <a href="stats.html">Stats</a> · <a href="testimonials.html">Testimonials</a> · <a href="es/">En español</a></p><p style="margin-top:8px"><a href="generator.html">Free prompt generator</a> · <a href="offer.html">Make an offer</a> · <a href="teams.html">Teams — $99</a></p><p style="margin-top:8px"><a href="sites-for-sale.html">Sites for sale (WantFlip)</a></p><p style="margin-top:8px"><a href="adforge.html">AdForge — video ads from $29</a> · <a href="advertise.html">Advertise on WantPrompt ($19/mo)</a></p></footer>
 
 <div class="modal-backdrop" id="modalBackdrop" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -217,6 +226,7 @@
         <button class="btn primary" id="modalCopy">📋 Copy prompt</button>
         <button class="btn" id="modalShare">🔗 Share link</button>
         <button class="btn" id="modalShareApp">📱 Share as app</button>
+        <span class="ai-links share-links" style="display:inline-flex;gap:6px;align-items:center">Share: <a id="modalShareX" href="#" target="_blank" rel="noopener" aria-label="Share on X">X</a> · <a id="modalShareReddit" href="#" target="_blank" rel="noopener" aria-label="Share on Reddit">Reddit</a> · <a id="modalShareLinkedIn" href="#" target="_blank" rel="noopener" aria-label="Share on LinkedIn">LinkedIn</a></span>
       </div>
       <div class="copied-tip" id="copiedTip" hidden>Copied! Paste it into ChatGPT, Claude, Gemini…</div>
       <div class="ai-links" id="modalAiLinks"></div>
@@ -261,7 +271,7 @@
   </div>
 </div>
 
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 <script src="webmcp.js"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "061d552496974c1095cabc9e6faf04b7"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

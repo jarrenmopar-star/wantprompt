@@ -407,13 +407,21 @@ function openModal(id, tab) {
   }
   $("modalText").textContent = guardedText(p);
   $("copiedTip").hidden = true;
-  syncModalFav(); syncAiLinks();
+  syncModalFav(); syncAiLinks(); syncModalShare();
   $("imgGen").hidden = p.category !== "Images";
   resetRunPane(); resetAgentPane();
   setTab(tab || "prompt");
   $("modalBackdrop").hidden = false;
   document.body.style.overflow = "hidden";
   try { history.replaceState(null, "", "#p=" + id); } catch (e) {}
+}
+function syncModalShare() {
+  const p = getPrompt(); if (!p) return;
+  const url = "https://wantprompt.com/prompt/" + p.id + ".html";
+  const text = p.title + " \u2014 free AI prompt";
+  $("modalShareX").href = "https://x.com/intent/tweet?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(url);
+  $("modalShareReddit").href = "https://www.reddit.com/submit?url=" + encodeURIComponent(url) + "&title=" + encodeURIComponent(text);
+  $("modalShareLinkedIn").href = "https://www.linkedin.com/sharing/share-offsite/?url=" + encodeURIComponent(url);
 }
 function syncModalFav() {
   const b = $("modalFav"), on = state.favs.has(state.openId);

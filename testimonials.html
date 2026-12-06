@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://text.pollinations.ai https://image.pollinations.ai https://formsubmit.co https://fonts.googleapis.com https://fonts.gstatic.com https://cloudflareinsights.com; worker-src 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Testimonials — WantPrompt</title>
+<meta name="description" content="Real words from real WantPrompt users — none yet. If a prompt or tool saved you time, leave a testimonial and it may appear here after review.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Testimonials", "description": "Real words from real WantPrompt users \u2014 none yet. If a prompt or tool saved you time, leave a testimonial and it may appear here after review.", "author": {"@type": "Organization", "name": "WantPrompt"}, "publisher": {"@type": "Organization", "name": "WantPrompt", "url": "https://wantprompt.com/"}, "mainEntityOfPage": "https://wantprompt.com/testimonials.html"}</script>
+<style>.article{max-width:720px;margin:0 auto;padding:28px 18px 60px;line-height:1.7}.article h1{font-size:30px;line-height:1.25;margin:6px 0 4px}.article .dek{color:var(--muted);font-size:17px;margin:0 0 24px}.article h2{font-size:20px;margin:28px 0 8px}.article p{margin:0 0 14px}.article ul{margin:0 0 14px 20px}.article li{margin-bottom:6px}.article .cta{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;margin:30px 0;text-align:center}.back{color:var(--muted);font-size:14px}.listing{border:1px solid var(--border);border-radius:12px;padding:18px;margin:0 0 16px}.listing blockquote{margin:0 0 8px;font-size:17px}.listing .meta{color:var(--muted);font-size:14px;margin:0}.note{color:var(--muted);font-size:14px}</style>
+</head>
+<body>
+<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a></div></header>
+<main class="article">
+<p><a class="back" href="./">← Back to the prompt library</a></p>
+<h1>What people say</h1>
+<p class="dek">Real words from real users of WantPrompt's prompts, tools, and packs.</p>
+
+<h2>Testimonials</h2>
+<div id="testimonialList"></div>
+<p id="testimonialEmpty">No reviews yet — be the first. Nothing on this page is made up: it shows real words from real users, and none have been sent in yet.</p>
+
+<h2>Leave a testimonial</h2>
+<p>Used a prompt, a tool, or a pack and it saved you time? Say so — in your own words.</p>
+<form id="testimonialBtnForm" method="POST" action="https://formsubmit.co/jarrenmopar@gmail.com">
+<input type="hidden" name="_captcha" value="false">
+<input type="hidden" name="_subject" value="WantPrompt testimonial">
+<input type="hidden" name="_template" value="table">
+<input name="name" required maxlength="100" placeholder="Your name" aria-label="Your name" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px;margin:0 0 10px">
+<label for="used" style="display:block;font-size:14px;color:var(--muted);margin:0 0 4px">What did you use?</label>
+<select name="used" id="used" required style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px;margin:0 0 10px">
+<option value="" selected>Choose one…</option>
+<option value="Free prompt library">Free prompt library</option>
+<option value="Prompt pack">Prompt pack</option>
+<option value="AI tool">AI tool</option>
+<option value="API Pass">API Pass</option>
+<option value="Custom prompt set">Custom prompt set</option>
+<option value="Other">Other</option>
+</select>
+<textarea name="testimonial" required maxlength="2000" rows="4" placeholder="What did it do for you? Your words, as you'd say them." aria-label="Your testimonial" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px;margin:0 0 10px"></textarea>
+<input name="email" type="email" maxlength="254" placeholder="Your email (optional — only if you want us to tell you when it is published)" aria-label="Your email (optional)" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px;margin:0 0 10px">
+<button class="btn primary" type="submit" id="testimonialBtn">Send my testimonial</button>
+</form>
+<p id="testimonialStatus"></p>
+<p class="note">Submissions are reviewed by Dustin before anything appears on this page — nothing is published automatically, and there is no set timeline for publishing. Only your name, what you used, and your words would be shown; your email is never published.</p>
+
+<div class="cta"><p style="margin:0 0 10px"><strong>Or browse the 110 free prompts in the library.</strong></p><a class="btn primary" href="./">Browse all 110 prompts →</a></div>
+
+</main>
+<footer><p>WantPrompt.com — free forever. Made for people who talk to AI.</p></footer>
+<script>
+/*
+ * APPROVED TESTIMONIALS — how to add one:
+ * Add one entry per real testimonial below, only after Dustin has reviewed
+ * the submission and approved it for publishing. NEVER invent testimonials,
+ * names, quotes, or dates. The page enforces this format — an entry that
+ * breaks a rule is skipped (with a console warning) instead of breaking
+ * the page:
+ *   "id"    — required, short and unique, e.g. "t1". A duplicate id is skipped.
+ *   "name"  — required, the person's name as they gave it.
+ *   "quote" — required, their words, as written. Keep it verbatim.
+ *   "used"  — required, exactly one of: "Free prompt library", "Prompt pack",
+ *             "AI tool", "API Pass", "Custom prompt set", "Other".
+ *   "date"  — optional, the date it was published, YYYY-MM-DD.
+ * Example entry:
+ *   { id: "t1", name: "Sam", quote: "The resume prompts got me an interview in a week.", used: "Free prompt library", date: "2026-12-06" }
+ */
+var TESTIMONIALS = [];
+</script>
+<script>
+(function(){
+  var list = document.getElementById('testimonialList');
+  var empty = document.getElementById('testimonialEmpty');
+  var USED_VALUES = ['Free prompt library', 'Prompt pack', 'AI tool', 'API Pass', 'Custom prompt set', 'Other'];
+  var seenIds = {};
+  function isValidTestimonial(t) {
+    if (!t || typeof t !== 'object') { console.warn('Testimonials: skipping an entry — not an object'); return false; }
+    if (typeof t.id !== 'string' || !t.id.trim()) { console.warn('Testimonials: skipping an entry — missing or empty id'); return false; }
+    if (typeof t.name !== 'string' || !t.name.trim()) { console.warn('Testimonials: skipping testimonial "' + t.id + '" — missing or empty name'); return false; }
+    if (typeof t.quote !== 'string' || !t.quote.trim()) { console.warn('Testimonials: skipping testimonial "' + t.id + '" — missing or empty quote'); return false; }
+    if (USED_VALUES.indexOf(t.used) === -1) { console.warn('Testimonials: skipping testimonial "' + t.id + '" — unknown "used" value "' + t.used + '"'); return false; }
+    if (t.date !== undefined && (typeof t.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(t.date))) { console.warn('Testimonials: skipping testimonial "' + t.id + '" — bad date "' + t.date + '"'); return false; }
+    if (t.date !== undefined) {
+      var parts = t.date.split('-');
+      var dt = new Date(+parts[0], +parts[1] - 1, +parts[2]);
+      if (dt.getFullYear() !== +parts[0] || dt.getMonth() !== +parts[1] - 1 || dt.getDate() !== +parts[2]) { console.warn('Testimonials: skipping testimonial "' + t.id + '" — impossible date "' + t.date + '"'); return false; }
+    }
+    if (seenIds[t.id]) { console.warn('Testimonials: skipping testimonial "' + t.id + '" — duplicate id'); return false; }
+    seenIds[t.id] = true;
+    return true;
+  }
+
+  function renderTestimonials(){
+    if (!list) return;
+    list.textContent = '';
+    seenIds = {};
+    if (!TESTIMONIALS || !Array.isArray(TESTIMONIALS) || !TESTIMONIALS.length) { empty.style.display = ''; return; }
+    empty.style.display = 'none';
+    var shown = 0;
+    TESTIMONIALS.forEach(function(t){
+      if (!isValidTestimonial(t)) return;
+      var card = document.createElement('div');
+      card.className = 'listing';
+      var q = document.createElement('blockquote');
+      q.textContent = '\u201C' + t.quote + '\u201D';
+      card.appendChild(q);
+      var meta = document.createElement('p');
+      meta.className = 'meta';
+      meta.textContent = '— ' + t.name + ' · ' + t.used + (t.date ? ' · ' + t.date : '');
+      card.appendChild(meta);
+      list.appendChild(card);
+      shown++;
+    });
+    if (!shown) empty.style.display = '';
+  }
+
+  renderTestimonials();
+})();
+</script>
+<script>
+(function(){var f=document.getElementById('testimonialBtnForm');if(!f)return;var b=document.getElementById('testimonialBtn'),s=document.getElementById('testimonialStatus'),l=b.textContent;f.addEventListener('submit',function(ev){ev.preventDefault();if(b.disabled)return;b.disabled=true;b.textContent='Sending…';var controller=null,timer=null;if(typeof AbortController!=='undefined'){controller=new AbortController();timer=setTimeout(function(){controller.abort();},20000);}var opts={method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)};if(controller)opts.signal=controller.signal;fetch('https://formsubmit.co/ajax/jarrenmopar@gmail.com',opts).then(function(r){if(timer)clearTimeout(timer);return r.json().catch(function(){return {}}).then(function(d){return {ok:r.ok,d:d}})}).then(function(o){if(o.ok&&o.d&&(o.d.success==='true'||o.d.success===true)){s.textContent='Got it — thanks! Your testimonial will be reviewed before anything appears here.';f.reset();b.disabled=false;b.textContent=l;}else{b.disabled=false;b.textContent=l;s.textContent='Couldn’t send that — please try again in a moment.';}}).catch(function(){if(timer)clearTimeout(timer);b.disabled=false;b.textContent=l;s.textContent='Couldn’t send that — please try again in a moment.';});});})();
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "061d552496974c1095cabc9e6faf04b7"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

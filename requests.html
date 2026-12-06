@@ -176,7 +176,7 @@ var REQUESTS = [];
     fetch('https://formsubmit.co/ajax/jarrenmopar@gmail.com', fetchOpts)
       .then(function(r){ if (timer) clearTimeout(timer); return r.json().catch(function(){ return {}; }).then(function(d){ return { ok: r.ok, d: d }; }); })
       .then(function(o){
-        if (o.ok && o.d && o.d.success === 'true') {
+        if (o.ok && o.d && (o.d.success === 'true' || o.d.success === true)) {
           var voted = loadVoted();
           if (voted.indexOf(req.id) === -1) { voted.push(req.id); saveVoted(voted); }
           btn.classList.add('voted');
