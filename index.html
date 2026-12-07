@@ -111,6 +111,53 @@
       </div>
       <p class="search-status" id="searchStatus" aria-live="polite" hidden></p>
     </form>
+    <div class="goal-bar" id="goalBar">
+      <span class="goal-label">I want an AI to</span>
+      <select id="goalVerb" aria-label="What do you want the AI to do?">
+        <option value="write">write</option>
+        <option value="code">code</option>
+        <option value="design">design</option>
+        <option value="analyze">analyze</option>
+        <option value="brainstorm">brainstorm</option>
+      </select>
+      <input id="goalText" type="text" placeholder="e.g. a cold email to a bakery owner" aria-label="Your goal" enterkeyhint="go" autocomplete="off">
+      <button class="btn primary" id="goalGo" type="button">Find prompts →</button>
+      <button class="btn ghost" id="goalClear" type="button" hidden>Show all</button>
+    </div>
+    <p class="goal-note" id="goalNote" hidden></p>
+    <div class="potd" id="potd" hidden>
+      <span class="potd-label">✨ Prompt of the day</span>
+      <button class="potd-link" id="potdLink"></button>
+    </div>
+  </div>
+  <nav class="cats" id="cats" aria-label="Categories"></nav>
+<nav aria-label="Prompt categories" style="text-align:center;padding:0 20px 8px;font-size:14px;color:var(--muted)">Browse by category: <a href="category-writing.html">Writing prompts</a> · <a href="category-marketing.html">Marketing prompts</a> · <a href="category-business.html">Business prompts</a> · <a href="category-coding.html">Coding prompts</a> · <a href="category-images.html">Images prompts</a> · <a href="category-learning.html">Learning prompts</a> · <a href="category-productivity.html">Productivity prompts</a> · <a href="category-fun.html">Fun prompts</a></nav>
+
+<main>
+  <div class="result-meta"><span id="resultCount"></span><span id="activeFilter"></span></div>
+  <section id="new-this-week" style="margin:28px 0">
+<h2 style="font-size:20px;margin:0 0 4px">🆕 New this week</h2>
+<p style="color:var(--muted);margin:0 0 12px">Five fresh prompts, added December 6, 2026.</p>
+<ul style="list-style:none;padding:0;margin:0">
+<li style="margin-bottom:6px"><a href="prompt/f13.html"><strong>Wedding Vow Writer</strong></a> — write wedding vows that sound like you, not a greeting card. <span style="color:var(--muted)">Fun</span></li>
+<li style="margin-bottom:6px"><a href="prompt/b14.html"><strong>Real Estate Listing Writer</strong></a> — turn a spec sheet into a listing buyers actually stop and read. <span style="color:var(--muted)">Business</span></li>
+<li style="margin-bottom:6px"><a href="prompt/c14.html"><strong>Excel Formula Writer</strong></a> — describe what you want in plain English, get a paste-ready formula back. <span style="color:var(--muted)">Coding</span></li>
+<li style="margin-bottom:6px"><a href="prompt/i14.html"><strong>Tattoo Design Prompt</strong></a> — from idea to ink — detailed prompts for your next tattoo design. <span style="color:var(--muted)">Images</span></li>
+<li style="margin-bottom:6px"><a href="prompt/l14.html"><strong>Lesson Plan Generator</strong></a> — a full classroom-ready lesson plan from a topic and a grade level. <span style="color:var(--muted)">Learning</span></li>
+</ul>
+</section>
+<div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>
+    <p id="emptyText">😶 No prompts match that search.</p>
+    <p class="empty-suggest">Try one of these instead:</p>
+    <div class="empty-actions">
+      <button class="btn ghost" type="button" data-try-search="social">social</button>
+      <button class="btn ghost" type="button" data-try-search="email">email</button>
+      <button class="btn ghost" type="button" data-try-search="logo">logo</button>
+      <a class="btn ghost" href="requests.html">Request this prompt →</a>
+      <button class="btn" id="clearSearch">Clear search</button>
+    </div>
+  </div>
 <div class="free-pack" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin:24px 0">
 <div id="freePackFormView">
 <p style="margin:0 0 6px"><strong>📬 Get the free Workflow Pack</strong> — 10 prompts that chain together into real workflows.</p>
@@ -159,53 +206,6 @@
 <script>
 (function(){var f=document.getElementById('testimonialForm');if(!f)return;var b=document.getElementById('testimonialBtn'),s=document.getElementById('testimonialStatus'),l=b.textContent;f.addEventListener('submit',function(ev){ev.preventDefault();if(b.disabled)return;b.disabled=true;b.textContent='Sending…';var controller=null,timer=null;if(typeof AbortController!=='undefined'){controller=new AbortController();timer=setTimeout(function(){controller.abort();},20000);}var opts={method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)};if(controller)opts.signal=controller.signal;fetch('https://formsubmit.co/ajax/jarrenmopar@gmail.com',opts).then(function(r){if(timer)clearTimeout(timer);return r.json().catch(function(){return {};}).then(function(d){return {ok:r.ok,d:d};});}).then(function(o){if(o.ok&&o.d&&(o.d.success==='true'||o.d.success===true)){s.textContent='Thanks! Your words will be reviewed before anything appears here.';f.reset();b.disabled=false;b.textContent=l;}else{b.disabled=false;b.textContent=l;s.textContent='Couldn’t send that — please try again in a moment.';}}).catch(function(){if(timer)clearTimeout(timer);b.disabled=false;b.textContent=l;s.textContent='Couldn’t send that — please try again in a moment.';});});})();
 </script>
-    <div class="goal-bar" id="goalBar">
-      <span class="goal-label">I want an AI to</span>
-      <select id="goalVerb" aria-label="What do you want the AI to do?">
-        <option value="write">write</option>
-        <option value="code">code</option>
-        <option value="design">design</option>
-        <option value="analyze">analyze</option>
-        <option value="brainstorm">brainstorm</option>
-      </select>
-      <input id="goalText" type="text" placeholder="e.g. a cold email to a bakery owner" aria-label="Your goal" enterkeyhint="go" autocomplete="off">
-      <button class="btn primary" id="goalGo" type="button">Find prompts →</button>
-      <button class="btn ghost" id="goalClear" type="button" hidden>Show all</button>
-    </div>
-    <p class="goal-note" id="goalNote" hidden></p>
-    <div class="potd" id="potd" hidden>
-      <span class="potd-label">✨ Prompt of the day</span>
-      <button class="potd-link" id="potdLink"></button>
-    </div>
-  </div>
-  <nav class="cats" id="cats" aria-label="Categories"></nav>
-<nav aria-label="Prompt categories" style="text-align:center;padding:0 20px 8px;font-size:14px;color:var(--muted)">Browse by category: <a href="category-writing.html">Writing prompts</a> · <a href="category-marketing.html">Marketing prompts</a> · <a href="category-business.html">Business prompts</a> · <a href="category-coding.html">Coding prompts</a> · <a href="category-images.html">Images prompts</a> · <a href="category-learning.html">Learning prompts</a> · <a href="category-productivity.html">Productivity prompts</a> · <a href="category-fun.html">Fun prompts</a></nav>
-
-<main>
-  <div class="result-meta"><span id="resultCount"></span><span id="activeFilter"></span></div>
-  <section id="new-this-week" style="margin:28px 0">
-<h2 style="font-size:20px;margin:0 0 4px">🆕 New this week</h2>
-<p style="color:var(--muted);margin:0 0 12px">Five fresh prompts, added December 6, 2026.</p>
-<ul style="list-style:none;padding:0;margin:0">
-<li style="margin-bottom:6px"><a href="prompt/f13.html"><strong>Wedding Vow Writer</strong></a> — write wedding vows that sound like you, not a greeting card. <span style="color:var(--muted)">Fun</span></li>
-<li style="margin-bottom:6px"><a href="prompt/b14.html"><strong>Real Estate Listing Writer</strong></a> — turn a spec sheet into a listing buyers actually stop and read. <span style="color:var(--muted)">Business</span></li>
-<li style="margin-bottom:6px"><a href="prompt/c14.html"><strong>Excel Formula Writer</strong></a> — describe what you want in plain English, get a paste-ready formula back. <span style="color:var(--muted)">Coding</span></li>
-<li style="margin-bottom:6px"><a href="prompt/i14.html"><strong>Tattoo Design Prompt</strong></a> — from idea to ink — detailed prompts for your next tattoo design. <span style="color:var(--muted)">Images</span></li>
-<li style="margin-bottom:6px"><a href="prompt/l14.html"><strong>Lesson Plan Generator</strong></a> — a full classroom-ready lesson plan from a topic and a grade level. <span style="color:var(--muted)">Learning</span></li>
-</ul>
-</section>
-<div class="grid" id="grid"></div>
-  <div class="empty" id="empty" hidden>
-    <p id="emptyText">😶 No prompts match that search.</p>
-    <p class="empty-suggest">Try one of these instead:</p>
-    <div class="empty-actions">
-      <button class="btn ghost" type="button" data-try-search="social">social</button>
-      <button class="btn ghost" type="button" data-try-search="email">email</button>
-      <button class="btn ghost" type="button" data-try-search="logo">logo</button>
-      <a class="btn ghost" href="requests.html">Request this prompt →</a>
-      <button class="btn" id="clearSearch">Clear search</button>
-    </div>
-  </div>
 </main>
 
 <footer>
@@ -301,7 +301,7 @@
   </div>
 </div>
 
-<script src="app.js?v=18"></script>
+<script src="app.js?v=19"></script>
 <script>
 (function(){
   var input=document.getElementById('demoInput'),echo=document.getElementById('demoIdeaEcho'),

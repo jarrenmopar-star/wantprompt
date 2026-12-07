@@ -1,5 +1,5 @@
 /* WantPrompt service worker — offline app shell (library data + pages). AI runs still need network. */
-const CACHE = "wp-v51";
+const CACHE = "wp-v52";
 const SHELL = ["./", "index.html", "styles.css?v=6", "app.js?v=18", "prompts.json?v=2", "my-vault.html", "vault.js", "manifest.json", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

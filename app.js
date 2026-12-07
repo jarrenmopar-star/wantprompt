@@ -928,8 +928,8 @@ $("searchForm").addEventListener("submit", e => {
   e.preventDefault();
   state.q = $("search").value; state.cat = "All"; state.favsOnly = false; state.goal = null; render();
   if (!e.agentInvoked && state.q.trim()) {
-    /* Results live below the email/testimonial blocks — take the visitor
-       to them on submit instead of leaving them staring at the search box. */
+    /* Take the visitor to the results on submit instead of leaving them
+       staring at the search box (email/testimonial forms sit below results). */
     const target = filtered().length ? document.querySelector(".result-meta") : $("empty");
     if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
   }
