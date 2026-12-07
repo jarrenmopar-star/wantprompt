@@ -224,3 +224,13 @@ body.text-l .card h3{font-size:18px}body.text-l .card p{font-size:15px}body.text
 .vote-btn.voted{color:var(--accent);border-color:var(--accent-dim)}
 .del-mine{background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:2px 6px}
 .del-mine:hover{color:#ff6b81}
+
+/* homepage live demo */
+.demo-box{max-width:720px;margin:18px auto 6px;padding:16px 18px;border:2px solid var(--accent,#f5c518);border-radius:14px;text-align:left;background:var(--card,rgba(127,127,127,.06))}
+.demo-head{font-weight:700;margin:0 0 6px}
+.demo-prompt{margin:0 0 10px;opacity:.9}
+.demo-row{display:flex;gap:8px;flex-wrap:wrap}
+.demo-row input{flex:1 1 240px;padding:10px 12px;border-radius:10px;border:1px solid var(--border,#8884);font:inherit;background:transparent;color:inherit}
+.demo-status{margin:10px 0 0;opacity:.8}
+.demo-output{white-space:pre-wrap;margin:12px 0 0;padding:12px;border-radius:10px;background:rgba(127,127,127,.12);font:inherit}
+.demo-foot{margin:10px 0 0;font-size:.9em;opacity:.75}

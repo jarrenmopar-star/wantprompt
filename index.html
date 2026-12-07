@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://wantprompt.com/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"WantPrompt","url":"https://wantprompt.com/","description":"A free library of 110 hand-crafted AI prompts. Search, customize, run with free built-in AI, or use Agent Mode. No signup.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0e1116">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
@@ -40,6 +40,19 @@
     <h1>Find the right prompt, <em>run it instantly.</em></h1>
     <p>A free library of hand-crafted AI prompts. Pick one, customize the <code>[variables]</code>, and run it right here with free built-in AI — no signup, no key. Or let <strong>Agent Mode</strong> draft, critique &amp; polish it for you.</p>
     <p class="trust-strip">No signup · No paywall · No extension · 110 hand-picked prompts — not 10,000 unfiltered ones</p>
+    <div class="demo-box" id="demoBox">
+      <p class="demo-head">▶ Try one right now — free, no signup</p>
+      <p class="demo-prompt">“Invent 5 catchy business names for <strong id="demoIdeaEcho">a coffee shop for night owls</strong>, each with a one-line tagline.”</p>
+      <div class="demo-row">
+        <input id="demoInput" value="a coffee shop for night owls" maxlength="120" aria-label="Your business idea">
+        <button class="btn primary" id="demoRun">Run it</button>
+        <button class="btn ghost" id="demoCopy" hidden>📋 Copy result</button>
+      </div>
+      <p class="demo-status" id="demoStatus" hidden></p>
+      <pre class="demo-output" id="demoOutput" hidden></pre>
+      <div class="ai-error" id="demoError" hidden></div>
+      <p class="demo-foot">That ran on the free built-in AI, right here. Every prompt below works the same way.</p>
+    </div>
     <div class="toolbar">
       <button class="tool-btn" id="themeBtn" title="Toggle light / dark mode">☀️ Light</button>
       <button class="tool-btn" id="layoutBtn" title="Toggle grid / list layout">☰ List</button>
@@ -271,6 +284,32 @@
 </div>
 
 <script src="app.js?v=14"></script>
+<script>
+(function(){
+  var input=document.getElementById('demoInput'),echo=document.getElementById('demoIdeaEcho'),
+      run=document.getElementById('demoRun'),out=document.getElementById('demoOutput'),
+      status=document.getElementById('demoStatus'),err=document.getElementById('demoError'),
+      copy=document.getElementById('demoCopy');
+  input.addEventListener('input',function(){echo.textContent=input.value.trim()||'your idea';});
+  input.addEventListener('keydown',function(e){if(e.key==='Enter')run.click();});
+  copy.addEventListener('click',function(){copyText(out.textContent,copy);});
+  run.addEventListener('click',async function(){
+    var idea=input.value.trim()||'a coffee shop for night owls';
+    var filled='Invent 5 catchy business names for '+idea+', each with a one-line tagline. Number them 1-5, name in bold, tagline after a dash. Keep it snappy.';
+    err.hidden=true;out.hidden=true;copy.hidden=true;
+    status.hidden=false;status.textContent='Thinking…';run.disabled=true;
+    try{
+      var res=await aiChat([
+        {role:'system',content:'You are a helpful AI assistant. Follow the user\'s instructions exactly and completely.'},
+        {role:'user',content:filled}],
+        function(t){status.hidden=false;status.textContent=t;},
+        function(partial){out.textContent=partial;out.hidden=false;status.hidden=true;});
+      out.textContent=res;out.hidden=false;copy.hidden=false;
+    }catch(e){err.innerHTML=aiErrorHTML(filled);err.hidden=false;}
+    status.hidden=true;run.disabled=false;
+  });
+})();
+</script>
 <script src="webmcp.js"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "061d552496974c1095cabc9e6faf04b7"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
