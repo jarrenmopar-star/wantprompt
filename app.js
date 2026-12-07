@@ -44,6 +44,28 @@ function saveFavs() { try { localStorage.setItem("wp_favs", JSON.stringify([...s
 function updateFavCount() { $("favCount").textContent = state.favs.size; const vc = $("vaultCount"); if (vc) vc.textContent = state.favs.size + state.mine.length; }
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
+/* ---------- markdown-lite: render AI output cleanly, copy clean text ---------- */
+function stripMarkdown(s) {
+  return String(s == null ? "" : s)
+    .replace(/```[a-zA-Z]*\n?/g, "")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/__([^_]+)__/g, "$1")
+    .replace(/(^|[^*])\*([^\n*]+)\*/g, "$1$2")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/^\s{0,3}#{1,6}\s+/gm, "")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
+}
+function renderMarkdown(s) {
+  return esc(String(s == null ? "" : s))
+    .replace(/```[a-zA-Z]*\n?/g, "")
+    .replace(/^\s{0,3}#{1,6}\s+(.+)$/gm, "<strong>$1</strong>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/__([^_]+)__/g, "<strong>$1</strong>")
+    .replace(/(^|[^*])\*([^\n*]+)\*/g, "$1<em>$2</em>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
+}
+
 /* ---------- my prompts (saved in this browser) ---------- */
 function loadMine() { try { state.mine = JSON.parse(localStorage.getItem("wp_mine") || "[]"); } catch (e) { state.mine = []; } }
 function saveMine() { try { localStorage.setItem("wp_mine", JSON.stringify(state.mine)); return true; } catch (e) { return false; } }
@@ -407,13 +429,43 @@ function openModal(id, tab) {
   }
   $("modalText").textContent = guardedText(p);
   $("copiedTip").hidden = true;
-  syncModalFav(); syncAiLinks(); syncModalShare();
+  syncModalFav(); syncAiLinks(); syncModalShare(); loadModalExample(p);
   $("imgGen").hidden = p.category !== "Images";
   resetRunPane(); resetAgentPane();
   setTab(tab || "prompt");
   $("modalBackdrop").hidden = false;
   document.body.style.overflow = "hidden";
   try { history.replaceState(null, "", "#p=" + id); } catch (e) {}
+}
+const exampleCache = {};
+async function loadModalExample(p) {
+  const box = $("modalExample"); if (!box) return;
+  box.hidden = true;
+  if (!p || p.mine || !/^[a-z]+\d+$/.test(p.id)) return;
+  try {
+    let ex = exampleCache[p.id];
+    if (!ex) {
+      const r = await fetch("prompt/" + p.id + ".html");
+      if (!r.ok) return;
+      const doc = new DOMParser().parseFromString(await r.text(), "text/html");
+      const h = [...doc.querySelectorAll("h2")].find(x => x.textContent.trim() === "Example output");
+      if (!h) return;
+      let inputs = "", text = "", el = h.nextElementSibling;
+      while (el && el.tagName !== "H2") {
+        if (el.tagName === "P" && /Sample inputs:/.test(el.textContent)) inputs = el.textContent.replace(/^\s*Sample inputs:\s*/, "").trim();
+        if (el.tagName === "PRE") { text = el.textContent.trim(); break; }
+        el = el.nextElementSibling;
+      }
+      if (!text) return;
+      ex = { inputs, text }; exampleCache[p.id] = ex;
+    }
+    if (state.openId !== p.id) return; // modal moved on while fetching
+    $("modalExampleInputs").textContent = ex.inputs ? "Sample inputs: " + ex.inputs : "";
+    $("modalExampleInputs").hidden = !ex.inputs;
+    $("modalExampleText").innerHTML = renderMarkdown(ex.text);
+    $("modalExampleLink").href = "prompt/" + p.id + ".html";
+    box.hidden = false;
+  } catch (e) { /* example is proof, not a blocker: stay hidden on failure */ }
 }
 function syncModalShare() {
   const p = getPrompt(); if (!p) return;
@@ -436,7 +488,12 @@ async function copyText(text, btn) {
     ta.value = text; document.body.appendChild(ta); ta.select();
     document.execCommand("copy"); ta.remove();
   }
-  if (btn) { const o = btn.textContent; btn.textContent = "✓ Copied"; setTimeout(() => btn.textContent = o, 1400); }
+  if (btn) {
+    if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent;
+    btn.textContent = "✓ Copied";
+    clearTimeout(btn._copyTimer);
+    btn._copyTimer = setTimeout(() => { btn.textContent = btn.dataset.origLabel; delete btn.dataset.origLabel; }, 3500);
+  }
 }
 
 /* ---------- Try with AI ---------- */
@@ -458,8 +515,8 @@ async function runPrompt() {
       { role: "system", content: "You are a helpful AI assistant. Follow the user's instructions exactly and completely." },
       { role: "user", content: filled }
     ], t => { $("runStatus").hidden = false; $("runStatusText").textContent = t; },
-    partial => { $("runOutput").textContent = partial; $("runOutput").hidden = false; $("runStatus").hidden = true; });
-    $("runOutput").textContent = out; $("runOutput").hidden = false;
+    partial => { $("runOutput").innerHTML = renderMarkdown(partial); $("runOutput").hidden = false; $("runStatus").hidden = true; });
+    $("runOutput").innerHTML = renderMarkdown(out); $("runOutput").hidden = false;
     $("runRegen").hidden = false; $("runCopyResp").hidden = false; $("runListen").hidden = false;
   } catch (err) {
     $("runError").innerHTML = aiErrorHTML(filled); $("runError").hidden = false;
@@ -484,7 +541,7 @@ function agentStepEl(n, title) {
 function setStepState(el, st, body) {
   el.className = "agent-step " + st;
   el.querySelector(".agent-state").textContent = st === "working" ? "⏳" : st === "done" ? "✓" : "";
-  if (body !== undefined) { const b = el.querySelector(".agent-body"); b.hidden = false; b.textContent = body; }
+  if (body !== undefined) { const b = el.querySelector(".agent-body"); b.hidden = false; b.innerHTML = renderMarkdown(body); }
 }
 async function runAgent() {
   const p = getPrompt(); if (!p) return;
@@ -497,7 +554,7 @@ async function runAgent() {
   };
   const agentToken = partial => {
     const el = document.querySelector(".agent-step.working .agent-body");
-    if (el) { el.hidden = false; el.textContent = partial; }
+    if (el) { el.hidden = false; el.innerHTML = renderMarkdown(partial); }
   };
   const s1 = agentStepEl(1, "Draft — AI writes a first version");
   const s2 = agentStepEl(2, "Critique — AI finds the weaknesses");
@@ -525,7 +582,7 @@ async function runAgent() {
     setStepState(s3, "done", final);
     agentFinal = final;
     $("agentCopyFinal").hidden = false; $("agentListen").hidden = false;
-    $("agentCopyFinal").onclick = e => copyText(final, e.target);
+    $("agentCopyFinal").onclick = e => copyText(stripMarkdown(final), e.target);
   } catch (err) {
     $("agentError").innerHTML = aiErrorHTML(filled); $("agentError").hidden = false;
     document.querySelectorAll(".agent-step.working").forEach(el => setStepState(el, "pending"));
@@ -632,7 +689,9 @@ $("modalFav").onclick = () => toggleFav(state.openId);
 $("modalCopy").onclick = e => {
   const p = getPrompt();
   copyText(guardedText(p), e.target);
-  $("copiedTip").hidden = false;
+  const tip = $("copiedTip"); tip.hidden = false;
+  clearTimeout(tip._hideTimer);
+  tip._hideTimer = setTimeout(() => { tip.hidden = true; }, 4000);
 };
 $("modalShareApp").onclick = e => {
   const p = getPrompt(); if (!p) return;
@@ -650,11 +709,11 @@ $("modalShare").onclick = e => {
 $("runBtn").onclick = runPrompt;
 $("runRegen").onclick = runPrompt;
 $("runListen").onclick = e => speakText($("runOutput").textContent, e.target);
-$("agentListen").onclick = e => speakText(agentFinal, e.target);
+$("agentListen").onclick = e => speakText(stripMarkdown(agentFinal), e.target);
 $("imgGenBtn").onclick = generateImage;
 $("imgNew").onclick = generateImage;
 $("mineMic").onclick = e => dictateInto($("minePrompt"), e.target);
-$("runCopyResp").onclick = e => copyText($("runOutput").textContent, e.target);
+$("runCopyResp").onclick = e => copyText(stripMarkdown($("runOutput").textContent), e.target);
 $("agentBtn").onclick = runAgent;
 $("search").oninput = e => { state.q = e.target.value; state.favsOnly = false; state.goal = null; render(); };
 

@@ -51,7 +51,7 @@
       <p class="demo-status" id="demoStatus" hidden></p>
       <pre class="demo-output" id="demoOutput" hidden></pre>
       <div class="ai-error" id="demoError" hidden></div>
-      <p class="demo-foot">That ran on the free built-in AI, right here. Every prompt below works the same way.</p>
+      <p class="demo-foot" id="demoFoot">This runs on the free built-in AI, right here — no signup. Every prompt below works the same way.</p>
     </div>
     <div class="toolbar">
       <button class="tool-btn" id="themeBtn" title="Toggle light / dark mode">☀️ Light</button>
@@ -243,6 +243,12 @@
       </div>
       <div class="copied-tip" id="copiedTip" hidden>Copied! Paste it into ChatGPT, Claude, Gemini…</div>
       <div class="ai-links" id="modalAiLinks"></div>
+      <div class="modal-example" id="modalExample" hidden>
+        <h3>Example output</h3>
+        <p class="modal-example-inputs" id="modalExampleInputs"></p>
+        <div class="modal-example-text" id="modalExampleText"></div>
+        <p class="modal-example-note">Real AI run with the sample inputs above; shortened for display. Your result will differ with your own details. <a id="modalExampleLink" href="#">Open the full prompt page →</a></p>
+      </div>
     </div>
 
     <div class="tabpane" id="pane-run" hidden>
@@ -284,7 +290,7 @@
   </div>
 </div>
 
-<script src="app.js?v=14"></script>
+<script src="app.js?v=15"></script>
 <script>
 (function(){
   var input=document.getElementById('demoInput'),echo=document.getElementById('demoIdeaEcho'),
@@ -293,7 +299,7 @@
       copy=document.getElementById('demoCopy');
   input.addEventListener('input',function(){echo.textContent=input.value.trim()||'your idea';});
   input.addEventListener('keydown',function(e){if(e.key==='Enter')run.click();});
-  copy.addEventListener('click',function(){copyText(out.textContent,copy);});
+  copy.addEventListener('click',function(){copyText(stripMarkdown(out.textContent),copy);});
   run.addEventListener('click',async function(){
     var idea=input.value.trim()||'a coffee shop for night owls';
     var filled='Invent 5 catchy business names for '+idea+', each with a one-line tagline. Number them 1-5, name in bold, tagline after a dash. Keep it snappy.';
@@ -304,8 +310,9 @@
         {role:'system',content:'You are a helpful AI assistant. Follow the user\'s instructions exactly and completely.'},
         {role:'user',content:filled}],
         function(t){status.hidden=false;status.textContent=t;},
-        function(partial){out.textContent=partial;out.hidden=false;status.hidden=true;});
-      out.textContent=res;out.hidden=false;copy.hidden=false;
+        function(partial){out.innerHTML=renderMarkdown(partial);out.hidden=false;status.hidden=true;});
+      out.innerHTML=renderMarkdown(res);out.hidden=false;copy.hidden=false;
+      document.getElementById('demoFoot').textContent='That ran on the free built-in AI, right here. Every prompt below works the same way.';
     }catch(e){err.innerHTML=aiErrorHTML(filled);err.hidden=false;}
     status.hidden=true;run.disabled=false;
   });
