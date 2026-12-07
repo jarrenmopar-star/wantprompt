@@ -1,5 +1,5 @@
 /* WantPrompt — prompt library + built-in free AI + agent mode */
-const state = { prompts: [], mine: [], cat: "All", q: "", favsOnly: false, favs: new Set(), openId: null, tab: "prompt", sort: "default", votes: {}, voted: new Set(), goal: null, varCache: {} };
+const state = { prompts: [], mine: [], cat: "All", q: "", favsOnly: false, favs: new Set(), openId: null, tab: "prompt", sort: "default", votes: {}, voted: new Set(), goal: null, varCache: {}, sharedVars: {} };
 const $ = id => document.getElementById(id);
 const grid = $("grid"), catsEl = $("cats");
 
@@ -276,7 +276,7 @@ const VAR_EXAMPLES = {
   "NUMBER": "e.g. 5", "TONE": "e.g. friendly and funny", "LENGTH": "e.g. 200 words",
   "WORD COUNT": "e.g. 500", "CHARACTER LIMIT": "e.g. 280", "LANGUAGE": "e.g. Spanish",
   "GOAL": "e.g. get more repeat customers", "ROLE": "e.g. a patient math tutor",
-  "RECIPIENT ROLE": "e.g. hiring manager", "COLORS": "e.g. navy and gold",
+  "RECIPIENT ROLE": "e.g. hiring manager", "YOUR NAME": "e.g. Jordan Lee", "COLORS": "e.g. navy and gold",
   "BACKGROUND COLOR": "e.g. plain white", "DATE": "e.g. June 14", "TIME": "e.g. 6 pm",
   "DAY": "e.g. Saturday", "GENRE": "e.g. mystery", "PLATFORM": "e.g. Instagram",
   "DETAILS": "e.g. 3 bed, 2 bath, big yard", "COMPANY": "e.g. Acme Plumbing",
@@ -391,6 +391,12 @@ function fillWithExamples() {
   if (state.tab === "run") { $("runPromptPreview").textContent = guardedText(p); syncRunWarning(); }
 }
 function saveVarCache(p) { if (p) state.varCache[p.id] = currentValues(p); }
+/* Shared details carry across prompts within a visit (session only, never
+   stored): type your role/company/name once — cover letter, interview prep
+   and resume prompts reuse it instead of asking again. Whitelist only:
+   identical blank names like [TOPIC] mean different things per prompt. */
+const SHARED_VAR_KEYS = { "ROLE": "role", "TARGET JOB": "role", "COMPANY": "company", "YOUR NAME": "name" };
+function sharedKeyFor(v) { return SHARED_VAR_KEYS[String(v).trim().toUpperCase()] || null; }
 function syncRunWarning() {
   const p = getPrompt(); const box = $("runWarn"); if (!p || !box) return;
   const missing = missingVars(p);
@@ -552,7 +558,7 @@ function render() {
     const del = card.querySelector(".del-mine");
     if (del) del.onclick = e => { e.stopPropagation(); deleteMine(p.id); };
     card.querySelector(".mini-copy").onclick = e => { e.stopPropagation(); copyText(fillVars(p, {}), e.target); };
-    card.querySelector(".mini-try").onclick = e => { e.stopPropagation(); openModal(p.id, "run"); };
+    card.querySelector(".mini-try").onclick = e => { e.stopPropagation(); openModal(p.id, "prompt", true); };
     card.onclick = () => openModal(p.id, "prompt");
     grid.appendChild(card);
   });
@@ -589,7 +595,7 @@ document.querySelector(".tabs").addEventListener("click", e => {
   if (t) setTab(t.dataset.tab);
 });
 
-function openModal(id, tab) {
+function openModal(id, tab, focusFirst) {
   const p = allPrompts().find(x => x.id === id);
   if (!p) return;
   if (state.openId && state.openId !== id) saveVarCache(getPrompt());
@@ -607,7 +613,8 @@ function openModal(id, tab) {
     inp.placeholder = placeholderFor(v);
     inp.setAttribute("aria-label", v);
     if (cached[v]) inp.value = cached[v];
-    inp.oninput = () => { saveVarCache(p); $("modalText").textContent = guardedText(p); syncAiLinks(); };
+    else { const sk = sharedKeyFor(v); if (sk && state.sharedVars[sk]) { inp.value = state.sharedVars[sk]; inp.dataset.carried = "1"; } }
+    inp.oninput = () => { const sk = sharedKeyFor(v); if (sk) { const val = inp.value.trim(); if (val) state.sharedVars[sk] = val; else delete state.sharedVars[sk]; } saveVarCache(p); $("modalText").textContent = guardedText(p); syncAiLinks(); };
     const row = document.createElement("div");
     row.className = "var-row";
     row.appendChild(inp); row.appendChild(micButton(inp));
@@ -626,6 +633,7 @@ function openModal(id, tab) {
   setTab(tab || "prompt");
   $("modalBackdrop").hidden = false;
   document.body.style.overflow = "hidden";
+  if (focusFirst) { const first = varsBox.querySelector("input"); if (first && window.matchMedia && matchMedia("(hover: hover)").matches) first.focus({ preventScroll: true }); }
   try { history.replaceState(null, "", "#p=" + id); } catch (e) {}
 }
 const exampleCache = {};
@@ -968,7 +976,7 @@ $("randomBtn").onclick = () => {
   if (list.length) openModal(list[Math.floor(Math.random() * list.length)].id, "prompt");
 };
 
-fetch("prompts.json?v=2")
+fetch("prompts.json?v=3")
   .then(r => r.json())
   .then(data => {
     state.prompts = data; loadFavs(); loadMine();

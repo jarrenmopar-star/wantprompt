@@ -284,3 +284,9 @@ body.text-l .card h3{font-size:18px}body.text-l .card p{font-size:15px}body.text
   .search-hint{display:none}
   #search{padding-right:18px}
 }
+
+/* ---- T8 modal flow fixes (Dec 7) ---- */
+/* Tabs stay reachable while scrolling a long modal */
+.tabs{position:sticky;top:0;padding-top:6px;box-shadow:0 8px 14px -10px rgba(0,0,0,.45)}
+/* Example output now sits right after the fill-ins, before extras/share */
+.modal-example{margin:2px 0 16px}
