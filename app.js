@@ -473,23 +473,26 @@ function filtered() {
 /* ---------- goal matcher: "I want an AI to..." ---------- */
 const GOAL_CATS = { write: ["Writing"], code: ["Coding"], design: ["Images"], analyze: ["Business"], brainstorm: ["Marketing"] };
 const GOAL_STOP = new Set(["a", "an", "the", "to", "for", "me", "my", "and", "of", "with", "in", "on", "i", "want", "please", "help", "can", "you", "it", "is"]);
-function runGoal() {
-  const verb = $("goalVerb").value;
-  const text = $("goalText").value.trim();
-  const words = text.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2 && !GOAL_STOP.has(w));
+function runGoal(text) {
+  /* Unified search: the old "I want an AI to..." bar is gone. A goal-style
+     query typed into the one search box ("write a cold email to a bakery
+     owner") lands here when plain keyword matching finds nothing, and gets
+     the top-3 matcher + first-blank prefill the goal bar used to give. */
+  const raw = String(text || "").trim();
+  const words = raw.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2 && !GOAL_STOP.has(w));
+  const verb = words.find(w => GOAL_CATS[w]) || "";
   const cats = GOAL_CATS[verb] || [];
-  let pool = allPrompts().filter(p => cats.includes(p.category));
+  let pool = cats.length ? allPrompts().filter(p => cats.includes(p.category)) : allPrompts();
   if (!pool.length) pool = allPrompts();
   const scored = pool.map(p => {
     const hay = (p.title + " " + p.desc + " " + p.prompt).toLowerCase();
-    let s = 0; words.forEach(w => { if (hay.includes(w)) s++; });
-    return { p, s };
+    let sc = 0; words.forEach(w => { if (hay.includes(w)) sc++; });
+    return { p, s: sc };
   });
   scored.sort((a, b) => b.s - a.s);
-  state.goal = { verb, text, ids: scored.slice(0, 3).map(x => x.p.id) };
-  state.cat = "All"; state.q = ""; state.favsOnly = false; $("search").value = "";
+  state.goal = { verb, text: raw, ids: scored.slice(0, 3).map(x => x.p.id) };
+  state.cat = "All"; state.q = raw; state.favsOnly = false;
   render();
-  $("grid").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 function clearGoal() { state.goal = null; render(); }
 
@@ -505,9 +508,19 @@ function render() {
   const q = state.q.trim();
   const ntw = $("new-this-week");
   if (ntw) ntw.hidden = !!q || !!state.goal;
+  /* While a search is active, Prompt of the Day and both category rows
+     step aside so results are not buried under them. */
+  const searching = !!q || !!state.goal;
+  const potd = $("potd"); if (potd && searching) potd.hidden = true;
+  else if (potd && potd.dataset.ready) potd.hidden = false;
+  if (catsEl) catsEl.hidden = searching;
+  const catBrowse = $("catBrowse"); if (catBrowse) catBrowse.hidden = searching;
   const ss = $("searchStatus");
   if (ss) {
-    if (!q) { ss.hidden = true; ss.textContent = ""; }
+    if (state.goal) {
+      ss.hidden = false;
+      ss.innerHTML = "<strong>Top 3 for \u201c" + esc(state.goal.text) + "\u201d</strong> \u2014 open one and your goal is already filled into its first blank. Results below \u2193";
+    } else if (!q) { ss.hidden = true; ss.textContent = ""; }
     else if (!list.length) {
       ss.hidden = false;
       ss.innerHTML = "No prompts match <strong>“" + esc(q) + "”</strong> yet — try <strong>social</strong>, <strong>email</strong>, or <strong>logo</strong>, or <a href=\"requests.html\">request it</a>.";
@@ -522,12 +535,6 @@ function render() {
   const et = $("emptyText");
   if (et && !list.length) et.textContent = q ? "😶 No prompts match “" + q + "” yet." : "😶 No prompts match that search.";
   $("activeFilter").textContent = state.favsOnly ? "· ♥ favorites" : (state.cat !== "All" ? "· " + state.cat : "");
-  const g = $("goalNote"), gc = $("goalClear");
-  if (state.goal) {
-    const label = state.goal.text ? state.goal.verb + " " + state.goal.text : state.goal.verb;
-    g.hidden = false; g.textContent = "Top 3 for “" + label + "” — open one and your goal is already filled into its first blank.";
-    gc.hidden = false;
-  } else { g.hidden = true; gc.hidden = true; }
   list.forEach(p => {
     const card = document.createElement("div");
     card.className = "card";
@@ -799,7 +806,8 @@ function showPotd() {
   const p = state.prompts[day % state.prompts.length];
   $("potdLink").textContent = p.title + " →";
   $("potdLink").onclick = () => openModal(p.id, "prompt");
-  $("potd").hidden = false;
+  $("potd").dataset.ready = "1";
+  $("potd").hidden = !!(state.q.trim() || state.goal);
 }
 
 /* ---------- toolbar: theme / layout / text / sort / panels ---------- */
@@ -927,6 +935,9 @@ $("search").oninput = e => { state.q = e.target.value; state.favsOnly = false; s
 $("searchForm").addEventListener("submit", e => {
   e.preventDefault();
   state.q = $("search").value; state.cat = "All"; state.favsOnly = false; state.goal = null; render();
+  /* Goal-style phrase with no keyword hits -> top-3 goal matcher. */
+  const meaningful = state.q.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2 && !GOAL_STOP.has(w));
+  if (state.q.trim() && !filtered().length && meaningful.length >= 3) runGoal(state.q);
   if (!e.agentInvoked && state.q.trim()) {
     /* Take the visitor to the results on submit instead of leaving them
        staring at the search box (email/testimonial forms sit below results). */
@@ -941,10 +952,7 @@ $("searchForm").addEventListener("submit", e => {
       : "No prompts match \"" + state.q.trim() + "\". Try broader keywords like email, resume, logo, or marketing."));
   }
 });
-$("goalGo").onclick = runGoal;
-$("goalText").onkeydown = e => { if (e.key === "Enter") runGoal(); };
-$("goalClear").onclick = clearGoal;
-$("clearSearch").onclick = () => { $("search").value = ""; state.q = ""; render(); $("search").focus(); };
+$("clearSearch").onclick = () => { $("search").value = ""; state.q = ""; state.goal = null; render(); $("search").focus(); };
 document.querySelectorAll("[data-try-search]").forEach(b => {
   b.onclick = () => {
     $("search").value = b.dataset.trySearch;

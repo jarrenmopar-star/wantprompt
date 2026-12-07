@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://wantprompt.com/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"WantPrompt","url":"https://wantprompt.com/","description":"A free library of 110 hand-crafted AI prompts. Search, customize, run with free built-in AI, or use the 3-step polish. No signup.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0e1116">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
@@ -41,6 +41,13 @@
     <p>A free library of hand-crafted AI prompts. Pick one, customize the <code>[variables]</code>, and run it right here with free built-in AI — no signup, no key. Or use the <strong>3-step polish</strong>: the AI drafts, checks its own work, then rewrites a better final version.</p>
     <p class="trust-strip">No signup · No paywall · No extension · 110 hand-picked prompts — not 10,000 unfiltered ones</p>
     <p class="listed-on" style="margin:8px 0 4px;font-size:14px;color:var(--muted)">Listed on <a href="https://www.producthunt.com/products/wantprompt" target="_blank" rel="noopener">Product Hunt</a> · <a href="https://www.f6s.com/wantprompt" target="_blank" rel="noopener">F6S</a> · <a href="https://altern.ai/ai/wantprompt" target="_blank" rel="noopener">Altern</a> · <a href="https://ynteractive.com/content/ai-tools/tool/wantprompt" target="_blank" rel="noopener">Stepthrough</a></p>
+    <form id="searchForm" toolname="search_prompts" tooldescription="Search the WantPrompt library of 110 free AI prompts by keyword. Returns matching prompt titles, categories, and links." toolautosubmit action="/">
+      <div class="search-wrap">
+        <input id="search" name="query" type="search" placeholder="Search: email, logo, resume — or describe your goal" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" inputmode="search" aria-label="Search prompts" toolparamdescription="Keywords to search for, e.g. email, logo, resume.">
+        <span class="search-hint"><kbd>/</kbd> to search</span>
+      </div>
+      <p class="search-status" id="searchStatus" aria-live="polite" hidden></p>
+    </form>
     <div class="demo-box" id="demoBox">
       <p class="demo-head">▶ Try one right now — free, no signup</p>
       <p class="demo-prompt">“Invent 5 catchy business names for <strong id="demoIdeaEcho">a coffee shop for night owls</strong>, each with a one-line tagline.”</p>
@@ -104,34 +111,13 @@
         <span class="panel-status" id="ctStatus"></span>
       </div>
     </div>
-    <form id="searchForm" toolname="search_prompts" tooldescription="Search the WantPrompt library of 110 free AI prompts by keyword. Returns matching prompt titles, categories, and links." toolautosubmit action="/">
-      <div class="search-wrap">
-        <input id="search" name="query" type="search" placeholder="Search: email, logo, resume" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" inputmode="search" aria-label="Search prompts" toolparamdescription="Keywords to search for, e.g. email, logo, resume.">
-        <span class="search-hint"><kbd>/</kbd> to search</span>
-      </div>
-      <p class="search-status" id="searchStatus" aria-live="polite" hidden></p>
-    </form>
-    <div class="goal-bar" id="goalBar">
-      <span class="goal-label">I want an AI to</span>
-      <select id="goalVerb" aria-label="What do you want the AI to do?">
-        <option value="write">write</option>
-        <option value="code">code</option>
-        <option value="design">design</option>
-        <option value="analyze">analyze</option>
-        <option value="brainstorm">brainstorm</option>
-      </select>
-      <input id="goalText" type="text" placeholder="e.g. a cold email to a bakery owner" aria-label="Your goal" enterkeyhint="go" autocomplete="off">
-      <button class="btn primary" id="goalGo" type="button">Find prompts →</button>
-      <button class="btn ghost" id="goalClear" type="button" hidden>Show all</button>
-    </div>
-    <p class="goal-note" id="goalNote" hidden></p>
     <div class="potd" id="potd" hidden>
       <span class="potd-label">✨ Prompt of the day</span>
       <button class="potd-link" id="potdLink"></button>
     </div>
   </div>
   <nav class="cats" id="cats" aria-label="Categories"></nav>
-<nav aria-label="Prompt categories" style="text-align:center;padding:0 20px 8px;font-size:14px;color:var(--muted)">Browse by category: <a href="category-writing.html">Writing prompts</a> · <a href="category-marketing.html">Marketing prompts</a> · <a href="category-business.html">Business prompts</a> · <a href="category-coding.html">Coding prompts</a> · <a href="category-images.html">Images prompts</a> · <a href="category-learning.html">Learning prompts</a> · <a href="category-productivity.html">Productivity prompts</a> · <a href="category-fun.html">Fun prompts</a></nav>
+<nav id="catBrowse" aria-label="Prompt categories" style="text-align:center;padding:0 20px 8px;font-size:14px;color:var(--muted)">Browse by category: <a href="category-writing.html">Writing prompts</a> · <a href="category-marketing.html">Marketing prompts</a> · <a href="category-business.html">Business prompts</a> · <a href="category-coding.html">Coding prompts</a> · <a href="category-images.html">Images prompts</a> · <a href="category-learning.html">Learning prompts</a> · <a href="category-productivity.html">Productivity prompts</a> · <a href="category-fun.html">Fun prompts</a></nav>
 
 <main>
   <div class="result-meta"><span id="resultCount"></span><span id="activeFilter"></span></div>
@@ -301,7 +287,7 @@
   </div>
 </div>
 
-<script src="app.js?v=20"></script>
+<script src="app.js?v=21"></script>
 <script>
 (function(){
   var input=document.getElementById('demoInput'),echo=document.getElementById('demoIdeaEcho'),
