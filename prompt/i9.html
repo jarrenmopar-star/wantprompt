@@ -31,6 +31,37 @@
 <p><input id="imgStartUrl" placeholder="Start from an image — paste an image URL (optional)" style="width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 12px;font-size:14px;box-sizing:border-box"></p>
 <p><button class="btn primary" id="imgGenBtn">ð¨ Generate image</button></p>
 <p><img id="imgOut" hidden alt="AI-generated image" style="max-width:100%;border-radius:12px;border:1px solid var(--border)"></p>
+<h2>Example output</h2>
+<p><strong>Sample inputs:</strong> Icons: home, search, calendar, chat, profile, settings · Colors: navy and yellow</p>
+<pre class="prompt-box">STYLE BLOCK (paste before every subject):
+&quot;Flat minimal app icon, 120x120px, solid navy #1B2A4A squircle background (20% corner radius), white 2.5px rounded-cap stroke icon centered, yellow #F5C518 single accent detail, no gradients, no shadows, no text, clean vector aesthetic, icon-only, centered composition&quot;
+
+ICON PROMPTS:
+
+1. Home:
+[style block] + &quot;simple house outline, pointed roof, small rectangular door in yellow&quot;
+
+2. Search:
+[style block] + &quot;magnifying glass, circular lens with 45-degree angled handle, handle tip in yellow&quot;
+
+3. Calendar:
+[style block] + &quot;page with two rounded top tabs, 3x3 grid of dots inside, one dot filled yellow&quot;
+
+4. Chat:
+[style block] + &quot;rounded speech bubble with tail, three small dots inside, middle dot in yellow&quot;
+
+5. Profile:
+[style block] + &quot;circular head with curved shoulder line below, head fill in yellow&quot;
+
+6. Settings:
+[style block] + &quot;six-tooth gear outline with circular center hole, one tooth tip in yellow&quot;
+
+USAGE: Replace [style block] with the full STYLE BLOCK text each time, then append the subject line. All six share identical stroke weight, radius, palette, and background so the set stays visually locked.
+
+NEGATIVE PROMPT:
+&quot;realistic, 3D, gradient, drop shadow, glow, text, letters, numbers, watermark, multiple icons, background scene, photograph, painterly illustration, cluttered, inconsistent stroke weight, thin hairline, bevel, metallic, busy details, misaligned&quot;
+…</pre>
+<p style="color:var(--muted);font-size:14px">Real AI run with the sample inputs above; shortened for display. Your result will differ with your own details.</p>
 <h2>Fill in these parts</h2><ul><li><code>[LIST 5-8 ICONS NEEDED]</code></li><li><code>[COLORS]</code></li><li><code>[NUMBER]</code></li></ul>
 <h2>How to use it</h2>
 <p>Replace every <code>[BRACKETED]</code> part with your own details, then paste the result into ChatGPT, Claude, Gemini, or any AI chat tool — or run it right on WantPrompt with the built-in free AI. The more specific your replacements, the better the answer.</p>
