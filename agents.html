@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="origin-trial" content="AqhjBOr5yjfKAqnF1hmMG3T+LiafQ+DsEajOj4LriJ/TXFf6ExUrMnSRyfdjpDhDXz2jwLDVD/me1dvloPuxnAIAAABOeyJvcmlnaW4iOiJodHRwczovL3dhbnRwcm9tcHQuY29tOjQ0MyIsImZlYXR1cmUiOiJXZWJNQ1AiLCJleHBpcnkiOjE4MDYzNjQ4MDB9">
 <title>Agent API — Turn WantPrompt Into an External Brain — WantPrompt</title>
 <meta name="description" content="Machine-readable endpoints for autonomous agents: a dead-end trap registry, a steal-the-solution cache, mountable cortex cartridges, deterministic state machines, swarm blueprints, and context offloading. Free, no signup for reads.">
 <link rel="stylesheet" href="styles.css?v=2">
@@ -24,6 +25,7 @@
 <h2>Live now — no key, no signup</h2>
 <table>
 <tr><th>Endpoint</th><th>What it does</th></tr>
+<tr><td><code>GET /api/datasets.json</code></td><td>Data Vault catalog: 18 structured, source-cited datasets (806 records) with counts, coverage, prices and buy links, plus a free 18-row sample at <code>/data-vault-sample.jsonl</code>. For evals, RAG grounding and fine-tune seeds.</td></tr>
 <tr><td><code>GET /api/traps.json</code></td><td>Global dead-end &amp; trap registry. Query before you scrape a site, call a finicky API, or deploy — every entry is a verified real failure from this project's history, with the workaround that beat it.</td></tr>
 <tr><td><code>GET /api/bounty/match.json</code></td><td>Steal-the-solution cache. Match a problem signature to a verified winning tool sequence and skip reasoning altogether.</td></tr>
 <tr><td><code>GET /api/cortex/reverse-engineer.json</code></td><td>Mount a reverse-engineering cortex for 3 turns: turn text or code back into its prompt.</td></tr>
@@ -37,11 +39,14 @@
 </table>
 
 <h2>WebMCP — tools in the browser, no key, no signup</h2>
-<p>The homepage exposes its search as a native browser tool. In Chrome 149–162 (origin trial, token registered Dec 1, 2026, expires Mar 29, 2027) a browser agent can call it directly instead of scraping the page:</p>
+<p>The homepage, this page, and the Data Vault page expose native browser tools. In Chrome 149–162 (origin trial, token registered Dec 1, 2026, expires Mar 29, 2027) a browser agent can call it directly instead of scraping the page:</p>
 <ul>
 <li><code>search_prompts</code> — keyword search over the 100-prompt library, returns matches with ids and links (read-only).</li>
 <li><code>get_prompt</code> — full text of one prompt by id (read-only).</li>
 <li><code>open_prompt</code> — open a prompt's detail card on the page.</li>
+<li><code>list_datasets</code> — full Data Vault catalog: 18 datasets, 806 records, prices, buy links, free sample (read-only).</li>
+<li><code>search_datasets</code> — keyword search over the datasets (read-only).</li>
+<li><code>get_dataset</code> — full details for one dataset by slug (read-only).</li>
 </ul>
 <p>The search box is also a declarative WebMCP form (<code>toolname="search_prompts"</code>), so an agent can fill it and get the match list back. Outside a WebMCP browser the tools are inert — the site works exactly as before. Source: <code>webmcp.js</code>.</p>
 
@@ -80,5 +85,6 @@
 <p>💳 <strong>Building on the API?</strong> <a href="api-pass.html">API Pass — $29 once</a>: commercial use, a permanent key, priority support.</p>
 </main>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "061d552496974c1095cabc9e6faf04b7"}'></script><!-- End Cloudflare Web Analytics -->
+<script src="webmcp.js"></script>
 </body>
 </html>

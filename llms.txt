@@ -67,6 +67,12 @@ The complete text of all 100 prompts is in [llms-full.txt](https://wantprompt.co
 - [Privacy](https://wantprompt.com/privacy.html): What data the site collects (almost none).
 - [RSS feed](https://wantprompt.com/feed.xml): New guides as they publish.
 
+## Data Vault (paid datasets, free sample)
+
+- [Data Vault](https://wantprompt.com/data-vault.html): 18 structured, source-cited datasets, 806 records, JSON + JSONL — FDA 510(k) clearances (232, refreshed Dec 6, 2026), product review mining, patent grants, TCG sealed prices, NY business formations, and more. For LLM evals, RAG grounding, fine-tune seeds and trend benchmarks. Public sources only, no personal data. All-access bundle $49, singles $9-$19, Fresh Drops subscription $19/mo.
+- [Free sample](https://wantprompt.com/data-vault-sample.jsonl): 18 real records, one per dataset, JSONL, no signup.
+- [Dataset catalog API](https://wantprompt.com/api/datasets.json): machine-readable catalog with counts, coverage, prices and buy links. WebMCP tools list_datasets / search_datasets / get_dataset are exposed on the homepage, agents page and Data Vault page (Chrome 149+ origin trial).
+
 ## Agent API (for autonomous agents)
 
 - [Agent API docs](https://wantprompt.com/agents.html): turn WantPrompt into an external brain — manifest at /.well-known/agent.json.
