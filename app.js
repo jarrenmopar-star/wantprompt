@@ -354,8 +354,25 @@ const VAR_EXAMPLES = {
   "EXAMPLE OF HOW YOU TEXT": "e.g. hey!! sounds good lol", "FUNNY FACTS, QUIRKS, STORIES": "e.g. once locked himself out twice in a day"
 };
 
-function placeholderFor(v) {
+/* Per-prompt overrides where the generic example would mislead: a cover
+   letter's [TONE] is not "friendly and funny", an argument's [POSITION]
+   is a stance (not a job), an inbox's [TYPES] are email types (not wood). */
+const VAR_EXAMPLES_BY_PROMPT = {
+  "w1": { "TONE": "e.g. friendly and clear" },
+  "w2": { "TONE": "e.g. clear and professional" },
+  "w7": { "POSITION": "e.g. remote work beats commuting", "TONE": "e.g. calm and persuasive" },
+  "w10": { "ROLE": "e.g. customer service rep", "TONE": "e.g. professional and confident", "WORD COUNT": "e.g. 300" },
+  "m1": { "TONE": "e.g. warm and benefit-focused" },
+  "m13": { "TONE": "e.g. upbeat and urgent" },
+  "m14": { "TONE": "e.g. excited and clear" },
+  "b9": { "ROLE": "e.g. customer service rep" },
+  "b10": { "ROLE": "e.g. customer service rep", "STRENGTHS": "e.g. reliable and great with customers" },
+  "p3": { "NUMBER": "e.g. 40", "TYPES": "e.g. orders, scheduling, complaints", "ROLE": "e.g. office manager", "DESCRIBE": "e.g. order updates and schedule changes" }
+};
+function placeholderFor(v, promptId) {
   const key = v.trim().toUpperCase();
+  const byPrompt = promptId && VAR_EXAMPLES_BY_PROMPT[promptId];
+  if (byPrompt && byPrompt[key]) return byPrompt[key];
   if (VAR_EXAMPLES[key]) return VAR_EXAMPLES[key];
   const eg = key.match(/E\.G\.?\s*(.+)$/);
   if (eg) return "e.g. " + eg[1].toLowerCase().replace(/'$/, "");
@@ -376,15 +393,15 @@ function missingVars(p) {
   const values = currentValues(p);
   return varsIn(p.prompt).filter(v => !(values[v] || "").trim());
 }
-function exampleValueFor(v) {
-  return placeholderFor(v).replace(/^e\.g\.\s*/i, "").replace(/…$/, "").trim();
+function exampleValueFor(v, promptId) {
+  return placeholderFor(v, promptId).replace(/^e\.g\.\s*/i, "").replace(/…$/, "").trim();
 }
 function fillWithExamples() {
   const p = getPrompt(); if (!p) return;
   const names = varsIn(p.prompt);
   $("modalVars").querySelectorAll(".var-field").forEach((w, i) => {
     const inp = w.querySelector("input");
-    if (!inp.value.trim()) inp.value = exampleValueFor(names[i]);
+    if (!inp.value.trim()) inp.value = exampleValueFor(names[i], p.id);
   });
   saveVarCache(p);
   $("modalText").textContent = guardedText(p); syncAiLinks();
@@ -535,7 +552,7 @@ function render() {
       ss.innerHTML = "No exact <strong>“" + esc(q) + "”</strong> prompt yet — <strong>" + list.length + " close match" + (list.length === 1 ? "" : "es") + "</strong> below ↓";
     } else {
       ss.hidden = false;
-      ss.innerHTML = "<strong>" + list.length + " prompt" + (list.length === 1 ? "" : "s") + "</strong> match “" + esc(q) + "” — results below ↓";
+      ss.innerHTML = "<strong>" + list.length + " prompt" + (list.length === 1 ? "" : "s") + "</strong> " + (list.length === 1 ? "matches" : "match") + " “" + esc(q) + "” — results below ↓";
     }
   }
   const et = $("emptyText");
@@ -610,7 +627,7 @@ function openModal(id, tab, focusFirst) {
     wrap.className = "var-field";
     wrap.innerHTML = "<label>[" + esc(v) + "]</label>";
     const inp = document.createElement("input");
-    inp.placeholder = placeholderFor(v);
+    inp.placeholder = placeholderFor(v, id);
     inp.setAttribute("aria-label", v);
     if (cached[v]) inp.value = cached[v];
     else { const sk = sharedKeyFor(v); if (sk && state.sharedVars[sk]) { inp.value = state.sharedVars[sk]; inp.dataset.carried = "1"; } }
