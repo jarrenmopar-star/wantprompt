@@ -41,7 +41,7 @@ async function vote(id, btn) {
 /* ---------- favorites ---------- */
 function loadFavs() { try { state.favs = new Set(JSON.parse(localStorage.getItem("wp_favs") || "[]")); } catch (e) {} }
 function saveFavs() { try { localStorage.setItem("wp_favs", JSON.stringify([...state.favs])); return true; } catch (e) { return false; } }
-function updateFavCount() { $("favCount").textContent = state.favs.size; const vc = $("vaultCount"); if (vc) vc.textContent = state.favs.size + state.mine.length; }
+function updateFavCount() { const fc = $("favCount"); fc.textContent = state.favs.size; fc.hidden = state.favs.size === 0; const vc = $("vaultCount"); if (vc) { const n = state.favs.size + state.mine.length; vc.textContent = n; vc.hidden = n === 0; } }
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
 /* ---------- markdown-lite: render AI output cleanly, copy clean text ---------- */
@@ -538,7 +538,7 @@ function render() {
       '<button class="fav' + (state.favs.has(p.id) ? " active" : "") + '" aria-label="Save">' +
       (state.favs.has(p.id) ? "♥" : "♡") + "</button></span></div>" +
       "<h3>" + esc(p.title) + "</h3><p>" + esc(p.desc) + "</p>" +
-      '<div class="card-foot"><button class="vote-btn' + (state.voted.has(p.id) ? " voted" : "") + '">▲ ' + v + '</button>' +
+      '<div class="card-foot"><button class="vote-btn' + (state.voted.has(p.id) ? " voted" : "") + '" aria-label="Upvote this prompt">▲' + (v > 0 ? " " + v : " Upvote") + '</button>' +
       '<span class="card-foot-right"><button class="mini-try">▶ Try</button><button class="mini-copy">📋 Copy</button></span></div>';
     card.querySelector(".fav").onclick = e => { e.stopPropagation(); toggleFav(p.id); };
     card.querySelector(".vote-btn").onclick = e => { e.stopPropagation(); vote(p.id, e.target); };
@@ -980,6 +980,7 @@ fetch("prompts.json?v=2")
   const update = () => {
     const more = nav.scrollWidth - nav.clientWidth - nav.scrollLeft > 8;
     nav.classList.toggle("can-scroll", more);
+    const wrap = nav.closest(".nav-wrap"); if (wrap) wrap.classList.toggle("can-scroll", more);
   };
   nav.addEventListener("scroll", update, { passive: true });
   window.addEventListener("resize", update);

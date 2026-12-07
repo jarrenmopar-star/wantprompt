@@ -125,7 +125,6 @@ footer .fine{font-size:12.5px;margin-top:6px}
   .vars{grid-template-columns:1fr}
   .header-inner{padding:12px 14px}
   .header-actions .btn{padding:8px 10px;font-size:13px}
-  .header-actions .btn-label{display:none}
   .hero{padding:20px 16px 14px}
   main{padding:10px 14px 48px}
   .cats{padding:4px 14px 14px}
@@ -267,3 +266,19 @@ body.text-l .card h3{font-size:18px}body.text-l .card p{font-size:15px}body.text
 .run-warn[hidden]{display:none}
 .run-warn .btn{margin-top:8px}
 .tab span{pointer-events:none}
+
+/* ---- T6 trust/clutter pass (Dec 7) ---- */
+/* Header buttons keep their word labels on phones; counts hide at zero (JS) */
+.header-actions .btn{white-space:nowrap;text-decoration:none}
+#favCount[hidden],#vaultCount[hidden]{display:none}
+/* Nav scroll hint: fade (T3) + a visible arrow while more tabs are off-screen */
+.nav-wrap{position:relative}
+.nav-more{display:none;position:absolute;right:0;top:0;bottom:0;width:34px;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:var(--accent);pointer-events:none;background:linear-gradient(90deg,transparent,var(--bg) 55%)}
+.nav-wrap.can-scroll .nav-more{display:flex}
+@media(max-width:560px){
+  .header-inner{flex-wrap:wrap;gap:8px}
+  .header-actions{margin-left:auto}
+  .header-actions .btn{padding:7px 8px;font-size:12.5px}
+  .search-hint{display:none}
+  #search{padding-right:18px}
+}
