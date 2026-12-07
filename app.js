@@ -1,5 +1,5 @@
 /* WantPrompt — prompt library + built-in free AI + agent mode */
-const state = { prompts: [], mine: [], cat: "All", q: "", favsOnly: false, favs: new Set(), openId: null, tab: "prompt", sort: "default", votes: {}, voted: new Set(), goal: null };
+const state = { prompts: [], mine: [], cat: "All", q: "", favsOnly: false, favs: new Set(), openId: null, tab: "prompt", sort: "default", votes: {}, voted: new Set(), goal: null, varCache: {} };
 const $ = id => document.getElementById(id);
 const grid = $("grid"), catsEl = $("cats");
 
@@ -372,6 +372,31 @@ function currentValues(p) {
   $("modalVars").querySelectorAll(".var-field").forEach((w, i) => { values[names[i]] = w.querySelector("input").value; });
   return values;
 }
+function missingVars(p) {
+  const values = currentValues(p);
+  return varsIn(p.prompt).filter(v => !(values[v] || "").trim());
+}
+function exampleValueFor(v) {
+  return placeholderFor(v).replace(/^e\.g\.\s*/i, "").replace(/…$/, "").trim();
+}
+function fillWithExamples() {
+  const p = getPrompt(); if (!p) return;
+  const names = varsIn(p.prompt);
+  $("modalVars").querySelectorAll(".var-field").forEach((w, i) => {
+    const inp = w.querySelector("input");
+    if (!inp.value.trim()) inp.value = exampleValueFor(names[i]);
+  });
+  saveVarCache(p);
+  $("modalText").textContent = guardedText(p); syncAiLinks();
+  if (state.tab === "run") { $("runPromptPreview").textContent = guardedText(p); syncRunWarning(); }
+}
+function saveVarCache(p) { if (p) state.varCache[p.id] = currentValues(p); }
+function syncRunWarning() {
+  const p = getPrompt(); const box = $("runWarn"); if (!p || !box) return;
+  const missing = missingVars(p);
+  box.hidden = !missing.length;
+  if (missing.length) $("runWarnText").textContent = "⚠️ " + missing.length + " blank" + (missing.length === 1 ? "" : "s") + " not filled in: " + missing.map(v => "[" + v + "]").join(", ") + ". Running now would send those brackets as-is. Fill them in on the Prompt tab, or use the example values:";
+}
 function fillVars(p, values) {
   let t = p.prompt;
   varsIn(p.prompt).forEach(v => {
@@ -534,23 +559,39 @@ function toggleFav(id) {
 /* ---------- modal + tabs ---------- */
 function setTab(name) {
   state.tab = name;
-  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+  document.querySelectorAll(".tab").forEach(t => {
+    const on = t.dataset.tab === name;
+    t.classList.toggle("active", on);
+    t.setAttribute("aria-selected", on ? "true" : "false");
+  });
   ["prompt", "run", "agent"].forEach(n => { $("pane-" + n).hidden = n !== name; });
   if (name === "run" && state.openId) {
     const p = getPrompt();
-    if (p) $("runPromptPreview").textContent = guardedText(p);
+    if (p) { $("runPromptPreview").textContent = guardedText(p); syncRunWarning(); }
   }
+  /* On a phone the visitor may be scrolled deep in the Prompt pane;
+     switching panes shrinks the modal and the change happens off-screen,
+     which reads as "the tab does nothing". Bring the tabs back into view. */
+  const bd = $("modalBackdrop");
+  if (bd && !bd.hidden) bd.scrollTop = 0;
 }
-document.querySelectorAll(".tab").forEach(t => { t.onclick = () => setTab(t.dataset.tab); });
+/* Delegated on the container so taps on the label spans inside a tab
+   button always land, even if the buttons are ever re-rendered. */
+document.querySelector(".tabs").addEventListener("click", e => {
+  const t = e.target.closest(".tab");
+  if (t) setTab(t.dataset.tab);
+});
 
 function openModal(id, tab) {
   const p = allPrompts().find(x => x.id === id);
   if (!p) return;
+  if (state.openId && state.openId !== id) saveVarCache(getPrompt());
   state.openId = id;
   $("modalCat").textContent = p.category;
   $("modalTitle").textContent = p.title;
   $("modalDesc").textContent = p.desc;
   const varsBox = $("modalVars"); varsBox.innerHTML = "";
+  const cached = state.varCache[id] || {};
   varsIn(p.prompt).forEach(v => {
     const wrap = document.createElement("div");
     wrap.className = "var-field";
@@ -558,7 +599,8 @@ function openModal(id, tab) {
     const inp = document.createElement("input");
     inp.placeholder = placeholderFor(v);
     inp.setAttribute("aria-label", v);
-    inp.oninput = () => { $("modalText").textContent = guardedText(p); syncAiLinks(); };
+    if (cached[v]) inp.value = cached[v];
+    inp.oninput = () => { saveVarCache(p); $("modalText").textContent = guardedText(p); syncAiLinks(); };
     const row = document.createElement("div");
     row.className = "var-row";
     row.appendChild(inp); row.appendChild(micButton(inp));
@@ -567,7 +609,7 @@ function openModal(id, tab) {
   const vh = $("varsHint"); if (vh) vh.hidden = !varsBox.children.length;
   if (state.goal && state.goal.text) {
     const first = varsBox.querySelector("input");
-    if (first) first.value = state.goal.text;
+    if (first && !first.value.trim()) first.value = state.goal.text;
   }
   $("modalText").textContent = guardedText(p);
   $("copiedTip").hidden = true;
@@ -621,7 +663,7 @@ function syncModalFav() {
   const b = $("modalFav"), on = state.favs.has(state.openId);
   b.classList.toggle("active", on); b.textContent = on ? "♥" : "♡";
 }
-function closeModal() { $("modalBackdrop").hidden = true; document.body.style.overflow = ""; state.openId = null; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
+function closeModal() { saveVarCache(getPrompt()); $("modalBackdrop").hidden = true; document.body.style.overflow = ""; state.openId = null; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
 
 async function copyText(text, btn) {
   try { await navigator.clipboard.writeText(text); }
@@ -648,10 +690,20 @@ function resetRunPane() {
 }
 async function runPrompt() {
   const p = getPrompt(); if (!p) return;
+  const missing = missingVars(p);
+  if (missing.length) {
+    syncRunWarning();
+    const box = $("runWarn");
+    if (box) box.scrollIntoView({ behavior: "smooth", block: "center" });
+    return; // never send raw [BRACKETS] silently
+  }
   const filled = guardedText(p);
   $("runError").hidden = true; $("runOutput").hidden = true;
   $("runStatus").hidden = false; $("runStatusText").textContent = "Thinking…";
-  $("runBtn").disabled = true; $("runRegen").hidden = true; $("runCopyResp").hidden = true;
+  $("runBtn").disabled = true; $("runCopyResp").hidden = true;
+  const regen = $("runRegen");
+  if (!regen.hidden) { regen.disabled = true; regen.textContent = "↻ Regenerating…"; }
+  $("runStatus").scrollIntoView({ behavior: "smooth", block: "center" });
   try {
     const out = await aiChat([
       { role: "system", content: "You are a helpful AI assistant. Follow the user's instructions exactly and completely." },
@@ -664,6 +716,7 @@ async function runPrompt() {
     $("runError").innerHTML = aiErrorHTML(filled); $("runError").hidden = false;
   }
   $("runStatus").hidden = true; $("runBtn").disabled = false;
+  regen.disabled = false; regen.textContent = "↻ Regenerate";
 }
 
 /* ---------- Agent mode ---------- */
@@ -687,6 +740,13 @@ function setStepState(el, st, body) {
 }
 async function runAgent() {
   const p = getPrompt(); if (!p) return;
+  const missingA = missingVars(p);
+  if (missingA.length) {
+    resetAgentPane();
+    $("agentError").innerHTML = "⚠️ Fill in " + missingA.map(v => "[" + esc(v) + "]").join(", ") + " on the Prompt tab first — or open Try AI and tap \u201cFill with examples\u201d. Nothing was sent.";
+    $("agentError").hidden = false;
+    return;
+  }
   resetAgentPane();
   $("agentBtn").disabled = true; $("agentError").hidden = true;
   const filled = fillVars(p, currentValues(p));
@@ -850,6 +910,7 @@ $("modalShare").onclick = e => {
 };
 $("runBtn").onclick = runPrompt;
 $("runRegen").onclick = runPrompt;
+$("runFillExamples").onclick = fillWithExamples;
 $("runListen").onclick = e => speakText($("runOutput").textContent, e.target);
 $("agentListen").onclick = e => speakText(stripMarkdown(agentFinal), e.target);
 $("imgGenBtn").onclick = generateImage;
