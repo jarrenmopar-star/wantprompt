@@ -28,6 +28,22 @@
 <p><button class="btn primary" id="copyBtn">📋 Copy prompt</button> <a class="btn" href="../#p=c13">▶ Try it with free AI</a></p>
 <p class="ai-links">Run it in your AI: <a class="ai-link" data-ai="chatgpt" target="_blank" rel="noopener">ChatGPT</a> · <a class="ai-link" data-ai="claude" target="_blank" rel="noopener">Claude</a> · <a class="ai-link" data-ai="perplexity" target="_blank" rel="noopener">Perplexity</a></p>
 <p class="ai-links share-links">Share this prompt: <a href="https://x.com/intent/tweet?text=Bug%20Report%20to%20Fix%20%E2%80%94%20free%20AI%20prompt&amp;url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc13.html" target="_blank" rel="noopener" aria-label="Share on X">X</a> &middot; <a href="https://www.reddit.com/submit?url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc13.html&amp;title=Bug%20Report%20to%20Fix%20%E2%80%94%20free%20AI%20prompt" target="_blank" rel="noopener" aria-label="Share on Reddit">Reddit</a> &middot; <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc13.html" target="_blank" rel="noopener" aria-label="Share on LinkedIn">LinkedIn</a></p>
+<h2>Example output</h2>
+<p><strong>Sample inputs:</strong> Bug report: login button does nothing on Safari · Code: click handler using optional chaining</p>
+<pre class="prompt-box">Most likely cause: the server responds with a 3xx redirect, and `fetch` uses `redirect: &#x27;follow&#x27;` by default, so the 302 is consumed internally and `res` is the final 200 from the destination. The `Location` header belongs to that intermediate 302, not the final response, so `res.headers.get(&#x27;Location&#x27;)` returns `null`. Safari silently ignores `location.href = null`; Chrome happens to tolerate it (or the same-origin fetch still surfaces the header in some cases). Either way, the assignment becomes a no-op.
+
+Smallest fix: capture the redirect response directly with `redirect: &#x27;manual&#x27;` so you read the 3xx status and its `Location` header before any navigation happens.
+
+```js
+document.querySelector(&#x27;#login&#x27;)?.addEventListener(&#x27;click&#x27;, async () =&gt; {
+  const res = await fetch(&#x27;/api/login&#x27;, { method: &#x27;POST&#x27;, redirect: &#x27;manual&#x27; });
+  const url = res.headers.get(&#x27;Location&#x27;);
+  if (url) location.href = url;
+});
+```
+
+If the request is cross-origin and Safari still returns an `opaqueredirect` (status 0, no readable headers), then the header will be `null` regardless. In that case the only fix is server-side: return `200` with a JSON body `{&quot;redirect&quot;: &quot;/dashboard&quot;}` and read it from the body instead. To confirm which situation you&#x27;re in, open Safari Web Inspector and check the actual response status and whether `Location` appears in the response headers for a manual request to `/api/login`—that tells you whether a client-only fix is sufficient.</pre>
+<p style="color:var(--muted);font-size:14px">Real AI run with the sample inputs above. Your result will differ with your own details.</p>
 <h2>Fill in these parts</h2><ul><li><code>[BUG REPORT]</code></li><li><code>[PASTE CODE]</code></li></ul>
 <h2>How to use it</h2>
 <p>Replace every <code>[BRACKETED]</code> part with your own details, then paste the result into ChatGPT, Claude, Gemini, or any AI chat tool — or run it right on WantPrompt with the built-in free AI. The more specific your replacements, the better the answer.</p>

@@ -28,6 +28,54 @@
 <p><button class="btn primary" id="copyBtn">📋 Copy prompt</button> <a class="btn" href="../#p=c10">▶ Try it with free AI</a></p>
 <p class="ai-links">Run it in your AI: <a class="ai-link" data-ai="chatgpt" target="_blank" rel="noopener">ChatGPT</a> · <a class="ai-link" data-ai="claude" target="_blank" rel="noopener">Claude</a> · <a class="ai-link" data-ai="perplexity" target="_blank" rel="noopener">Perplexity</a></p>
 <p class="ai-links share-links">Share this prompt: <a href="https://x.com/intent/tweet?text=Test%20Case%20Generator%20%E2%80%94%20free%20AI%20prompt&amp;url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc10.html" target="_blank" rel="noopener" aria-label="Share on X">X</a> &middot; <a href="https://www.reddit.com/submit?url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc10.html&amp;title=Test%20Case%20Generator%20%E2%80%94%20free%20AI%20prompt" target="_blank" rel="noopener" aria-label="Share on Reddit">Reddit</a> &middot; <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc10.html" target="_blank" rel="noopener" aria-label="Share on LinkedIn">LinkedIn</a></p>
+<h2>Example output</h2>
+<p><strong>Sample inputs:</strong> Language: Python · Function: is_palindrome · Framework: pytest</p>
+<pre class="prompt-box">```python
+import pytest
+
+def is_palindrome(s):
+    return s.lower().replace(&#x27; &#x27;, &#x27;&#x27;) == s.lower().replace(&#x27; &#x27;, &#x27;&#x27;)[::-1]
+
+
+@pytest.mark.parametrize(&quot;s,expected&quot;, [
+    (&quot;racecar&quot;, True),          # classic palindrome, no spaces
+    (&quot;A man a plan a canal Panama&quot;, True),  # multi-word, mixed case
+    (&quot;hello&quot;, False),           # non-palindrome
+])
+def test_is_palindrome_happy(s, expected):
+    &quot;&quot;&quot;Verifies correct True/False for standard string inputs.&quot;&quot;&quot;
+    assert is_palindrome(s) == expected
+
+
+@pytest.mark.parametrize(&quot;s,expected&quot;, [
+    (&quot;&quot;, True),                 # empty string is trivially a palindrome
+    (&quot;a&quot;, True),                # single character
+    (&quot; &quot;, True),                # only whitespace (stripped to &#x27;&#x27;)
+    (&quot;ab&quot;, False),              # two different chars
+])
+def test_is_palindrome_edge(s, expected):
+    &quot;&quot;&quot;Covers boundary cases: empty, single char, whitespace-only.&quot;&quot;&quot;
+    assert is_palindrome(s) == expected
+
+
+def test_is_palindrome_case_insensitive():
+    &quot;&quot;&quot;Confirms mixed-case input is treated as lowercase.&quot;&quot;&quot;
+    assert is_palindrome(&quot;RaceCaR&quot;) is True
+
+
+def test_is_palindrome_invalid_input_type():
+    &quot;&quot;&quot;None and int inputs should raise an error, not silently pass.&quot;&quot;&quot;
+    with pytest.raises(AttributeError):
+        is_palindrome(None)
+    with pytest.raises(AttributeError):
+        is_palindrome(123)
+```
+
+Notes:
+
+- `test_is_palindrome_happy` — core correctness for typical palindromic and non-palindromic strings.
+…</pre>
+<p style="color:var(--muted);font-size:14px">Real AI run with the sample inputs above; shortened for display. Your result will differ with your own details.</p>
 <h2>Fill in these parts</h2><ul><li><code>[LANGUAGE]</code></li><li><code>[CODE]</code></li><li><code>[TEST FRAMEWORK]</code></li></ul>
 <h2>How to use it</h2>
 <p>Replace every <code>[BRACKETED]</code> part with your own details, then paste the result into ChatGPT, Claude, Gemini, or any AI chat tool — or run it right on WantPrompt with the built-in free AI. The more specific your replacements, the better the answer.</p>

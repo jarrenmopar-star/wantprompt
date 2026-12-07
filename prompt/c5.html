@@ -30,6 +30,31 @@
 <p><button class="btn primary" id="copyBtn">📋 Copy prompt</button> <a class="btn" href="../#p=c5">▶ Try it with free AI</a></p>
 <p class="ai-links">Run it in your AI: <a class="ai-link" data-ai="chatgpt" target="_blank" rel="noopener">ChatGPT</a> · <a class="ai-link" data-ai="claude" target="_blank" rel="noopener">Claude</a> · <a class="ai-link" data-ai="perplexity" target="_blank" rel="noopener">Perplexity</a></p>
 <p class="ai-links share-links">Share this prompt: <a href="https://x.com/intent/tweet?text=Code%20Reviewer%20%E2%80%94%20free%20AI%20prompt&amp;url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc5.html" target="_blank" rel="noopener" aria-label="Share on X">X</a> &middot; <a href="https://www.reddit.com/submit?url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc5.html&amp;title=Code%20Reviewer%20%E2%80%94%20free%20AI%20prompt" target="_blank" rel="noopener" aria-label="Share on Reddit">Reddit</a> &middot; <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc5.html" target="_blank" rel="noopener" aria-label="Share on LinkedIn">LinkedIn</a></p>
+<h2>Example output</h2>
+<p><strong>Sample inputs:</strong> Code: Python function that reads a user ID from input and queries a database</p>
+<pre class="prompt-box">**Critical — SQL injection**
+`uid` is spliced directly into the query via f-string. An attacker types `1 OR 1=1--` and dumps the whole table.
+Fix: `db.execute(&quot;SELECT * FROM users WHERE id = %s&quot;, (uid,)).fetchone()` (driver-specific placeholder).
+
+**Major — No input validation**
+`input()` returns a string. If `id` is an integer column you silently get a type mismatch or, with a parameterized query, a silent &quot;no row found.&quot;
+Fix: `uid = int(input(...))` inside a try/except that raises a domain error on bad input.
+
+**Major — No error handling / undefined return contract**
+`db.execute` can raise (connection down, permission denied). `fetchone()` returns `None` when the user doesn&#x27;t exist, but the caller has no way to distinguish &quot;not found&quot; from an exception that was swallowed upstream.
+Fix: wrap execution in try/except with a specific `UserNotFound` exception when `fetchone()` is `None`, and let real errors propagate.
+
+**Minor — Implicit global `db`**
+The function reaches into module-level state, making unit testing and dependency injection painful.
+Fix: accept a `db` (or repository) parameter.
+
+**Minor — `SELECT *`**
+On a wide table this fetches every column into memory for a lookup that likely only needs a handful.
+Fix: list the columns you actually use.
+
+**Compliment**
+…</pre>
+<p style="color:var(--muted);font-size:14px">Real AI run with the sample inputs above; shortened for display. Your result will differ with your own details.</p>
 <h2>Fill in these parts</h2><ul><li><code>[PASTE CODE]</code></li></ul>
 <h2>How to use it</h2>
 <p>Replace every <code>[BRACKETED]</code> part with your own details, then paste the result into ChatGPT, Claude, Gemini, or any AI chat tool — or run it right on WantPrompt with the built-in free AI. The more specific your replacements, the better the answer.</p>

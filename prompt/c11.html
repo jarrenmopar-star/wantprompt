@@ -28,6 +28,54 @@
 <p><button class="btn primary" id="copyBtn">📋 Copy prompt</button> <a class="btn" href="../#p=c11">▶ Try it with free AI</a></p>
 <p class="ai-links">Run it in your AI: <a class="ai-link" data-ai="chatgpt" target="_blank" rel="noopener">ChatGPT</a> · <a class="ai-link" data-ai="claude" target="_blank" rel="noopener">Claude</a> · <a class="ai-link" data-ai="perplexity" target="_blank" rel="noopener">Perplexity</a></p>
 <p class="ai-links share-links">Share this prompt: <a href="https://x.com/intent/tweet?text=Database%20Schema%20Designer%20%E2%80%94%20free%20AI%20prompt&amp;url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc11.html" target="_blank" rel="noopener" aria-label="Share on X">X</a> &middot; <a href="https://www.reddit.com/submit?url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc11.html&amp;title=Database%20Schema%20Designer%20%E2%80%94%20free%20AI%20prompt" target="_blank" rel="noopener" aria-label="Share on Reddit">Reddit</a> &middot; <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc11.html" target="_blank" rel="noopener" aria-label="Share on LinkedIn">LinkedIn</a></p>
+<h2>Example output</h2>
+<p><strong>Sample inputs:</strong> App: recipe-sharing app · Entities: users, recipes, ingredients, favorites</p>
+<pre class="prompt-box">users
+  id UUID PK
+  username VARCHAR(30) UNIQUE
+  email VARCHAR(255) UNIQUE, INDEX
+  password_hash VARCHAR(255)
+  created_at TIMESTAMP
+
+recipes
+  id UUID PK
+  user_id UUID FK -&gt; users.id, INDEX
+  title VARCHAR(200)
+  description TEXT
+  prep_min INT
+  cook_min INT
+  servings INT
+  image_url VARCHAR(500)
+  created_at TIMESTAMP, INDEX
+  updated_at TIMESTAMP
+
+ingredients
+  id SERIAL PK
+  name VARCHAR(100) UNIQUE
+  default_unit VARCHAR(30)
+
+recipe_ingredients (junction)
+  id SERIAL PK
+  recipe_id UUID FK -&gt; recipes.id
+  ingredient_id INT FK -&gt; ingredients.id
+  quantity NUMERIC(10,2)
+  note VARCHAR(200)
+  INDEX (recipe_id, ingredient_id) UNIQUE
+
+favorites (junction)
+  user_id UUID FK -&gt; users.id
+  recipe_id UUID FK -&gt; recipes.id
+  added_at TIMESTAMP
+  PK (user_id, recipe_id)
+  INDEX (recipe_id)
+
+Trade-offs:
+
+1. Normalized ingredients vs. free-text. A shared ingredients table enables search and aggregation (&quot;all recipes using olive oil&quot;) but forces a join for every recipe display. An alternative is a JSONB array of strings on recipes, which is faster to read but sacrifices structured queries and deduplication.
+
+2. quantity as NUMERIC + a single default_unit on ingredients. Storing a strict unit per recipe-ingredient row (e.g., &quot;2 cups&quot;) would require a units lookup table. Keeping one default_unit and a free-text note is simpler but makes automated conversions (cups to ml) harder.
+…</pre>
+<p style="color:var(--muted);font-size:14px">Real AI run with the sample inputs above; shortened for display. Your result will differ with your own details.</p>
 <h2>Fill in these parts</h2><ul><li><code>[APP TYPE]</code></li><li><code>[ENTITIES]</code></li></ul>
 <h2>How to use it</h2>
 <p>Replace every <code>[BRACKETED]</code> part with your own details, then paste the result into ChatGPT, Claude, Gemini, or any AI chat tool — or run it right on WantPrompt with the built-in free AI. The more specific your replacements, the better the answer.</p>

@@ -28,6 +28,60 @@
 <p><button class="btn primary" id="copyBtn">📋 Copy prompt</button> <a class="btn" href="../#p=c12">▶ Try it with free AI</a></p>
 <p class="ai-links">Run it in your AI: <a class="ai-link" data-ai="chatgpt" target="_blank" rel="noopener">ChatGPT</a> · <a class="ai-link" data-ai="claude" target="_blank" rel="noopener">Claude</a> · <a class="ai-link" data-ai="perplexity" target="_blank" rel="noopener">Perplexity</a></p>
 <p class="ai-links share-links">Share this prompt: <a href="https://x.com/intent/tweet?text=Error%20Message%20Decoder%20%E2%80%94%20free%20AI%20prompt&amp;url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc12.html" target="_blank" rel="noopener" aria-label="Share on X">X</a> &middot; <a href="https://www.reddit.com/submit?url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc12.html&amp;title=Error%20Message%20Decoder%20%E2%80%94%20free%20AI%20prompt" target="_blank" rel="noopener" aria-label="Share on Reddit">Reddit</a> &middot; <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc12.html" target="_blank" rel="noopener" aria-label="Share on LinkedIn">LinkedIn</a></p>
+<h2>Example output</h2>
+<p><strong>Sample inputs:</strong> Error: Python TypeError: unsupported operand type(s) for +: &#x27;int&#x27; and &#x27;str&#x27; · Level: beginner</p>
+<pre class="prompt-box">**What the error means**  
+The program tried to add (`+`) two values together, but one of them was an integer (`int`) and the other was a text string (`str`). Python cannot automatically combine those two different types, so it raises a `TypeError`.
+
+**Why it happens (most common cause)**  
+You probably wrote something like:
+
+```python
+age = 25
+message = &quot;Your age is &quot; + age
+```
+
+or
+
+```python
+total = 100 + &quot;50&quot;
+```
+
+In both cases a number and a string are being added without being converted to the same type.
+
+**How to fix it**  
+
+1. **Identify the line**  
+   Look at the traceback (the list of lines printed before the error). The line number there is where the problem occurs.
+
+2. **Decide which type you want**  
+   *If you want a string message*: convert the number to a string.  
+   *If you want a numeric calculation*: convert the string to a number.
+
+3. **Convert the value**
+
+   - To string: `str(number)`  
+     ```python
+     message = &quot;Your age is &quot; + str(age)
+     ```
+   - To integer (if the string is a valid integer): `int(string)`  
+     ```python
+     total = 100 + int(&quot;50&quot;)
+     ```
+
+4. **Check your logic**  
+   If you’re reading a value from input, remember that `input()` always returns a string. Convert it early:
+
+   ```python
+   user_age = int(input(&quot;Enter your age: &quot;))
+   ```
+
+5. **Run again**  
+   After adding the conversion, run the program. The error should disappear.
+
+**Quick tip**
+…</pre>
+<p style="color:var(--muted);font-size:14px">Real AI run with the sample inputs above; shortened for display. Your result will differ with your own details.</p>
 <h2>Fill in these parts</h2><ul><li><code>[ERROR]</code></li><li><code>[LEVEL]</code></li><li><code>[LANGUAGE]</code></li></ul>
 <h2>How to use it</h2>
 <p>Replace every <code>[BRACKETED]</code> part with your own details, then paste the result into ChatGPT, Claude, Gemini, or any AI chat tool — or run it right on WantPrompt with the built-in free AI. The more specific your replacements, the better the answer.</p>

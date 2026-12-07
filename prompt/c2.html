@@ -30,6 +30,39 @@
 <p><button class="btn primary" id="copyBtn">📋 Copy prompt</button> <a class="btn" href="../#p=c2">▶ Try it with free AI</a></p>
 <p class="ai-links">Run it in your AI: <a class="ai-link" data-ai="chatgpt" target="_blank" rel="noopener">ChatGPT</a> · <a class="ai-link" data-ai="claude" target="_blank" rel="noopener">Claude</a> · <a class="ai-link" data-ai="perplexity" target="_blank" rel="noopener">Perplexity</a></p>
 <p class="ai-links share-links">Share this prompt: <a href="https://x.com/intent/tweet?text=Bug%20Hunter%20%E2%80%94%20free%20AI%20prompt&amp;url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc2.html" target="_blank" rel="noopener" aria-label="Share on X">X</a> &middot; <a href="https://www.reddit.com/submit?url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc2.html&amp;title=Bug%20Hunter%20%E2%80%94%20free%20AI%20prompt" target="_blank" rel="noopener" aria-label="Share on Reddit">Reddit</a> &middot; <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc2.html" target="_blank" rel="noopener" aria-label="Share on LinkedIn">LinkedIn</a></p>
+<h2>Example output</h2>
+<p><strong>Sample inputs:</strong> Expected: average of list · Actual: always too low · Code: Python average function</p>
+<pre class="prompt-box">Top 3 causes, ranked by probability:
+
+1. Off-by-one in the denominator. `len(nums) + 1` makes the divisor always one larger than the actual count. Dividing by a bigger number yields a smaller (too low) result. This matches the symptom exactly. (99% likely)
+
+2. A zero or missing value appended to the list before the call. If the caller does `nums.append(0)` somewhere upstream, the list grows by one and the true denominator is indeed `len(nums)`, but the code&#x27;s `+ 1` compounds it. (Rare)
+
+3. The list is being filtered or truncated before reaching this function, so `len(nums)` is already one short. The `+ 1` then accidentally &quot;fixes&quot; the count, but only for a specific missing element—making the bug context-dependent. (Unlikely)
+
+Exact fix for #1:
+
+    def average(nums):
+        total = 0
+        for n in nums:
+            total += n
+        return total / len(nums)
+
+Remove the `+ 1` from the denominator. Guard against an empty list if needed:
+
+    def average(nums):
+        if not nums:
+            return 0
+        total = 0
+        for n in nums:
+            total += n
+        return total / len(nums)
+
+How to verify:
+
+1. Unit test with a known list. Call `average([2, 4, 6])`. Expected: `4.0`. Before the fix you&#x27;d get `4 / 4 = 1.0` (too low). After the fix you get `12 / 3 = 4.0`.
+…</pre>
+<p style="color:var(--muted);font-size:14px">Real AI run with the sample inputs above; shortened for display. Your result will differ with your own details.</p>
 <h2>Fill in these parts</h2><ul><li><code>[EXPECTED]</code></li><li><code>[ACTUAL]</code></li><li><code>[PASTE CODE]</code></li></ul>
 <h2>How to use it</h2>
 <p>Replace every <code>[BRACKETED]</code> part with your own details, then paste the result into ChatGPT, Claude, Gemini, or any AI chat tool — or run it right on WantPrompt with the built-in free AI. The more specific your replacements, the better the answer.</p>

@@ -30,6 +30,51 @@
 <p><button class="btn primary" id="copyBtn">📋 Copy prompt</button> <a class="btn" href="../#p=c6">▶ Try it with free AI</a></p>
 <p class="ai-links">Run it in your AI: <a class="ai-link" data-ai="chatgpt" target="_blank" rel="noopener">ChatGPT</a> · <a class="ai-link" data-ai="claude" target="_blank" rel="noopener">Claude</a> · <a class="ai-link" data-ai="perplexity" target="_blank" rel="noopener">Perplexity</a></p>
 <p class="ai-links share-links">Share this prompt: <a href="https://x.com/intent/tweet?text=API%20Doc%20Writer%20%E2%80%94%20free%20AI%20prompt&amp;url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc6.html" target="_blank" rel="noopener" aria-label="Share on X">X</a> &middot; <a href="https://www.reddit.com/submit?url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc6.html&amp;title=API%20Doc%20Writer%20%E2%80%94%20free%20AI%20prompt" target="_blank" rel="noopener" aria-label="Share on Reddit">Reddit</a> &middot; <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc6.html" target="_blank" rel="noopener" aria-label="Share on LinkedIn">LinkedIn</a></p>
+<h2>Example output</h2>
+<p><strong>Sample inputs:</strong> Endpoint: POST /api/orders — creates an order, API-key auth</p>
+<pre class="prompt-box">Create a new order with line items for a customer.
+
+POST /api/orders
+
+Auth: X-API-Key header (required)
+
+Request Body Parameters:
+name | type | required | description
+customer_id | integer | yes | ID of the customer placing the order
+items | array | yes | List of products; each entry has product_id (integer) and quantity (integer)
+note | string | no | Free-text note attached to the order
+
+Example Request:
+POST /api/orders
+X-API-Key: abc123
+Content-Type: application/json
+
+{
+  &quot;customer_id&quot;: 42,
+  &quot;items&quot;: [
+    {&quot;product_id&quot;: 7, &quot;quantity&quot;: 2},
+    {&quot;product_id&quot;: 13, &quot;quantity&quot;: 1}
+  ],
+  &quot;note&quot;: &quot;Leave at front door&quot;
+}
+
+Success Response (201 Created):
+{
+  &quot;order_id&quot;: 1042,
+  &quot;total&quot;: 54.90
+}
+
+Error Responses:
+
+400 Bad Request
+Cause: Required fields (customer_id or items) are missing, or an item entry lacks product_id or quantity.
+
+401 Unauthorized
+Cause: The X-API-Key header is absent, blank, or not a valid key.
+
+422 Unprocessable Entity
+Cause: The supplied customer_id or a product_id in items does not match any existing record in the system.</pre>
+<p style="color:var(--muted);font-size:14px">Real AI run with the sample inputs above. Your result will differ with your own details.</p>
 <h2>Fill in these parts</h2><ul><li><code>[PASTE DETAILS OR CODE]</code></li></ul>
 <h2>How to use it</h2>
 <p>Replace every <code>[BRACKETED]</code> part with your own details, then paste the result into ChatGPT, Claude, Gemini, or any AI chat tool — or run it right on WantPrompt with the built-in free AI. The more specific your replacements, the better the answer.</p>

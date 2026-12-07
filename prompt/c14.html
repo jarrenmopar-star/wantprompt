@@ -28,6 +28,37 @@
 <p><button class="btn primary" id="copyBtn">📋 Copy prompt</button> <a class="btn" href="../#p=c14">▶ Try it with free AI</a></p>
 <p class="ai-links">Run it in your AI: <a class="ai-link" data-ai="chatgpt" target="_blank" rel="noopener">ChatGPT</a> · <a class="ai-link" data-ai="claude" target="_blank" rel="noopener">Claude</a> · <a class="ai-link" data-ai="perplexity" target="_blank" rel="noopener">Perplexity</a></p>
 <p class="ai-links share-links">Share this prompt: <a href="https://x.com/intent/tweet?text=Excel%20Formula%20Writer%20%E2%80%94%20free%20AI%20prompt&amp;url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc14.html" target="_blank" rel="noopener" aria-label="Share on X">X</a> &middot; <a href="https://www.reddit.com/submit?url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc14.html&amp;title=Excel%20Formula%20Writer%20%E2%80%94%20free%20AI%20prompt" target="_blank" rel="noopener" aria-label="Share on Reddit">Reddit</a> &middot; <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc14.html" target="_blank" rel="noopener" aria-label="Share on LinkedIn">LinkedIn</a></p>
+<h2>Example output</h2>
+<p><strong>Sample inputs:</strong> Need: look up a price by product name · Data: prices on Sheet2, names in A, prices in B · Microsoft 365</p>
+<pre class="prompt-box">=VLOOKUP(A2,Sheet2!A:B,2,0)
+
+Breakdown:
+- A2 – the product name you are searching for.
+- Sheet2!A:B – the range to search in (column A holds names, column B holds prices).
+- 2 – which column in that range to return (B is the 2nd column).
+- 0 – exact match only (no &quot;close&quot; results).
+
+If your data shifts, just change the range. For example, if names move to column C and prices to column D, replace A:B with C:D and change 2 to 2 (still the second column of C:D). If names move to row 5 onward, use Sheet2!$C$5:$D$999 and lock with $ so fills don&#x27;t break.
+
+---
+
+=XLOOKUP(A2,Sheet2!A:A,Sheet2!B:B)
+
+Breakdown:
+- A2 – the product name you are searching for.
+- Sheet2!A:A – the column to search (names).
+- Sheet2!B:B – the column to pull the result from (prices).
+
+Optional fourth argument for a default: add ,&quot;Not found&quot; at the end.
+
+This is the more powerful option because it does not care about column order, cannot break when you insert columns to the left of your data, and gives you a built-in &quot;if not found&quot; value. Since you are on Microsoft 365, XLOOKUP is available and recommended.
+
+What to change if data moves: simply point the second argument at the new name column and the third at the new price column. No index number to recount.
+
+---
+
+Rule of thumb: use VLOOKUP if your columns will never reorder. Use XLOOKUP if you want one formula that survives insertions, deletions, and column shuffles. Both return the price in B for whatever name sits in A2.</pre>
+<p style="color:var(--muted);font-size:14px">Real AI run with the sample inputs above. Your result will differ with your own details.</p>
 <h2>Fill in these parts</h2><ul><li><code>[WHAT YOU WANT THE FORMULA TO DO, e.g. look up a price from another sheet]</code></li><li><code>[DESCRIBE YOUR SHEETS AND COLUMNS, e.g. prices in Sheet2 column B, product names in column A]</code></li><li><code>[MICROSOFT 365 / EXCEL 2019 / GOOGLE SHEETS]</code></li></ul>
 <h2>How to use it</h2>
 <p>Replace every <code>[BRACKETED]</code> part with your own details, then paste the result into ChatGPT, Claude, Gemini, or any AI chat tool — or run it right on WantPrompt with the built-in free AI. The more specific your replacements, the better the answer.</p>
