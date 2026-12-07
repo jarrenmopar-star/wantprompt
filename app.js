@@ -266,6 +266,106 @@ function varsIn(text) {
   while ((m = re.exec(text))) if (!out.includes(m[1])) out.push(m[1]);
   return out;
 }
+/* Example placeholder per fill-in blank, so a first-timer sees what kind of
+   answer belongs there (e.g. [CHARACTER LIMIT] -> "e.g. 280"). */
+const VAR_EXAMPLES = {
+  "AUDIENCE": "e.g. busy parents", "TARGET AUDIENCE": "e.g. first-time home buyers",
+  "TARGET CUSTOMER": "e.g. local bakery owners", "CUSTOMER": "e.g. a first-time buyer",
+  "CUSTOMER TYPE": "e.g. small shop owners", "TOPIC": "e.g. sourdough for beginners",
+  "PRODUCT": "e.g. handmade soy candles", "PRODUCT/SERVICE": "e.g. lawn care service",
+  "NUMBER": "e.g. 5", "TONE": "e.g. friendly and funny", "LENGTH": "e.g. 200 words",
+  "WORD COUNT": "e.g. 500", "CHARACTER LIMIT": "e.g. 280", "LANGUAGE": "e.g. Spanish",
+  "GOAL": "e.g. get more repeat customers", "ROLE": "e.g. a patient math tutor",
+  "RECIPIENT ROLE": "e.g. hiring manager", "COLORS": "e.g. navy and gold",
+  "BACKGROUND COLOR": "e.g. plain white", "DATE": "e.g. June 14", "TIME": "e.g. 6 pm",
+  "DAY": "e.g. Saturday", "GENRE": "e.g. mystery", "PLATFORM": "e.g. Instagram",
+  "DETAILS": "e.g. 3 bed, 2 bath, big yard", "COMPANY": "e.g. Acme Plumbing",
+  "COMPANY TYPE": "e.g. a family bakery", "BUSINESS": "e.g. a coffee shop",
+  "BUSINESS NAME": "e.g. Sunrise Bakery", "BUSINESS TYPE": "e.g. food truck",
+  "SUBJECT": "e.g. following up on my application", "THEME": "e.g. beach wedding",
+  "BUDGET": "e.g. $500", "PRICING": "e.g. $29/month", "COMPETITOR PRICING": "e.g. $49/month",
+  "LEVEL": "e.g. beginner", "SKILL LEVEL": "e.g. beginner", "DIFFICULTY": "e.g. easy",
+  "SETTING": "e.g. a small coastal town", "BOOK TITLE": "e.g. The Great Gatsby",
+  "AUTHOR": "e.g. Jane Austen", "POSITION": "e.g. warehouse associate",
+  "TARGET JOB": "e.g. customer service rep", "OCCASION": "e.g. a 10th anniversary",
+  "WHO": "e.g. my grandmother", "BACKGROUND": "e.g. 5 years in retail",
+  "INTERESTS": "e.g. fishing, old cars", "NOTES": "e.g. met Tuesday, wants a quote",
+  "DEADLINE": "e.g. Friday", "VOICE": "e.g. warm and plain-spoken",
+  "NICHE": "e.g. home coffee brewing", "KEYWORD": "e.g. best dog food",
+  "OBJECTION": "e.g. it costs too much", "REVIEW SITE": "e.g. Google",
+  "YOUR OFFER": "e.g. 20% off first visit", "DESCRIBE IDEA": "e.g. an app that tracks chores",
+  "MEETING PURPOSE": "e.g. plan the spring schedule", "SUMMARY": "e.g. sales rose 10% in May",
+  "WHAT": "e.g. a leaky faucet", "STARTUP": "e.g. a meal-kit for busy families",
+  "TRACTION": "e.g. 200 paying users", "ASK": "e.g. $50,000", "COMPENSATION": "e.g. $18/hour",
+  "KEY REQUIREMENTS": "e.g. must work weekends", "TRAIT": "e.g. patience",
+  "EXPECTED": "e.g. total = 100", "ACTUAL": "e.g. total = 90",
+  "DATABASE TYPE": "e.g. Postgres", "ANGLE": "e.g. from the side",
+  "EMOTION": "e.g. joyful", "ASPECT RATIO": "e.g. 16:9", "MOOD": "e.g. cozy and calm",
+  "VIDEO TOPIC": "e.g. how to change a tire", "TEXT": "e.g. Happy Birthday!",
+  "DESTINATION": "e.g. Denver, CO", "TRAVELERS": "e.g. 2 adults, 1 kid",
+  "HOURS/WEEK": "e.g. 10", "AVAILABLE HOURS": "e.g. 3 hours", "NEW HABIT": "e.g. walk after dinner",
+  "TRACKING METHOD": "e.g. a paper calendar", "TASK": "e.g. clean the garage",
+  "CRITERIA": "e.g. price, size, battery life", "DESCRIBE": "e.g. a red barn at sunset",
+  "DESCRIBE SCENE": "e.g. kids playing in a sprinkler", "DESCRIPTION": "e.g. a vintage pickup truck",
+  "CHARACTER DESCRIPTION": "e.g. a tall robot with a bow tie",
+  "CHARACTER 1 DESCRIPTION": "e.g. a brave knight", "CHARACTER 2 DESCRIPTION": "e.g. a shy dragon",
+  "BEFORE STATE": "e.g. cluttered desk", "AFTER STATE": "e.g. clean, empty desk",
+  "WALK-AWAY": "e.g. anything over $200", "PROCESS": "e.g. how we pack orders",
+  "WHAT IT DOES": "e.g. sorts photos by date", "INPUTS/OUTPUTS": "e.g. takes a date, returns the weekday",
+  "EDGE CASES": "e.g. empty list, huge numbers", "TECHNICAL CONCEPT": "e.g. how Wi-Fi works",
+  "USER SCENE": "e.g. checking email on the bus", "VERTICALLY/HORIZONTALLY": "e.g. horizontally",
+  "LIST 5-8 ICONS NEEDED": "e.g. home, search, cart, profile, settings",
+  "BREAKS/MEALS": "e.g. lunch at noon", "MORNING/EVENING ROUTINES": "e.g. coffee, then a walk",
+  "WINS": "e.g. finished the report early", "LESSONS": "e.g. start earlier next time",
+  "AGE": "e.g. 9", "CODE": "Paste your code here…", "PRICE": "e.g. $49",
+  "STYLE": "e.g. minimalist", "LOCATION": "e.g. Pryor, OK", "INDUSTRY": "e.g. restaurants",
+  "MESSAGE": "e.g. thanks for your help yesterday", "PROBLEM": "e.g. the sink keeps clogging",
+  "CONCEPT": "e.g. compound interest", "CONTEXT": "e.g. a first date at a coffee shop",
+  "EXPERIENCE": "e.g. 3 years of retail", "MINUTES": "e.g. 30", "DISCOUNT": "e.g. 20% off",
+  "DISH": "e.g. chicken alfredo", "ERROR": "e.g. it says 'file not found'",
+  "CHARACTER": "e.g. a brave knight", "PERSON": "e.g. my dad", "OWNER": "e.g. Sam",
+  "OFFER": "e.g. 20% off first visit", "NEEDS": "e.g. a bigger yard",
+  "MATERIALS": "e.g. wood, screws, paint", "EQUIPMENT": "e.g. dumbbells only",
+  "FEATURES": "e.g. renovated kitchen, big backyard", "LIMITS": "e.g. no weekends",
+  "RANGE": "e.g. $100-$200", "ROOM": "e.g. living room", "TASKS": "e.g. email, errands, workout",
+  "TYPES": "e.g. oak, pine, maple", "VIBE": "e.g. funny and chill",
+  "WAKE TIME": "e.g. 6:30 am", "HOURS/DAY": "e.g. 2", "TIME AVAILABLE": "e.g. 1 hour",
+  "WEEKLY GOAL": "e.g. run 10 miles", "LEARNING GOAL": "e.g. hold a basic conversation",
+  "GROWTH AREA": "e.g. public speaking", "KEY BENEFIT": "e.g. saves an hour a day",
+  "LAUNCH DATE": "e.g. March 1", "BRAND VOICE": "e.g. friendly expert",
+  "ARTICLE TOPIC": "e.g. best budget laptops", "BOOK TOPIC": "e.g. a haunted lighthouse",
+  "STORY TOPIC": "e.g. a lost dog finds home", "PREMISE": "e.g. a chef who can't taste",
+  "CURRENT COUNT": "e.g. 12", "TEST FRAMEWORK": "e.g. pytest",
+  "SHARED AUDIENCE": "e.g. busy parents", "MY COMPANY": "e.g. Acme Plumbing",
+  "COMPANY NEEDS": "e.g. faster invoicing", "BACKUP SCENARIO": "e.g. the venue cancels",
+  "BUG REPORT": "e.g. button does nothing on iPhone", "ENTITIES": "e.g. users, orders, products",
+  "EVENT/PERIOD": "e.g. World War II", "HISTORICAL EVENT/PERIOD": "e.g. the Great Depression",
+  "EXAM OR SKILL": "e.g. the driving test", "PRIOR KNOWLEDGE": "e.g. basic algebra",
+  "STRENGTHS": "e.g. patient, organized", "WHAT IT SHOULD MATCH": "e.g. the blue in our logo",
+  "WHAT IT SHOULD SYMBOLIZE": "e.g. freedom", "WHAT THEY BOUGHT": "e.g. a coffee maker",
+  "3 QUALITIES": "e.g. kind, funny, loyal", "ARTIST/BAND": "e.g. Johnny Cash",
+  "BUSINESS/IDEA": "e.g. a mobile dog wash", "DESCRIBE DREAM": "e.g. flying over my hometown",
+  "LIST WHAT HAPPENED": "e.g. the package arrived broken", "LIST WHAT YOU HAVE": "e.g. eggs, spinach, cheese",
+  "NON-NEGOTIABLES": "e.g. must allow dogs", "OFF-LIMITS TOPICS": "e.g. politics",
+  "ONE STANDOUT FEATURE": "e.g. a huge backyard", "PACKAGING/CONTEXT": "e.g. a gift box",
+  "PARTNER DESCRIPTION": "e.g. loves hiking and bad puns", "PROPS AVAILABLE": "e.g. a chair and a hat",
+  "RELAXED/PACKED": "e.g. relaxed", "WEEKNIGHT/WEEKEND": "e.g. weekend",
+  "WHAT DIDN'T WORK": "e.g. posting every day", "HOW WE MET / KEY MOMENT": "e.g. met at a county fair",
+  "EXAMPLE OF HOW YOU TEXT": "e.g. hey!! sounds good lol", "FUNNY FACTS, QUIRKS, STORIES": "e.g. once locked himself out twice in a day"
+};
+
+function placeholderFor(v) {
+  const key = v.trim().toUpperCase();
+  if (VAR_EXAMPLES[key]) return VAR_EXAMPLES[key];
+  const eg = key.match(/E\.G\.?\s*(.+)$/);
+  if (eg) return "e.g. " + eg[1].toLowerCase().replace(/'$/, "");
+  if (/^PASTE/.test(key)) return "Paste it here…";
+  if (/^OPTION/.test(key)) return "e.g. the cheaper plan";
+  if (/TITLE$/.test(key)) return "e.g. My Summer Trip";
+  if (/NAME$/.test(key)) return "e.g. Sunrise Bakery";
+  if (/TYPE$/.test(key)) return "e.g. the common kind";
+  return "Type your " + key.toLowerCase() + "…";
+}
 function currentValues(p) {
   const values = {};
   const names = varsIn(p.prompt);
@@ -456,13 +556,15 @@ function openModal(id, tab) {
     wrap.className = "var-field";
     wrap.innerHTML = "<label>[" + esc(v) + "]</label>";
     const inp = document.createElement("input");
-    inp.placeholder = "Type to customize…";
+    inp.placeholder = placeholderFor(v);
+    inp.setAttribute("aria-label", v);
     inp.oninput = () => { $("modalText").textContent = guardedText(p); syncAiLinks(); };
     const row = document.createElement("div");
     row.className = "var-row";
     row.appendChild(inp); row.appendChild(micButton(inp));
     wrap.appendChild(row); varsBox.appendChild(wrap);
   });
+  const vh = $("varsHint"); if (vh) vh.hidden = !varsBox.children.length;
   if (state.goal && state.goal.text) {
     const first = varsBox.querySelector("input");
     if (first) first.value = state.goal.text;
@@ -808,6 +910,20 @@ fetch("prompts.json?v=2")
     if (m) openModal(m[1], "prompt");
   })
   .catch(() => { grid.innerHTML = "<p style='color:var(--muted)'>Couldn't load the prompt library. Try refreshing.</p>"; });
+
+/* Top nav scroll hint: fade the right edge only while more tabs are hidden
+   off-screen, so phone visitors can tell the nav scrolls sideways. */
+(function () {
+  const nav = document.querySelector(".main-nav");
+  if (!nav) return;
+  const update = () => {
+    const more = nav.scrollWidth - nav.clientWidth - nav.scrollLeft > 8;
+    nav.classList.toggle("can-scroll", more);
+  };
+  nav.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  update();
+})();
 
 /* ---------- PWA: installable + offline shell ---------- */
 if ("serviceWorker" in navigator) {

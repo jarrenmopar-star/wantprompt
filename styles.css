@@ -64,7 +64,7 @@ a{color:var(--accent)}
 @media (max-width:560px){.goal-bar{justify-content:stretch}.goal-bar input{flex-basis:100%}}
 .guardrails{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;color:var(--muted);margin:0 0 10px}
 .guardrails .gr-label{font-weight:700;color:var(--text)}
-.guardrails label{display:flex;gap:5px;align-items:center;cursor:pointer;white-space:nowrap}
+.guardrails label{display:flex;gap:5px;align-items:center;cursor:pointer}
 .guardrails input{accent-color:var(--accent)}
 
 /* categories */
@@ -246,3 +246,18 @@ body.text-l .card h3{font-size:18px}body.text-l .card p{font-size:15px}body.text
 .modal-example-inputs{margin:0 0 8px;color:var(--muted);font-size:13px}
 .modal-example-text{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.6;white-space:pre-wrap;max-height:38vh;overflow-y:auto}
 .modal-example-note{margin:8px 0 0;color:var(--muted);font-size:13px}
+
+/* ---- T3 mobile/jargon cleanup (Dec 7) ---- */
+/* Nav scroll hint: right-edge fade while more tabs sit off-screen (JS toggles .can-scroll) */
+.main-nav.can-scroll{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
+/* Modal tabs: guaranteed tappable — own stacking layer, 44px touch target,
+   nothing decorative may sit over them (real-person test: tab clicks blocked) */
+.tabs{position:relative;z-index:5;background:var(--surface)}
+.tab{position:relative;z-index:5;pointer-events:auto;touch-action:manipulation;min-height:44px}
+.modal-head{position:relative;z-index:1}
+@media(max-width:560px){
+  .logo{font-size:19px}
+  .header-actions{gap:6px}
+  .tabs{display:flex}
+  .tab{flex:1;padding:10px 4px}
+}

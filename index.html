@@ -6,13 +6,13 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://text.pollinations.ai https://image.pollinations.ai https://formsubmit.co https://fonts.googleapis.com https://fonts.gstatic.com https://cloudflareinsights.com; worker-src 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WantPrompt — Free AI Prompt Library</title>
-<meta name="description" content="WantPrompt is a free, searchable library of high-quality AI prompts for writing, marketing, business, coding, image generation and more. Copy, customize, run them with built-in free AI, or let Agent Mode draft, critique and polish for you.">
+<meta name="description" content="WantPrompt is a free, searchable library of high-quality AI prompts for writing, marketing, business, coding, image generation and more. Copy, customize, run them with built-in free AI, or let the 3-step polish draft, check and improve it for you.">
 <meta property="og:title" content="WantPrompt — Free AI Prompt Library">
-<meta property="og:description" content="110 hand-crafted AI prompts. Search, customize, run with free built-in AI, or use Agent Mode. No signup.">
+<meta property="og:description" content="110 hand-crafted AI prompts. Search, customize, run with free built-in AI, or use the 3-step polish. No signup.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://wantprompt.com/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"WantPrompt","url":"https://wantprompt.com/","description":"A free library of 110 hand-crafted AI prompts. Search, customize, run with free built-in AI, or use Agent Mode. No signup.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
-<link rel="stylesheet" href="styles.css?v=4">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"WantPrompt","url":"https://wantprompt.com/","description":"A free library of 110 hand-crafted AI prompts. Search, customize, run with free built-in AI, or use the 3-step polish. No signup.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<link rel="stylesheet" href="styles.css?v=5">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0e1116">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
@@ -23,8 +23,8 @@
     <a class="logo" href="#" id="homeLink">💡 Want<span>Prompt</span></a>
     <div class="header-actions">
       <button id="randomBtn" class="btn ghost" title="Open a random prompt">🎲 <span class="btn-label">Surprise me</span></button>
-      <button id="favsBtn" class="btn ghost" title="Show saved prompts">♥ <span id="favCount">0</span></button>
-      <a class="btn ghost" href="my-vault.html" title="Your saved prompts">♥ <span class="btn-label">My Vault</span> <span id="vaultCount">0</span></a>
+      <button id="favsBtn" class="btn ghost" title="Show only prompts you saved with the heart" aria-label="Show saved prompts">♥ <span class="btn-label">Saved</span> <span id="favCount">0</span></button>
+      <a class="btn ghost" href="my-vault.html" title="Your vault: saved prompts plus prompts you wrote" aria-label="Open my vault">📁 <span class="btn-label">My Vault</span> <span id="vaultCount">0</span></a>
     </div>
   </div>
   <nav class="main-nav" aria-label="Sections"><div class="main-nav-inner">
@@ -38,7 +38,7 @@
 </header>
   <div class="hero">
     <h1>Find the right prompt, <em>run it instantly.</em></h1>
-    <p>A free library of hand-crafted AI prompts. Pick one, customize the <code>[variables]</code>, and run it right here with free built-in AI — no signup, no key. Or let <strong>Agent Mode</strong> draft, critique &amp; polish it for you.</p>
+    <p>A free library of hand-crafted AI prompts. Pick one, customize the <code>[variables]</code>, and run it right here with free built-in AI — no signup, no key. Or use the <strong>3-step polish</strong>: the AI drafts, checks its own work, then rewrites a better final version.</p>
     <p class="trust-strip">No signup · No paywall · No extension · 110 hand-picked prompts — not 10,000 unfiltered ones</p>
     <div class="demo-box" id="demoBox">
       <p class="demo-head">▶ Try one right now — free, no signup</p>
@@ -229,18 +229,19 @@
     <div class="tabs">
       <button class="tab active" data-tab="prompt">📋 Prompt</button>
       <button class="tab" data-tab="run">▶ <span class="tab-full">Try with AI</span><span class="tab-short">Try AI</span></button>
-      <button class="tab" data-tab="agent">🤖 <span class="tab-full">Agent mode</span><span class="tab-short">Agent</span></button>
+      <button class="tab" data-tab="agent">✨ <span class="tab-full">Polish it (3 steps)</span><span class="tab-short">Polish</span></button>
     </div>
 
     <div class="tabpane" id="pane-prompt">
+      <p class="pane-hint" id="varsHint" hidden>Fill in the blanks below — the grey text is just an example. Leave any blank and the prompt keeps its [BRACKET] for later.</p>
       <div class="vars" id="modalVars"></div>
       <pre class="prompt-text" id="modalText"></pre>
       <div class="guardrails" id="guardrails">
-        <span class="gr-label">Add to this prompt:</span>
-        <label><input type="checkbox" id="grFluff"> No fluff / intro</label>
-        <label><input type="checkbox" id="grCite"> Cite sources or say "I don't know"</label>
-        <label><input type="checkbox" id="grTable"> Output as Markdown table</label>
-        <label><input type="checkbox" id="grClarify"> Ask clarifying questions first</label>
+        <span class="gr-label">Optional extras:</span>
+        <label><input type="checkbox" id="grFluff"> Skip the intro — just the answer</label>
+        <label><input type="checkbox" id="grCite"> Show sources — or admit "I don't know"</label>
+        <label><input type="checkbox" id="grTable"> Put it in a table (rows &amp; columns)</label>
+        <label><input type="checkbox" id="grClarify"> Ask me questions first if anything's unclear</label>
       </div>
       <div class="modal-foot">
         <button class="icon-btn" id="modalFav" aria-label="Save to favorites">♡</button>
@@ -285,9 +286,9 @@
     </div>
 
     <div class="tabpane" id="pane-agent" hidden>
-      <p class="pane-hint">Agent mode runs your prompt through 3 autonomous steps: <strong>draft → critique → polished final</strong>. Watch it work.</p>
+      <p class="pane-hint">Want a better result than one quick try? This runs your prompt 3 times: <strong>1) first draft → 2) the AI checks it for weak spots → 3) polished final version</strong>. It takes longer than “Try with AI”, but the result is usually stronger.</p>
       <div class="run-controls">
-        <button class="btn primary" id="agentBtn">🤖 Run agent</button>
+        <button class="btn primary" id="agentBtn">✨ Draft, check &amp; polish</button>
         <button class="btn ghost" id="agentCopyFinal" hidden>📋 Copy final</button>
         <button class="btn ghost listen-btn" id="agentListen" hidden>🔊 Listen</button>
       </div>
@@ -298,7 +299,7 @@
   </div>
 </div>
 
-<script src="app.js?v=16"></script>
+<script src="app.js?v=17"></script>
 <script>
 (function(){
   var input=document.getElementById('demoInput'),echo=document.getElementById('demoIdeaEcho'),
