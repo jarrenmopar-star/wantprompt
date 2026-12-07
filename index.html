@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://wantprompt.com/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"WantPrompt","url":"https://wantprompt.com/","description":"A free library of 110 hand-crafted AI prompts. Search, customize, run with free built-in AI, or use Agent Mode. No signup.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0e1116">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
@@ -108,6 +108,7 @@
         <input id="search" name="query" type="search" placeholder="Search prompts… try &quot;email&quot;, &quot;logo&quot;, &quot;resume&quot;" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" inputmode="search" aria-label="Search prompts" toolparamdescription="Keywords to search for, e.g. email, logo, resume.">
         <span class="search-hint"><kbd>/</kbd> to search</span>
       </div>
+      <p class="search-status" id="searchStatus" aria-live="polite" hidden></p>
     </form>
 <div class="free-pack" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin:24px 0">
 <div id="freePackFormView">
@@ -194,8 +195,15 @@
 </section>
 <div class="grid" id="grid"></div>
   <div class="empty" id="empty" hidden>
-    <p>😶 No prompts match that search.</p>
-    <button class="btn" id="clearSearch">Clear search</button>
+    <p id="emptyText">😶 No prompts match that search.</p>
+    <p class="empty-suggest">Try one of these instead:</p>
+    <div class="empty-actions">
+      <button class="btn ghost" type="button" data-try-search="social">social</button>
+      <button class="btn ghost" type="button" data-try-search="email">email</button>
+      <button class="btn ghost" type="button" data-try-search="logo">logo</button>
+      <a class="btn ghost" href="requests.html">Request this prompt →</a>
+      <button class="btn" id="clearSearch">Clear search</button>
+    </div>
   </div>
 </main>
 
@@ -290,7 +298,7 @@
   </div>
 </div>
 
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 <script>
 (function(){
   var input=document.getElementById('demoInput'),echo=document.getElementById('demoIdeaEcho'),

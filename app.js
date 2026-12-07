@@ -308,6 +308,20 @@ function renderCats() {
     catsEl.appendChild(b);
   });
 }
+/* Plain-word searches that have no exact prompt yet map to the closest
+   real prompts, so e.g. a food-truck owner typing "menu" lands on social
+   captions / content calendar / food photos instead of a dead end. */
+const SEARCH_SYNONYMS = {
+  "menu": ["social caption", "content calendar", "food photography", "product description", "ad copy"],
+  "restaurant": ["social caption", "content calendar", "food photography", "ad copy", "discount offer"],
+  "food truck": ["social caption", "content calendar", "food photography", "ad copy", "discount offer"],
+  "cafe": ["social caption", "content calendar", "food photography", "ad copy"],
+  "bakery": ["social caption", "content calendar", "food photography", "ad copy"]
+};
+function searchHay(p) { return (p.title + " " + p.desc + " " + p.prompt).toLowerCase(); }
+function exactSearchCount(q) {
+  return allPrompts().filter(p => searchHay(p).includes(q)).length;
+}
 function filtered() {
   if (state.goal) {
     const byId = {};
@@ -315,11 +329,15 @@ function filtered() {
     return state.goal.ids.map(id => byId[id]).filter(Boolean);
   }
   const q = state.q.trim().toLowerCase();
+  const syn = SEARCH_SYNONYMS[q] || null;
   let list = allPrompts().filter(p => {
     if (state.favsOnly && !state.favs.has(p.id)) return false;
     if (state.cat === "My prompts" && !p.mine) return false;
     if (state.cat !== "All" && state.cat !== "My prompts" && p.category !== state.cat) return false;
-    if (q && !(p.title + " " + p.desc + " " + p.prompt).toLowerCase().includes(q)) return false;
+    if (q) {
+      const hay = searchHay(p);
+      if (!hay.includes(q) && !(syn && syn.some(t => hay.includes(t)))) return false;
+    }
     return true;
   });
   if (state.sort === "az") list = [...list].sort((a, b) => a.title.localeCompare(b.title));
@@ -356,6 +374,28 @@ function render() {
   grid.innerHTML = "";
   $("empty").hidden = list.length > 0;
   $("resultCount").textContent = list.length + " prompt" + (list.length === 1 ? "" : "s");
+  /* Search feedback where the visitor is actually looking: live count
+     right under the search box (results sit screens below the email /
+     testimonial blocks), and "New this week" steps aside while searching. */
+  const q = state.q.trim();
+  const ntw = $("new-this-week");
+  if (ntw) ntw.hidden = !!q || !!state.goal;
+  const ss = $("searchStatus");
+  if (ss) {
+    if (!q) { ss.hidden = true; ss.textContent = ""; }
+    else if (!list.length) {
+      ss.hidden = false;
+      ss.innerHTML = "No prompts match <strong>“" + esc(q) + "”</strong> yet — try <strong>social</strong>, <strong>email</strong>, or <strong>logo</strong>, or <a href=\"requests.html\">request it</a>.";
+    } else if (SEARCH_SYNONYMS[q.toLowerCase()] && !exactSearchCount(q.toLowerCase())) {
+      ss.hidden = false;
+      ss.innerHTML = "No exact <strong>“" + esc(q) + "”</strong> prompt yet — <strong>" + list.length + " close match" + (list.length === 1 ? "" : "es") + "</strong> below ↓";
+    } else {
+      ss.hidden = false;
+      ss.innerHTML = "<strong>" + list.length + " prompt" + (list.length === 1 ? "" : "s") + "</strong> match “" + esc(q) + "” — results below ↓";
+    }
+  }
+  const et = $("emptyText");
+  if (et && !list.length) et.textContent = q ? "😶 No prompts match “" + q + "” yet." : "😶 No prompts match that search.";
   $("activeFilter").textContent = state.favsOnly ? "· ♥ favorites" : (state.cat !== "All" ? "· " + state.cat : "");
   const g = $("goalNote"), gc = $("goalClear");
   if (state.goal) {
@@ -724,6 +764,12 @@ $("search").oninput = e => { state.q = e.target.value; state.favsOnly = false; s
 $("searchForm").addEventListener("submit", e => {
   e.preventDefault();
   state.q = $("search").value; state.cat = "All"; state.favsOnly = false; state.goal = null; render();
+  if (!e.agentInvoked && state.q.trim()) {
+    /* Results live below the email/testimonial blocks — take the visitor
+       to them on submit instead of leaving them staring at the search box. */
+    const target = filtered().length ? document.querySelector(".result-meta") : $("empty");
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
   if (e.agentInvoked && typeof e.respondWith === "function") {
     const list = filtered();
     const top = list.slice(0, 8).map(p => p.id + ": " + p.title + " (" + p.category + ", https://wantprompt.com/#p=" + p.id + ")");
@@ -735,7 +781,15 @@ $("searchForm").addEventListener("submit", e => {
 $("goalGo").onclick = runGoal;
 $("goalText").onkeydown = e => { if (e.key === "Enter") runGoal(); };
 $("goalClear").onclick = clearGoal;
-$("clearSearch").onclick = () => { $("search").value = ""; state.q = ""; render(); };
+$("clearSearch").onclick = () => { $("search").value = ""; state.q = ""; render(); $("search").focus(); };
+document.querySelectorAll("[data-try-search]").forEach(b => {
+  b.onclick = () => {
+    $("search").value = b.dataset.trySearch;
+    state.q = b.dataset.trySearch; state.cat = "All"; state.favsOnly = false; state.goal = null; render();
+    const target = document.querySelector(".result-meta");
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+});
 $("homeLink").onclick = e => { e.preventDefault(); state.cat = "All"; state.q = ""; state.favsOnly = false; state.goal = null; $("search").value = ""; render(); window.scrollTo(0, 0); };
 $("favsBtn").onclick = () => { state.favsOnly = !state.favsOnly; state.goal = null; render(); window.scrollTo(0, 0); };
 $("randomBtn").onclick = () => {
