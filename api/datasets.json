@@ -1,0 +1,311 @@
+{
+ "envelope_version": 2,
+ "version": "1.0.0",
+ "updated": "2026-12-06",
+ "name": "WantPrompt Data Vault catalog",
+ "description": "Machine-readable catalog of the WantPrompt Data Vault: 18 structured, source-cited datasets (806 records) for LLM evals, RAG grounding, fine-tune seeds and trend benchmarks. Public sources only, no personal data.",
+ "page": "https://wantprompt.com/data-vault.html",
+ "free_sample": {
+  "url": "https://wantprompt.com/data-vault-sample.jsonl",
+  "format": "JSONL, one real record per dataset (18 lines), each wrapped as {dataset, record}",
+  "price_usd": 0
+ },
+ "bundle": {
+  "name": "WantPrompt Data Vault \u2014 All Access",
+  "datasets": 18,
+  "records": 806,
+  "price_usd": 49,
+  "buy_url": "https://payhip.com/b/QnjlP",
+  "note": "All 18 datasets in one ZIP. Buying the 16 singles separately costs $194."
+ },
+ "fresh_drops": {
+  "name": "Fresh Drops subscription",
+  "price_usd_per_month": 19,
+  "subscribe_url": "https://ko-fi.com/dustinboyd/tiers",
+  "note": "New bi-weekly harvests delivered as they land. First drop Dec 4, 2026: 107 records, 9 datasets."
+ },
+ "license": "Commercial training, fine-tuning, evals and RAG allowed. Reselling or redistributing the raw files is not. As-is, no warranty.",
+ "datasets": [
+  {
+   "slug": "fda-510k-clearances",
+   "name": "FDA 510(k) clearances",
+   "records": 232,
+   "coverage": "Oct 26 \u2013 Nov 22, 2026",
+   "best_for": "Med-device intel, regulatory evals, healthcare RAG",
+   "format": [
+    "JSON",
+    "JSONL"
+   ],
+   "price_usd": 19,
+   "bundle_only": false,
+   "buy_url": "https://payhip.com/b/lJuRN"
+  },
+  {
+   "slug": "product-review-mining",
+   "name": "Product review mining",
+   "records": 182,
+   "coverage": "Nov 2026",
+   "best_for": "Product-gap analysis, eval prompts, sentiment benchmarks",
+   "format": [
+    "JSON",
+    "JSONL"
+   ],
+   "price_usd": 19,
+   "bundle_only": false,
+   "buy_url": "https://payhip.com/b/IQjM0"
+  },
+  {
+   "slug": "ny-new-business-formations",
+   "name": "NY new-business formations",
+   "records": 49,
+   "coverage": "Jan \u2013 Sep 2026 + Nov 8 filings",
+   "best_for": "B2B lead signals, economic benchmarks",
+   "format": [
+    "JSON",
+    "JSONL"
+   ],
+   "price_usd": 14,
+   "bundle_only": false,
+   "buy_url": "https://payhip.com/b/TQOgt"
+  },
+  {
+   "slug": "aged-expiring-domains",
+   "name": "Aged expiring domains",
+   "records": 43,
+   "coverage": "Nov 2026",
+   "best_for": "Domain-investing signals, naming research",
+   "format": [
+    "JSON",
+    "JSONL"
+   ],
+   "price_usd": 14,
+   "bundle_only": false,
+   "buy_url": "https://payhip.com/b/mPl8T"
+  },
+  {
+   "slug": "seller-learnings",
+   "name": "Seller learnings",
+   "records": 39,
+   "coverage": "Oct \u2013 Nov 2026",
+   "best_for": "Marketplace trend data, reseller benchmarks",
+   "format": [
+    "JSON",
+    "JSONL"
+   ],
+   "price_usd": 14,
+   "bundle_only": false,
+   "buy_url": "https://payhip.com/b/PF41U"
+  },
+  {
+   "slug": "customer-needs-vs-wants",
+   "name": "Customer needs vs wants",
+   "records": 37,
+   "coverage": "Nov \u2013 Dec 2026",
+   "best_for": "Consumer-sentiment benchmarks, holiday demand",
+   "format": [
+    "JSON",
+    "JSONL"
+   ],
+   "price_usd": 14,
+   "bundle_only": false,
+   "buy_url": "https://payhip.com/b/Pb7RN"
+  },
+  {
+   "slug": "seo-optimization",
+   "name": "SEO optimization",
+   "records": 35,
+   "coverage": "Nov 2026",
+   "best_for": "Search + AI-Overview trend evals",
+   "format": [
+    "JSON",
+    "JSONL"
+   ],
+   "price_usd": 14,
+   "bundle_only": false,
+   "buy_url": "https://payhip.com/b/XZVdG"
+  },
+  {
+   "slug": "free-sample-programs",
+   "name": "Free sample programs",
+   "records": 26,
+   "coverage": "Nov 2026 snapshot",
+   "best_for": "Deal / offer data (dated snapshot)",
+   "format": [
+    "JSON",
+    "JSONL"
+   ],
+   "price_usd": null,
+   "bundle_only": true,
+   "buy_url": null
+  },
+  {
+   "slug": "tcg-sealed-prices",
+   "name": "TCG sealed prices",
+   "records": 25,
+   "coverage": "Nov 2026",
+   "best_for": "Collectibles pricing benchmarks, flip-verdict evals",
+   "format": [
+    "JSON",
+    "JSONL"
+   ],
+   "price_usd": 14,
+   "bundle_only": false,
+   "buy_url": "https://payhip.com/b/Ef6QL"
+  },
+  {
+   "slug": "patent-grants",
+   "name": "Patent grants",
+   "records": 23,
+   "coverage": "Nov 3, 2026",
+   "best_for": "Tech scouting, IP benchmarks, AI/audio/EV tracking",
+   "format": [
+    "JSON",
+    "JSONL"
+   ],
+   "price_usd": 9,
+   "bundle_only": false,
+   "buy_url": "https://payhip.com/b/0JZp4"
+  },
+  {
+   "slug": "stock-photo-demand-gaps",
+   "name": "Stock photo demand gaps",
+   "records": 18,
+   "coverage": "2026",
+   "best_for": "Creative-market gaps, stock-contributor research",
+   "format": [
+    "JSON",
+    "JSONL"
+   ],
+   "price_usd": 9,
+   "bundle_only": false,
+   "buy_url": "https://payhip.com/b/zAaYX"
+  },
+  {
+   "slug": "buyer-learnings",
+   "name": "Buyer learnings",
+   "records": 16,
+   "coverage": "Nov \u2013 Dec 2026",
+   "best_for": "Holiday spending forecasts, BNPL signals",
+   "format": [
+    "JSON",
+    "JSONL"
+   ],
+   "price_usd": 9,
+   "bundle_only": false,
+   "buy_url": "https://payhip.com/b/MTlXY"
+  },
+  {
+   "slug": "etsy-gumroad-trends",
+   "name": "Etsy / Gumroad trends",
+   "records": 16,
+   "coverage": "Oct \u2013 Nov 2026",
+   "best_for": "Creator-economy trends, marketplace pricing",
+   "format": [
+    "JSON",
+    "JSONL"
+   ],
+   "price_usd": 9,
+   "bundle_only": false,
+   "buy_url": "https://payhip.com/b/SINvQ"
+  },
+  {
+   "slug": "linux-learning",
+   "name": "Linux learning",
+   "records": 16,
+   "coverage": "2020 \u2013 2026",
+   "best_for": "OS adoption trends, migration research",
+   "format": [
+    "JSON",
+    "JSONL"
+   ],
+   "price_usd": 9,
+   "bundle_only": false,
+   "buy_url": "https://payhip.com/b/ptXIv"
+  },
+  {
+   "slug": "local-restaurant-leads",
+   "name": "Local restaurant leads",
+   "records": 14,
+   "coverage": "Oct \u2013 Nov 2026 \u00b7 Tulsa, OK",
+   "best_for": "Local-business lead signals",
+   "format": [
+    "JSON",
+    "JSONL"
+   ],
+   "price_usd": 9,
+   "bundle_only": false,
+   "buy_url": "https://payhip.com/b/tAPr8"
+  },
+  {
+   "slug": "sweepstakes-ending-soon",
+   "name": "Sweepstakes ending soon",
+   "records": 13,
+   "coverage": "Nov 2026 snapshot",
+   "best_for": "Prize / deadline data (dated snapshot)",
+   "format": [
+    "JSON",
+    "JSONL"
+   ],
+   "price_usd": null,
+   "bundle_only": true,
+   "buy_url": null
+  },
+  {
+   "slug": "federal-contract-awards",
+   "name": "Federal contract awards",
+   "records": 12,
+   "coverage": "Oct \u2013 Nov 2026",
+   "best_for": "Gov-contract lead signals, small-biz set-asides",
+   "format": [
+    "JSON",
+    "JSONL"
+   ],
+   "price_usd": 9,
+   "bundle_only": false,
+   "buy_url": "https://payhip.com/b/ZGeVP"
+  },
+  {
+   "slug": "regulatory-filings",
+   "name": "Regulatory filings",
+   "records": 10,
+   "coverage": "Nov 3 \u2013 10, 2026",
+   "best_for": "FDA / USPTO watch, API-status benchmarks",
+   "format": [
+    "JSON",
+    "JSONL"
+   ],
+   "price_usd": 9,
+   "bundle_only": false,
+   "buy_url": "https://payhip.com/b/Qd4sY"
+  }
+ ],
+ "_agent_actions": [
+  {
+   "action": "download_free_sample",
+   "method": "GET",
+   "target": "https://wantprompt.com/data-vault-sample.jsonl",
+   "params": {},
+   "required": [],
+   "precondition": "none \u2014 open",
+   "effect": "Returns 18 real records, one per dataset, as JSONL. Inspect structure before buying."
+  },
+  {
+   "action": "buy_bundle",
+   "method": "GET",
+   "target": "https://payhip.com/b/QnjlP",
+   "params": {},
+   "required": [],
+   "precondition": "human checkout on Payhip",
+   "effect": "All-access bundle checkout ($49). Instant ZIP download after payment."
+  },
+  {
+   "action": "buy_single",
+   "method": "GET",
+   "target": "per-dataset buy_url in this catalog",
+   "params": {},
+   "required": [],
+   "precondition": "human checkout on Payhip",
+   "effect": "Single-dataset checkout ($9-$19). Two dated snapshot sets are bundle-only."
+  }
+ ]
+}
