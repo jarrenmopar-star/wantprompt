@@ -36,6 +36,8 @@
 .tool-panel h2{margin:0 0 4px;font-size:19px}
 .tool-limit{color:var(--amber);font-size:13.5px;margin:0 0 16px}
 .tool-panel .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.example-row{margin:-6px 0 6px !important}
+.example-note{color:var(--muted);font-size:13px}
 .tool-panel input[type=text],.tool-panel input[type=search],.tool-panel select,.tool-panel textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 12px;font-size:15px;font-family:inherit}
 .tool-panel input:focus,.tool-panel select:focus,.tool-panel textarea:focus{border-color:var(--accent);outline:none}
 .tool-panel select{width:auto}
@@ -133,6 +135,7 @@
   <section class="tool-panel" id="panel-chat">
     <h2>💬 AI Chat</h2>
     <p class="tool-limit">Limit: free model, answers can be wrong — verify important facts.</p>
+    <div class="row example-row"><button type="button" class="btn ghost try-example" data-example="chat">✨ Try an example</button><span class="example-note" aria-live="polite"></span></div>
     <div class="chat-log" id="chatLog" aria-live="polite"></div>
     <div class="row">
       <input type="text" id="chatInput" placeholder="Ask anything…" autocomplete="off" aria-label="Message">
@@ -147,6 +150,7 @@
   <section class="tool-panel" id="panel-research" hidden>
     <h2>🔍 Research</h2>
     <p class="tool-limit">Limit: sources come from DuckDuckGo's free instant answers — thin on niche or breaking topics, and the AI only summarizes what those sources say.</p>
+    <div class="row example-row"><button type="button" class="btn ghost try-example" data-example="research">✨ Try an example</button><span class="example-note" aria-live="polite"></span></div>
     <div class="row">
       <input type="text" id="resQuery" placeholder="What do you want researched?" autocomplete="off" aria-label="Research topic">
       <button class="btn primary" id="resGo">Research</button>
@@ -161,6 +165,7 @@
   <section class="tool-panel" id="panel-summarize" hidden>
     <h2>📝 Summarizer</h2>
     <p class="tool-limit">Limit: paste the text yourself — it can't fetch a URL for you. Long texts may be cut off by the free model's context.</p>
+    <div class="row example-row"><button type="button" class="btn ghost try-example" data-example="summarize">✨ Try an example</button><span class="example-note" aria-live="polite"></span></div>
     <label for="sumInput">Text to summarize</label>
     <textarea id="sumInput" rows="8" placeholder="Paste an article, notes, or a long email here…"></textarea>
     <div class="row">
@@ -176,6 +181,7 @@
   <section class="tool-panel" id="panel-grammar" hidden>
     <h2>✍️ Grammar &amp; Tone</h2>
     <p class="tool-limit">Limit: a free model rewrite — good for everyday text, not a substitute for a human editor on anything that matters.</p>
+    <div class="row example-row"><button type="button" class="btn ghost try-example" data-example="grammar">✨ Try an example</button><span class="example-note" aria-live="polite"></span></div>
     <label for="grInput">Your text</label>
     <textarea id="grInput" rows="6" placeholder="Paste the text to clean up…"></textarea>
     <div class="row">
@@ -196,6 +202,7 @@
   <section class="tool-panel" id="panel-transcribe" hidden>
     <h2>🎙️ Meeting Transcriber</h2>
     <p class="tool-limit">Limit: works in Chrome/Edge; needs mic permission; transcription happens in your browser. Accuracy is browser speech recognition, not a human — expect errors with accents and crosstalk.</p>
+    <div class="row example-row"><button type="button" class="btn ghost try-example" data-example="transcribe">✨ Try an example</button><span class="example-note" aria-live="polite"></span></div>
     <div class="row">
       <button class="btn primary" id="trStart">🎤 Start recording</button>
       <button class="btn ghost" id="trStop" disabled>■ Stop</button>
@@ -216,6 +223,7 @@
   <section class="tool-panel" id="panel-image" hidden>
     <h2>🎨 Image Generator</h2>
     <p class="tool-limit">Limit: free Pollinations model, images may vary — it can't match Midjourney quality, and text inside images often comes out garbled.</p>
+    <div class="row example-row"><button type="button" class="btn ghost try-example" data-example="image">✨ Try an example</button><span class="example-note" aria-live="polite"></span></div>
     <label for="imgPrompt">Image prompt</label>
     <textarea id="imgPrompt" rows="3" placeholder="A cozy cabin in the woods at sunset, watercolor style…"></textarea>
     <div class="row">
@@ -231,6 +239,7 @@
   <section class="tool-panel" id="panel-voice" hidden>
     <h2>🔊 Voiceover Studio</h2>
     <p class="tool-limit">Limit: plays aloud in your browser (no audio file download — browsers can't record speechSynthesis). Voices are the ones installed on your device.</p>
+    <div class="row example-row"><button type="button" class="btn ghost try-example" data-example="voice">✨ Try an example</button><span class="example-note" aria-live="polite"></span></div>
     <label for="voText">Script</label>
     <textarea id="voText" rows="6" placeholder="Type or paste the script to read aloud…"></textarea>
     <div class="voice-row">
@@ -254,6 +263,7 @@
   <section class="tool-panel" id="panel-snippets" hidden>
     <h2>📋 Snippet Manager</h2>
     <p class="tool-limit">Limit: stored only in this browser (localStorage) — snippets don't sync to other devices and disappear if you clear browser data.</p>
+    <div class="row example-row"><button type="button" class="btn ghost try-example" data-example="snippets">✨ Try an example</button><span class="example-note" aria-live="polite"></span></div>
     <label for="snName">Snippet name</label>
     <input type="text" id="snName" placeholder="e.g. Cold outreach opener" autocomplete="off">
     <label for="snText">Text</label>
@@ -271,6 +281,7 @@
   <section class="tool-panel" id="panel-email" hidden>
     <h2>✉️ Email Drafter</h2>
     <p class="tool-limit">Limit: drafts only — it never sends anything. Read the draft before you use it; the free model can invent details that weren't in your email.</p>
+    <div class="row example-row"><button type="button" class="btn ghost try-example" data-example="email">✨ Try an example</button><span class="example-note" aria-live="polite"></span></div>
     <label for="emInput">Original email (paste it here)</label>
     <textarea id="emInput" rows="6" placeholder="Paste the email you're replying to, or describe the situation…"></textarea>
     <div class="row">
@@ -291,6 +302,7 @@
   <section class="tool-panel" id="panel-slides" hidden>
     <h2>📊 Slide Maker</h2>
     <p class="tool-limit">Limit: outlines only — it doesn't make a .pptx file or design slides. Check any facts it adds; the free model can invent statistics. Text replies are capped at 100/day per IP on the free tier.</p>
+    <div class="row example-row"><button type="button" class="btn ghost try-example" data-example="slides">✨ Try an example</button><span class="example-note" aria-live="polite"></span></div>
     <label for="slTopic">Presentation topic</label>
     <input type="text" id="slTopic" placeholder="e.g. Why our team should switch to async standups" autocomplete="off" maxlength="500">
     <label for="slAudience">Audience</label>
@@ -314,6 +326,7 @@
   <section class="tool-panel" id="panel-resume" hidden>
     <h2>📄 Resume Builder</h2>
     <p class="tool-limit">Limit: a starting draft, not a finished resume — it can't know your real history. Check every line; never let it invent a job, date, or number. Text replies are capped at 100/day per IP on the free tier.</p>
+    <div class="row example-row"><button type="button" class="btn ghost try-example" data-example="resume">✨ Try an example</button><span class="example-note" aria-live="polite"></span></div>
     <label for="rbRole">Target role</label>
     <input type="text" id="rbRole" placeholder="e.g. Customer service manager" autocomplete="off" maxlength="500">
     <label for="rbInput">Your experience &amp; skills</label>
@@ -331,6 +344,7 @@
   <section class="tool-panel" id="panel-code" hidden>
     <h2>💻 Code Explainer</h2>
     <p class="tool-limit">Limit: explanations, not guarantees — the free model can misread code. Never paste secrets, passwords, or private keys. Text replies are capped at 100/day per IP on the free tier.</p>
+    <div class="row example-row"><button type="button" class="btn ghost try-example" data-example="code">✨ Try an example</button><span class="example-note" aria-live="polite"></span></div>
     <label for="ceInput">Paste your code</label>
     <textarea id="ceInput" rows="8" placeholder="Paste a function or a short snippet here…"></textarea>
     <div class="row">
@@ -353,6 +367,7 @@
   <section class="tool-panel" id="panel-captions" hidden>
     <h2>📱 Caption Generator</h2>
     <p class="tool-limit">Limit: captions are a starting draft — hashtags trend and die fast, and the free model can suggest ones that are banned or irrelevant. Check before you post. Text replies are capped at 100/day per IP on the free tier.</p>
+    <div class="row example-row"><button type="button" class="btn ghost try-example" data-example="captions">✨ Try an example</button><span class="example-note" aria-live="polite"></span></div>
     <label for="cgTopic">What's the post about?</label>
     <input type="text" id="cgTopic" placeholder="e.g. Our new handmade soap launch" autocomplete="off" maxlength="500">
     <div class="row">
@@ -817,6 +832,46 @@ $("cgGo").addEventListener("click",async function(){
 });
 $("cgTopic").addEventListener("keydown",function(e){if(e.key==="Enter")$("cgGo").click();});
 $("cgCopy").addEventListener("click",function(){copyText($("cgOut").textContent,$("cgCopy"));});
+
+/* ---------- Try an example (one-click sample inputs) ---------- */
+var EXAMPLES={
+ chat:{fields:{chatInput:"Explain how photosynthesis works in plain English, with one everyday analogy."},action:"chatSend"},
+ research:{fields:{resQuery:"How does photosynthesis work?"},action:"resGo"},
+ summarize:{fields:{sumInput:"Team update: The new checkout page went live on Monday. In its first three days, completed orders rose and support tickets about payment errors fell. The team credits the shorter form and clearer error messages. Two issues remain: some shoppers on older phones see the pay button cut off, and discount codes sometimes need to be entered twice. Maya will fix the phone layout this week. Jordan will trace the discount-code bug and report back Friday. The next release is planned for the end of the month and will add saved payment options."},action:"sumGo"},
+ grammar:{fields:{grInput:"me and sarah was going to send the report yesterday but the data werent ready yet, can we move the deadline to friday so we dont rush it",grTone:"Professional"},action:"grGo"},
+ transcribe:{transcript:"Alex: Thanks everyone. The launch is still set for Friday. Priya: The help page is written, but I need one screenshot from Sam. Sam: I will send it today. Alex: Good. Priya, please publish the page once the screenshot arrives. I will announce the launch after Priya confirms it is live.",action:"trSum"},
+ image:{fields:{imgPrompt:"A cozy cabin beside a still lake at sunrise, pine trees reflected in the water, soft golden light, detailed watercolor illustration, no text"},action:"imgGo"},
+ voice:{fields:{voText:"Welcome to WantPrompt. This is an example script. Press Play to hear it read aloud, then replace it with your own words."},action:"voPlay"},
+ snippets:{fields:{snName:"Meeting follow-up",snText:"Hi [name], thanks for meeting today. Here is what we agreed: [decision]. Next step: [action] by [date]."},action:"snSave"},
+ email:{fields:{emInput:"Example situation: A customer wrote that their order arrived two days late and the box was damaged, though the item inside works. I want to apologize, offer a replacement or refund, and ask for a photo of the damage.",emIntent:"Reply"},action:"emGo"},
+ slides:{fields:{slTopic:"Why our team should switch to async standups",slAudience:"My manager and the engineering team",slCount:"5"},action:"slGo"},
+ resume:{fields:{rbRole:"Customer service representative",rbInput:"Example experience: 3 years helping customers by phone and email at a retail store. Answered billing and delivery questions, trained 4 new team members, kept notes in a CRM, and was recognized twice for calm handling of difficult calls. Skills: clear writing, patience, order tracking, basic spreadsheets."},action:"rbGo"},
+ code:{fields:{ceInput:"function totalPrice(items) {\n  let total = 0;\n  for (const item of items) {\n    total += item.price * item.quantity;\n  }\n  return total;\n}",ceLang:"JavaScript"},action:"ceGo"},
+ captions:{fields:{cgTopic:"Our small bakery just launched a new sourdough loaf, baked fresh every morning",cgPlatform:"Instagram",cgTone:"Casual"},action:"cgGo"}
+};
+document.querySelectorAll(".try-example").forEach(function(btn){
+ btn.addEventListener("click",function(){
+  var ex=EXAMPLES[btn.getAttribute("data-example")];
+  if(!ex)return;
+  var changed=false;
+  if(ex.transcript){
+    if(finalText.trim()&&finalText.trim()!==ex.transcript&&!window.confirm("Replace the current transcript with the example?"))return;
+    finalText=ex.transcript;interimText="";renderTranscript();
+    $("trStatus").textContent="Example transcript loaded — press Summarize transcript to try it.";
+    changed=true;
+  }else{
+    var dirty=Object.keys(ex.fields).some(function(id){var el=$(id);return el&&el.value.trim()&&el.value!==ex.fields[id];});
+    if(dirty&&!window.confirm("Replace what you typed with the example?"))return;
+    Object.keys(ex.fields).forEach(function(id){var el=$(id);if(el){el.value=ex.fields[id];el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));}});
+    changed=true;
+  }
+  if(changed){
+    var note=btn.parentNode.querySelector(".example-note");
+    if(note)note.textContent="Example loaded — now press the main button below.";
+    var act=$(ex.action);if(act)act.focus();
+  }
+ });
+});
 })();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "061d552496974c1095cabc9e6faf04b7"}'></script><!-- End Cloudflare Web Analytics -->
