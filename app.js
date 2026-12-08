@@ -470,6 +470,45 @@ function searchHay(p) { return (p.title + " " + p.desc + " " + p.prompt).toLower
 function exactSearchCount(q) {
   return allPrompts().filter(p => searchHay(p).includes(q)).length;
 }
+/* Forgiving search: plurals stem down ("captions" -> "caption",
+   "stories" -> "story") and platform/shop names map to the prompts
+   that actually serve them, so "Instagram captions" and "Etsy" land
+   on real prompts instead of zero. */
+const SEARCH_TOKEN_SYNONYMS = {
+  "etsy": ["product description", "social caption"],
+  "shopify": ["product description", "social caption"],
+  "amazon": ["product description"],
+  "ebay": ["product description"],
+  "instagram": ["social caption", "social media"],
+  "tiktok": ["social caption", "social media"],
+  "facebook": ["social caption", "social media"],
+  "reels": ["social caption", "social media"],
+  "caption": ["caption"]
+};
+function stemWord(w) {
+  if (w.length > 4 && w.endsWith("ies")) return w.slice(0, -3) + "y";
+  if (w.length > 4 && /(ches|shes|xes|ses)$/.test(w)) return w.slice(0, -2);
+  if (w.length > 3 && w.endsWith("s") && !/(ss|us)$/.test(w)) return w.slice(0, -1);
+  return w;
+}
+function searchTokens(q) {
+  return q.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+}
+function tokenMatches(hay, tok) {
+  if (hay.includes(tok) || hay.includes(stemWord(tok))) return true;
+  const syn = SEARCH_TOKEN_SYNONYMS[tok] || SEARCH_TOKEN_SYNONYMS[stemWord(tok)];
+  return !!(syn && syn.some(t => hay.includes(t)));
+}
+function forgivingMatch(p, q) {
+  const hay = searchHay(p);
+  if (hay.includes(q)) return true;
+  const toks = searchTokens(q);
+  return toks.length > 0 && toks.every(t => tokenMatches(hay, t));
+}
+function usedForgiving(q) {
+  return searchTokens(q).some(t =>
+    SEARCH_TOKEN_SYNONYMS[t] || SEARCH_TOKEN_SYNONYMS[stemWord(t)] || stemWord(t) !== t);
+}
 function filtered() {
   if (state.goal) {
     const byId = {};
@@ -484,7 +523,7 @@ function filtered() {
     if (state.cat !== "All" && state.cat !== "My prompts" && p.category !== state.cat) return false;
     if (q) {
       const hay = searchHay(p);
-      if (!hay.includes(q) && !(syn && syn.some(t => hay.includes(t)))) return false;
+      if (!forgivingMatch(p, q) && !(syn && syn.some(t => hay.includes(t)))) return false;
     }
     return true;
   });
@@ -538,6 +577,13 @@ function render() {
   else if (potd && potd.dataset.ready) potd.hidden = false;
   if (catsEl) catsEl.hidden = searching;
   const catBrowse = $("catBrowse"); if (catBrowse) catBrowse.hidden = searching;
+  /* Demo box + control row step aside too, so the result is the next
+     thing under the search box instead of buried below them. */
+  const demoBox = $("demoBox"); if (demoBox) demoBox.hidden = searching;
+  const toolbar = document.querySelector(".toolbar"); if (toolbar) toolbar.hidden = searching;
+  ["minePanel", "submitPanel", "contactPanel"].forEach(id => {
+    const panel = $(id); if (panel && searching) panel.hidden = true;
+  });
   const ss = $("searchStatus");
   if (ss) {
     if (state.goal) {
@@ -546,8 +592,11 @@ function render() {
     } else if (!q) { ss.hidden = true; ss.textContent = ""; }
     else if (!list.length) {
       ss.hidden = false;
-      ss.innerHTML = "No prompts match <strong>“" + esc(q) + "”</strong> yet — try <strong>social</strong>, <strong>email</strong>, or <strong>logo</strong>, or <a href=\"requests.html\">request it</a>.";
-    } else if (SEARCH_SYNONYMS[q.toLowerCase()] && !exactSearchCount(q.toLowerCase())) {
+      ss.innerHTML = "No prompts match <strong>“" + esc(q) + "”</strong> yet — try " +
+        ["social", "email", "logo"].map(w =>
+          '<button type="button" class="suggest-chip" data-try-search="' + w + '">' + w + "</button>").join(" ") +
+        ' or <a href="requests.html">request it</a>.';
+    } else if ((SEARCH_SYNONYMS[q.toLowerCase()] || usedForgiving(q)) && !exactSearchCount(q.toLowerCase())) {
       ss.hidden = false;
       ss.innerHTML = "No exact <strong>“" + esc(q) + "”</strong> prompt yet — <strong>" + list.length + " close match" + (list.length === 1 ? "" : "es") + "</strong> below ↓";
     } else {
@@ -978,13 +1027,15 @@ $("searchForm").addEventListener("submit", e => {
   }
 });
 $("clearSearch").onclick = () => { $("search").value = ""; state.q = ""; state.goal = null; render(); $("search").focus(); };
-document.querySelectorAll("[data-try-search]").forEach(b => {
-  b.onclick = () => {
-    $("search").value = b.dataset.trySearch;
-    state.q = b.dataset.trySearch; state.cat = "All"; state.favsOnly = false; state.goal = null; render();
-    const target = document.querySelector(".result-meta");
-    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
+/* Delegated so suggestion chips rendered later (zero-results status)
+   work the same as the static empty-state buttons. */
+document.addEventListener("click", e => {
+  const b = e.target.closest ? e.target.closest("[data-try-search]") : null;
+  if (!b) return;
+  $("search").value = b.dataset.trySearch;
+  state.q = b.dataset.trySearch; state.cat = "All"; state.favsOnly = false; state.goal = null; render();
+  const target = document.querySelector(".result-meta");
+  if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 $("homeLink").onclick = e => { e.preventDefault(); state.cat = "All"; state.q = ""; state.favsOnly = false; state.goal = null; $("search").value = ""; render(); window.scrollTo(0, 0); };
 $("favsBtn").onclick = () => { state.favsOnly = !state.favsOnly; state.goal = null; render(); window.scrollTo(0, 0); };

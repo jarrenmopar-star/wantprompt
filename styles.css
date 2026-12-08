@@ -53,6 +53,9 @@ a{color:var(--accent)}
 .search-hint kbd{background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:1px 7px}
 .search-status{color:var(--muted);font-size:14px;margin:10px auto 0;text-align:center;max-width:560px}
 .search-status strong{color:var(--accent)}
+.suggest-chip{background:var(--surface2);border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:4px 14px;font-size:14px;font-weight:700;cursor:pointer;min-height:36px}
+.suggest-chip:active{transform:scale(.97)}
+.toolbar[hidden],#demoBox[hidden]{display:none}
 .empty-suggest{margin:0 0 12px}
 .empty-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
 .empty-actions a.btn{text-decoration:none;display:inline-block}
