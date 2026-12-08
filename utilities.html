@@ -469,11 +469,14 @@ footer .fine{font-size:13px}
 var U = (function () {
   'use strict';
 
+  // Finite, non-negative, capped — Infinity/NaN/1e999 from numeric fields must never propagate.
+  function fin(v, cap) { v = +v; if (!isFinite(v) || v < 0) return 0; return Math.min(v, cap || 1e15); }
+
   /* ---------- 1. Token estimate ---------- */
   // ~4 chars/token refined: alpha runs, digit runs, punctuation counted separately.
   function estimateTokens(text) {
     if (!text) return 0;
-    var parts = String(text).match(/[A-Za-z]+|[0-9]+|[^\sA-Za-z0-9]/g) || [];
+    var parts = String(text).match(/[A-Za-z]+|[0-9]+|[^\sA-Za-z0-9]/gu) || [];
     var total = 0;
     for (var i = 0; i < parts.length; i++) {
       var p = parts[i];
@@ -486,7 +489,7 @@ var U = (function () {
     return total;
   }
   function costPerCall(tokensIn, tokensOut, priceInPerM, priceOutPerM) {
-    return (tokensIn / 1e6) * priceInPerM + (tokensOut / 1e6) * priceOutPerM;
+    return (fin(tokensIn) / 1e6) * fin(priceInPerM) + (fin(tokensOut) / 1e6) * fin(priceOutPerM);
   }
   // List prices checked Dec 8, 2026 (multiple sources) — verify with your provider.
   // cache = cache-read price per 1M. Haiku 5.5: prompts >100k tokens billed 5x.
@@ -520,11 +523,12 @@ var U = (function () {
 
   /* ---------- 2. Prompt caching ---------- */
   function cachingCalc(o) {
-    var prefix = Math.max(0, +o.prefixTokens || 0);
-    var calls = Math.max(0, +o.callsPerDay || 0);
-    var discount = Math.min(100, Math.max(0, +o.discountPct || 0)) / 100;
-    var price = Math.max(0, +o.pricePerM || 0);
-    var writeMult = 1 + Math.max(0, +o.writePremiumPct || 0) / 100;
+    o = o || {};
+    var prefix = fin(o.prefixTokens, 1e12);
+    var calls = fin(o.callsPerDay, 1e12);
+    var discount = Math.min(100, fin(o.discountPct)) / 100;
+    var price = fin(o.pricePerM);
+    var writeMult = 1 + fin(o.writePremiumPct) / 100;
     var unit = (prefix / 1e6) * price; // cost of prefix at full price, one call
     var noCacheDay = unit * calls;
     // One write + (calls-1) discounted reads, assuming calls land inside the TTL.
@@ -532,10 +536,8 @@ var U = (function () {
     // Worst case: every call arrives after expiry -> every call pays the write price.
     var expiredDay = unit * writeMult * calls;
     // Break-even: smallest n>=1 with writeMult + (1-d)(n-1) < n
-    var breakEven = null;
-    for (var n = 1; n <= 100000; n++) {
-      if (writeMult + (1 - discount) * (n - 1) < n) { breakEven = n; break; }
-    }
+    // writeMult + (1-d)(n-1) < n  <=>  n > (writeMult - 1 + d) / d
+    var breakEven = discount > 0 ? Math.max(2, Math.floor((writeMult - 1 + discount) / discount) + 1) : null;
     return {
       unitCost: unit,
       noCacheDay: noCacheDay,
@@ -551,9 +553,10 @@ var U = (function () {
 
   /* ---------- 3. Context planner ---------- */
   function contextPlan(parts, windowTokens) {
+    windowTokens = fin(windowTokens, 1e12);
     var total = 0, rows = [];
-    parts.forEach(function (p) {
-      var t = Math.max(0, +p.tokens || 0);
+    (Array.isArray(parts) ? parts : []).forEach(function (p) {
+      var t = fin(p && p.tokens, 1e12);
       total += t;
       rows.push({ name: p.name, tokens: t, pct: windowTokens ? (t / windowTokens) * 100 : 0 });
     });
@@ -652,12 +655,20 @@ var U = (function () {
       slice = t.slice(start, end + 1);
       if (t.slice(end + 1).trim()) fixes.push('Stripped prose after the JSON');
     }
+    // Valid JSON must pass through untouched — repair regexes would corrupt
+    // string values containing //, /* */, ",}" or curly quotes.
+    try {
+      var clean = JSON.parse(slice);
+      return { ok: true, value: clean, pretty: JSON.stringify(clean, null, 2), fixes: fixes };
+    } catch (e) { /* fall through to repairs */ }
     var candidate = slice;
     // smart quotes -> straight
     if (/[“”‘’]/.test(candidate)) { candidate = candidate.replace(/[“”]/g, '"').replace(/[‘’]/g, "'"); fixes.push('Replaced smart quotes'); }
     // single-quoted strings -> double (only when it fails otherwise, applied pre-emptively if no double quotes at all)
     if (candidate.indexOf('"') === -1 && candidate.indexOf("'") !== -1) {
-      candidate = candidate.replace(/'([^']*)'/g, '"$1"');
+      candidate = candidate.replace(/'((?:\\.|[^'\\])*)'/g, function (m, inner) {
+        return '"' + inner.replace(/\\'/g, "'").replace(/"/g, '\\"') + '"';
+      });
       fixes.push('Converted single-quoted strings');
     }
     // trailing commas
@@ -667,6 +678,8 @@ var U = (function () {
       candidate = candidate.replace(/([{,]\s*)([A-Za-z_$][A-Za-z0-9_$]*)(\s*:)/g, '$1"$2"$3');
       fixes.push('Quoted bare keys');
     }
+    // undefined -> null (common in JS-object-flavored LLM output)
+    if (/\bundefined\b/.test(candidate)) { candidate = candidate.replace(/\bundefined\b/g, 'null'); fixes.push('Replaced undefined with null'); }
     // comments
     if (/\/\/[^\n]*/.test(candidate) || /\/\*[\s\S]*?\*\//.test(candidate)) {
       candidate = candidate.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
@@ -682,17 +695,17 @@ var U = (function () {
 
   /* ---------- 6. Secret & PII redactor ---------- */
   var REDACT_RULES = [
-    ['api-key', /\bsk-(?:ant-|proj-)?[A-Za-z0-9_-]{16,}\b/g, '[REDACTED:api-key]'],
-    ['github-token', /\bgh[pousr]_[A-Za-z0-9]{20,}\b/g, '[REDACTED:github-token]'],
+    ['api-key', /\bsk-(?:ant-|proj-)?[A-Za-z0-9_-]{16,512}\b/g, '[REDACTED:api-key]'],
+    ['github-token', /\bgh[pousr]_[A-Za-z0-9]{20,255}\b/g, '[REDACTED:github-token]'],
     ['aws-key', /\bAKIA[0-9A-Z]{16}\b/g, '[REDACTED:aws-key]'],
-    ['slack-token', /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/g, '[REDACTED:slack-token]'],
-    ['bearer-token', /\bBearer\s+[A-Za-z0-9._-]{16,}/g, 'Bearer [REDACTED:bearer-token]'],
+    ['slack-token', /\bxox[baprs]-[A-Za-z0-9-]{10,255}\b/g, '[REDACTED:slack-token]'],
+    ['bearer-token', /\bBearer\s+[A-Za-z0-9._-]{16,512}/g, 'Bearer [REDACTED:bearer-token]'],
     ['private-key', /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, '[REDACTED:private-key]'],
     ['credit-card', /\b(?:\d[ -]?){13,16}\b/g, '[REDACTED:credit-card]'],
-    ['email', /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, '[REDACTED:email]'],
+    ['email', /\b[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,255}\.[A-Za-z]{2,24}\b/g, '[REDACTED:email]'],
     ['phone', /(?:\+?1[\s.-]?)?(?:\(\d{3}\)|\b\d{3})[\s.-]\d{3}[\s.-]\d{4}\b/g, '[REDACTED:phone]'],
     ['ip-address', /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g, '[REDACTED:ip]'],
-    ['long-token', /\b[A-Za-z0-9_-]{40,}\b/g, '[REDACTED:long-token]']
+    ['long-token', /\b[A-Za-z0-9_-]{40,512}\b/g, '[REDACTED:long-token]']
   ];
   function luhnOk(digits) {
     var sum = 0, alt = false;
@@ -754,30 +767,34 @@ var U = (function () {
       findings.push({ type: 'invisible-unicode', match: invisible.length + ' zero-width / bidi-control character(s)', index: t.search(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/), weight: 30 });
       score += 30;
     }
-    var b64 = t.match(/\b[A-Za-z0-9+/]{60,}={0,2}\b/g);
+    var b64 = t.match(/\b[A-Za-z0-9+/]{60,10000}={0,2}\b/g);
     if (b64) b64.forEach(function (blob) {
       findings.push({ type: 'base64-blob', match: blob.slice(0, 40) + '… (' + blob.length + ' chars)', index: t.indexOf(blob), weight: 15 });
       score += 15;
     });
+    var totalFindings = findings.length;
+    if (findings.length > 100) findings = findings.slice(0, 100); // DOM flood guard; score uses all
     score = Math.min(100, score);
     var level = score >= 60 ? 'high' : score >= 30 ? 'medium' : score > 0 ? 'low' : 'none';
     findings.sort(function (a, b) { return a.index - b.index; });
-    return { score: score, level: level, findings: findings };
+    return { score: score, level: level, findings: findings, totalFindings: totalFindings, truncated: totalFindings > findings.length };
   }
 
   /* ---------- 8. RAG chunker ---------- */
   function chunkText(text, chunkTokens, overlapTokens) {
     var t = String(text || '').trim();
-    if (!t) return { chunks: [], totalTokens: 0 };
-    chunkTokens = Math.max(20, +chunkTokens || 500);
-    overlapTokens = Math.max(0, Math.min(+overlapTokens || 0, chunkTokens - 1));
+    if (!t) return { chunks: [], totalTokens: 0, embeddedTokens: 0, words: 0, truncated: false };
+    chunkTokens = Math.max(20, Math.min(fin(chunkTokens, 1e6) || 500, 1e6));
+    overlapTokens = Math.min(fin(overlapTokens, 1e6), chunkTokens - 1);
     // Work in words; ~1.33 tokens/word for English prose.
     var words = t.split(/\s+/);
     var wordsPerChunk = Math.max(10, Math.round(chunkTokens / 1.33));
     var overlapWords = Math.round(overlapTokens / 1.33);
     var step = Math.max(1, wordsPerChunk - overlapWords);
     var chunks = [];
+    var truncated = false;
     for (var i = 0; i < words.length; i += step) {
+      if (chunks.length >= 5000) { truncated = true; break; } // overlap≈size on a big doc = 100k+ chunks; cap it
       var slice = words.slice(i, i + wordsPerChunk);
       if (!slice.length) break;
       chunks.push(slice.join(' '));
@@ -785,7 +802,7 @@ var U = (function () {
     }
     var totalTokens = estimateTokens(t);
     var embeddedTokens = chunks.reduce(function (s, c) { return s + estimateTokens(c); }, 0);
-    return { chunks: chunks, totalTokens: totalTokens, embeddedTokens: embeddedTokens, words: words.length };
+    return { chunks: chunks, totalTokens: totalTokens, embeddedTokens: embeddedTokens, words: words.length, truncated: truncated };
   }
 
   /* ---------- 9. MCP config builder ---------- */
@@ -802,7 +819,7 @@ var U = (function () {
   function buildMCP(selectedIds) {
     var servers = {};
     MCP_SERVERS.forEach(function (s) {
-      if (selectedIds.indexOf(s.id) !== -1) servers[s.id] = JSON.parse(JSON.stringify(s.config));
+      if (Array.isArray(selectedIds) && selectedIds.indexOf(s.id) !== -1) servers[s.id] = JSON.parse(JSON.stringify(s.config));
     });
     return { mcpServers: servers };
   }
@@ -827,8 +844,9 @@ var U = (function () {
     { id: 'ask-money', label: 'Ask before spending / publishing', desc: 'Money and public actions', line: 'Ask before anything that spends money, publishes publicly, or contacts real people.' }
   ];
   function buildAgentsMd(o) {
+    o = o || {};
     var stack = STACK_INFO[o.stack] || STACK_INFO.other;
-    var name = (o.name || 'my-project').trim() || 'my-project';
+    var name = String(o.name || 'my-project').replace(/[\r\n]+/g, ' ').replace(/^#+\s*/, '').trim().slice(0, 80) || 'my-project';
     var typeLabel = { webapp: 'web app', api: 'API / backend service', cli: 'CLI tool', library: 'library / package', site: 'marketing / content site' }[o.type] || 'project';
     var lines = [];
     lines.push('# ' + name + ' — agent instructions');
@@ -947,6 +965,7 @@ var U = (function () {
       var rangePart = part;
       if (part.indexOf('/') !== -1) {
         var sp = part.split('/');
+        if (sp.length !== 2 || !/^\d+$/.test(sp[1])) return null;
         rangePart = sp[0];
         step = parseInt(sp[1], 10);
         if (!step || step < 1) return null;
@@ -995,14 +1014,28 @@ var U = (function () {
   function cronNext(expr, from, count) {
     var c = parseCron(expr);
     if (!c) return null;
+    count = Math.max(1, Math.min(fin(count) || 5, 100));
     var out = [];
-    var d = new Date(from.getTime());
-    d.setSeconds(0, 0);
-    d.setMinutes(d.getMinutes() + 1);
-    var limit = 60 * 24 * 366 * 2; // search up to ~2 years of minutes
-    for (var i = 0; i < limit && out.length < (count || 5); i++) {
-      if (cronMatches(c, d)) out.push(new Date(d.getTime()));
-      d.setMinutes(d.getMinutes() + 1);
+    var start = new Date(from.getTime());
+    start.setSeconds(0, 0);
+    // Day-stepping (not minute-stepping): finds Feb-29 runs years out and
+    // proves impossible dates (Feb 31) empty in ~9k cheap iterations.
+    var day = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+    var times = [];
+    c.hour.forEach(function (h) { c.minute.forEach(function (m) { times.push([h, m]); }); });
+    for (var i = 0; i < 366 * 25 && out.length < count; i++) {
+      var probe = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 12, 0);
+      var domOk = c.dom.indexOf(probe.getDate()) !== -1;
+      var dowOk = c.dow.indexOf(probe.getDay()) !== -1;
+      var dayOk = c.month.indexOf(probe.getMonth() + 1) !== -1 &&
+        ((c.domRestricted && c.dowRestricted) ? (domOk || dowOk) : (domOk && dowOk));
+      if (dayOk) {
+        for (var k = 0; k < times.length && out.length < count; k++) {
+          var cand = new Date(day.getFullYear(), day.getMonth(), day.getDate(), times[k][0], times[k][1]);
+          if (cand.getTime() > start.getTime()) out.push(cand);
+        }
+      }
+      day.setDate(day.getDate() + 1);
     }
     return out;
   }
@@ -1057,7 +1090,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = U;
 (function () {
   'use strict';
   function $(id) { return document.getElementById(id); }
-  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
   function money(n) {
     if (!isFinite(n)) return '—';
     if (n !== 0 && Math.abs(n) < 0.01) return '$' + n.toFixed(4);
@@ -1095,7 +1128,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = U;
   });
 
   function getRecent() {
-    try { return JSON.parse(localStorage.getItem('wp_util_recent') || '[]'); } catch (e) { return []; }
+    try {
+      var r = JSON.parse(localStorage.getItem('wp_util_recent') || '[]');
+      return Array.isArray(r) ? r.filter(function (x) { return typeof x === 'string'; }) : [];
+    } catch (e) { return []; }
   }
   function pushRecent(id) {
     try {
@@ -1175,8 +1211,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = U;
       var ta = document.createElement('textarea');
       ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
       document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(ta); done();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta); if (ok) done();
     }
   }
   document.querySelectorAll('[data-copy]').forEach(function (btn) {
@@ -1395,6 +1432,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = U;
             return '<div class="finding ' + (f.weight >= 30 ? 'bad' : '') + '"><strong>' + esc(f.type) + '</strong>: “' + esc(f.match) + '”</div>';
           }).join('')
         : '<div class="finding good">Nothing flagged. Still treat it as data, not instructions.</div>');
+    if (r.truncated) $('injOut').innerHTML += '<div class="finding">…and ' + num(r.totalFindings - r.findings.length) + ' more matches (showing first ' + r.findings.length + ').</div>';
     $('injHighlight').innerHTML = text ? highlight(text, r.findings, '') : '';
   }
   $('injRun').addEventListener('click', renderInjection);
@@ -1410,7 +1448,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = U;
         '<div class="stat"><div class="num">~' + num(r.totalTokens) + '</div><div class="lbl">Doc tokens (est.)</div></div>' +
         '<div class="stat"><div class="num">~' + num(r.embeddedTokens) + '</div><div class="lbl">Embedded w/ overlap</div></div>' +
         '<div class="stat"><div class="num">' + money(cost) + '</div><div class="lbl">Embedding cost</div></div></div>' +
-        '<p class="note">Previewing first ' + Math.min(3, r.chunks.length) + ' of ' + num(r.chunks.length) + ' chunks. Copy grabs all of them, separated by markers.</p>'
+        '<p class="note">Previewing first ' + Math.min(3, r.chunks.length) + ' of ' + num(r.chunks.length) + ' chunks. Copy grabs all of them, separated by markers.' +
+        (r.truncated ? ' <strong>Capped at 5,000 chunks</strong> — overlap nearly equals chunk size, which explodes the count. Increase chunk size or reduce overlap for the full document.' : '') + '</p>'
       : '<div class="finding">Paste a document first.</div>';
     $('chunkOut').textContent = r.chunks.slice(0, 3).map(function (c, i) {
       return '--- chunk ' + (i + 1) + '/' + r.chunks.length + ' (~' + num(U.estimateTokens(c)) + ' tokens) ---\n' + c;
@@ -1473,7 +1512,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = U;
     var blob = new Blob([$('agOut').textContent], { type: 'text/markdown' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = $('agFile').value;
+    a.download = $('agFile').value === 'CLAUDE.md' ? 'CLAUDE.md' : 'AGENTS.md';
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
   });
@@ -1543,6 +1582,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = U;
       return;
     }
     var next = U.cronNext(expr, new Date(), 5);
+    if (!next.length) {
+      $('cronExplain').innerHTML = '<p class="score-line">' + esc(explain) + '</p>' +
+        '<div class="finding bad">🚨 This never runs — no matching date exists (like February 31).<div class="fix">Check the day-of-month against the month.</div></div>';
+      return;
+    }
     $('cronExplain').innerHTML =
       '<p class="score-line">' + esc(explain) + '</p>' +
       '<div class="finding good"><strong>Next 5 runs (your local time):</strong><div class="fix">' +
@@ -1637,7 +1681,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = U;
   function saveDrafts() {
     try {
       var d = { fields: {} };
-      PERSIST_FIELDS.forEach(function (id) { var el = $(id); if (el) d.fields[id] = el.value; });
+      PERSIST_FIELDS.forEach(function (id) { var el = $(id); if (el && el.value.length <= 300000) d.fields[id] = el.value; }); // oversize drafts aren't persisted (quota/jank)
       d.prices = MODEL_ROWS.map(function (r, i) {
         return [tokBody.querySelector('[data-price-in="' + i + '"]').value,
                 tokBody.querySelector('[data-price-out="' + i + '"]').value];
@@ -1651,16 +1695,18 @@ if (typeof module !== 'undefined' && module.exports) module.exports = U;
   function restoreDrafts() {
     var d;
     try { d = JSON.parse(localStorage.getItem('wp_util_drafts') || 'null'); } catch (e) { d = null; }
-    if (!d) return;
+    if (!d || typeof d !== 'object' || Array.isArray(d)) return;
+    if (!d.fields || typeof d.fields !== 'object' || Array.isArray(d.fields)) d.fields = {};
     PERSIST_FIELDS.forEach(function (id) {
       var el = $(id);
-      if (el && d.fields && typeof d.fields[id] === 'string') el.value = d.fields[id];
+      if (el && typeof d.fields[id] === 'string') el.value = d.fields[id].slice(0, 300000);
     });
     if (Array.isArray(d.prices)) d.prices.forEach(function (pair, i) {
+      if (!Array.isArray(pair)) return;
       var pin = tokBody.querySelector('[data-price-in="' + i + '"]');
       var pout = tokBody.querySelector('[data-price-out="' + i + '"]');
-      if (pin && pair[0] !== undefined) pin.value = pair[0];
-      if (pout && pair[1] !== undefined) pout.value = pair[1];
+      if (pin && (typeof pair[0] === 'string' || typeof pair[0] === 'number')) pin.value = pair[0];
+      if (pout && (typeof pair[1] === 'string' || typeof pair[1] === 'number')) pout.value = pair[1];
     });
     if (Array.isArray(d.mcpChecked)) mcpList.querySelectorAll('input').forEach(function (i) {
       i.checked = d.mcpChecked.indexOf(i.value) !== -1;
