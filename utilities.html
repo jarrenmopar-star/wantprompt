@@ -5,14 +5,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dev Utilities for People Building With AI — Token Counter, Prompt Linter, MCP Builder &amp; More — WantPrompt</title>
-<meta name="description" content="12 free daily utilities for people building with AI: token &amp; cost calculator, prompt caching math, context window planner, system prompt linter, JSON fixer, secret redactor, injection scanner, RAG chunker, MCP config builder, AGENTS.md generator, unslop checker, cron builder. 100% in your browser — nothing uploaded, no signup.">
+<meta name="description" content="16 free daily utilities for people building with AI: token &amp; cost calculator, prompt caching math, context window planner, system prompt linter, JSON fixer, secret redactor, injection scanner, RAG chunker, MCP config builder, AGENTS.md generator, unslop checker, cron builder, study flashcards & quiz, audio overview, meeting action items, CSV chart analyzer. 100% in your browser — nothing uploaded, no signup.">
 <link rel="canonical" href="https://wantprompt.com/utilities.html">
-<meta property="og:title" content="Dev Utilities — 12 free tools for people building with AI">
-<meta property="og:description" content="Token counter, caching calculator, prompt linter, JSON fixer, secret redactor, MCP builder and more. Free, no signup, runs entirely in your browser.">
+<meta property="og:title" content="Dev Utilities — 16 free tools for people building with AI">
+<meta property="og:description" content="Token counter, caching calculator, prompt linter, JSON fixer, secret redactor, MCP builder, study kit, audio overview and more. Free, no signup, runs entirely in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://wantprompt.com/utilities.html">
 <meta property="og:image" content="https://wantprompt.com/og-image.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"WantPrompt Dev Utilities","url":"https://wantprompt.com/utilities.html","description":"12 free client-side utilities for people building with AI: token and cost calculator, prompt caching calculator, context window planner, system prompt linter, JSON extractor and fixer, secret and PII redactor, prompt injection scanner, RAG text chunker, MCP config builder, AGENTS.md generator, unslop checker, cron expression builder.","applicationCategory":"DeveloperApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"WantPrompt Dev Utilities","url":"https://wantprompt.com/utilities.html","description":"16 free client-side utilities for people building with AI: token and cost calculator, prompt caching calculator, context window planner, system prompt linter, JSON extractor and fixer, secret and PII redactor, prompt injection scanner, RAG text chunker, MCP config builder, AGENTS.md generator, unslop checker, cron expression builder, study flashcards and quiz generator, audio overview maker, meeting action-item extractor, CSV data and chart analyzer.","applicationCategory":"DeveloperApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <link rel="stylesheet" href="styles.css?v=10">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0e1116">
@@ -104,6 +104,18 @@ footer .fine{font-size:13px}
 .copy-under{margin:-4px 0 14px}
 .check-inline{display:flex;gap:9px;align-items:center;min-height:44px;cursor:pointer;font-size:14.5px;margin:0 0 10px}
 .check-inline input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+
+.flash-card{border:1px solid var(--accent-dim);background:var(--surface2);border-radius:14px;padding:20px;min-height:130px;display:flex;flex-direction:column;gap:10px;justify-content:center;text-align:center;margin:0 0 12px;cursor:pointer;width:100%;font:inherit;color:var(--text)}
+.flash-card .fc-side{font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--amber)}
+.flash-card .fc-text{font-size:18px;font-weight:700;line-height:1.45}
+.quiz-q{border:1px solid var(--border);background:var(--surface2);border-radius:12px;padding:14px;margin:0 0 10px}
+.quiz-q .qq{font-weight:700;margin:0 0 10px}
+.quiz-opt{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:11px 12px;margin:0 0 7px;cursor:pointer;font:inherit;min-height:44px}
+.quiz-opt.right{border-color:var(--accent);background:rgba(110,231,160,.12)}
+.quiz-opt.wrong{border-color:#e5484d;background:rgba(229,72,77,.12)}
+canvas.chart{width:100%;height:auto;background:var(--bg);border:1px solid var(--border);border-radius:12px;margin:0 0 12px}
+input[type=file].file-in{width:100%;background:var(--bg);border:1px dashed var(--border);border-radius:10px;color:var(--text);padding:11px 12px;font-size:14px}
+.pack-link{border:1px solid var(--accent-dim);border-radius:12px;padding:12px 14px;font-size:14px;margin:14px 0 0;background:rgba(110,231,160,.06)}
 @media(max-width:640px){
   table.cost thead{display:none}
   table.cost,table.cost tbody,table.cost tr,table.cost td{display:block;width:100%}
@@ -138,7 +150,7 @@ footer .fine{font-size:13px}
 
 <main class="utils">
   <h1>Dev utilities for people <em>building with AI.</em></h1>
-  <p class="dek">The 12 little tools you reach for every day — token math, caching math, prompt linting, JSON repair, secret scrubbing, MCP configs — free, no signup, no install.</p>
+  <p class="dek">The 16 little tools you reach for every day — token math, prompt linting, JSON repair, secret scrubbing, MCP configs, study flashcards, audio overviews, meeting action items, CSV charts — free, no signup, no install.</p>
   <p class="privacy-line">🔒 <strong>Nothing you paste leaves this page.</strong> Every tool runs 100% in your browser. No uploads, no API calls, no account. Paste your system prompt, your logs, your keys — then scrub them before they go anywhere else. Don't take our word for it: <a href="https://github.com/jarrenmopar-star/wantprompt/blob/main/utilities.html">view this page's source</a> or turn on airplane mode — every tool still works.</p>
   <p class="note">Last updated Dec 8, 2026.</p>
 
@@ -452,6 +464,119 @@ footer .fine{font-size:13px}
     </div>
     <pre class="out" id="cronOut" aria-label="Cron expression"></pre>
     <div id="cronExplain"></div>
+  </section>
+
+
+  <!-- 13. STUDY KIT -->
+  <section class="util-panel" id="tool-study" hidden>
+    <h2>🎓 Study Kit — Flashcards &amp; Quiz</h2>
+    <p class="why">The NotebookLM / ChatGPT Study Mode trick, free: paste your notes and get flip-through flashcards plus a scored quiz, built only from what you pasted.</p>
+    <div class="field"><label for="studyInput">Your notes, chapter, or lecture text</label>
+      <textarea id="studyInput" placeholder="Paste study material here… Definitions like “Photosynthesis is…” and “Term: meaning” lines make the best cards." spellcheck="false"></textarea>
+      <p class="hint">At least a few sentences. Nothing is uploaded — cards are built in your browser.</p></div>
+    <div class="btn-row">
+      <button type="button" class="btn primary" id="studyRun">Build my study kit</button>
+      <button type="button" class="btn" data-example="study">✨ Try an example</button>
+      <button type="button" class="btn ghost" data-clear="studyInput">Clear</button>
+    </div>
+    <div id="studyMsg" role="status" aria-live="polite"></div>
+    <div id="studyCards" hidden>
+      <p class="score-line">Flashcards <span class="score" id="studyCardPos"></span></p>
+      <button type="button" class="flash-card" id="studyCard" aria-label="Flashcard, tap to flip">
+        <span class="fc-side" id="studyCardSide">Term</span><span class="fc-text" id="studyCardText"></span>
+      </button>
+      <div class="btn-row">
+        <button type="button" class="btn" id="studyPrev">← Prev</button>
+        <button type="button" class="btn" id="studyFlip">Flip</button>
+        <button type="button" class="btn" id="studyNext">Next →</button>
+        <button type="button" class="btn" id="studyShuffle">🔀 Shuffle</button>
+        <button type="button" class="btn ghost" id="studyDownload">⬇ Download cards (.txt)</button>
+      </div>
+    </div>
+    <p class="score-line" id="studyScore" hidden></p>
+    <div id="studyQuiz"></div>
+    <p class="pack-link">Want Claude to tutor you from your own material, step by step? The skill packs on our <a href="december-money-leaks.html">seasonal page</a> show how the paid packs work — this study kit stays free either way.</p>
+  </section>
+
+  <!-- 14. AUDIO OVERVIEW -->
+  <section class="util-panel" id="tool-audio" hidden>
+    <h2>🎧 Audio Overview — Listen to Your Notes</h2>
+    <p class="why">NotebookLM's famous trick: turn reading into a short two-host conversation you can play on a walk or commute. Script is built from your text; your browser reads it aloud.</p>
+    <div class="field"><label for="audioInput">Article, notes, or document text</label>
+      <textarea id="audioInput" placeholder="Paste the text you want to listen to instead of read…" spellcheck="false"></textarea>
+      <p class="hint">Works best with 3+ paragraphs. Uses your device's built-in voices — no upload, no account.</p></div>
+    <div class="grid2">
+      <div class="field"><label for="audioLength">Length</label>
+        <select id="audioLength"><option value="6">Short (~1 min)</option><option value="12" selected>Standard (~2-3 min)</option><option value="20">Deep dive (~4-5 min)</option></select></div>
+      <div class="field"><label for="audioRate">Speaking speed</label>
+        <select id="audioRate"><option value="0.9">Relaxed</option><option value="1" selected>Normal</option><option value="1.15">Brisk</option></select></div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn primary" id="audioRun">Build overview</button>
+      <button type="button" class="btn" data-example="audio">✨ Try an example</button>
+      <button type="button" class="btn ghost" data-clear="audioInput">Clear</button>
+    </div>
+    <div id="audioMsg" role="status" aria-live="polite"></div>
+    <div class="btn-row" id="audioControls" hidden>
+      <button type="button" class="btn primary" id="audioPlay">▶ Play</button>
+      <button type="button" class="btn" id="audioPause">⏸ Pause</button>
+      <button type="button" class="btn ghost" id="audioStop">⏹ Stop</button>
+      <button type="button" class="btn" data-copy="audioOut">📋 Copy script</button>
+      <button type="button" class="btn ghost" id="audioDownload">⬇ Download script</button>
+    </div>
+    <pre class="out" id="audioOut" aria-label="Audio overview script"></pre>
+  </section>
+
+  <!-- 15. MEETING ACTIONS -->
+  <section class="util-panel" id="tool-meeting" hidden>
+    <h2>📝 Meeting Notes → Action Items</h2>
+    <p class="why">The Copilot / Otter trick: paste a transcript or rough notes, get decisions, action items with owners and due dates, and open questions — as clean Markdown you can paste anywhere.</p>
+    <div class="field"><label for="meetInput">Transcript or meeting notes</label>
+      <textarea id="meetInput" placeholder="Paste the meeting transcript or your rough notes… Lines like “Sarah will send the report by Friday” are picked up automatically." spellcheck="false"></textarea>
+      <p class="hint">Speaker labels (“Sarah: …”) help, but aren't required. Nothing leaves this page.</p></div>
+    <div class="btn-row">
+      <button type="button" class="btn primary" id="meetRun">Extract actions</button>
+      <button type="button" class="btn" data-example="meeting">✨ Try an example</button>
+      <button type="button" class="btn ghost" data-clear="meetInput">Clear</button>
+    </div>
+    <div id="meetMsg" role="status" aria-live="polite"></div>
+    <div id="meetStats"></div>
+    <pre class="out" id="meetOut" aria-label="Meeting summary in Markdown"></pre>
+    <div class="btn-row" id="meetActions" hidden>
+      <button type="button" class="btn" data-copy="meetOut">📋 Copy Markdown</button>
+      <button type="button" class="btn ghost" id="meetDownload">⬇ Download .md</button>
+    </div>
+    <p class="pack-link">Drowning in subscriptions and bills too? <a href="https://payhip.com/b/JGiP6">Subscription-Watcher ($19)</a> and <a href="https://payhip.com/b/G0D6x">Bill Due Date Guard ($19)</a> are the paid Claude skill packs for that — this extractor is free.</p>
+  </section>
+
+  <!-- 16. CSV ANALYZER -->
+  <section class="util-panel" id="tool-csv" hidden>
+    <h2>📊 CSV Data &amp; Chart Analyzer</h2>
+    <p class="why">ChatGPT's data-analysis trick, minus the upload: paste or open a CSV and get column stats, totals, top values, outliers, and a chart — computed on your device.</p>
+    <div class="field"><label for="csvInput">Paste CSV (first row = headers)</label>
+      <textarea id="csvInput" placeholder="month,sales,returns&#10;Jan,1200,30&#10;Feb,1500,25" spellcheck="false"></textarea></div>
+    <div class="field"><label for="csvFile">…or open a .csv file</label>
+      <input type="file" class="file-in" id="csvFile" accept=".csv,text/csv,text/plain">
+      <p class="hint">The file is read locally in your browser. Commas, semicolons, and tabs are auto-detected; quoted fields are handled.</p></div>
+    <div class="btn-row">
+      <button type="button" class="btn primary" id="csvRun">Analyze</button>
+      <button type="button" class="btn" data-example="csv">✨ Try an example</button>
+      <button type="button" class="btn ghost" data-clear="csvInput">Clear</button>
+    </div>
+    <div id="csvMsg" role="status" aria-live="polite"></div>
+    <div id="csvStats"></div>
+    <div class="grid2" id="csvPickers" hidden>
+      <div class="field"><label for="csvLabelCol">Chart labels</label><select id="csvLabelCol"></select></div>
+      <div class="field"><label for="csvValueCol">Chart values (numeric)</label><select id="csvValueCol"></select></div>
+    </div>
+    <canvas class="chart" id="csvChart" width="860" height="380" hidden aria-label="Bar chart of selected columns"></canvas>
+    <div class="btn-row" id="csvActions" hidden>
+      <button type="button" class="btn" id="csvPng">⬇ Chart PNG</button>
+      <button type="button" class="btn" data-copy="csvOut">📋 Copy summary</button>
+      <button type="button" class="btn ghost" id="csvDownload">⬇ Summary .txt</button>
+    </div>
+    <pre class="out" id="csvOut" aria-label="CSV analysis summary"></pre>
+    <p class="pack-link">Tracking money in spreadsheets? <a href="https://payhip.com/b/U4spI">Price Drop Refund ($19)</a> helps you claim sale-price differences on things you already bought.</p>
   </section>
 
   <p class="note" style="text-align:center">Bookmark this page. Everything here is free, runs offline once loaded, and never phones home with your text. Found a tool missing? The <a href="./">prompt library</a> and <a href="ai-tools.html">AI tools</a> are one tap away.</p>
@@ -1110,7 +1235,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = U;
     { id: 'mcp', icon: '🔌', name: 'MCP Config Builder', desc: 'Tick servers, copy valid config JSON.', keys: 'mcp config claude desktop server' },
     { id: 'agents', icon: '🤖', name: 'AGENTS.md Generator', desc: 'Starter rules file for coding agents.', keys: 'agents.md claude.md rules coding agent' },
     { id: 'unslop', icon: '🚫', name: 'Unslop Checker', desc: 'Flag delve, tapestry & AI-tell phrases.', keys: 'unslop ai writing delve humanize' },
-    { id: 'cron', icon: '⏰', name: 'Cron Expression Builder', desc: 'Build cron, see next 5 runs.', keys: 'cron schedule expression timer' }
+    { id: 'cron', icon: '⏰', name: 'Cron Expression Builder', desc: 'Build cron, see next 5 runs.', keys: 'cron schedule expression timer' },
+    { id: 'study', icon: '🎓', name: 'Study Kit: Flashcards & Quiz', desc: 'Notes in, flashcards + scored quiz out.', keys: 'study flashcards quiz notebooklm learn exam school notes' },
+    { id: 'audio', icon: '🎧', name: 'Audio Overview Maker', desc: 'Turn reading into a listenable overview.', keys: 'audio overview podcast listen notebooklm tts speech notes' },
+    { id: 'meeting', icon: '📝', name: 'Meeting Action Items', desc: 'Transcript in, owners + due dates out.', keys: 'meeting notes transcript action items copilot otter summary' },
+    { id: 'csv', icon: '📊', name: 'CSV Data & Chart Analyzer', desc: 'Stats, totals, outliers and a chart.', keys: 'csv data analysis chart spreadsheet excel stats graph' }
   ];
 
   /* ---------- picker / recent / search ---------- */
@@ -1607,6 +1736,470 @@ if (typeof module !== 'undefined' && module.exports) module.exports = U;
   });
   $('cronReset').addEventListener('click', function () { setCron('0 9 * * 1-5'); });
 
+  /* ---------- shared helpers for tools 13-16 ---------- */
+  function splitSentences(text) {
+    return String(text || '').replace(/\s+/g, ' ')
+      .match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g) || [];
+  }
+  function cleanSentences(text, minWords) {
+    return splitSentences(text).map(function (x) { return x.trim(); })
+      .filter(function (x) { return x.split(/\s+/).length >= (minWords || 4); });
+  }
+  var STOP = {};
+  ('the a an and or but if then else of at by for with about into through after over between out against during without before under around among is are was were be been being have has had do does did will would shall should can could may might must this that these those it its as from in on to not no yes you your we our they their he she his her i me my him them us who whom what which when where why how all any both each few more most other some such only own same so than too very just also because until while per via etc one two first second new using used use uses make makes made get gets like well back even still way many much now').split(' ')
+    .forEach(function (w) { STOP[w] = 1; });
+  function keywords(text, limit) {
+    var freq = {};
+    (String(text).toLowerCase().match(/[a-z][a-z'-]{2,}/g) || []).forEach(function (w) {
+      w = w.replace(/'s$/, '');
+      if (!STOP[w]) freq[w] = (freq[w] || 0) + 1;
+    });
+    return Object.keys(freq).sort(function (a, b) { return freq[b] - freq[a]; }).slice(0, limit || 12);
+  }
+  function downloadText(name, text) {
+    var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  }
+  function findingHtml(kind, msg) {
+    return '<div class="finding ' + kind + '">' + esc(msg) + '</div>';
+  }
+  function seededShuffle(arr, seedText) {
+    var seed = 0, i;
+    for (i = 0; i < seedText.length; i++) seed = (seed * 31 + seedText.charCodeAt(i)) >>> 0;
+    var a = arr.slice();
+    for (i = a.length - 1; i > 0; i--) {
+      seed = (seed * 1103515245 + 12345) >>> 0;
+      var j = seed % (i + 1), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  /* ---------- 13. Study Kit ---------- */
+  var studyState = { cards: [], idx: 0, flipped: false, quiz: [], answered: 0, correct: 0 };
+  function buildCards(text) {
+    var cards = [], seen = {};
+    function add(term, def) {
+      term = term.trim().replace(/^[-*•\d.)\s]+/, '');
+      def = def.trim();
+      if (term.length < 2 || term.length > 60 || def.length < 8) return;
+      var k = term.toLowerCase();
+      if (seen[k]) return; seen[k] = 1;
+      cards.push({ term: term, def: def });
+    }
+    String(text).split(/\n+/).forEach(function (line) {
+      var m = line.match(/^([^:—–-]{2,60})[:—–]\s+(.{8,})$/);
+      if (m && !/^https?$/i.test(m[1].trim())) add(m[1], m[2]);
+    });
+    cleanSentences(text, 5).forEach(function (sent) {
+      var m = sent.match(/^([A-Z][\w' -]{1,50}?)\s+(?:is|are|was|were|means|refers to)\s+(.{10,})$/);
+      if (m) add(m[1], sent);
+    });
+    if (cards.length < 4) {
+      keywords(text, 10).forEach(function (kw) {
+        var sent = cleanSentences(text, 5).filter(function (x) {
+          return x.toLowerCase().indexOf(kw) !== -1;
+        })[0];
+        if (sent) add(kw, sent);
+      });
+    }
+    return cards.slice(0, 30);
+  }
+  function showCard() {
+    var c = studyState.cards[studyState.idx];
+    if (!c) return;
+    $('studyCardSide').textContent = studyState.flipped ? 'Answer' : 'Term — tap to flip';
+    $('studyCardText').textContent = studyState.flipped ? c.def : c.term;
+    $('studyCardPos').textContent = (studyState.idx + 1) + ' / ' + studyState.cards.length;
+  }
+  function renderStudy() {
+    var text = $('studyInput').value.trim();
+    var msg = $('studyMsg'), quizEl = $('studyQuiz');
+    quizEl.innerHTML = ''; $('studyCards').hidden = true; $('studyScore').hidden = true;
+    if (text.length < 80) {
+      msg.innerHTML = findingHtml('bad', 'Paste a bit more material first — at least a short paragraph (80+ characters) so there is something to turn into cards.');
+      return;
+    }
+    var cards = buildCards(text);
+    if (cards.length < 2) {
+      msg.innerHTML = findingHtml('bad', 'Could not find clear facts in that text. Try notes with definitions, e.g. “Mitochondria: the organelle that releases energy” or “Photosynthesis is …”.');
+      return;
+    }
+    studyState = { cards: cards, idx: 0, flipped: false, quiz: [], answered: 0, correct: 0 };
+    msg.innerHTML = findingHtml('good', 'Built ' + cards.length + ' flashcards from your text. Flip through them, then take the quiz below.');
+    $('studyCards').hidden = false; showCard();
+    var pool = cards.slice(0, 8);
+    pool.forEach(function (card, qi) {
+      var wrong = seededShuffle(cards.filter(function (c) { return c.term !== card.term; }), card.term)
+        .slice(0, 3).map(function (c) { return c.term; });
+      if (wrong.length < 1) return;
+      var opts = seededShuffle(wrong.concat([card.term]), card.def);
+      var q = document.createElement('div'); q.className = 'quiz-q';
+      var blanked = card.def.replace(new RegExp(card.term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '_____');
+      q.innerHTML = '<p class="qq">' + (qi + 1) + '. Which term fits? “' + esc(blanked) + '”</p>';
+      opts.forEach(function (opt) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'quiz-opt'; b.textContent = opt;
+        b.addEventListener('click', function () {
+          if (q.dataset.done) return; q.dataset.done = '1';
+          var right = opt === card.term;
+          b.classList.add(right ? 'right' : 'wrong');
+          q.querySelectorAll('.quiz-opt').forEach(function (x) {
+            if (x.textContent === card.term) x.classList.add('right');
+            x.disabled = true;
+          });
+          studyState.answered++; if (right) studyState.correct++;
+          var score = $('studyScore');
+          if (score) score.textContent = 'Quiz score: ' + studyState.correct + ' / ' + studyState.answered +
+            (studyState.answered === pool.length ? (studyState.correct === pool.length ? ' — perfect. 🎉' : ' — flip the cards above and retry.') : '');
+        });
+        q.appendChild(b);
+      });
+      quizEl.appendChild(q);
+    });
+    var scoreEl = $('studyScore');
+    scoreEl.hidden = !quizEl.children.length;
+    scoreEl.textContent = 'Quiz — pick the right term:';
+  }
+  $('studyRun').addEventListener('click', renderStudy);
+  $('studyCard').addEventListener('click', function () { studyState.flipped = !studyState.flipped; showCard(); });
+  $('studyFlip').addEventListener('click', function () { studyState.flipped = !studyState.flipped; showCard(); });
+  $('studyPrev').addEventListener('click', function () {
+    if (!studyState.cards.length) return;
+    studyState.idx = (studyState.idx - 1 + studyState.cards.length) % studyState.cards.length;
+    studyState.flipped = false; showCard();
+  });
+  $('studyNext').addEventListener('click', function () {
+    if (!studyState.cards.length) return;
+    studyState.idx = (studyState.idx + 1) % studyState.cards.length;
+    studyState.flipped = false; showCard();
+  });
+  $('studyShuffle').addEventListener('click', function () {
+    studyState.cards = seededShuffle(studyState.cards, String(Date.now()));
+    studyState.idx = 0; studyState.flipped = false; showCard();
+  });
+  $('studyDownload').addEventListener('click', function () {
+    if (!studyState.cards.length) return;
+    downloadText('flashcards.txt', studyState.cards.map(function (c) {
+      return c.term + '\n  ' + c.def;
+    }).join('\n\n'));
+  });
+
+  /* ---------- 14. Audio Overview ---------- */
+  var audioLines = [];
+  function summarize(text, maxSent) {
+    var sents = cleanSentences(text, 5);
+    if (sents.length <= maxSent) return sents;
+    var keys = keywords(text, 20), scored = sents.map(function (sent, i) {
+      var low = sent.toLowerCase(), score = 0;
+      keys.forEach(function (k) { if (low.indexOf(k) !== -1) score++; });
+      if (/\d/.test(sent)) score += 0.5;
+      return { sent: sent, i: i, score: score / Math.max(1, Math.sqrt(sent.split(/\s+/).length / 12)) };
+    });
+    return scored.sort(function (a, b) { return b.score - a.score; })
+      .slice(0, maxSent).sort(function (a, b) { return a.i - b.i; })
+      .map(function (x) { return x.sent; });
+  }
+  function renderAudio() {
+    var text = $('audioInput').value.trim();
+    var msg = $('audioMsg');
+    $('audioOut').textContent = ''; $('audioControls').hidden = true; audioLines = [];
+    if (text.length < 200) {
+      msg.innerHTML = findingHtml('bad', 'Paste at least a few paragraphs (200+ characters) — an overview needs something to overview.');
+      return;
+    }
+    var maxSent = +$('audioLength').value || 12;
+    var picks = summarize(text, maxSent);
+    if (picks.length < 2) {
+      msg.innerHTML = findingHtml('bad', 'That text has no complete sentences to work with. Paste normal prose and try again.');
+      return;
+    }
+    var topics = keywords(text, 3);
+    var bridges = ['Right — and here is the next piece.', 'That connects to this:', 'Worth pausing on this one.', 'And then there is this part.', 'Here is where it gets practical.'];
+    audioLines.push({ who: 'Host', text: 'Welcome back. Today we are breaking down ' + (topics.length ? topics.join(', ') : 'your notes') + ' — the short version, in plain English.' });
+    picks.forEach(function (sent, i) {
+      if (i > 0 && i % 3 === 0) audioLines.push({ who: 'Co-host', text: bridges[(i / 3 - 1) % bridges.length] });
+      audioLines.push({ who: i % 2 ? 'Co-host' : 'Host', text: sent });
+    });
+    audioLines.push({ who: 'Host', text: 'That is the overview. If you remember one thing, remember this: ' + picks[0] });
+    $('audioOut').textContent = audioLines.map(function (l) { return l.who + ': ' + l.text; }).join('\n\n');
+    $('audioControls').hidden = false;
+    var words = audioLines.reduce(function (n, l) { return n + l.text.split(/\s+/).length; }, 0);
+    msg.innerHTML = findingHtml('good', 'Overview ready: ' + audioLines.length + ' lines, about ' +
+      Math.max(1, Math.round(words / 150)) + ' minute(s) spoken. Press Play — your device voices do the reading.');
+    if (!('speechSynthesis' in window)) {
+      msg.innerHTML += findingHtml('bad', 'Heads up: this browser has no built-in speech, so Play will not work here — the script above still copies and downloads fine.');
+    }
+  }
+  $('audioRun').addEventListener('click', renderAudio);
+  $('audioPlay').addEventListener('click', function () {
+    if (!audioLines.length) { renderAudio(); if (!audioLines.length) return; }
+    if (!('speechSynthesis' in window)) {
+      $('audioMsg').innerHTML = findingHtml('bad', 'This browser cannot speak aloud. Try Chrome, Edge, or Safari — or copy the script into any text-to-speech app.');
+      return;
+    }
+    if (speechSynthesis.paused) { speechSynthesis.resume(); return; }
+    speechSynthesis.cancel();
+    $('audioMsg').innerHTML = findingHtml('good', 'Playing… use Pause or Stop anytime. If you hear nothing, check your device volume / silent switch.');
+    var voices = speechSynthesis.getVoices().filter(function (v) { return /^en/i.test(v.lang); });
+    var rate = +$('audioRate').value || 1;
+    audioLines.forEach(function (line) {
+      var u = new SpeechSynthesisUtterance(line.text);
+      u.rate = rate;
+      if (voices.length > 1) u.voice = line.who === 'Host' ? voices[0] : voices[1];
+      u.pitch = line.who === 'Host' ? 1 : 1.12;
+      u.onerror = function (ev) {
+        if (ev && ev.error && ev.error !== 'interrupted' && ev.error !== 'canceled') {
+          $('audioMsg').innerHTML = findingHtml('bad', 'Your browser stopped the speech (' + ev.error + '). The script above still copies/downloads — paste it into any text-to-speech app.');
+        }
+      };
+      speechSynthesis.speak(u);
+    });
+  });
+  $('audioPause').addEventListener('click', function () {
+    if ('speechSynthesis' in window) speechSynthesis.pause();
+  });
+  $('audioStop').addEventListener('click', function () {
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+  });
+  $('audioDownload').addEventListener('click', function () {
+    if ($('audioOut').textContent) downloadText('audio-overview-script.txt', $('audioOut').textContent);
+  });
+
+  /* ---------- 15. Meeting Action Items ---------- */
+  function renderMeeting() {
+    var text = $('meetInput').value.trim();
+    var msg = $('meetMsg');
+    $('meetOut').textContent = ''; $('meetStats').innerHTML = ''; $('meetActions').hidden = true;
+    if (text.length < 40) {
+      msg.innerHTML = findingHtml('bad', 'Paste the transcript or notes first — at least a few lines of meeting text.');
+      return;
+    }
+    var decisions = [], actions = [], questions = [], seen = {};
+    var dueRe = /\b(by|before|due|deadline:?)\s+((?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow|next week|end of (?:day|week|month)|\d{1,2}[\/-]\d{1,2}(?:[\/-]\d{2,4})?|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{1,2})/i;
+    function push(list, item) {
+      var k = item.toLowerCase().slice(0, 90);
+      if (seen[k]) return; seen[k] = 1; list.push(item);
+    }
+    text.split(/\n+/).forEach(function (raw) {
+      var line = raw.trim();
+      if (line.length < 8) return;
+      var speaker = '', body = line;
+      var sm = line.match(/^([A-Z][\w' -]{0,24}):\s+(.+)$/);
+      if (sm) { speaker = sm[1].trim(); body = sm[2].trim(); }
+      cleanSentences(body, 3).concat(body.indexOf('.') === -1 ? [body] : []).forEach(function (sent) {
+        var s = sent.trim(), low = s.toLowerCase();
+        var due = s.match(dueRe);
+        var owner = '';
+        var om = s.match(/^([A-Z][a-z]+)\s+(?:will|to|should|needs to|is going to)\s+/);
+        if (om && !/^(january|february|march|april|may|june|july|august|september|october|november|december|monday|tuesday|wednesday|thursday|friday|saturday|sunday|we|the|it|this|that|everyone|someone)$/i.test(om[1])) owner = om[1];
+        else if (/\b(i will|i'll|i can|let me)\b/i.test(s) && speaker) owner = speaker;
+        else if (/^(action item|todo|to-do|task)[:\s]/i.test(s)) owner = speaker || 'Unassigned';
+        var isAction = !!owner || /^(action item|todo|to-do|task)[:\s]/i.test(s) ||
+          /\b(action item|follow up|follow-up)\b/i.test(s);
+        var isDecision = /\b(decided|decision|agreed|we will go with|approved|final call|locked in|going with)\b/i.test(s);
+        if (isDecision && !isAction) push(decisions, s);
+        else if (isAction) {
+          var clean = s.replace(/^(action item|todo|to-do|task)[:\s]+/i, '');
+          push(actions, '- [ ] ' + clean + (owner && clean.toLowerCase().indexOf(owner.toLowerCase()) !== 0 ? ' — owner: ' + owner : '') +
+            (due ? ' — due: ' + due[2] : ''));
+        } else if (/\?\s*$/.test(s)) push(questions, s);
+      });
+    });
+    if (!decisions.length && !actions.length && !questions.length) {
+      msg.innerHTML = findingHtml('bad', 'No decisions, action items, or questions spotted. Lines like “Sarah will send it by Friday”, “We decided…”, or “TODO: …” are picked up best.');
+      return;
+    }
+    var md = '# Meeting summary\n\n## Decisions\n' +
+      (decisions.length ? decisions.map(function (d) { return '- ' + d; }).join('\n') : '- None recorded') +
+      '\n\n## Action items\n' + (actions.length ? actions.join('\n') : '- None recorded') +
+      '\n\n## Open questions\n' +
+      (questions.length ? questions.map(function (q) { return '- ' + q; }).join('\n') : '- None recorded') + '\n';
+    $('meetOut').textContent = md;
+    $('meetActions').hidden = false;
+    $('meetStats').innerHTML = '<div class="stat-grid">' +
+      '<div class="stat"><div class="num">' + decisions.length + '</div><div class="lbl">Decisions</div></div>' +
+      '<div class="stat"><div class="num">' + actions.length + '</div><div class="lbl">Action items</div></div>' +
+      '<div class="stat"><div class="num">' + questions.length + '</div><div class="lbl">Open questions</div></div></div>';
+    msg.innerHTML = findingHtml('good', 'Extracted. Check owners and dates before you share — this reads patterns, not minds.');
+  }
+  $('meetRun').addEventListener('click', renderMeeting);
+  $('meetDownload').addEventListener('click', function () {
+    if ($('meetOut').textContent) downloadText('meeting-actions.md', $('meetOut').textContent);
+  });
+
+  /* ---------- 16. CSV Analyzer ---------- */
+  var csvState = null;
+  function parseCsv(text) {
+    var firstLine = (text.split(/\n/)[0] || '');
+    var delim = [',', ';', '\t'].sort(function (a, b) {
+      return firstLine.split(b).length - firstLine.split(a).length;
+    })[0];
+    var rows = [], row = [], field = '', inQ = false, i, ch;
+    var src = text.replace(/\r\n?/g, '\n');
+    for (i = 0; i < src.length; i++) {
+      ch = src[i];
+      if (inQ) {
+        if (ch === '"') {
+          if (src[i + 1] === '"') { field += '"'; i++; } else inQ = false;
+        } else field += ch;
+      } else if (ch === '"') inQ = true;
+      else if (ch === delim) { row.push(field); field = ''; }
+      else if (ch === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+      else field += ch;
+    }
+    if (field !== '' || row.length) { row.push(field); rows.push(row); }
+    rows = rows.filter(function (r) { return r.some(function (c) { return c.trim() !== ''; }); });
+    return rows;
+  }
+  function toNum(v) {
+    if (v == null) return NaN;
+    var s = String(v).trim().replace(/[$£€,]/g, '').replace(/%$/, '');
+    if (s === '' || s === '-') return NaN;
+    var n = Number(s);
+    return isFinite(n) ? n : NaN;
+  }
+  function fmtNum(n) {
+    if (!isFinite(n)) return '—';
+    return Math.abs(n) >= 1000 || Number.isInteger(n)
+      ? n.toLocaleString(undefined, { maximumFractionDigits: 2 })
+      : String(Math.round(n * 100) / 100);
+  }
+  function drawCsvChart() {
+    if (!csvState) return;
+    var li = +$('csvLabelCol').value, vi = +$('csvValueCol').value;
+    var data = csvState.rows.slice(0, 24).map(function (r) {
+      return { label: String(r[li] == null ? '' : r[li]).slice(0, 14), value: toNum(r[vi]) };
+    }).filter(function (d) { return isFinite(d.value); });
+    var canvas = $('csvChart');
+    if (!data.length) { canvas.hidden = true; return; }
+    canvas.hidden = false;
+    var ctx = canvas.getContext('2d');
+    var W = canvas.width, H = canvas.height, pad = 58, base = H - 56;
+    ctx.clearRect(0, 0, W, H);
+    var max = Math.max.apply(null, data.map(function (d) { return d.value; }).concat([0]));
+    var min = Math.min.apply(null, data.map(function (d) { return d.value; }).concat([0]));
+    var span = (max - min) || 1;
+    var y0 = base - ((0 - min) / span) * (base - pad);
+    ctx.strokeStyle = '#3a4356'; ctx.fillStyle = '#9aa7bd'; ctx.font = '13px sans-serif';
+    ctx.beginPath(); ctx.moveTo(pad, pad - 14); ctx.lineTo(pad, base); ctx.lineTo(W - 14, base); ctx.stroke();
+    ctx.fillText(fmtNum(max), 4, pad);
+    ctx.fillText(fmtNum(min), 4, base);
+    var bw = Math.max(8, (W - pad - 28) / data.length - 8);
+    data.forEach(function (d, i) {
+      var x = pad + 10 + i * ((W - pad - 28) / data.length);
+      var y = base - ((d.value - min) / span) * (base - pad);
+      ctx.fillStyle = d.value < 0 ? '#e5484d' : '#6ee7a0';
+      ctx.fillRect(x, Math.min(y, y0), bw, Math.max(2, Math.abs(y0 - y)));
+      ctx.fillStyle = '#c9d4e6';
+      ctx.save(); ctx.translate(x + bw / 2, base + 8); ctx.rotate(-0.5);
+      ctx.textAlign = 'right'; ctx.fillText(d.label, 0, 10); ctx.restore();
+      ctx.textAlign = 'center'; ctx.fillText(fmtNum(d.value), x + bw / 2, Math.min(y, y0) - 5);
+    });
+    ctx.fillStyle = '#9aa7bd'; ctx.textAlign = 'left';
+    ctx.fillText(csvState.headers[vi] + ' by ' + csvState.headers[li] +
+      (csvState.rows.length > 24 ? ' (first 24 rows)' : ''), pad, 22);
+  }
+  function renderCsv() {
+    var text = $('csvInput').value.trim();
+    var msg = $('csvMsg');
+    $('csvOut').textContent = ''; $('csvStats').innerHTML = '';
+    $('csvPickers').hidden = true; $('csvActions').hidden = true; $('csvChart').hidden = true;
+    csvState = null;
+    if (!text) {
+      msg.innerHTML = findingHtml('bad', 'Paste CSV data or open a .csv file first.');
+      return;
+    }
+    var rows = parseCsv(text);
+    if (rows.length < 2) {
+      msg.innerHTML = findingHtml('bad', 'That does not look like CSV with a header row plus data. Expected something like: month,sales then Jan,1200 on the next line.');
+      return;
+    }
+    var headers = rows[0].map(function (h, i) { return h.trim() || ('Column ' + (i + 1)); });
+    var data = rows.slice(1);
+    var lines = ['Rows: ' + data.length + '  Columns: ' + headers.length, ''];
+    var numericCols = [];
+    headers.forEach(function (h, ci) {
+      var vals = data.map(function (r) { return r[ci]; });
+      var nums = vals.map(toNum).filter(isFinite);
+      var blanks = vals.filter(function (v) { return v == null || String(v).trim() === ''; }).length;
+      if (nums.length >= Math.max(2, data.length * 0.6)) {
+        numericCols.push(ci);
+        var sum = nums.reduce(function (a, b) { return a + b; }, 0);
+        var mean = sum / nums.length;
+        var sorted = nums.slice().sort(function (a, b) { return a - b; });
+        var median = sorted.length % 2 ? sorted[(sorted.length - 1) / 2]
+          : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2;
+        var sd = Math.sqrt(nums.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0) / nums.length);
+        var outliers = nums.filter(function (n) { return sd > 0 && Math.abs(n - mean) > 2 * sd; });
+        lines.push(h + ' (numeric): total ' + fmtNum(sum) + ', average ' + fmtNum(mean) +
+          ', median ' + fmtNum(median) + ', min ' + fmtNum(sorted[0]) + ', max ' + fmtNum(sorted[sorted.length - 1]) +
+          (blanks ? ', ' + blanks + ' blank' : '') +
+          (outliers.length ? ', outliers: ' + outliers.map(fmtNum).join(', ') : ''));
+      } else {
+        var freq = {};
+        vals.forEach(function (v) { var k = String(v == null ? '' : v).trim(); if (k) freq[k] = (freq[k] || 0) + 1; });
+        var top = Object.keys(freq).sort(function (a, b) { return freq[b] - freq[a]; }).slice(0, 3)
+          .map(function (k) { return k + ' (' + freq[k] + ')'; }).join(', ');
+        lines.push(h + ' (text): ' + Object.keys(freq).length + ' distinct values' +
+          (top ? ', most common: ' + top : '') + (blanks ? ', ' + blanks + ' blank' : ''));
+      }
+    });
+    csvState = { headers: headers, rows: data };
+    $('csvOut').textContent = lines.join('\n');
+    $('csvStats').innerHTML = '<div class="stat-grid">' +
+      '<div class="stat"><div class="num">' + data.length + '</div><div class="lbl">Rows</div></div>' +
+      '<div class="stat"><div class="num">' + headers.length + '</div><div class="lbl">Columns</div></div>' +
+      '<div class="stat"><div class="num">' + numericCols.length + '</div><div class="lbl">Numeric columns</div></div></div>';
+    $('csvActions').hidden = false;
+    if (numericCols.length) {
+      var labelSel = $('csvLabelCol'), valueSel = $('csvValueCol');
+      labelSel.innerHTML = ''; valueSel.innerHTML = '';
+      headers.forEach(function (h, i) {
+        var o = document.createElement('option'); o.value = i; o.textContent = h; labelSel.appendChild(o);
+      });
+      numericCols.forEach(function (i) {
+        var o = document.createElement('option'); o.value = i; o.textContent = headers[i]; valueSel.appendChild(o);
+      });
+      labelSel.value = headers.findIndex(function (_, i) { return numericCols.indexOf(i) === -1; });
+      if (+labelSel.value < 0) labelSel.value = 0;
+      $('csvPickers').hidden = false;
+      drawCsvChart();
+      msg.innerHTML = findingHtml('good', 'Analyzed ' + data.length + ' rows. Pick different columns above to redraw the chart.');
+    } else {
+      msg.innerHTML = findingHtml('good', 'Analyzed ' + data.length + ' rows. No numeric column found, so no chart — the text summary below still applies.');
+    }
+  }
+  $('csvRun').addEventListener('click', renderCsv);
+  $('csvLabelCol').addEventListener('change', drawCsvChart);
+  $('csvValueCol').addEventListener('change', drawCsvChart);
+  $('csvFile').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    if (f.size > 5 * 1024 * 1024) {
+      $('csvMsg').innerHTML = findingHtml('bad', 'That file is over 5 MB — too big for this in-browser tool. Trim it down and try again.');
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () { $('csvInput').value = String(reader.result || ''); renderCsv(); };
+    reader.onerror = function () {
+      $('csvMsg').innerHTML = findingHtml('bad', 'Could not read that file. Try pasting the CSV text instead.');
+    };
+    reader.readAsText(f);
+  });
+  $('csvPng').addEventListener('click', function () {
+    var canvas = $('csvChart');
+    if (canvas.hidden) return;
+    var a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png'); a.download = 'wantprompt-chart.png';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  $('csvDownload').addEventListener('click', function () {
+    if ($('csvOut').textContent) downloadText('csv-summary.txt', $('csvOut').textContent);
+  });
+
   /* ---------- examples ---------- */
   var EXAMPLES = {
     tokens: function () {
@@ -1661,7 +2254,23 @@ if (typeof module !== 'undefined' && module.exports) module.exports = U;
       $('unslopInput').value = 'In today\'s fast-paced world, it\'s important to note that our cutting-edge platform lets teams delve into a rich tapestry of data. Furthermore, we leverage robust, seamless tooling to unlock transformative insights — it\'s not just a dashboard, it\'s a game-changer. Our solution is fast, simple, and powerful, and it will elevate your workflow, streamline your processes, and revolutionize how you navigate the ever-evolving landscape.';
       renderUnslop();
     },
-    cron: function () { setCron('30 8 * * 1'); }
+    cron: function () { setCron('30 8 * * 1'); },
+    study: function () {
+      $('studyInput').value = 'Photosynthesis is the process plants use to turn sunlight, water, and carbon dioxide into glucose and oxygen. Chlorophyll: the green pigment in leaves that absorbs sunlight. Mitochondria are the organelles that release energy from glucose during respiration. Respiration is the chemical process that breaks down glucose to release energy for the cell. The stomata are tiny pores on leaves that let gases in and out. Glucose: a simple sugar that stores energy for the plant.';
+      renderStudy();
+    },
+    audio: function () {
+      $('audioInput').value = 'Remote work changed how small teams hire. Companies that once recruited within one city now interview candidates across time zones, which widens the talent pool but makes scheduling harder.\n\nThe biggest surprise was not productivity but retention. People stayed longer when they controlled their hours, even when pay stayed flat. Managers who measured output instead of online time reported fewer resignations.\n\nThere are real costs. New hires take longer to absorb unwritten rules, and weak documentation becomes painful fast. Teams that wrote decisions down in shared notes adapted; teams that relied on hallway conversations struggled.\n\nThe lesson is simple: remote work rewards clear writing. If a decision matters, write it where everyone can find it later.';
+      renderAudio();
+    },
+    meeting: function () {
+      $('meetInput').value = 'Sarah: Quick update — the landing page draft is done.\nMike: Looks good. We decided to launch on March 3 instead of February.\nSarah: I will send the final copy to legal by Friday.\nMike: Action item: update the pricing table before the launch.\nPriya: Can we afford the extra ad spend?\nSarah: TODO: Priya to check the budget and report back by Tuesday.\nMike: We agreed the free tier stays free forever.\nPriya: I\'ll book the customer interviews for next week.';
+      renderMeeting();
+    },
+    csv: function () {
+      $('csvInput').value = 'month,sales,returns,channel\nJan,1200,30,online\nFeb,1500,25,online\nMar,900,40,store\nApr,2100,35,online\nMay,1750,20,store\nJun,2400,45,online';
+      renderCsv();
+    }
   };
   document.querySelectorAll('[data-example]').forEach(function (btn) {
     btn.addEventListener('click', function () { EXAMPLES[btn.dataset.example](); });
@@ -1676,7 +2285,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = U;
     'chunkInput', 'chunkSize', 'chunkOverlap', 'chunkPrice',
     'agName', 'agStack', 'agType', 'agFile',
     'unslopInput',
-    'cronMinute', 'cronHour', 'cronDom', 'cronMonth', 'cronDow', 'cronExpr'
+    'cronMinute', 'cronHour', 'cronDom', 'cronMonth', 'cronDow', 'cronExpr',
+    'studyInput', 'audioInput', 'audioLength', 'audioRate', 'meetInput', 'csvInput'
   ];
   function saveDrafts() {
     try {
