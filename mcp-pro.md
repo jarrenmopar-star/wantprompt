@@ -8,6 +8,14 @@ The WantPrompt MCP server is free: 8 tools, no signup, no key. Pro is a cheap un
 
 By Dustin Boyd · Updated Dec 13, 2026
 
+**In a hurry? 3 steps, about 2 minutes:**
+
+1. **Buy the $1 Day Pass** below (Payhip checkout, card or PayPal).
+2. **Claim your key** in the box further down this page — type the email + order ID from your Payhip receipt. Key appears instantly, no waiting for an email.
+3. **Paste the key** into your AI app using the copy-paste setup at the bottom of this page. Done — Pro tools work immediately.
+
+Just need one export or batch job? The $1 day pass covers it. "MCP" just means: a plug that lets your AI app (Claude, Cursor, etc.) use our tools directly.
+
 ## Passes (one payment, no subscription)
 
 24-Hour Day Pass
@@ -46,8 +54,8 @@ Passes simply expire — there's nothing to cancel and no auto-renewal. All upda
 | batch_convert_format — 20 conversions/call | — | ✅ |
 | prompt_pack_export — whole category (or all 110) as markdown | — | ✅ |
 | analyze_prompt_set — lint + injection + secrets + tokens, 20/call | — | ✅ |
-| Rate limit | 120 req/min | 1,200 req/min |
-| Max request body | 256KB | 2MB |
+| Speed limit (calls per minute) | 120/min | 1,200/min |
+| Biggest single job size | 256KB | 2MB |
 | Weekly updates included | ✅ | ✅ |
 
 Why so cheap? Comparable paid MCP tiers we checked on Dec 13, 2026 start around $9/month (Glama hosting) and $29/month (Composio Pro). Our server runs on infrastructure we already have, so Pro is priced for volume: $1 to try, $5 for a month. The free tier stays generous on purpose — Pro rents capacity, it doesn't paywall the library.
@@ -69,6 +77,31 @@ Claiming needs JavaScript. Email your receipt to jarrenmopar@gmail.com with subj
 **Your Pro key — save it now, shown once.**
 
 Valid until . Fingerprint:
+
+## Where does the key go? Copy-paste setup
+
+Replace `wppro_YOUR_KEY` with your key.
+
+**Claude Code** (terminal):
+
+`claude mcp add --transport http wantprompt https://relay.wantprompt.com/mcp --header "Authorization: Bearer wppro_YOUR_KEY"`
+
+**Cursor / VS Code / most MCP apps** (mcp.json):
+
+```
+{
+  "mcpServers": {
+    "wantprompt": {
+      "url": "https://relay.wantprompt.com/mcp",
+      "headers": { "Authorization": "Bearer wppro_YOUR_KEY" }
+    }
+  }
+}
+```
+
+**No key yet?** Skip the header — the 8 free tools work without one. Add the header later when you buy a pass; nothing else changes.
+
+**Lost your key?** Claim again with the same receipt below — you get a fresh key instantly (the old one stops working).
 
 ## Connect
 
