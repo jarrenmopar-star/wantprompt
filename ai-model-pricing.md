@@ -1,16 +1,16 @@
 # AI Model Pricing Compared: What 1,000 Calls Actually Cost
 
-> Markdown mirror of https://wantprompt.com/ai-model-pricing.html — same content, no JavaScript needed. By Dustin Boyd · Updated Dec 12, 2026.
+> Markdown mirror of https://wantprompt.com/ai-model-pricing.html — same content, no JavaScript needed. By Dustin Boyd · Updated Dec 13, 2026.
 
 # AI model pricing compared: what 1,000 calls actually cost
 
-List prices for 7 selected models, worked cost-per-1,000-calls math, and a caching example with the arithmetic shown. Method and date stated — no mystery numbers.
+List prices for 9 selected models, worked cost-per-1,000-calls math, and a caching example with the arithmetic shown. Method and date stated — no mystery numbers.
 
-By Dustin Boyd · Updated Dec 12, 2026
+By Dustin Boyd · Updated Dec 13, 2026
 
 **Short answer:** at list prices checked **Dec 8, 2026**, an example call (2,000 input + 500 output tokens; not a claimed average) costs between **$0.45 and $36.00 per 1,000 calls** depending on model — an 80× spread. Prompt caching cuts the repeated-prefix portion by 90–97.5%. Verify with your provider; prices change and your invoice doesn't care what this page said.
 
-## The price table (USD per 1M tokens, list, checked Dec 8, 2026)
+## The price table (USD per 1M tokens, list, checked Dec 8, 2026 and rechecked Dec 13, 2026)
 
 | Model | Input / 1M | Output / 1M | Cache read / 1M | Cost per 1,000 calls* |
 | --- | --- | --- | --- | --- |
@@ -18,9 +18,11 @@ By Dustin Boyd · Updated Dec 12, 2026
 | **Claude Opus 5.5** | $4.00 | $20.00 | $0.20 (95% off input) | $18.00 |
 | **Claude Sonnet 5.5** | $2.00 | $10.00 | $0.10 (95% off input) | $9.00 |
 | **Claude Haiku 5.5** | $0.10 | $0.50 | $0.01 (90% off input) | $0.45 |
+| **GPT-6.3 Astra** | $8.00 | $40.00 | $0.40 (95% off input) | $36.00 |
 | **GPT-5.5** | $5.00 | $30.00 | $0.50 (90% off input) | $25.00 |
 | **GPT-5.1** | $1.25 | $10.00 | $0.125 (90% off input) | $7.50 |
 | **GPT-5.4 mini** | $0.75 | $4.50 | $0.075 (90% off input) | $3.75 |
+| **GPT-6 Luna** | $0.10 | $0.50 | $0.01 (90% off input) | $0.45 |
 
 *Worked example, same for every row: 2,000 input + 500 output tokens per call. Per 1,000 calls that's 2M input + 0.5M output tokens, so cost = 2 × input price + 0.5 × output price. Example, Claude Sonnet 5.5: 2 × $2.00 + 0.5 × $10.00 = $4.00 + $5.00 = **$9.00 per 1,000 calls** (0.9¢ per call). Claude Haiku 5.5 note: prompts over 100k tokens are billed 5×.
 
@@ -43,7 +45,7 @@ Run your own prefix size, call volume, and TTL in the free [prompt caching calcu
 
 ## Method, honestly
 
-- Prices are provider **list prices checked Dec 8, 2026**, cross-checked across multiple sources the same day; they are the same figures the utilities calculators ship with. **Staleness guard:** this is a dated snapshot, not a live feed, and the seven rows are selected models—not either provider’s complete current lineup. Recheck the provider before budgeting, especially after a model launch or deprecation.
+- Prices are provider **list prices checked Dec 8, 2026 and rechecked Dec 13, 2026**, cross-checked at [claude.com/pricing](https://claude.com/pricing) and [developers.openai.com/api/docs/pricing](https://developers.openai.com/api/docs/pricing); they are the same figures the utilities calculators ship with. **Staleness guard:** this is a dated snapshot, not a live feed, and the nine rows are selected models—not either provider’s complete current lineup. Recheck the provider before budgeting, especially after a model launch or deprecation.
 - No benchmarks are claimed here — this page compares price, not quality. The cheapest model that passes your evals is the right model; that test is yours to run.
 - Batch APIs, committed-use discounts, and reseller markups are excluded. If you use them, your real prices are lower (batch) or higher (reseller) than this table.
 
@@ -51,7 +53,7 @@ Run your own prefix size, call volume, and TTL in the free [prompt caching calcu
 
 ### How much does 1,000 AI API calls cost?
 
-At list prices checked Dec 8, 2026, for an example call of 2,000 input tokens and 500 output tokens (not a claimed average): Claude Haiku 5.5 about $0.45, GPT-5.4 mini $3.75, GPT-5.1 $7.50, Claude Sonnet 5.5 $9.00, Claude Opus 5.5 $18.00, GPT-5.5 $25.00, Claude Fable 5.2 $36.00. Your token counts will differ — the formula is (input tokens × input price + output tokens × output price) ÷ 1,000,000.
+At list prices checked Dec 8, 2026 and rechecked Dec 13, 2026, for an example call of 2,000 input tokens and 500 output tokens (not a claimed average): Claude Haiku 5.5 about $0.45, GPT-5.4 mini $3.75, GPT-5.1 $7.50, Claude Sonnet 5.5 $9.00, Claude Opus 5.5 $18.00, GPT-5.5 $25.00, Claude Fable 5.2 and GPT-6.3 Astra $36.00, GPT-6 Luna $0.45. Your token counts will differ — the formula is (input tokens × input price + output tokens × output price) ÷ 1,000,000.
 
 ### What is prompt caching and how much does it save?
 
@@ -63,7 +65,7 @@ Generating tokens is sequential compute — one forward pass per output token �
 
 ### Are these prices current?
 
-They are list prices checked Dec 8, 2026 from provider pricing pages and cross-checked across sources. Providers change prices without notice; verify with your provider before budgeting. The calculators on our utilities page use the same numbers and let you edit them.
+They are list prices checked Dec 8, 2026 and rechecked Dec 13, 2026 from provider pricing pages and cross-checked across sources. Providers change prices without notice; verify with your provider before budgeting. The calculators on our utilities page use the same numbers and let you edit them.
 
 **Your numbers, not ours:** paste your prompt, get token counts and per-model costs instantly.
 
