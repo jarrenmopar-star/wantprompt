@@ -1,0 +1,57 @@
+# Free AI Prompt Generator — Build a Better Prompt in 30 Seconds
+
+> Markdown mirror of https://wantprompt.com/ai-prompt-generator.html — same content, no JavaScript needed. By Dustin Boyd · Updated Dec 12, 2026.
+
+# Free AI prompt generator
+
+Turn a vague idea into a structured prompt in 30 seconds. No signup, no email gate — it runs in your browser and the prompt is yours.
+
+By Dustin Boyd · Updated Dec 12, 2026
+
+**How it works:** a good prompt has four parts — **role** (who the AI acts as), **task** (exactly what to produce), **constraints** (tone, length, audience), and **format** (list, table, email). Fill the fields below and this generator assembles all four. Paste the result into ChatGPT, Claude, or Gemini.
+
+Try:
+
+What do you want the AI to make?
+
+Type
+
+Audience
+
+Tone
+
+Format
+
+Details the AI must use (optional)
+
+Avoid (optional)
+
+## Your prompt
+
+Building for a coding agent or API? [Convert this prompt](https://wantprompt.com/prompt-format-converter.html) to ChatML, Claude XML, or OpenAI messages JSON. Want it tighter? Run it through the [prompt optimizer](https://wantprompt.com/optimizer.html).
+
+## Or start from a proven prompt
+
+The library has 110 hand-written prompts with fill-in fields and real example outputs — often faster than generating from scratch:
+
+- [Writing prompts](https://wantprompt.com/category-writing.html) · [Marketing](https://wantprompt.com/category-marketing.html) · [Business](https://wantprompt.com/category-business.html) · [Coding](https://wantprompt.com/category-coding.html)
+- [Image prompts](https://wantprompt.com/category-images.html) · [Learning](https://wantprompt.com/category-learning.html) · [Productivity](https://wantprompt.com/category-productivity.html) · [Fun](https://wantprompt.com/category-fun.html)
+- Step-by-step instead? The [prompt builder](https://wantprompt.com/prompt-builder.html) walks the same fields one at a time.
+
+## FAQ
+
+### Is this AI prompt generator really free?
+
+Yes. It runs entirely in your browser, needs no signup and no email, and the prompt it builds is yours to copy into ChatGPT, Claude, Gemini, or any AI tool. No trial, no locked half.
+
+### Prompt generator, creator, or builder — what's the difference?
+
+Same job, different names: turning a vague idea into a structured prompt. A generator starts from a goal; a builder walks you through fields. This page does both.
+
+### Why not just type my request into ChatGPT?
+
+For simple questions, do. A structured prompt wins when the output matters: role, audience, tone, and format fixed up front means a usable first draft instead of three rounds of corrections.
+
+**Want the AI to just do it?** Thirteen free AI tools run in your browser — chat, research, summarizer, image generator, more.
+
+[Open the free AI tools →](https://wantprompt.com/ai-tools.html)

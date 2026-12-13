@@ -97,9 +97,24 @@ Links an agent on a tight token budget can skip — everything above covers the 
 ## Tools & utilities (free, in-browser)
 
 - [AI Tools](https://wantprompt.com/ai-tools.html): 13 free AI tools — chat, cited research, summarizer, grammar & tone, meeting transcriber, image generator, voiceover studio, snippet manager, email drafter, slide maker, resume builder, code explainer, caption generator. No signup, no key.
-- [Dev Utilities](https://wantprompt.com/utilities.html): 12 client-side utilities for people building with AI — token counter & model cost calculator, prompt caching calculator, context window planner, system prompt linter, JSON extractor/fixer, secret & PII redactor, prompt injection scanner, RAG text chunker, MCP config builder, AGENTS.md generator, unslop checker, cron expression builder. Nothing pasted leaves the page.
+- [Dev Utilities](https://wantprompt.com/utilities.html): 16 client-side utilities for people building with AI — token counter & model cost calculator, prompt caching calculator, context window planner, system prompt linter, JSON extractor/fixer, secret & PII redactor, prompt injection scanner, RAG text chunker, MCP config builder, AGENTS.md generator, unslop checker, cron expression builder, study flashcards & quiz, audio overview, meeting action items, CSV chart analyzer. Nothing pasted leaves the page.
 - [Free AI Prompt Generator](https://wantprompt.com/ai-prompt-generator.html): pick goal, audience, tone and format; get a structured prompt (role + task + constraints + format) for ChatGPT, Claude or Gemini. No signup, no email gate.
 - [Prompt Format Converter](https://wantprompt.com/prompt-format-converter.html): convert prompts between ChatML, OpenAI messages JSON, Claude XML tags and plain System/User/Assistant text. Auto-detects input format, runs in-browser.
 - [Podcast Creator](https://wantprompt.com/podcast-creator.html): turn a topic into a two-host podcast script with playable voices and MP3 download.
 - [AI Agents for Websites](https://wantprompt.com/ai-agents-for-websites.html): the 4 types of website AI agents (chat widget, copilot, autonomous, API agent) compared, how to add one step by step, honest limits and costs.
 - [Agent API](https://wantprompt.com/agents.html): machine-readable endpoints other agents can call — trap registry, solution cache, cortex cartridges, state machines, context offloading. Reads free, no signup.
+
+## Agent bridges (machine-readable)
+
+- [Agent manifest](https://wantprompt.com/.well-known/agent.json): every endpoint, schema and status in one file.
+- [OpenAPI spec](https://wantprompt.com/openapi.json): the relay API (19 POST actions + 9 GET reads, self-serve keys) as OpenAPI 3.1.
+- [Action catalog](https://wantprompt.com/api/agent-actions.json): verified params, required fields, caps, error strings.
+
+Markdown mirrors (same content as the HTML pages, no JavaScript needed):
+
+- https://wantprompt.com/ai-agents-for-websites.md
+- https://wantprompt.com/ai-prompt-generator.md
+- https://wantprompt.com/utilities.md
+- https://wantprompt.com/prompt-format-converter.md
+- https://wantprompt.com/agents.md
+- https://wantprompt.com/api-pass.md

@@ -78,43 +78,43 @@
       <label class="tool-btn" for="importFile">⬆ Import</label><input type="file" id="importFile" accept=".json" hidden>
     </div>
     <div class="panel" id="minePanel" hidden>
-      <h3>Add your own prompt</h3>
+      <h2>Add your own prompt</h2>
       <p class="pane-hint">Saved in this browser only — no account needed. It shows up in the library below with your other prompts.</p>
       <div class="panel-form">
-        <input id="mineTitle" placeholder="Title — e.g. Meeting Notes Summarizer">
-        <select id="mineCat"><option>Writing</option><option>Marketing</option><option>Business</option><option>Coding</option><option>Images</option><option>Productivity</option><option>Learning</option><option>Fun</option></select>
-        <input id="mineDesc" placeholder="Short description — what does it do?">
-        <textarea id="minePrompt" rows="4" placeholder="The prompt itself. Use [BRACKETS] for fill-in parts, e.g. Summarize [TOPIC] for [AUDIENCE]."></textarea>
+        <input id="mineTitle" aria-label="Title for your prompt" placeholder="Title — e.g. Meeting Notes Summarizer">
+        <select id="mineCat" aria-label="Category for your prompt"><option>Writing</option><option>Marketing</option><option>Business</option><option>Coding</option><option>Images</option><option>Productivity</option><option>Learning</option><option>Fun</option></select>
+        <input id="mineDesc" aria-label="Short description of your prompt" placeholder="Short description — what does it do?">
+        <textarea id="minePrompt" aria-label="Your prompt text, with bracketed fill-in parts" rows="4" placeholder="The prompt itself. Use [BRACKETS] for fill-in parts, e.g. Summarize [TOPIC] for [AUDIENCE]."></textarea>
         <button class="btn ghost" id="mineMic" type="button">🎤 Dictate prompt</button>
         <button class="btn primary" id="mineSave">Save my prompt</button>
         <span class="panel-status" id="mineStatus"></span>
       </div>
     </div>
     <div class="panel" id="submitPanel" hidden>
-      <h3>Submit a prompt to the library</h3>
+      <h2>Submit a prompt to the library</h2>
       <p class="pane-hint">Good submissions get added to the public library. No account, no email required.</p>
       <div class="panel-form">
-        <input id="subTitle" placeholder="Title">
-        <select id="subCat"><option>Writing</option><option>Marketing</option><option>Business</option><option>Coding</option><option>Images</option><option>Productivity</option><option>Learning</option><option>Fun</option></select>
-        <textarea id="subPrompt" rows="4" placeholder="The prompt itself"></textarea>
-        <input id="subName" placeholder="Your name (optional)">
+        <input id="subTitle" aria-label="Title of the prompt you are submitting" placeholder="Title">
+        <select id="subCat" aria-label="Category of the prompt you are submitting"><option>Writing</option><option>Marketing</option><option>Business</option><option>Coding</option><option>Images</option><option>Productivity</option><option>Learning</option><option>Fun</option></select>
+        <textarea id="subPrompt" aria-label="The prompt itself" rows="4" placeholder="The prompt itself"></textarea>
+        <input id="subName" aria-label="Your name (optional)" placeholder="Your name (optional)">
         <button class="btn primary" id="subSend">Send submission</button>
         <span class="panel-status" id="subStatus"></span>
       </div>
     </div>
     <div class="panel" id="contactPanel" hidden>
-      <h3>Contact</h3>
+      <h2>Contact</h2>
       <div class="panel-form">
-        <input id="ctName" placeholder="Your name (optional)">
-        <input id="ctEmail" placeholder="Your email (optional, only if you want a reply)">
-        <textarea id="ctMsg" rows="4" placeholder="Message — a broken prompt, a suggestion, anything"></textarea>
+        <input id="ctName" aria-label="Your name (optional)" placeholder="Your name (optional)">
+        <input id="ctEmail" aria-label="Your email (optional)" placeholder="Your email (optional, only if you want a reply)">
+        <textarea id="ctMsg" aria-label="Your message" rows="4" placeholder="Message — a broken prompt, a suggestion, anything"></textarea>
         <button class="btn primary" id="ctSend">Send message</button>
         <span class="panel-status" id="ctStatus"></span>
       </div>
     </div>
     <div class="potd" id="potd" hidden>
       <span class="potd-label">✨ Prompt of the day</span>
-      <button class="potd-link" id="potdLink"></button>
+      <button class="potd-link" id="potdLink" aria-label="Open the prompt of the day"></button>
     </div>
   </div>
   <nav class="cats" id="cats" aria-label="Categories"></nav>
@@ -276,7 +276,7 @@
       <div class="ai-error" id="runError" hidden></div>
       <div id="imgGen" hidden>
         <p class="pane-hint">Or render it as an image with free image AI:</p>
-        <input id="imgStartUrl" class="img-url-input" placeholder="Start from an image — paste an image URL (optional)">
+        <input id="imgStartUrl" aria-label="Start from an image: paste an image URL" class="img-url-input" placeholder="Start from an image — paste an image URL (optional)">
         <div class="run-controls">
           <button class="btn primary" id="imgGenBtn">🎨 Generate image</button>
           <button class="btn ghost" id="imgNew" hidden>↻ New variation</button>
