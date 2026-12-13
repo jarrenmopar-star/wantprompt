@@ -1,5 +1,5 @@
 /* WantPrompt service worker — offline app shell (library data + pages). AI runs still need network. */
-const CACHE = "wp-v72";
+const CACHE = "wp-v73";
 const SHELL = ["./", "index.html", "styles.css?v=10", "app.js?v=24", "prompts.json?v=3", "my-vault.html", "vault.js", "utilities.html", "manifest.json", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -17,6 +17,11 @@ self.addEventListener("fetch", e => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
       return res;
     }).catch(() => caches.match(e.request).then(hit => hit || caches.match("index.html"))));
+    return;
+  }
+  // Agent/machine files: always network-first so mirrors/specs never go stale in-browser.
+  if (/\.(md|txt|json|xml)$/.test(url.pathname) || url.pathname.includes("/.well-known/")) {
+    e.respondWith(fetch(e.request).catch(() => caches.match(e.request).then(hit => hit || new Response("", { status: 504, statusText: "offline" }))));
     return;
   }
   e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
