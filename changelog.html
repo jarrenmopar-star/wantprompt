@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com data:; connect-src 'self' https://cloudflareinsights.com; worker-src 'self'; object-src 'none'; base-uri 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Changelog: What Shipped on WantPrompt — WantPrompt</title>
+<meta name="description" content="Dated changelog for WantPrompt: dev utilities, agent-readiness, query-fed pages, improvement day, and the 15-item build program.">
+<link rel="canonical" href="https://wantprompt.com/changelog.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Changelog: What Shipped on WantPrompt">
+<meta property="og:description" content="What shipped on WantPrompt and when — utilities, agent API docs, new tools and pages.">
+<meta property="og:url" content="https://wantprompt.com/changelog.html">
+<meta property="og:image" content="https://wantprompt.com/og-image.png">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Changelog: What Shipped on WantPrompt","description":"Dated, verifiable changelog entries.","author":{"@type":"Person","name":"Dustin Boyd"},"publisher":{"@type":"Organization","name":"WantPrompt","url":"https://wantprompt.com/"},"mainEntityOfPage":"https://wantprompt.com/changelog.html","dateModified":"2026-12-12"}]}</script>
+<style>.article{max-width:760px;margin:0 auto;padding:28px 18px 60px;line-height:1.7}.article h1{font-size:30px;line-height:1.25;margin:6px 0 4px}.article h2{font-size:21px;margin:30px 0 8px}.article h3{font-size:17px;margin:20px 0 6px}.article .dek{color:var(--muted);font-size:17px;margin:0 0 20px}.article p{margin:0 0 14px}.article ul,.article ol{margin:0 0 14px 20px}.article li{margin-bottom:6px}.article table{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 16px;display:block;overflow-x:auto}.article td,.article th{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}.article .answer{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:10px;padding:14px 16px;margin:18px 0}.article .cta{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;margin:30px 0;text-align:center}.back{color:var(--muted);font-size:14px}.article code{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:1px 6px;font-size:13px}.article pre{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.55}</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="./">💡 Want<span>Prompt</span></a>
+    <div class="header-actions"><a class="btn ghost" href="my-vault.html">♥ My Vault</a></div>
+  </div>
+  <nav class="main-nav" aria-label="Sections"><div class="main-nav-inner">
+    <a class="nav-tab" href="./">📚 Library</a>
+    <a class="nav-tab" href="packs/">📦 Packs</a>
+    <a class="nav-tab" href="guides.html">📖 Guides</a>
+    <a class="nav-tab" href="tools-hub.html">🛠 Tools</a>
+    <a class="nav-tab" href="utilities.html">🧰 Utilities</a>
+    <a class="nav-tab" href="data-vault.html">💾 Data Vault</a>
+    <a class="nav-tab" href="agents.html">🤖 Agent API</a>
+  </div></nav>
+</header>
+<main class="article">
+<p><a class="back" href="./">← Back to the prompt library</a></p>
+<h1>Changelog</h1>
+<p class="dek">What shipped on WantPrompt, dated. Real entries only — if it isn't live, it isn't listed. Subscribe via the <a href="feed.xml">RSS feed</a>.</p>
+<p class="note byline">By Dustin Boyd · Updated Dec 12, 2026</p>
+<div class="answer"><strong>Latest:</strong> Dec 12, 2026 — agent-readiness pass (OpenAPI spec, markdown mirrors, llms.txt) and six new pages built from real search queries, on top of the Dec 8 dev utilities launch.</div>
+<h2>Dec 12, 2026 — Agent-readiness + citation pages</h2>
+<p>OpenAPI spec for the relay API, markdown mirrors of the citable pages, llms.txt and robots.txt welcoming AI crawlers, accessibility labels, and bylines. New pages answering real search queries: AI prompt generator (rebuilt — the old URL was a 404), AI agents for websites, prompt format converter, ChatML vs Claude XML, prompt generator vs ChatGPT, and AI model pricing compared.</p>
+<h2>Dec 12, 2026 — Utilities internal linking</h2>
+<p>Footer link to the dev utilities added across the site so search engines and AI assistants can find the tools; indexing requested in Search Console.</p>
+<h2>Dec 8, 2026 — Dev Utilities launch + adversarial QA</h2>
+<p>12 free in-browser utilities shipped (token counter, caching calculator, JSON fixer, secret redactor, injection scanner, MCP builder, AGENTS.md generator, and more), then stress-tested: 132 tests, a tab-hanging regex, a JSON-corruption bug, and a storage crash found and fixed before real users hit them. Real model pricing added the same day.</p>
+<h2>Dec 7, 2026 — Improvement day</h2>
+<p>Homepage live demo, real example outputs on all 110 prompt pages, 8 category landing pages, prompt metadata (best for / you provide / you get), try-an-example buttons on all 13 AI tools, and four rounds of real-person testing with fixes shipped same-day.</p>
+<h2>Dec 6, 2026 — 15-item build program complete</h2>
+<p>AI tools suite grew to 13, Podcast Creator gained MP3 download, 5 new prompts (110 total), Spanish tools page, Chrome extension v1.1, share buttons and Open Graph on every prompt page, testimonials page, public prompt-request voting, and AdForge instant delivery with self-serve keys. Cloudflare Web Analytics and uptime monitoring added.</p>
+<h2>Dec 5, 2026 — Traffic push</h2>
+<p>Product Hunt launch prep, Medium article, AlternativeTo submission, Ko-fi Fresh Drops tier, and three new SEO guides. First Google Search Console impressions arrived this week.</p>
+<div class="cta">
+<p><strong>Never miss a drop:</strong> the RSS feed carries every changelog entry and new guide.</p>
+<p><a class="btn primary" href="feed.xml">Subscribe via RSS →</a></p>
+</div>
+</main>
+<footer><p>WantPrompt.com — free forever. Made for people who talk to AI.</p><p style="margin-top:8px"><a href="utilities.html">🧰 Free dev utilities — token counter, cost calculator, JSON fixer</a></p></footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "061d552496974c1095cabc9e6faf04b7"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

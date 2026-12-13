@@ -28,15 +28,15 @@ Avoid (optional)
 
 ## Your prompt
 
-Building for a coding agent or API? [Convert this prompt](https://wantprompt.com/prompt-format-converter.html) to ChatML, Claude XML, or OpenAI messages JSON. Want it tighter? Run it through the [prompt optimizer](https://wantprompt.com/optimizer.html).
+Building for a coding agent or API? [Convert this prompt](https://wantprompt.com/prompt-format-converter.html?utm_source=md_mirror) to ChatML, Claude XML, or OpenAI messages JSON. Want it tighter? Run it through the [prompt optimizer](https://wantprompt.com/optimizer.html?utm_source=md_mirror).
 
 ## Or start from a proven prompt
 
 The library has 110 hand-written prompts with fill-in fields and real example outputs — often faster than generating from scratch:
 
-- [Writing prompts](https://wantprompt.com/category-writing.html) · [Marketing](https://wantprompt.com/category-marketing.html) · [Business](https://wantprompt.com/category-business.html) · [Coding](https://wantprompt.com/category-coding.html)
-- [Image prompts](https://wantprompt.com/category-images.html) · [Learning](https://wantprompt.com/category-learning.html) · [Productivity](https://wantprompt.com/category-productivity.html) · [Fun](https://wantprompt.com/category-fun.html)
-- Step-by-step instead? The [prompt builder](https://wantprompt.com/prompt-builder.html) walks the same fields one at a time.
+- [Writing prompts](https://wantprompt.com/category-writing.html?utm_source=md_mirror) · [Marketing](https://wantprompt.com/category-marketing.html?utm_source=md_mirror) · [Business](https://wantprompt.com/category-business.html?utm_source=md_mirror) · [Coding](https://wantprompt.com/category-coding.html?utm_source=md_mirror)
+- [Image prompts](https://wantprompt.com/category-images.html?utm_source=md_mirror) · [Learning](https://wantprompt.com/category-learning.html?utm_source=md_mirror) · [Productivity](https://wantprompt.com/category-productivity.html?utm_source=md_mirror) · [Fun](https://wantprompt.com/category-fun.html?utm_source=md_mirror)
+- Step-by-step instead? The [prompt builder](https://wantprompt.com/prompt-builder.html?utm_source=md_mirror) walks the same fields one at a time.
 
 ## FAQ
 
@@ -54,4 +54,6 @@ For simple questions, do. A structured prompt wins when the output matters: role
 
 **Want the AI to just do it?** Thirteen free AI tools run in your browser — chat, research, summarizer, image generator, more.
 
-[Open the free AI tools →](https://wantprompt.com/ai-tools.html)
+[Open the free AI tools →](https://wantprompt.com/ai-tools.html?utm_source=md_mirror)
+
+**This tool is free and stays free** — no signup, no email gate. If you want the prompt library as a download: the [Pro Pack Bundle ($5)](https://payhip.com/b/PrO5t) is today's 110+ prompts. [Lifetime Access ($29)](https://payhip.com/b/3dnPT) is the same pack today *plus every future pack and update* at no extra charge. That's the whole difference — pick based on whether you'll want the future packs.

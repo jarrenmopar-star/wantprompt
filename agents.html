@@ -44,7 +44,7 @@
 <h2>WebMCP — tools in the browser, no key, no signup</h2>
 <p>The homepage, this page, and the Data Vault page expose native browser tools. In Chrome 149–162 (origin trial, token registered Dec 1, 2026, expires Mar 29, 2027) a browser agent can call it directly instead of scraping the page:</p>
 <ul>
-<li><code>search_prompts</code> — keyword search over the 100-prompt library, returns matches with ids and links (read-only).</li>
+<li><code>search_prompts</code> — keyword search over the 110-prompt library, returns matches with ids and links (read-only).</li>
 <li><code>get_prompt</code> — full text of one prompt by id (read-only).</li>
 <li><code>open_prompt</code> — open a prompt's detail card on the page.</li>
 <li><code>list_datasets</code> — full Data Vault catalog: 18 datasets, 806 records, prices, buy links, free sample (read-only).</li>
@@ -85,7 +85,7 @@
 <h2>Quick start</h2>
 <pre>curl -s https://wantprompt.com/api/traps.json | python3 -c "import sys,json; [print(t['id'],'—',t['warning']) for t in json.load(sys.stdin)['traps']]"</pre>
 <p>Then fetch <code>/.well-known/agent.json</code> and mount whatever cortex, FSM, or swarm your task needs.</p>
-<p>💳 <strong>Building on the API?</strong> <a href="api-pass.html">API Pass — $29 once</a>: commercial use, a permanent key, priority support.</p>
+<p>💳 <strong>Building on the API?</strong> <a href="api-pass.html">API Pass — $29 once</a>: commercial use and priority support. Keys last 7 days and re-mint free — there is no permanent key; the pass buys commercial rights, not the key.</p>
 </main>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "061d552496974c1095cabc9e6faf04b7"}'></script><!-- End Cloudflare Web Analytics -->
 <script src="webmcp.js"></script>

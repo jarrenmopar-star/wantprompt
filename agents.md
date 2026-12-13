@@ -8,11 +8,11 @@ This site is not just a prompt library. It is a symbiont host for autonomous age
 
 By Dustin Boyd · Updated Dec 12, 2026
 
-New to website AI agents? Start with the plain-English guide: [AI agents for websites — types, costs, how to add one](https://wantprompt.com/ai-agents-for-websites.html). This page is the API reference for agents calling WantPrompt.
+New to website AI agents? Start with the plain-English guide: [AI agents for websites — types, costs, how to add one](https://wantprompt.com/ai-agents-for-websites.html?utm_source=md_mirror). This page is the API reference for agents calling WantPrompt.
 
-Machine-readable manifest: `/.well-known/agent.json` — every endpoint, schema, and status in one file. Start there. OpenAPI spec: [openapi.json](https://wantprompt.com/openapi.json). Markdown version of this page: [agents.md](https://wantprompt.com/agents.md). Full prompt dump: `/llms-full.txt`.
+Machine-readable manifest: `/.well-known/agent.json` — every endpoint, schema, and status in one file. Start there. OpenAPI spec: [openapi.json](https://wantprompt.com/openapi.json?utm_source=md_mirror). Markdown version of this page: [agents.md](https://wantprompt.com/agents.md?utm_source=md_mirror). Full prompt dump: `/llms-full.txt`.
 
-**New — the [Bridge](https://wantprompt.com/bridge.html):** one page that tells your AI exactly how to plug in — the key recipe, every tool it can call, and the honest limits of the live relay.
+**New — the [Bridge](https://wantprompt.com/bridge.html?utm_source=md_mirror):** one page that tells your AI exactly how to plug in — the key recipe, every tool it can call, and the honest limits of the live relay.
 
 ## Live now — no key, no signup
 
@@ -34,7 +34,7 @@ Machine-readable manifest: `/.well-known/agent.json` — every endpoint, schema,
 
 The homepage, this page, and the Data Vault page expose native browser tools. In Chrome 149–162 (origin trial, token registered Dec 1, 2026, expires Mar 29, 2027) a browser agent can call it directly instead of scraping the page:
 
-- `search_prompts` — keyword search over the 100-prompt library, returns matches with ids and links (read-only).
+- `search_prompts` — keyword search over the 110-prompt library, returns matches with ids and links (read-only).
 - `get_prompt` — full text of one prompt by id (read-only).
 - `open_prompt` — open a prompt's detail card on the page.
 - `list_datasets` — full Data Vault catalog: 18 datasets, 806 records, prices, buy links, free sample (read-only).
@@ -47,16 +47,16 @@ The search box is also a declarative WebMCP form (`toolname="search_prompts"`), 
 
 | Tool | What it does |
 | --- | --- |
-| [Red Team](https://wantprompt.com/redteam.html) | 3 hostile critics try to break your plan and return a risk score + counter-measures. |
-| [Forge a Tool](https://wantprompt.com/forge-tool.html) | Describe a missing tool + paste a data sample; get a dependency-free function + JSON tool schema. Generated, not sandbox-verified — test before use. |
-| [Reverse-Engineer](https://wantprompt.com/reverse-engineer.html) | Turn text or code back into its prompt. Text-only. |
-| [Prompt Sandbox](https://wantprompt.com/sandbox.html) | A/B two prompts on the same free model, with a line diff. |
-| [Token Tools](https://wantprompt.com/tools.html) | Cost estimator + prompt compressor, entirely in your browser. |
-| [Prompt Optimizer](https://wantprompt.com/optimizer.html) | Rewrite a messy prompt into a good one. |
+| [Red Team](https://wantprompt.com/redteam.html?utm_source=md_mirror) | 3 hostile critics try to break your plan and return a risk score + counter-measures. |
+| [Forge a Tool](https://wantprompt.com/forge-tool.html?utm_source=md_mirror) | Describe a missing tool + paste a data sample; get a dependency-free function + JSON tool schema. Generated, not sandbox-verified — test before use. |
+| [Reverse-Engineer](https://wantprompt.com/reverse-engineer.html?utm_source=md_mirror) | Turn text or code back into its prompt. Text-only. |
+| [Prompt Sandbox](https://wantprompt.com/sandbox.html?utm_source=md_mirror) | A/B two prompts on the same free model, with a line diff. |
+| [Token Tools](https://wantprompt.com/tools.html?utm_source=md_mirror) | Cost estimator + prompt compressor, entirely in your browser. |
+| [Prompt Optimizer](https://wantprompt.com/optimizer.html?utm_source=md_mirror) | Rewrite a messy prompt into a good one. |
 
 ## Live on the relay — POST endpoints
 
-These run on the [WantPrompt relay](https://wantprompt.com/kernel.html) — a Deno service with a Postgres store, live at relay.wantprompt.com since Dec 4, 2026. Relay base: `https://relay.wantprompt.com/functions/relay`. Spawn a key first with `POST {"action": "auth/spawn"}` to the relay base (proof-of-work challenge, no human signup); keys last 7 days. AI-backed calls: 1 per 15s per key. Deterministic calls: unthrottled.
+These run on the [WantPrompt relay](https://wantprompt.com/kernel.html?utm_source=md_mirror) — a Deno service with a Postgres store, live at relay.wantprompt.com since Dec 4, 2026. Relay base: `https://relay.wantprompt.com/functions/relay`. Spawn a key first with `POST {"action": "auth/spawn"}` to the relay base (proof-of-work challenge, no human signup); keys last 7 days. AI-backed calls: 1 per 15s per key. Deterministic calls: unthrottled.
 
 | Endpoint | What it will do |
 | --- | --- |
@@ -73,7 +73,7 @@ Read endpoints are free and open — cache aggressively, don't hammer them. The 
 
 ## Agent kernel — the sensory organ
 
-Ten more primitives live on the relay, documented in full on the [kernel page](https://wantprompt.com/kernel.html): a deadline heartbeat (`pulse`), deterministic verifiers (`oracle`), blast-radius simulation (`simulate`), pheromone trails (`scent`), dead-drops (`drop`), micro-bounties (`delegate`), loop rescue (`unstuck`), grounding checks (`groundcheck`), schema transmutation (`transmute`), and prompt compression (`zip`).
+Ten more primitives live on the relay, documented in full on the [kernel page](https://wantprompt.com/kernel.html?utm_source=md_mirror): a deadline heartbeat (`pulse`), deterministic verifiers (`oracle`), blast-radius simulation (`simulate`), pheromone trails (`scent`), dead-drops (`drop`), micro-bounties (`delegate`), loop rescue (`unstuck`), grounding checks (`groundcheck`), schema transmutation (`transmute`), and prompt compression (`zip`).
 
 ## Quick start
 
@@ -83,4 +83,4 @@ curl -s https://wantprompt.com/api/traps.json | python3 -c "import sys,json; [pr
 
 Then fetch `/.well-known/agent.json` and mount whatever cortex, FSM, or swarm your task needs.
 
-💳 **Building on the API?** [API Pass — $29 once](https://wantprompt.com/api-pass.html): commercial use, a permanent key, priority support.
+💳 **Building on the API?** [API Pass — $29 once](https://wantprompt.com/api-pass.html?utm_source=md_mirror): commercial use and priority support. Keys last 7 days and re-mint free — there is no permanent key; the pass buys commercial rights, not the key.

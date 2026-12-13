@@ -22,19 +22,11 @@ Text to count
 
 Estimate only: ~4 characters per token, refined by word/punctuation counting. Real tokenizers vary by model — treat this as ±10%, not gospel.
 
-0
-
 Est. tokens
-
-0
 
 Characters
 
-0
-
 Words
-
-0
 
 Lines
 
@@ -89,8 +81,6 @@ $0
 
 Saved / month
 
-—
-
 Break-even calls
 
 Assumes calls spread evenly enough to keep the cache warm; bursty traffic with gaps longer than the TTL pays the write premium again — worst case below.
@@ -103,9 +93,7 @@ Budget the window before the model does it for you — badly, by truncating the 
 
 Context window
 
-0 used
-
-0 free
+0 used0 free
 
 ## 🧹 System Prompt Linter
 
@@ -124,8 +112,6 @@ Messy LLM output
 Before you paste logs into a chat, a ticket, or a GitHub issue: scrub the keys, emails, cards and IPs. Runs locally — the secrets never leave this tab.
 
 Text or logs to scrub
-
-Clear input after redacting
 
 Masks are fixed labels like [REDACTED:api-key] — the original values aren't kept anywhere on this page, and this input is never saved: reload wipes it, on purpose.
 
@@ -156,8 +142,6 @@ Example rate — edit to yours.
 ## 🔌 MCP Config Builder
 
 Tick the servers, get a valid config snippet. No more squinting at README JSON at 1am. Placeholders are marked — swap in your real paths and keys.
-
-Config target
 
 📄 claude_desktop_config.json
 
@@ -221,7 +205,7 @@ At least a few sentences. Nothing is uploaded — cards are built in your browse
 
 Flashcards
 
-Want Claude to tutor you from your own material, step by step? The skill packs on our [seasonal page](https://wantprompt.com/december-money-leaks.html) show how the paid packs work — this study kit stays free either way.
+Want Claude to tutor you from your own material, step by step? The skill packs on our [seasonal page](https://wantprompt.com/december-money-leaks.html?utm_source=md_mirror) show how the paid packs work — this study kit stays free either way.
 
 ## 🎧 Audio Overview — Listen to Your Notes
 
@@ -261,4 +245,6 @@ Chart values (numeric)
 
 Tracking money in spreadsheets? [Price Drop Refund ($19)](https://payhip.com/b/U4spI) helps you claim sale-price differences on things you already bought.
 
-Bookmark this page. Everything here is free, runs offline once loaded, and never phones home with your text. Found a tool missing? The prompt library and [AI tools](https://wantprompt.com/ai-tools.html) are one tap away.
+Bookmark this page. Everything here is free, runs offline once loaded, and never phones home with your text. Found a tool missing? The [prompt library](https://wantprompt.com/?utm_source=md_mirror) and [AI tools](https://wantprompt.com/ai-tools.html?utm_source=md_mirror) are one tap away.
+
+**These utilities are free and stays free** — no signup, no email gate. If you want the prompt library as a download: the [Pro Pack Bundle ($5)](https://payhip.com/b/PrO5t) is today's 110+ prompts. [Lifetime Access ($29)](https://payhip.com/b/3dnPT) is the same pack today *plus every future pack and update* at no extra charge. That's the whole difference — pick based on whether you'll want the future packs.

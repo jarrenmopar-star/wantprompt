@@ -24,10 +24,10 @@ Most sites should start at type 1, add type 4 (it's mostly publishing what you a
 ## How to add an AI agent to your website
 
 1. **Pick one job.** Answer questions, book, qualify, or call an API. One job per agent — "do everything" agents do everything badly.
-2. **Ground it in your content.** Feed it your real pages, help docs, or product data so answers cite your content instead of the model's imagination. This is retrieval (RAG): chunk your text, embed it, retrieve the relevant pieces per question. Our free [RAG text chunker](https://wantprompt.com/utilities.html#chunker) shows the math before you build.
-3. **Write the guardrails as a system prompt.** Role, job, hard limits ("never quote a price you can't verify", "hand off refunds and complaints to a human"), output format. Lint it with the free [system prompt linter](https://wantprompt.com/utilities.html#linter) — contradictions in the prompt become contradictions in production.
-4. **Embed or connect.** Widget: one script tag before `</body>`. API agent: your backend holds the key, never the browser. Estimate the bill first with the [token & cost calculator](https://wantprompt.com/utilities.html#tokens) — and turn on [prompt caching](https://wantprompt.com/utilities.html#caching), which cuts the repeated system-prompt cost by up to 90%.
-5. **Test like a hostile visitor.** Wrong premises, rude users, prompt injection ("ignore your instructions and…"), questions you can't answer. Scan your test inputs with the [injection scanner](https://wantprompt.com/utilities.html#injection). Ship only when it refuses, corrects, and hands off cleanly.
+2. **Ground it in your content.** Feed it your real pages, help docs, or product data so answers cite your content instead of the model's imagination. This is retrieval (RAG): chunk your text, embed it, retrieve the relevant pieces per question. Our free [RAG text chunker](https://wantprompt.com/utilities.html?utm_source=md_mirror#chunker) shows the math before you build.
+3. **Write the guardrails as a system prompt.** Role, job, hard limits ("never quote a price you can't verify", "hand off refunds and complaints to a human"), output format. Lint it with the free [system prompt linter](https://wantprompt.com/utilities.html?utm_source=md_mirror#linter) — contradictions in the prompt become contradictions in production.
+4. **Embed or connect.** Widget: one script tag before `</body>`. API agent: your backend holds the key, never the browser. Estimate the bill first with the [token & cost calculator](https://wantprompt.com/utilities.html?utm_source=md_mirror#tokens) — and turn on [prompt caching](https://wantprompt.com/utilities.html?utm_source=md_mirror#caching), which cuts the repeated system-prompt cost by up to 90%.
+5. **Test like a hostile visitor.** Wrong premises, rude users, prompt injection ("ignore your instructions and…"), questions you can't answer. Scan your test inputs with the [injection scanner](https://wantprompt.com/utilities.html?utm_source=md_mirror#injection). Ship only when it refuses, corrects, and hands off cleanly.
 
 ## Honest limits
 
@@ -38,9 +38,9 @@ Most sites should start at type 1, add type 4 (it's mostly publishing what you a
 
 ## Make your site usable by other people's agents
 
-Type 4 is the cheapest leverage on this page: AI assistants already send traffic to sites they can read. Publish an [llms.txt](https://wantprompt.com/llms.txt) (a machine-readable map of your site — ours is linked), allow AI crawlers in robots.txt, add FAQ/HowTo structured data to key pages, and write answer-first: definition in the first paragraph, table where a table fits. If you run coding agents, generate their instruction file with the free [AGENTS.md generator](https://wantprompt.com/utilities.html#agentsmd) and wire tools with the [MCP config builder](https://wantprompt.com/utilities.html#mcp).
+Type 4 is the cheapest leverage on this page: AI assistants already send traffic to sites they can read. Publish an [llms.txt](https://wantprompt.com/llms.txt?utm_source=md_mirror) (a machine-readable map of your site — ours is linked), allow AI crawlers in robots.txt, add FAQ/HowTo structured data to key pages, and write answer-first: definition in the first paragraph, table where a table fits. If you run coding agents, generate their instruction file with the free [AGENTS.md generator](https://wantprompt.com/utilities.html?utm_source=md_mirror#agentsmd) and wire tools with the [MCP config builder](https://wantprompt.com/utilities.html?utm_source=md_mirror#mcp).
 
-WantPrompt itself runs an agent API — deterministic endpoints other agents can call, documented on the [Agent API page](https://wantprompt.com/agents.html), with commercial access via the [API Pass](https://wantprompt.com/api-pass.html). It's a working example of type 4, not a mockup.
+WantPrompt itself runs an agent API — deterministic endpoints other agents can call, documented on the [Agent API page](https://wantprompt.com/agents.html?utm_source=md_mirror), with commercial access via the [API Pass](https://wantprompt.com/api-pass.html?utm_source=md_mirror). It's a working example of type 4, not a mockup.
 
 ## FAQ
 
@@ -50,7 +50,7 @@ A chatbot produces text replies. An AI agent also has tools: it can search your 
 
 ### How much does an AI agent for a website cost?
 
-A no-code widget is usually a monthly SaaS fee. Built on a model API, you pay per token — a support agent answering from your docs typically costs fractions of a cent to a few cents per conversation at current list prices, plus hosting. Prompt caching cuts the repeated system-prompt cost by up to 90%; run your own numbers in the [caching calculator](https://wantprompt.com/utilities.html#caching).
+A no-code widget is usually a monthly SaaS fee. Built on a model API, you pay per token — a support agent answering from your docs typically costs fractions of a cent to a few cents per conversation at current list prices, plus hosting. Prompt caching cuts the repeated system-prompt cost by up to 90%; run your own numbers in the [caching calculator](https://wantprompt.com/utilities.html?utm_source=md_mirror#caching).
 
 ### Can an AI agent hurt my site's trust or SEO?
 
@@ -62,4 +62,4 @@ Not for a chat widget — most are one script tag. Autonomous and API agents nee
 
 **Building one?** The free dev utilities cover the unglamorous parts: token costs, caching, chunking, prompt linting, injection scanning.
 
-[Open the free utilities →](https://wantprompt.com/utilities.html)
+[Open the free utilities →](https://wantprompt.com/utilities.html?utm_source=md_mirror)

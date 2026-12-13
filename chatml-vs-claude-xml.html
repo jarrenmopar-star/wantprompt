@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com data:; connect-src 'self' https://cloudflareinsights.com; worker-src 'self'; object-src 'none'; base-uri 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChatML vs Claude XML: Which Prompt Format Should You Use? — WantPrompt</title>
+<meta name="description" content="ChatML separates conversation turns; Claude XML separates sections inside a message. Comparison table, conversion example, and when each format wins.">
+<link rel="canonical" href="https://wantprompt.com/chatml-vs-claude-xml.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="ChatML vs Claude XML: Which Prompt Format Should You Use?">
+<meta property="og:description" content="ChatML vs Claude XML compared: what each separates, where each wins, and how to convert between them.">
+<meta property="og:url" content="https://wantprompt.com/chatml-vs-claude-xml.html">
+<meta property="og:image" content="https://wantprompt.com/og-image.png">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"ChatML vs Claude XML: Which Prompt Format Should You Use?","description":"ChatML separates turns, Claude XML separates sections. Comparison and conversion example.","author":{"@type":"Person","name":"Dustin Boyd"},"publisher":{"@type":"Organization","name":"WantPrompt","url":"https://wantprompt.com/"},"mainEntityOfPage":"https://wantprompt.com/chatml-vs-claude-xml.html","dateModified":"2026-12-12"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the difference between ChatML and Claude XML prompt formats?","acceptedAnswer":{"@type":"Answer","text":"ChatML marks each message with special tokens \u2014 <|im_start|>role, the content, then <|im_end|>. Claude XML wraps content in named tags like <instructions>, <context> and <example> inside a single message. ChatML separates speakers; XML separates sections within one speaker's message."}},{"@type":"Question","name":"Can I send ChatML to Claude or XML tags to ChatGPT?","acceptedAnswer":{"@type":"Answer","text":"You can paste either into either model and it will usually understand, because both are just text the model has seen in training. But each API expects its own structure: OpenAI-style APIs take a messages array (the API builds ChatML-style turns for you), and Anthropic's API takes messages where XML tags organize the content. Matching the native format gives the most reliable parsing."}},{"@type":"Question","name":"Which format is better for few-shot examples?","acceptedAnswer":{"@type":"Answer","text":"Claude XML, usually: wrapping each example in <example> tags with <input> and <output> inside makes boundaries unambiguous when examples contain quotes, code, or dialogue. In ChatML, examples are typically faked as extra user/assistant turns, which works but blurs what is real conversation history."}},{"@type":"Question","name":"How do I convert a prompt between ChatML and Claude XML?","acceptedAnswer":{"@type":"Answer","text":"Map roles to sections: the ChatML system turn becomes <instructions>, prior user/assistant turns become <conversation> or <example> blocks, and the final user turn stays the request. Our free prompt format converter does this in the browser and auto-detects the input format."}}]}]}</script>
+<style>.article{max-width:760px;margin:0 auto;padding:28px 18px 60px;line-height:1.7}.article h1{font-size:30px;line-height:1.25;margin:6px 0 4px}.article h2{font-size:21px;margin:30px 0 8px}.article h3{font-size:17px;margin:20px 0 6px}.article .dek{color:var(--muted);font-size:17px;margin:0 0 20px}.article p{margin:0 0 14px}.article ul,.article ol{margin:0 0 14px 20px}.article li{margin-bottom:6px}.article table{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 16px;display:block;overflow-x:auto}.article td,.article th{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}.article .answer{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:10px;padding:14px 16px;margin:18px 0}.article .cta{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;margin:30px 0;text-align:center}.back{color:var(--muted);font-size:14px}.article code{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:1px 6px;font-size:13px}.article pre{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.55}</style>
+<link rel="alternate" type="text/markdown" href="https://wantprompt.com/chatml-vs-claude-xml.md" title="Markdown version of this page">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="./">💡 Want<span>Prompt</span></a>
+    <div class="header-actions"><a class="btn ghost" href="my-vault.html">♥ My Vault</a></div>
+  </div>
+  <nav class="main-nav" aria-label="Sections"><div class="main-nav-inner">
+    <a class="nav-tab" href="./">📚 Library</a>
+    <a class="nav-tab" href="packs/">📦 Packs</a>
+    <a class="nav-tab" href="guides.html">📖 Guides</a>
+    <a class="nav-tab" href="tools-hub.html">🛠 Tools</a>
+    <a class="nav-tab" href="utilities.html">🧰 Utilities</a>
+    <a class="nav-tab" href="data-vault.html">💾 Data Vault</a>
+    <a class="nav-tab" href="agents.html">🤖 Agent API</a>
+  </div></nav>
+</header>
+<main class="article">
+<p><a class="back" href="./">← Back to the prompt library</a></p>
+<h1>ChatML vs Claude XML: which prompt format should you use?</h1>
+<p class="dek">The two ways models separate instructions from data — compared honestly, with a conversion example.</p>
+<p class="note byline">By Dustin Boyd · Updated Dec 12, 2026</p>
+<div class="answer"><strong>Short answer:</strong> ChatML separates <em>speakers</em> — system, user, assistant turns marked with <code>&lt;|im_start|&gt;</code> tokens. Claude XML separates <em>sections</em> — <code>&lt;instructions&gt;</code>, <code>&lt;context&gt;</code>, <code>&lt;example&gt;</code> tags inside one message. Use ChatML-style messages for multi-turn chat APIs; use XML tags when one message contains documents, examples, or data the model must not confuse with instructions.</div>
+<table>
+<tr><th></th><th>ChatML</th><th>Claude XML</th></tr>
+<tr><td><strong>What it separates</strong></td><td>Conversation turns (system / user / assistant / tool)</td><td>Sections inside a message (instructions, context, examples, data)</td></tr>
+<tr><td><strong>Markers</strong></td><td><code>&lt;|im_start|&gt;role … &lt;|im_end|&gt;</code></td><td>Named tags you invent: <code>&lt;document&gt;…&lt;/document&gt;</code></td></tr>
+<tr><td><strong>Native to</strong></td><td>OpenAI-style chat APIs (as a messages array), many open-weight models</td><td>Anthropic's Claude models; works as plain text anywhere</td></tr>
+<tr><td><strong>Best at</strong></td><td>Multi-turn history, role separation, tool results</td><td>Long documents, few-shot examples, data vs instruction boundaries</td></tr>
+<tr><td><strong>Weak at</strong></td><td>Structure inside one long message — it's one blob of text</td><td>Speaker turns — XML has no native concept of who said what</td></tr>
+<tr><td><strong>Failure mode</strong></td><td>Forged turn markers in user input (injection via fake <code>&lt;|im_end|&gt;</code>)</td><td>Unclosed or nested tags confusing section boundaries</td></tr>
+</table>
+<p>They are not really competitors — they solve different layers, and production prompts often use both: a messages array for turns, XML tags inside the system and user messages for structure. The choice only bites when you move a prompt between providers or store prompts as text files.</p>
+<h2>The same prompt in both formats</h2>
+<p>ChatML:</p>
+<pre>&lt;|im_start|&gt;system
+You are a support agent for a bakery. Answer only from the menu provided. If unsure, say so.
+&lt;|im_end|&gt;
+&lt;|im_start|&gt;user
+Menu: sourdough $8, rye $7, gluten-free loaf $9 (Saturdays only).
+Question: do you have gluten-free bread on Saturdays?
+&lt;|im_end|&gt;</pre>
+<p>Claude XML equivalent:</p>
+<pre>&lt;instructions&gt;
+You are a support agent for a bakery. Answer only from the menu provided. If unsure, say so.
+&lt;/instructions&gt;
+&lt;menu&gt;
+sourdough $8, rye $7, gluten-free loaf $9 (Saturdays only)
+&lt;/menu&gt;
+&lt;question&gt;Do you have gluten-free bread on Saturdays?&lt;/question&gt;</pre>
+<p>Notice what changed: the menu stopped being part of the user's sentence and became labeled data. That boundary is the whole point of XML — the model is far less likely to treat text inside <code>&lt;menu&gt;</code> as an instruction, and you can point at it by name ("answer using only the &lt;menu&gt;").</p>
+<h2>When each one wins</h2>
+<ul>
+<li><strong>ChatML / messages array wins</strong> for chatbots, agents with tool calls, and anything where turn order and speaker identity matter. It is also what most APIs accept natively — you rarely type the tokens yourself.</li>
+<li><strong>Claude XML wins</strong> for document Q&amp;A, few-shot classification, extraction from messy text, and prompts you store, diff, and version as files. Tags survive copy-paste; special tokens often don't.</li>
+<li><strong>Plain text wins</strong> for one-off human prompts. If a person is typing it into a chat box once, structure beyond a clear ask is overhead.</li>
+</ul>
+<h2>Converting between them</h2>
+<p>The mapping is mechanical: system turn → <code>&lt;instructions&gt;</code>, example turns → <code>&lt;example&gt;</code> blocks, documents → named tags, final user turn → the request. Going the other way, tags become labeled sections inside the appropriate turn. Our free <a href="prompt-format-converter.html">prompt format converter</a> does ChatML ↔ OpenAI messages JSON ↔ Claude XML ↔ plain text in your browser, auto-detects the input, and uploads nothing.</p>
+<h2>FAQ</h2>
+<h3>What is the difference between ChatML and Claude XML prompt formats?</h3>
+<p>ChatML marks each message with special tokens — <|im_start|>role, the content, then <|im_end|>. Claude XML wraps content in named tags like <instructions>, <context> and <example> inside a single message. ChatML separates speakers; XML separates sections within one speaker's message.</p>
+<h3>Can I send ChatML to Claude or XML tags to ChatGPT?</h3>
+<p>You can paste either into either model and it will usually understand, because both are just text the model has seen in training. But each API expects its own structure: OpenAI-style APIs take a messages array (the API builds ChatML-style turns for you), and Anthropic's API takes messages where XML tags organize the content. Matching the native format gives the most reliable parsing.</p>
+<h3>Which format is better for few-shot examples?</h3>
+<p>Claude XML, usually: wrapping each example in <example> tags with <input> and <output> inside makes boundaries unambiguous when examples contain quotes, code, or dialogue. In ChatML, examples are typically faked as extra user/assistant turns, which works but blurs what is real conversation history.</p>
+<h3>How do I convert a prompt between ChatML and Claude XML?</h3>
+<p>Map roles to sections: the ChatML system turn becomes <instructions>, prior user/assistant turns become <conversation> or <example> blocks, and the final user turn stays the request. Our free prompt format converter does this in the browser and auto-detects the input format.</p>
+<div class="cta">
+<p><strong>Need to convert a prompt right now?</strong> The converter handles all four formats, free, in-browser.</p>
+<p><a class="btn primary" href="prompt-format-converter.html">Open the format converter →</a></p>
+</div>
+</main>
+<footer><p>WantPrompt.com — free forever. Made for people who talk to AI.</p><p style="margin-top:8px"><a href="utilities.html">🧰 Free dev utilities — token counter, cost calculator, JSON fixer</a></p></footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "061d552496974c1095cabc9e6faf04b7"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
