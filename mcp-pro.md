@@ -16,17 +16,23 @@ $1
 
 Try every Pro tool for a day. Perfect for one big batch job.
 
+[Buy Day Pass — $1](https://payhip.com/b/WCu9l)
+
 30-Day Pass
 
 $5
 
 A month of Pro. Less than a coffee, most months.
 
+[Buy 30-Day Pass — $5](https://payhip.com/b/Gp9B4)
+
 90-Day Pass
 
 $12
 
 Best value: $4/month, still no subscription.
+
+[Buy 90-Day Pass — $12](https://payhip.com/b/wlrIz)
 
 Passes simply expire — there's nothing to cancel and no auto-renewal. All updates released while your pass is active are included automatically; your key just keeps working with the newest tools.
 
