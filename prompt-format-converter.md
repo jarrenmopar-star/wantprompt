@@ -37,4 +37,4 @@ Take the system message out of the array (Claude takes it as a separate `system`
 
 No. Parsing and rendering are plain JavaScript in this page. Turn on airplane mode and it still works — which matters when the prompt holds proprietary instructions or customer data.
 
-**This tool is free and stays free** — no signup, no email gate. If you want the prompt library as a download: the [Pro Pack Bundle ($5)](https://payhip.com/b/PrO5t) is today's 110+ prompts. [Lifetime Access ($29)](https://payhip.com/b/3dnPT) is the same pack today *plus every future pack and update* at no extra charge. That's the whole difference — pick based on whether you'll want the future packs.
+**This tool is free and stays free** — no signup, no email gate. If you want the prompt library as a download: the [Pro Pack Bundle ($5)](https://payhip.com/b/PrO5t) is today's 110 prompts. [Lifetime Access ($29)](https://payhip.com/b/3dnPT) is the same pack today *plus future Pro Pack updates delivered by email to your purchase address while WantPrompt operates* at no extra charge. That delivery depends on that email staying reachable; contact us if it changes.

@@ -13,16 +13,16 @@ By Dustin Boyd · Updated Dec 12, 2026
 |  | Prompt generator (structured builder) | ChatGPT (blank chat box) |
 | --- | --- | --- |
 | **What it produces** | A reusable prompt: role + task + constraints + format | The actual answer, in conversation |
-| **Best at** | Blank-page problem, consistent format, repeatable tasks | Reasoning, iteration, follow-ups, files, browsing, code |
+| **Best at** | Blank-page problem, consistent format, repeatable tasks | Reasoning, iteration, follow-ups; files, browsing, and code where the plan/model supports them |
 | **Weak at** | Produces nothing by itself; form fields cap nuance | First answers to vague asks are generic; format drifts between chats |
 | **Cost** | Free here, no signup, runs in-browser | Free tier exists; Plus/Pro tiers for higher limits and models |
-| **Reuse** | Same prompt, same structure, every time — save it, share it | Re-explain context each new chat unless you save a custom GPT/instructions |
+| **Reuse** | Same prompt, same structure, every time — save it, share it | Context may need re-explaining across chats unless memory, projects, custom GPTs, or saved instructions carry it (availability varies by plan/settings) |
 | **Learning curve** | Pick from menus; the form teaches what to specify | Zero to start; prompt skill is on you |
 
 ## Where ChatGPT wins (most of the time)
 
 - **Conversation.** "Make it shorter." "Now for a beginner." "What about Tuesdays?" A generator can't iterate; a chat is built for it.
-- **Reasoning and tools.** Math, code execution, file analysis, web browsing, image generation — that's the model, and no form replaces it.
+- **Reasoning and tools.** Math and iteration are the model; code execution, file analysis, browsing, and image generation depend on plan/model, and no form replaces them.
 - **Speed for one-offs.** If you'll never ask again and format doesn't matter, building a prompt is overhead. Just ask.
 - **Nuance.** A paragraph of your own context beats six dropdowns when you know exactly what you want.
 

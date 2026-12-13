@@ -41,7 +41,7 @@
 <p class="note byline">By Dustin Boyd · Updated Dec 12, 2026</p>
 <div class="answer"><strong>Short answer:</strong> ChatML separates <em>speakers</em> — system, user, assistant turns marked with <code>&lt;|im_start|&gt;</code> tokens. Claude XML separates <em>sections</em> — <code>&lt;instructions&gt;</code>, <code>&lt;context&gt;</code>, <code>&lt;example&gt;</code> tags inside one message. Use ChatML-style messages for multi-turn chat APIs; use XML tags when one message contains documents, examples, or data the model must not confuse with instructions.</div>
 <table>
-<tr><th></th><th>ChatML</th><th>Claude XML</th></tr>
+<tr><th scope="col"></th><th scope="col">ChatML</th><th scope="col">Claude XML</th></tr>
 <tr><td><strong>What it separates</strong></td><td>Conversation turns (system / user / assistant / tool)</td><td>Sections inside a message (instructions, context, examples, data)</td></tr>
 <tr><td><strong>Markers</strong></td><td><code>&lt;|im_start|&gt;role … &lt;|im_end|&gt;</code></td><td>Named tags you invent: <code>&lt;document&gt;…&lt;/document&gt;</code></td></tr>
 <tr><td><strong>Native to</strong></td><td>OpenAI-style chat APIs (as a messages array), many open-weight models</td><td>Anthropic's Claude models; works as plain text anywhere</td></tr>
@@ -67,7 +67,7 @@ You are a support agent for a bakery. Answer only from the menu provided. If uns
 sourdough $8, rye $7, gluten-free loaf $9 (Saturdays only)
 &lt;/menu&gt;
 &lt;question&gt;Do you have gluten-free bread on Saturdays?&lt;/question&gt;</pre>
-<p>Notice what changed: the menu stopped being part of the user's sentence and became labeled data. That boundary is the whole point of XML — the model is far less likely to treat text inside <code>&lt;menu&gt;</code> as an instruction, and you can point at it by name ("answer using only the &lt;menu&gt;").</p>
+<p>Notice what changed: the menu stopped being part of the user's sentence and became labeled data. That labeled boundary is the point of XML — it can make structure clearer, but it is not a security boundary and does not make text inside <code>&lt;menu&gt;</code> immune from being treated as an instruction; untrusted text still needs validation and least-privilege tools. You can point at it by name ("answer using only the &lt;menu&gt;").</p>
 <h2>When each one wins</h2>
 <ul>
 <li><strong>ChatML / messages array wins</strong> for chatbots, agents with tool calls, and anything where turn order and speaker identity matter. It is also what most APIs accept natively — you rarely type the tokens yourself.</li>
@@ -90,7 +90,7 @@ sourdough $8, rye $7, gluten-free loaf $9 (Saturdays only)
 <p><a class="btn primary" href="prompt-format-converter.html">Open the format converter →</a></p>
 </div>
 </main>
-<footer><p>WantPrompt.com — free forever. Made for people who talk to AI.</p><p style="margin-top:8px"><a href="utilities.html">🧰 Free dev utilities — token counter, cost calculator, JSON fixer</a></p></footer>
+<footer><p>WantPrompt.com — library and tools free; optional paid packs are separate. Made for people who talk to AI.</p><p style="margin-top:8px"><a href="utilities.html">🧰 Free dev utilities — token counter, cost calculator, JSON fixer</a></p></footer>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "061d552496974c1095cabc9e6faf04b7"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

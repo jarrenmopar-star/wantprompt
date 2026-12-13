@@ -56,4 +56,4 @@ For simple questions, do. A structured prompt wins when the output matters: role
 
 [Open the free AI tools →](https://wantprompt.com/ai-tools.html?utm_source=md_mirror)
 
-**This tool is free and stays free** — no signup, no email gate. If you want the prompt library as a download: the [Pro Pack Bundle ($5)](https://payhip.com/b/PrO5t) is today's 110+ prompts. [Lifetime Access ($29)](https://payhip.com/b/3dnPT) is the same pack today *plus every future pack and update* at no extra charge. That's the whole difference — pick based on whether you'll want the future packs.
+**This tool is free and stays free** — no signup, no email gate. If you want the prompt library as a download: the [Pro Pack Bundle ($5)](https://payhip.com/b/PrO5t) is today's 110 prompts. [Lifetime Access ($29)](https://payhip.com/b/3dnPT) is the same pack today *plus future Pro Pack updates delivered by email to your purchase address while WantPrompt operates* at no extra charge. That delivery depends on that email staying reachable; contact us if it changes.

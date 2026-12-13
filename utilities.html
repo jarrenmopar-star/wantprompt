@@ -153,7 +153,7 @@ input[type=file].file-in{width:100%;background:var(--bg);border:1px dashed var(-
   <h1>Dev utilities for people <em>building with AI.</em></h1>
   <p class="dek">The 16 little tools you reach for every day — token math, prompt linting, JSON repair, secret scrubbing, MCP configs, study flashcards, audio overviews, meeting action items, CSV charts — free, no signup, no install.</p>
 <p class="note byline">By Dustin Boyd · Updated Dec 12, 2026</p>
-  <p class="privacy-line">🔒 <strong>Nothing you paste leaves this page.</strong> Every tool runs 100% in your browser. No uploads, no API calls, no account. Paste your system prompt, your logs, your keys — then scrub them before they go anywhere else. Don't take our word for it: <a href="https://github.com/jarrenmopar-star/wantprompt/blob/main/utilities.html">view this page's source</a> or turn on airplane mode — every tool still works.</p>
+  <p class="privacy-line">🔒 <strong>Nothing you paste is uploaded by these tools.</strong> They run in your browser with no account and no tool API calls. Drafts in most tools are saved only in this browser’s local storage so reloads don’t erase work; the secret redactor and injection scanner are excluded. Don’t paste live keys anywhere except the redactor, and clear saved drafts on a shared device. <button type="button" id="clearDrafts">Clear saved drafts</button> Audio uses your browser/device speech voice, which may not work offline on every device. <a href="https://github.com/jarrenmopar-star/wantprompt/blob/main/utilities.html">View source</a>.</p>
   
 
   <label for="toolSearch" class="hint" style="display:block;font-size:13px;font-weight:700;color:var(--amber);margin:0 0 5px">Find a tool</label>
@@ -581,9 +581,9 @@ input[type=file].file-in{width:100%;background:var(--bg);border:1px dashed var(-
     <p class="pack-link">Tracking money in spreadsheets? <a href="https://payhip.com/b/U4spI">Price Drop Refund ($19)</a> helps you claim sale-price differences on things you already bought.</p>
   </section>
 
-  <p class="note" style="text-align:center">Bookmark this page. Everything here is free, runs offline once loaded, and never phones home with your text. Found a tool missing? The <a href="./">prompt library</a> and <a href="ai-tools.html">AI tools</a> are one tap away.</p>
+  <p class="note" style="text-align:center">Bookmark this page. Everything here is free; most tools run offline once loaded, and the tools do not upload your text. Found a tool missing? The <a href="./">prompt library</a> and <a href="ai-tools.html">AI tools</a> are one tap away.</p>
 <div class="cta" style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;margin:30px 0;text-align:center">
-<p><strong>These utilities are free and stays free</strong> — no signup, no email gate. If you want the prompt library as a download: the <a href="https://payhip.com/b/PrO5t">Pro Pack Bundle ($5)</a> is today's 110+ prompts. <a href="https://payhip.com/b/3dnPT">Lifetime Access ($29)</a> is the same pack today <em>plus every future pack and update</em> at no extra charge. That's the whole difference — pick based on whether you'll want the future packs.</p>
+<p><strong>These utilities are free and stay free</strong> — no signup, no email gate. If you want the prompt library as a download: the <a href="https://payhip.com/b/PrO5t">Pro Pack Bundle ($5)</a> is today's 110 prompts. <a href="https://payhip.com/b/3dnPT">Lifetime Access ($29)</a> is the same pack today <em>plus future Pro Pack updates delivered by email to your purchase address while WantPrompt operates</em> at no extra charge. That delivery depends on that email staying reachable; contact us if it changes.</p>
 </div>
 </main>
 
@@ -2333,6 +2333,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = U;
     var preset = U.CACHE_PRESETS[$('cachePreset').value];
     $('cacheTtlChoiceWrap').style.display = preset && preset.provider === 'anthropic' ? '' : 'none';
   }
+  var clearDraftsBtn = $('clearDrafts'); if (clearDraftsBtn) clearDraftsBtn.addEventListener('click', function () { try { localStorage.removeItem('wp_util_drafts'); localStorage.removeItem('wp_util_recent'); } catch (e) {} PERSIST_FIELDS.forEach(function (id) { var el = $(id); if (el) el.value = ''; }); clearDraftsBtn.textContent = 'Saved drafts cleared'; });
   document.addEventListener('input', saveDrafts);
   document.addEventListener('change', saveDrafts);
   document.addEventListener('click', function () { setTimeout(saveDrafts, 0); });

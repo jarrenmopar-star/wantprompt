@@ -44,7 +44,7 @@
 
 <h2>The 4 types of website AI agents</h2>
 <table>
-<tr><th>Type</th><th>What it does</th><th>Setup</th><th>Cost shape</th><th>Best for</th></tr>
+<tr><th scope="col">Type</th><th scope="col">What it does</th><th scope="col">Setup</th><th scope="col">Cost shape</th><th scope="col">Best for</th></tr>
 <tr><td><strong>1. Chat widget</strong></td><td>Answers visitor questions from your pages/docs (RAG). No actions outside the chat.</td><td>One script tag, no code</td><td>Monthly SaaS fee, or per-token if self-built</td><td>Support deflection, FAQ, product questions</td></tr>
 <tr><td><strong>2. Copilot</strong></td><td>Sits beside a human (your team or your user) and drafts, summarizes, suggests. Human approves every action.</td><td>Widget or app integration</td><td>Per seat or per token</td><td>Support teams, admin panels, writing tools</td></tr>
 <tr><td><strong>3. Autonomous agent</strong></td><td>Completes multi-step jobs alone: research, fill forms, update records, send follow-ups.</td><td>Developer work; needs permissions + logging</td><td>Per token + hosting; costs scale with steps</td><td>Back-office workflows, lead enrichment, monitoring</td></tr>
@@ -70,7 +70,7 @@
 </ul>
 
 <h2>Make your site usable by other people's agents</h2>
-<p>Type 4 is the cheapest leverage on this page: AI assistants already send traffic to sites they can read. Publish an <a href="llms.txt">llms.txt</a> (a machine-readable map of your site — ours is linked), allow AI crawlers in robots.txt, add FAQ/HowTo structured data to key pages, and write answer-first: definition in the first paragraph, table where a table fits. If you run coding agents, generate their instruction file with the free <a href="utilities.html#agentsmd">AGENTS.md generator</a> and wire tools with the <a href="utilities.html#mcp">MCP config builder</a>.</p>
+<p>Type 4 is the cheapest leverage on this page: AI assistants already send traffic to sites they can read. Publish an <a href="llms.txt">llms.txt</a> (a machine-readable map of your site — ours is linked), allow AI crawlers in robots.txt, add FAQ/HowTo structured data to key pages, and write answer-first: definition in the first paragraph, table where a table fits. If you run coding agents, generate their instruction file with the free <a href="utilities.html#agents">AGENTS.md generator</a> and wire tools with the <a href="utilities.html#mcp">MCP config builder</a>.</p>
 <p>WantPrompt itself runs an agent API — deterministic endpoints other agents can call, documented on the <a href="agents.html">Agent API page</a>, with commercial access via the <a href="api-pass.html">API Pass</a>. It's a working example of type 4, not a mockup.</p>
 
 <h2>FAQ</h2>
@@ -88,7 +88,7 @@
 <p><a class="btn primary" href="utilities.html">Open the free utilities →</a></p>
 </div>
 </main>
-<footer><p>WantPrompt.com — free forever. Made for people who talk to AI.</p><p style="margin-top:8px"><a href="utilities.html">🧰 Free dev utilities — token counter, cost calculator, JSON fixer</a></p></footer>
+<footer><p>WantPrompt.com — library and tools free; optional paid packs are separate. Made for people who talk to AI.</p><p style="margin-top:8px"><a href="utilities.html">🧰 Free dev utilities — token counter, cost calculator, JSON fixer</a></p></footer>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "061d552496974c1095cabc9e6faf04b7"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

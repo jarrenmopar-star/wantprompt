@@ -8,7 +8,7 @@ The 16 little tools you reach for every day — token math, prompt linting, JSON
 
 By Dustin Boyd · Updated Dec 12, 2026
 
-🔒 **Nothing you paste leaves this page.** Every tool runs 100% in your browser. No uploads, no API calls, no account. Paste your system prompt, your logs, your keys — then scrub them before they go anywhere else. Don't take our word for it: [view this page's source](https://github.com/jarrenmopar-star/wantprompt/blob/main/utilities.html) or turn on airplane mode — every tool still works.
+🔒 **Nothing you paste is uploaded by these tools.** They run in your browser with no account and no tool API calls. Drafts in most tools are saved only in this browser’s local storage so reloads don’t erase work; the secret redactor and injection scanner are excluded. Don’t paste live keys anywhere except the redactor, and clear saved drafts on a shared device. Audio uses your browser/device speech voice, which may not work offline on every device. [View source](https://github.com/jarrenmopar-star/wantprompt/blob/main/utilities.html).
 
 Find a tool
 
@@ -245,6 +245,6 @@ Chart values (numeric)
 
 Tracking money in spreadsheets? [Price Drop Refund ($19)](https://payhip.com/b/U4spI) helps you claim sale-price differences on things you already bought.
 
-Bookmark this page. Everything here is free, runs offline once loaded, and never phones home with your text. Found a tool missing? The [prompt library](https://wantprompt.com/?utm_source=md_mirror) and [AI tools](https://wantprompt.com/ai-tools.html?utm_source=md_mirror) are one tap away.
+Bookmark this page. Everything here is free; most tools run offline once loaded, and the tools do not upload your text. Found a tool missing? The [prompt library](https://wantprompt.com/?utm_source=md_mirror) and [AI tools](https://wantprompt.com/ai-tools.html?utm_source=md_mirror) are one tap away.
 
-**These utilities are free and stays free** — no signup, no email gate. If you want the prompt library as a download: the [Pro Pack Bundle ($5)](https://payhip.com/b/PrO5t) is today's 110+ prompts. [Lifetime Access ($29)](https://payhip.com/b/3dnPT) is the same pack today *plus every future pack and update* at no extra charge. That's the whole difference — pick based on whether you'll want the future packs.
+**These utilities are free and stay free** — no signup, no email gate. If you want the prompt library as a download: the [Pro Pack Bundle ($5)](https://payhip.com/b/PrO5t) is today's 110 prompts. [Lifetime Access ($29)](https://payhip.com/b/3dnPT) is the same pack today *plus future Pro Pack updates delivered by email to your purchase address while WantPrompt operates* at no extra charge. That delivery depends on that email staying reachable; contact us if it changes.

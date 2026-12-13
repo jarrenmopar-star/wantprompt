@@ -47,7 +47,7 @@ sourdough $8, rye $7, gluten-free loaf $9 (Saturdays only)
 <question>Do you have gluten-free bread on Saturdays?</question>
 ```
 
-Notice what changed: the menu stopped being part of the user's sentence and became labeled data. That boundary is the whole point of XML — the model is far less likely to treat text inside `<menu>` as an instruction, and you can point at it by name ("answer using only the <menu>").
+Notice what changed: the menu stopped being part of the user's sentence and became labeled data. That labeled boundary is the point of XML — it can make structure clearer, but it is not a security boundary and does not make text inside `<menu>` immune from being treated as an instruction; untrusted text still needs validation and least-privilege tools. You can point at it by name ("answer using only the <menu>").
 
 ## When each one wins
 
