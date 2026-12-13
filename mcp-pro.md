@@ -1,0 +1,69 @@
+# WantPrompt MCP Pro — $1 day pass, $5 for 30 days
+
+> Markdown mirror of https://wantprompt.com/mcp-pro.html — same content, no JavaScript needed. By Dustin Boyd · Updated Dec 13, 2026.
+
+# MCP Pro — rent the heavy tools, from $1
+
+The WantPrompt MCP server is free: 8 tools, no signup, no key. Pro is a cheap unlock for batch work — less than a coffee, no subscription to cancel, and every pass includes all updates shipped during your pass period. We update the server weekly and it's built to be the cheapest MCP pro tier we know of.
+
+By Dustin Boyd · Updated Dec 13, 2026
+
+## Passes (one payment, no subscription)
+
+24-Hour Day Pass
+
+$1
+
+Try every Pro tool for a day. Perfect for one big batch job.
+
+30-Day Pass
+
+$5
+
+A month of Pro. Less than a coffee, most months.
+
+90-Day Pass
+
+$12
+
+Best value: $4/month, still no subscription.
+
+Passes simply expire — there's nothing to cancel and no auto-renewal. All updates released while your pass is active are included automatically; your key just keeps working with the newest tools.
+
+## Free vs Pro
+
+|  | Free (no key) | Pro (pass key) |
+| --- | --- | --- |
+| Core tools: search_prompts, get_prompt, list_categories, count_tokens, convert_prompt_format, check_injection, redact_secrets, lint_system_prompt | ✅ | ✅ |
+| search_prompts_bulk — 20 searches/call, full text | — | ✅ |
+| batch_count_tokens — 50 texts/call | — | ✅ |
+| batch_convert_format — 20 conversions/call | — | ✅ |
+| prompt_pack_export — whole category (or all 110) as markdown | — | ✅ |
+| analyze_prompt_set — lint + injection + secrets + tokens, 20/call | — | ✅ |
+| Rate limit | 120 req/min | 1,200 req/min |
+| Max request body | 256KB | 2MB |
+| Weekly updates included | ✅ | ✅ |
+
+Why so cheap? Comparable paid MCP tiers we checked on Dec 13, 2026 start around $9/month (Glama hosting) and $29/month (Composio Pro). Our server runs on infrastructure we already have, so Pro is priced for volume: $1 to try, $5 for a month. The free tier stays generous on purpose — Pro rents capacity, it doesn't paywall the library.
+
+## How it works
+
+1. **Buy a pass** on Payhip. Keep your order email and order ID from the receipt.
+2. **Claim your key below.** Enter the order email, order ID, and which pass you bought. Your key (starts `wppro_`) is minted instantly and shown once — save it.
+3. **Use it** as a header on the MCP endpoint: `Authorization: Bearer wppro_…` to `https://relay.wantprompt.com/mcp`. Check your tier any time at `GET https://relay.wantprompt.com/mcp/tier`.
+
+**Honest notes:** Payhip has no automatic way for us to confirm a payment, so claims are verified against real Payhip sales by hand (usually within a day) — a claim that doesn't match a real sale gets its key revoked. Re-claiming the same order mints a fresh key and revokes the old one, so a lost key is recoverable. Token counts are labeled estimates, injection scanning is pattern-matching (a clean score isn't a safety guarantee), and calls can take a few seconds. No money-back guarantee — that's why the day pass is $1: try it first. If claiming fails, email your receipt to jarrenmopar@gmail.com with subject "MCP Pro — key please" and your key comes back by email within 1 business day.
+
+**🔑 Claim your Pro key**
+
+Bought a pass already? Enter your Payhip receipt details.
+
+Claiming needs JavaScript. Email your receipt to jarrenmopar@gmail.com with subject "MCP Pro — key please" instead.
+
+**Your Pro key — save it now, shown once.**
+
+Valid until . Fingerprint:
+
+## Connect
+
+Endpoint: `https://relay.wantprompt.com/mcp` (Streamable HTTP, stateless). Free tools need no header; Pro tools need `Authorization: Bearer wppro_…`. Server version and tool list are always current — `initialize` reports the live version, and changes land in the [changelog](https://wantprompt.com/changelog.html?utm_source=md_mirror) weekly. Docs: [agents page](https://wantprompt.com/agents.html?utm_source=md_mirror).
