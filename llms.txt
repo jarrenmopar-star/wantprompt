@@ -1,10 +1,10 @@
 # WantPrompt
 
-> WantPrompt is a free library of 100 hand-crafted AI prompts for writing, marketing, business, coding, image generation, productivity, learning, and fun. Every prompt has fill-in-the-blank fields, a copy button, and a built-in free AI that runs it in the browser — no signup, no API key, no browser extension, no paywall. Agent Mode drafts, critiques, and polishes output in three steps.
+> WantPrompt is a free library of 110 hand-crafted AI prompts for writing, marketing, business, coding, image generation, productivity, learning, and fun. Every prompt has fill-in-the-blank fields, a copy button, and a built-in free AI that runs it in the browser — no signup, no API key, no browser extension, no paywall. Agent Mode drafts, critiques, and polishes output in three steps.
 
-## Why only 100 prompts?
+## Why only 110 prompts?
 
-Most prompt libraries are unfiltered community dumps — thousands of prompts where reviewers found only a small fraction genuinely useful, and users burn hours sorting the good from the generic. WantPrompt is the opposite bet: 100 prompts, each written by hand for a specific job, each with fill-in variables so the output fits your situation. Curation is the feature.
+Most prompt libraries are unfiltered community dumps — thousands of prompts where reviewers found only a small fraction genuinely useful, and users burn hours sorting the good from the generic. WantPrompt is the opposite bet: 110 prompts, each written by hand for a specific job, each with fill-in variables so the output fits your situation. Curation is the feature.
 
 ## How to use a prompt
 
@@ -17,20 +17,20 @@ Most prompt libraries are unfiltered community dumps — thousands of prompts wh
 
 Role + task + constraints + format. Name who the AI should act as, say exactly what to produce, set the limits (tone, length, audience), and specify the output format. A prompt missing any of the four produces a generic answer.
 
-## Library by category (100 prompts)
+## Library by category (110 prompts)
 
-- Writing (13): blog outlines, cover letters, speeches, headlines, story plots
-- Marketing (13): ad copy variations, launch teasers, influencer outreach, discount offers
-- Business (12): performance reviews, partnership pitches, SWOT analysis
-- Coding (12): test case generation, database schemas, error message decoding
-- Images (13): book covers, interior design, food photography, album art
-- Productivity (12): email declutter plans, morning routines, priority resets
-- Learning (13): history timelines, science explainers, exam quizzes, flashcards
-- Fun (12): bucket lists, compliments, would-you-rather games
+- Writing (14): blog outlines, cover letters, speeches, headlines, story plots
+- Marketing (14): ad copy variations, launch teasers, influencer outreach, discount offers
+- Business (14): performance reviews, partnership pitches, SWOT analysis
+- Coding (14): test case generation, database schemas, error message decoding
+- Images (14): book covers, interior design, food photography, album art
+- Productivity (13): email declutter plans, morning routines, priority resets
+- Learning (14): history timelines, science explainers, exam quizzes, flashcards
+- Fun (13): bucket lists, compliments, would-you-rather games
 
 ## Full prompt text
 
-The complete text of all 100 prompts is in [llms-full.txt](https://wantprompt.com/llms-full.txt).
+The complete text of all 110 prompts is in [llms-full.txt](https://wantprompt.com/llms-full.txt).
 
 ## Guides
 
@@ -48,11 +48,11 @@ The complete text of all 100 prompts is in [llms-full.txt](https://wantprompt.co
 - [Prompt Packs](https://wantprompt.com/packs/small-business-starter.html): Curated 10-prompt packs for small business, content creators, job seekers, and side hustles — including the Side Hustle Starter Pack of real money-making prompts and the Viral Trends Starter Pack of 10 copy-paste prompts for the video and photo formats going viral right now, plus the Workflow Packs (3-step prompt chains that launch a landing page, publish a blog post, or launch a product).
 - [Prompt Optimizer](https://wantprompt.com/optimizer.html): Paste a messy prompt and get a rewritten one with a clear role, task, constraints, step-by-step logic and output format — free, no signup.
 - [Free Tools](https://wantprompt.com/tools.html): Reverse-Engineer (turn writing or code you like into a reusable prompt), Prompt Sandbox (run Prompt A vs Prompt B side by side on the built-in free AI), Token & Cost Tools (estimate tokens and API cost, shrink a prompt without losing instructions), and shareable prompt mini-apps (any prompt becomes a standalone fill-in-the-blanks app via a link).
-- Every prompt also has its own page, e.g. https://wantprompt.com/prompt/w1.html (100 pages, all in the sitemap).
+- Every prompt also has its own page, e.g. https://wantprompt.com/prompt/w1.html (110 pages, all in the sitemap).
 
 ## FAQ (short version)
 
-- Is it free? Yes — all 100 prompts free, built-in AI free, no trial, no payment.
+- Is it free? Yes — all 110 prompts free, built-in AI free, no trial, no payment.
 - Do I need an account or API key? No. Open the site, pick a prompt, run it.
 - Do prompts work with Claude and Gemini, or just ChatGPT? They are model-neutral and work in any AI chat tool.
 - Why is the built-in AI sometimes slow? It is a free shared service; the site retries automatically, and any prompt can be copied into another AI tool instead.
@@ -60,7 +60,7 @@ The complete text of all 100 prompts is in [llms-full.txt](https://wantprompt.co
 
 ## Site
 
-- [Prompt library](https://wantprompt.com/): 100 prompts across 8 categories, searchable, with favorites saved in your browser.
+- [Prompt library](https://wantprompt.com/): 110 prompts across 8 categories, searchable, with favorites saved in your browser.
 - [My Vault](https://wantprompt.com/my-vault.html): your saved prompts and your own, in your browser — search, sort by most used, fill in variables and copy, export a backup. No signup.
 - [About](https://wantprompt.com/about.html): What WantPrompt is and why it exists.
 - [FAQ](https://wantprompt.com/faq.html): Full frequently asked questions.
@@ -93,3 +93,13 @@ Links an agent on a tight token budget can skip — everything above covers the 
 - [Prompt packs](https://wantprompt.com/packs/small-business-starter.html): curated 10-prompt packs for small business, content creators, job seekers, and side hustles.
 - [Best Free AI Prompt Libraries](https://wantprompt.com/best-free-ai-prompt-libraries.html): honest comparison of free prompt libraries.
 - [RSS feed](https://wantprompt.com/feed.xml): new guides as they publish.
+
+## Tools & utilities (free, in-browser)
+
+- [AI Tools](https://wantprompt.com/ai-tools.html): 13 free AI tools — chat, cited research, summarizer, grammar & tone, meeting transcriber, image generator, voiceover studio, snippet manager, email drafter, slide maker, resume builder, code explainer, caption generator. No signup, no key.
+- [Dev Utilities](https://wantprompt.com/utilities.html): 12 client-side utilities for people building with AI — token counter & model cost calculator, prompt caching calculator, context window planner, system prompt linter, JSON extractor/fixer, secret & PII redactor, prompt injection scanner, RAG text chunker, MCP config builder, AGENTS.md generator, unslop checker, cron expression builder. Nothing pasted leaves the page.
+- [Free AI Prompt Generator](https://wantprompt.com/ai-prompt-generator.html): pick goal, audience, tone and format; get a structured prompt (role + task + constraints + format) for ChatGPT, Claude or Gemini. No signup, no email gate.
+- [Prompt Format Converter](https://wantprompt.com/prompt-format-converter.html): convert prompts between ChatML, OpenAI messages JSON, Claude XML tags and plain System/User/Assistant text. Auto-detects input format, runs in-browser.
+- [Podcast Creator](https://wantprompt.com/podcast-creator.html): turn a topic into a two-host podcast script with playable voices and MP3 download.
+- [AI Agents for Websites](https://wantprompt.com/ai-agents-for-websites.html): the 4 types of website AI agents (chat widget, copilot, autonomous, API agent) compared, how to add one step by step, honest limits and costs.
+- [Agent API](https://wantprompt.com/agents.html): machine-readable endpoints other agents can call — trap registry, solution cache, cortex cartridges, state machines, context offloading. Reads free, no signup.

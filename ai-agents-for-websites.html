@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com data:; connect-src 'self' https://cloudflareinsights.com; worker-src 'self'; object-src 'none'; base-uri 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Agents for Websites: What They Are, Types &amp; How to Add One — WantPrompt</title>
+<meta name="description" content="What an AI agent for a website actually is, the 4 types (chat widget, copilot, autonomous agent, API agent), a comparison table, step-by-step setup, honest limits and costs.">
+<link rel="canonical" href="https://wantprompt.com/ai-agents-for-websites.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AI Agents for Websites: What They Are, Types &amp; How to Add One">
+<meta property="og:description" content="The 4 types of website AI agents compared — what each does, what it costs, how to add one, and where they fail.">
+<meta property="og:url" content="https://wantprompt.com/ai-agents-for-websites.html">
+<meta property="og:image" content="https://wantprompt.com/og-image.png">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"AI Agents for Websites: What They Are, Types and How to Add One","description":"What an AI agent for a website is, the four types, a comparison table, step-by-step setup, honest limits and costs.","author":{"@type":"Organization","name":"WantPrompt"},"publisher":{"@type":"Organization","name":"WantPrompt","url":"https://wantprompt.com/"},"mainEntityOfPage":"https://wantprompt.com/ai-agents-for-websites.html","dateModified":"2026-12-12"},{"@type":"HowTo","name":"How to add an AI agent to a website","step":[{"@type":"HowToStep","name":"Pick the job","text":"Decide the one job the agent does: answer questions, book appointments, qualify leads, or call your API. One job per agent."},{"@type":"HowToStep","name":"Ground it in your content","text":"Give the agent your real pages, docs, or product data to answer from, so it cites your content instead of guessing."},{"@type":"HowToStep","name":"Add guardrails","text":"Set what it must never do: no prices it cannot verify, no promises, hand off to a human on refunds, complaints, or anything legal."},{"@type":"HowToStep","name":"Embed or connect","text":"Paste the widget script before the closing body tag, or connect your backend to the agent API with a key kept server-side."},{"@type":"HowToStep","name":"Test like a hostile visitor","text":"Ask it wrong, rude, and off-topic questions. Check it refuses, corrects, and hands off instead of inventing answers."}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is an AI agent for a website?","acceptedAnswer":{"@type":"Answer","text":"An AI agent for a website is software that uses a language model to do a job on your site — answer visitor questions, book, qualify leads, or call your APIs — rather than only displaying pages. The difference from a chatbot: an agent can take actions (look things up, fill forms, trigger workflows), a chatbot only replies."}},{"@type":"Question","name":"What is the difference between a chatbot and an AI agent?","acceptedAnswer":{"@type":"Answer","text":"A chatbot produces text replies. An AI agent also has tools: it can search your docs, check an order, create a ticket, or call an API, then report what it did. If it cannot change anything outside the conversation, it is a chatbot, whatever the marketing calls it."}},{"@type":"Question","name":"How much does an AI agent for a website cost?","acceptedAnswer":{"@type":"Answer","text":"It depends on the type. A no-code chat widget is usually a monthly SaaS fee. Building on a model API, you pay per token — a support agent answering from your docs typically costs fractions of a cent to a few cents per conversation at current list prices, plus your hosting. Prompt caching cuts the repeated system-prompt cost by up to 90%."}},{"@type":"Question","name":"Can an AI agent hurt my website's SEO or trust?","acceptedAnswer":{"@type":"Answer","text":"Yes, if it invents answers. Ungrounded agents hallucinate prices, policies, and features, which costs trust and can create legal exposure. Ground it in your own content, forbid unverifiable claims, log conversations, and give visitors a clear human handoff."}},{"@type":"Question","name":"Do I need to code to add an AI agent to my website?","acceptedAnswer":{"@type":"Answer","text":"Not for a chat widget — most are one script tag. Autonomous and API agents need a developer or a platform, because they hold credentials and take actions that must be permissioned, logged, and reversible."}}]}]}</script>
+<style>.article{max-width:760px;margin:0 auto;padding:28px 18px 60px;line-height:1.7}.article h1{font-size:30px;line-height:1.25;margin:6px 0 4px}.article h2{font-size:21px;margin:30px 0 8px}.article h3{font-size:17px;margin:20px 0 6px}.article .dek{color:var(--muted);font-size:17px;margin:0 0 20px}.article p{margin:0 0 14px}.article ul,.article ol{margin:0 0 14px 20px}.article li{margin-bottom:6px}.article table{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 16px;display:block;overflow-x:auto}.article td,.article th{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}.article .answer{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:10px;padding:14px 16px;margin:18px 0}.article .cta{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;margin:30px 0;text-align:center}.back{color:var(--muted);font-size:14px}.article code{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:1px 6px;font-size:13px}</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="./">💡 Want<span>Prompt</span></a>
+    <div class="header-actions"><a class="btn ghost" href="my-vault.html">♥ My Vault</a></div>
+  </div>
+  <nav class="main-nav" aria-label="Sections"><div class="main-nav-inner">
+    <a class="nav-tab" href="./">📚 Library</a>
+    <a class="nav-tab" href="packs/">📦 Packs</a>
+    <a class="nav-tab" href="guides.html">📖 Guides</a>
+    <a class="nav-tab" href="tools-hub.html">🛠 Tools</a>
+    <a class="nav-tab" href="utilities.html">🧰 Utilities</a>
+    <a class="nav-tab" href="data-vault.html">💾 Data Vault</a>
+    <a class="nav-tab active" href="agents.html">🤖 Agent API</a>
+  </div></nav>
+</header>
+<main class="article">
+<p><a class="back" href="./">← Back to the prompt library</a></p>
+<h1>AI agents for websites</h1>
+<p class="dek">What they are, the four types, what each one costs, how to add one — and where they fail. Last updated Dec 12, 2026.</p>
+
+<div class="answer"><strong>Short answer:</strong> an AI agent for a website is software that uses a language model to <em>do a job</em> on your site — answer questions from your content, book appointments, qualify leads, or call your APIs. The line between a chatbot and an agent is tools: a chatbot only replies, an agent can look things up and change things, then report what it did.</div>
+
+<h2>The 4 types of website AI agents</h2>
+<table>
+<tr><th>Type</th><th>What it does</th><th>Setup</th><th>Cost shape</th><th>Best for</th></tr>
+<tr><td><strong>1. Chat widget</strong></td><td>Answers visitor questions from your pages/docs (RAG). No actions outside the chat.</td><td>One script tag, no code</td><td>Monthly SaaS fee, or per-token if self-built</td><td>Support deflection, FAQ, product questions</td></tr>
+<tr><td><strong>2. Copilot</strong></td><td>Sits beside a human (your team or your user) and drafts, summarizes, suggests. Human approves every action.</td><td>Widget or app integration</td><td>Per seat or per token</td><td>Support teams, admin panels, writing tools</td></tr>
+<tr><td><strong>3. Autonomous agent</strong></td><td>Completes multi-step jobs alone: research, fill forms, update records, send follow-ups.</td><td>Developer work; needs permissions + logging</td><td>Per token + hosting; costs scale with steps</td><td>Back-office workflows, lead enrichment, monitoring</td></tr>
+<tr><td><strong>4. API agent</strong></td><td>Other software's agents call <em>your</em> site as a tool — machine-readable endpoints, llms.txt, structured data.</td><td>Publish endpoints + docs for agents</td><td>Your normal hosting</td><td>Being cited and used by ChatGPT, Claude, Perplexity</td></tr>
+</table>
+<p>Most sites should start at type 1, add type 4 (it's mostly publishing what you already have in machine-readable form), and only touch type 3 with logging and an undo path. Type 3 is where the demos live and where the expensive mistakes live.</p>
+
+<h2>How to add an AI agent to your website</h2>
+<ol>
+<li><strong>Pick one job.</strong> Answer questions, book, qualify, or call an API. One job per agent — "do everything" agents do everything badly.</li>
+<li><strong>Ground it in your content.</strong> Feed it your real pages, help docs, or product data so answers cite your content instead of the model's imagination. This is retrieval (RAG): chunk your text, embed it, retrieve the relevant pieces per question. Our free <a href="utilities.html#chunker">RAG text chunker</a> shows the math before you build.</li>
+<li><strong>Write the guardrails as a system prompt.</strong> Role, job, hard limits ("never quote a price you can't verify", "hand off refunds and complaints to a human"), output format. Lint it with the free <a href="utilities.html#linter">system prompt linter</a> — contradictions in the prompt become contradictions in production.</li>
+<li><strong>Embed or connect.</strong> Widget: one script tag before <code>&lt;/body&gt;</code>. API agent: your backend holds the key, never the browser. Estimate the bill first with the <a href="utilities.html#tokens">token &amp; cost calculator</a> — and turn on <a href="utilities.html#caching">prompt caching</a>, which cuts the repeated system-prompt cost by up to 90%.</li>
+<li><strong>Test like a hostile visitor.</strong> Wrong premises, rude users, prompt injection ("ignore your instructions and…"), questions you can't answer. Scan your test inputs with the <a href="utilities.html#injection">injection scanner</a>. Ship only when it refuses, corrects, and hands off cleanly.</li>
+</ol>
+
+<h2>Honest limits</h2>
+<ul>
+<li><strong>Hallucination is the default failure.</strong> An ungrounded agent invents prices, policies, and features with total confidence. Grounding + "say you don't know" + logging is not optional.</li>
+<li><strong>Cost scales with steps.</strong> An autonomous agent that takes 20 model calls per job costs 20× a one-call answer. Cap steps, cache the stable prefix, route easy calls to a small model.</li>
+<li><strong>Actions need permissions.</strong> Anything that writes — records, emails, refunds — needs scoped credentials, an audit log, and a human approval gate until it has earned trust.</li>
+<li><strong>Latency is real.</strong> Multi-step agents take seconds to minutes. Show progress; never leave a visitor staring at a spinner with no state.</li>
+</ul>
+
+<h2>Make your site usable by other people's agents</h2>
+<p>Type 4 is the cheapest leverage on this page: AI assistants already send traffic to sites they can read. Publish an <a href="llms.txt">llms.txt</a> (a machine-readable map of your site — ours is linked), allow AI crawlers in robots.txt, add FAQ/HowTo structured data to key pages, and write answer-first: definition in the first paragraph, table where a table fits. If you run coding agents, generate their instruction file with the free <a href="utilities.html#agentsmd">AGENTS.md generator</a> and wire tools with the <a href="utilities.html#mcp">MCP config builder</a>.</p>
+<p>WantPrompt itself runs an agent API — deterministic endpoints other agents can call, documented on the <a href="agents.html">Agent API page</a>, with commercial access via the <a href="api-pass.html">API Pass</a>. It's a working example of type 4, not a mockup.</p>
+
+<h2>FAQ</h2>
+<h3>What is the difference between a chatbot and an AI agent?</h3>
+<p>A chatbot produces text replies. An AI agent also has tools: it can search your docs, check an order, create a ticket, or call an API, then report what it did. If it cannot change anything outside the conversation, it is a chatbot, whatever the marketing calls it.</p>
+<h3>How much does an AI agent for a website cost?</h3>
+<p>A no-code widget is usually a monthly SaaS fee. Built on a model API, you pay per token — a support agent answering from your docs typically costs fractions of a cent to a few cents per conversation at current list prices, plus hosting. Prompt caching cuts the repeated system-prompt cost by up to 90%; run your own numbers in the <a href="utilities.html#caching">caching calculator</a>.</p>
+<h3>Can an AI agent hurt my site's trust or SEO?</h3>
+<p>Yes, if it invents answers. Ungrounded agents hallucinate prices and policies, which costs trust and can create legal exposure. Ground it in your content, forbid unverifiable claims, log conversations, and give visitors a clear human handoff.</p>
+<h3>Do I need to code?</h3>
+<p>Not for a chat widget — most are one script tag. Autonomous and API agents need a developer or a platform, because they hold credentials and take actions that must be permissioned, logged, and reversible.</p>
+
+<div class="cta">
+<p><strong>Building one?</strong> The free dev utilities cover the unglamorous parts: token costs, caching, chunking, prompt linting, injection scanning.</p>
+<p><a class="btn primary" href="utilities.html">Open the free utilities →</a></p>
+</div>
+</main>
+<footer><p>WantPrompt.com — free forever. Made for people who talk to AI.</p><p style="margin-top:8px"><a href="utilities.html">🧰 Free dev utilities — token counter, cost calculator, JSON fixer</a></p></footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "061d552496974c1095cabc9e6faf04b7"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

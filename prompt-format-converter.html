@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com data:; connect-src 'self' https://cloudflareinsights.com; worker-src 'self'; object-src 'none'; base-uri 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt Format Converter — ChatML, Claude XML, OpenAI Messages JSON — WantPrompt</title>
+<meta name="description" content="Free prompt format converter: paste ChatML, OpenAI messages JSON, Claude XML tags, or plain System/User/Assistant text and convert between all four. Runs in your browser, nothing uploaded.">
+<link rel="canonical" href="https://wantprompt.com/prompt-format-converter.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Prompt Format Converter — ChatML / Claude XML / OpenAI JSON">
+<meta property="og:description" content="Convert prompts between ChatML, OpenAI messages JSON, Claude XML tags and plain text. Free, in-browser, nothing uploaded.">
+<meta property="og:url" content="https://wantprompt.com/prompt-format-converter.html">
+<meta property="og:image" content="https://wantprompt.com/og-image.png">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"WantPrompt Prompt Format Converter","applicationCategory":"DeveloperApplication","operatingSystem":"Web","url":"https://wantprompt.com/prompt-format-converter.html","description":"Convert prompts between ChatML, OpenAI messages JSON, Claude XML tags, and plain System/User/Assistant text. Free, runs in your browser, nothing uploaded.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is ChatML format?","acceptedAnswer":{"@type":"Answer","text":"ChatML wraps each message in role markers: <|im_start|>system, then the content, then <|im_end|>, repeated for user and assistant turns. It is the training and inference format behind OpenAI-style chat models and many open models."}},{"@type":"Question","name":"How do I convert an OpenAI messages array to Claude format?","acceptedAnswer":{"@type":"Answer","text":"Take the system message out of the array (Claude takes it as a separate system parameter), then wrap the remaining turns as XML-tagged sections or pass them as the messages array with role and content. This converter does the mechanical part: paste the JSON, copy the Claude XML or the separated system prompt."}},{"@type":"Question","name":"Why does Claude prefer XML tags in prompts?","acceptedAnswer":{"@type":"Answer","text":"Claude was trained to treat XML tags as structure, so wrapping instructions, context, examples, and the question in named tags (<instructions>, <context>, <example>) reduces ambiguity about which text is which. It is a prompting convention, not an API requirement."}},{"@type":"Question","name":"Is my prompt uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The converter is plain JavaScript in this page; parsing and rendering happen in your browser. Turn on airplane mode and it still works. That matters when the prompt contains proprietary instructions or customer data."}}]}]}</script>
+<style>.article{max-width:820px;margin:0 auto;padding:28px 18px 60px;line-height:1.7}.article h1{font-size:30px;line-height:1.25;margin:6px 0 4px}.article h2{font-size:21px;margin:30px 0 8px}.article h3{font-size:17px;margin:20px 0 6px}.article .dek{color:var(--muted);font-size:17px;margin:0 0 20px}.article p{margin:0 0 14px}.article table{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 16px;display:block;overflow-x:auto}.article td,.article th{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}.answer{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:10px;padding:14px 16px;margin:18px 0}.back{color:var(--muted);font-size:14px}textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace;box-sizing:border-box}pre.out{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:13px;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace;max-height:340px;overflow:auto}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.tabs button{padding:9px 14px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);cursor:pointer;font-size:14px;min-height:42px}.tabs button[aria-selected="true"]{background:var(--accent);color:#0e1116;font-weight:700}.msg{color:var(--muted);font-size:14px}.err{color:#e5534b}</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="./">💡 Want<span>Prompt</span></a>
+    <div class="header-actions"><a class="btn ghost" href="my-vault.html">♥ My Vault</a></div>
+  </div>
+  <nav class="main-nav" aria-label="Sections"><div class="main-nav-inner">
+    <a class="nav-tab" href="./">📚 Library</a>
+    <a class="nav-tab" href="packs/">📦 Packs</a>
+    <a class="nav-tab" href="guides.html">📖 Guides</a>
+    <a class="nav-tab active" href="tools-hub.html">🛠 Tools</a>
+    <a class="nav-tab" href="utilities.html">🧰 Utilities</a>
+    <a class="nav-tab" href="data-vault.html">💾 Data Vault</a>
+    <a class="nav-tab" href="agents.html">🤖 Agent API</a>
+  </div></nav>
+</header>
+<main class="article">
+<p><a class="back" href="./">← Back to the prompt library</a></p>
+<h1>Prompt format converter</h1>
+<p class="dek">ChatML ⇄ OpenAI messages JSON ⇄ Claude XML ⇄ plain text. Paste any format — it auto-detects — and copy any other. Nothing leaves your browser.</p>
+
+<div class="answer"><strong>Why formats differ:</strong> OpenAI-style APIs take a JSON <code>messages</code> array with roles; ChatML is that same conversation flattened into <code>&lt;|im_start|&gt;</code> markers for open models; Claude takes the system prompt separately and responds well to XML-tagged sections; plain <code>System:/User:/Assistant:</code> text is what humans paste into docs. Same conversation, four envelopes — this tool re-envelopes it.</div>
+
+<label for="inp"><strong>Paste a prompt in any format</strong></label>
+<textarea id="inp" rows="10" placeholder="Paste ChatML, OpenAI JSON, Claude XML, or System:/User: text…" maxlength="200000"></textarea>
+<p><button class="btn ghost" id="exBtn" type="button">Load example</button>
+<button class="btn ghost" id="clearBtn" type="button">Clear</button>
+<span class="msg" id="status" aria-live="polite"></span></p>
+
+<div class="tabs" role="tablist" aria-label="Output format">
+<button type="button" role="tab" data-fmt="json" aria-selected="true">OpenAI messages JSON</button>
+<button type="button" role="tab" data-fmt="chatml" aria-selected="false">ChatML</button>
+<button type="button" role="tab" data-fmt="claude" aria-selected="false">Claude XML</button>
+<button type="button" role="tab" data-fmt="plain" aria-selected="false">Plain text</button>
+</div>
+<pre class="out" id="out"></pre>
+<p><button class="btn primary" id="copyBtn" type="button">📋 Copy output</button></p>
+
+<h2>Format cheat sheet</h2>
+<table>
+<tr><th>Format</th><th>System prompt lives</th><th>Used by</th></tr>
+<tr><td>OpenAI messages JSON</td><td>First array item, <code>role:"system"</code> (newer models: <code>developer</code>)</td><td>OpenAI API and compatible endpoints</td></tr>
+<tr><td>ChatML</td><td><code>&lt;|im_start|&gt;system … &lt;|im_end|&gt;</code> block</td><td>Open models, fine-tuning data, local inference</td></tr>
+<tr><td>Claude XML</td><td>Separate <code>system</code> parameter; XML tags structure the user turn</td><td>Anthropic API prompting convention</td></tr>
+<tr><td>Plain text</td><td><code>System:</code> heading</td><td>Docs, tickets, code review, humans</td></tr>
+</table>
+<p>Moving a prompt between providers? Convert the envelope here, then check the cost difference in the <a href="utilities.html#tokens">token &amp; cost calculator</a> and lint the system prompt with the <a href="utilities.html#linter">system prompt linter</a>. Generating a prompt from scratch instead: the <a href="ai-prompt-generator.html">free AI prompt generator</a>.</p>
+
+<h2>FAQ</h2>
+<h3>What is ChatML format?</h3>
+<p>ChatML wraps each message in role markers — <code>&lt;|im_start|&gt;system</code>, the content, <code>&lt;|im_end|&gt;</code> — repeated per turn. It is the training and inference format behind OpenAI-style chat models and many open models.</p>
+<h3>How do I convert OpenAI messages to Claude?</h3>
+<p>Take the system message out of the array (Claude takes it as a separate <code>system</code> parameter), then pass the remaining turns as messages, optionally XML-tagging sections inside the user turn. Paste your JSON above and copy the Claude XML tab — the system prompt is separated for you.</p>
+<h3>Is my prompt uploaded anywhere?</h3>
+<p>No. Parsing and rendering are plain JavaScript in this page. Turn on airplane mode and it still works — which matters when the prompt holds proprietary instructions or customer data.</p>
+</main>
+<footer><p>WantPrompt.com — free forever. Made for people who talk to AI.</p><p style="margin-top:8px"><a href="utilities.html">🧰 Free dev utilities — token counter, cost calculator, JSON fixer</a></p></footer>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+var fmt="json",msgs=[];
+function normRole(r){r=String(r||"user").toLowerCase();if(r==="developer")return"system";if(r==="human")return"user";if(r==="ai"||r==="model")return"assistant";return["system","user","assistant","tool"].indexOf(r)>=0?r:"user"}
+function contentText(c){if(typeof c==="string")return c;if(Array.isArray(c))return c.map(function(p){return typeof p==="string"?p:(p&&p.text)||""}).join("\n");return c==null?"":String(c)}
+function parse(text){
+ text=text.trim();if(!text)return{msgs:[],kind:"empty"};
+ if(text.indexOf("<|im_start|>")>=0){var out=[],re=/<\|im_start\|>\s*([a-zA-Z]+)\n?([\s\S]*?)(?:<\|im_end\|>|$)/g,m;while((m=re.exec(text))){out.push({role:normRole(m[1]),content:m[2].replace(/\n$/,"")})}if(out.length&&out[out.length-1].role==="assistant"&&!out[out.length-1].content.trim())out.pop();return{msgs:out,kind:"ChatML"}}
+ if(text[0]==="["||text[0]==="{"){try{var j=JSON.parse(text);var arr=Array.isArray(j)?j:(j.messages||[]);if(arr.length)return{msgs:arr.map(function(x){return{role:normRole(x.role),content:contentText(x.content)}}),kind:"OpenAI messages JSON"}}catch(e){}}
+ if(/<(system|user|assistant|human|instructions|context|question)>/i.test(text)){var out2=[],re2=/<(system|user|assistant|human)>([\s\S]*?)<\/\1>/gi,m2;while((m2=re2.exec(text))){out2.push({role:normRole(m2[1]),content:m2[2].trim()})}if(out2.length)return{msgs:out2,kind:"Claude XML"}}
+ var parts=text.split(/^(System|User|Human|Assistant|Developer)\s*:\s*/im);
+ if(parts.length>2){var out3=[];for(var i=1;i<parts.length;i+=2){out3.push({role:normRole(parts[i]),content:(parts[i+1]||"").trim()})}return{msgs:out3,kind:"plain text"}}
+ return{msgs:[{role:"user",content:text}],kind:"plain text (single user message)"};
+}
+function escXml(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function render(){
+ var o=$("out");
+ if(!msgs.length){o.textContent="Output appears here.";return}
+ if(fmt==="json")o.textContent=JSON.stringify(msgs,null,2);
+ else if(fmt==="chatml")o.textContent=msgs.map(function(m){return"<|im_start|>"+m.role+"\n"+m.content+"<|im_end|>"}).join("\n")+"\n<|im_start|>assistant\n";
+ else if(fmt==="claude"){var sys=msgs.filter(function(m){return m.role==="system"}).map(function(m){return m.content}).join("\n\n");var rest=msgs.filter(function(m){return m.role!=="system"});var s="";if(sys)s+="system parameter:\n"+sys+"\n\n";s+="messages:\n"+rest.map(function(m){return"<"+m.role+">\n"+escXml(m.content)+"\n</"+m.role+">"}).join("\n");o.textContent=s}
+ else o.textContent=msgs.map(function(m){return m.role.charAt(0).toUpperCase()+m.role.slice(1)+":\n"+m.content}).join("\n\n");
+}
+function update(){var r=parse($("inp").value);msgs=r.msgs;$("status").textContent=msgs.length?("Detected: "+r.kind+" · "+msgs.length+" message"+(msgs.length===1?"":"s")):"";render()}
+$("inp").addEventListener("input",update);
+document.querySelectorAll("[data-fmt]").forEach(function(b){b.addEventListener("click",function(){fmt=b.dataset.fmt;document.querySelectorAll("[data-fmt]").forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false")});render()})});
+$("exBtn").addEventListener("click",function(){$("inp").value=JSON.stringify([{role:"system",content:"You are a support agent for a bakery. Answer only from the menu. Never invent prices."},{role:"user",content:"Do you have gluten-free sourdough on Saturdays?"},{role:"assistant",content:"Yes — Saturday sourdough includes a gluten-free loaf, baked separately."},{role:"user",content:"How much is it?"}],null,2);update()});
+$("clearBtn").addEventListener("click",function(){$("inp").value="";update()});
+$("copyBtn").addEventListener("click",function(){var t=$("out").textContent;if(!t||t==="Output appears here.")return;navigator.clipboard.writeText(t).then(function(){$("copyBtn").textContent="✓ Copied";setTimeout(function(){$("copyBtn").textContent="📋 Copy output"},1400)})});
+update();
+})();
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "061d552496974c1095cabc9e6faf04b7"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

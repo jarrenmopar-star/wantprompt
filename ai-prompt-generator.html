@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com data:; connect-src 'self' https://cloudflareinsights.com; worker-src 'self'; object-src 'none'; base-uri 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free AI Prompt Generator — Build a Better Prompt in 30 Seconds — WantPrompt</title>
+<meta name="description" content="Free AI prompt generator, no signup, no email gate: pick a goal, audience, tone and format, get a structured prompt that works in ChatGPT, Claude and Gemini. Copy and go.">
+<link rel="canonical" href="https://wantprompt.com/ai-prompt-generator.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free AI Prompt Generator — WantPrompt">
+<meta property="og:description" content="Pick a goal, audience, tone and format. Get a structured prompt for ChatGPT, Claude or Gemini. Free, no signup, no email gate.">
+<meta property="og:url" content="https://wantprompt.com/ai-prompt-generator.html">
+<meta property="og:image" content="https://wantprompt.com/og-image.png">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"WantPrompt AI Prompt Generator","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","url":"https://wantprompt.com/ai-prompt-generator.html","description":"Free AI prompt generator: pick a goal, audience, tone and format and get a structured prompt for ChatGPT, Claude or Gemini. No signup, no email gate, runs in your browser.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is this AI prompt generator really free?","acceptedAnswer":{"@type":"Answer","text":"Yes. It runs entirely in your browser, needs no signup and no email, and the prompt it builds is yours to copy into ChatGPT, Claude, Gemini or any AI tool. There is no trial and no locked half."}},{"@type":"Question","name":"What makes a good AI prompt?","acceptedAnswer":{"@type":"Answer","text":"Four parts: role (who the AI should act as), task (exactly what to produce), constraints (tone, length, audience, what to avoid), and format (list, table, email, script). A prompt missing any of the four produces a generic answer. This generator builds all four for you."}},{"@type":"Question","name":"What is the difference between a prompt generator, prompt creator and prompt builder?","acceptedAnswer":{"@type":"Answer","text":"They are the same job with different names: turning a vague idea into a structured prompt. A generator usually starts from a goal, a builder walks you through fields step by step. This page does both — pick fields, get the finished prompt."}},{"@type":"Question","name":"Do generated prompts work in ChatGPT, Claude and Gemini?","acceptedAnswer":{"@type":"Answer","text":"Yes. The output is plain structured text with no model-specific syntax, so it works in any AI chat tool. For coding agents, convert it to ChatML, Claude XML or OpenAI messages JSON with the free prompt format converter."}},{"@type":"Question","name":"Why not just type my request into ChatGPT directly?","acceptedAnswer":{"@type":"Answer","text":"You can, and for simple questions you should. A structured prompt wins when the output matters: it fixes the role, audience, tone and format up front, so you get a usable first draft instead of three rounds of corrections."}}]}]}</script>
+<style>.article{max-width:760px;margin:0 auto;padding:28px 18px 60px;line-height:1.7}.article h1{font-size:30px;line-height:1.25;margin:6px 0 4px}.article h2{font-size:21px;margin:30px 0 8px}.article h3{font-size:17px;margin:20px 0 6px}.article .dek{color:var(--muted);font-size:17px;margin:0 0 20px}.article p{margin:0 0 14px}.article ul{margin:0 0 14px 20px}.article li{margin-bottom:6px}.answer{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:10px;padding:14px 16px;margin:18px 0}.back{color:var(--muted);font-size:14px}.field{margin:14px 0 4px}.field label{display:block;font-weight:600;margin-bottom:4px}.field select,.field input,.field textarea{width:100%;padding:11px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px;box-sizing:border-box}.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:560px){.row{grid-template-columns:1fr}}#out{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;min-height:120px}.chips button{margin:0 6px 8px 0;padding:8px 12px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);cursor:pointer;font-size:14px;min-height:40px}.cta{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;margin:30px 0;text-align:center}</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="./">💡 Want<span>Prompt</span></a>
+    <div class="header-actions"><a class="btn ghost" href="my-vault.html">♥ My Vault</a></div>
+  </div>
+  <nav class="main-nav" aria-label="Sections"><div class="main-nav-inner">
+    <a class="nav-tab" href="./">📚 Library</a>
+    <a class="nav-tab" href="packs/">📦 Packs</a>
+    <a class="nav-tab" href="guides.html">📖 Guides</a>
+    <a class="nav-tab active" href="tools-hub.html">🛠 Tools</a>
+    <a class="nav-tab" href="utilities.html">🧰 Utilities</a>
+    <a class="nav-tab" href="data-vault.html">💾 Data Vault</a>
+    <a class="nav-tab" href="agents.html">🤖 Agent API</a>
+  </div></nav>
+</header>
+<main class="article">
+<p><a class="back" href="./">← Back to the prompt library</a></p>
+<h1>Free AI prompt generator</h1>
+<p class="dek">Turn a vague idea into a structured prompt in 30 seconds. No signup, no email gate — it runs in your browser and the prompt is yours.</p>
+
+<div class="answer"><strong>How it works:</strong> a good prompt has four parts — <strong>role</strong> (who the AI acts as), <strong>task</strong> (exactly what to produce), <strong>constraints</strong> (tone, length, audience), and <strong>format</strong> (list, table, email). Fill the fields below and this generator assembles all four. Paste the result into ChatGPT, Claude, or Gemini.</div>
+
+<p class="chips" aria-label="Examples">Try:
+<button type="button" data-ex="bakery">Bakery launch email</button>
+<button type="button" data-ex="resume">Resume bullet points</button>
+<button type="button" data-ex="story">Short story</button>
+<button type="button" data-ex="video">Video script</button>
+</p>
+
+<div class="field"><label for="goal">What do you want the AI to make?</label>
+<input id="goal" type="text" placeholder="e.g. a launch email for my bakery's new sourdough" maxlength="200"></div>
+<div class="row">
+<div class="field"><label for="kind">Type</label><select id="kind">
+<option value="writing">Writing</option><option value="marketing">Marketing</option><option value="business">Business</option><option value="coding">Coding</option><option value="story">Story / creative</option><option value="video">Video</option><option value="learning">Learning / explain</option><option value="image">Image prompt</option>
+</select></div>
+<div class="field"><label for="audience">Audience</label><input id="audience" type="text" placeholder="e.g. local customers, hiring managers" maxlength="120"></div>
+</div>
+<div class="row">
+<div class="field"><label for="tone">Tone</label><select id="tone">
+<option>Professional</option><option>Friendly</option><option>Direct and short</option><option>Playful</option><option>Persuasive</option><option>Warm and personal</option>
+</select></div>
+<div class="field"><label for="format">Format</label><select id="format">
+<option>Ready-to-send text</option><option>Bullet list</option><option>Table</option><option>Step-by-step plan</option><option>3 options to choose from</option><option>Outline first, then draft</option>
+</select></div>
+</div>
+<div class="field"><label for="details">Details the AI must use (optional)</label>
+<textarea id="details" rows="3" placeholder="Facts, names, prices, dates — anything it must not invent. One per line." maxlength="1000"></textarea></div>
+<div class="field"><label for="avoid">Avoid (optional)</label>
+<input id="avoid" type="text" placeholder="e.g. hype words, exclamation marks, mentioning competitors" maxlength="200"></div>
+
+<h2>Your prompt</h2>
+<pre id="out" aria-live="polite"></pre>
+<p><button class="btn primary" id="copyBtn" type="button">📋 Copy prompt</button>
+<button class="btn ghost" id="clearBtn" type="button">Clear</button></p>
+<p style="color:var(--muted);font-size:14px">Building for a coding agent or API? <a href="prompt-format-converter.html">Convert this prompt</a> to ChatML, Claude XML, or OpenAI messages JSON. Want it tighter? Run it through the <a href="optimizer.html">prompt optimizer</a>.</p>
+
+<h2>Or start from a proven prompt</h2>
+<p>The library has 110 hand-written prompts with fill-in fields and real example outputs — often faster than generating from scratch:</p>
+<ul>
+<li><a href="category-writing.html">Writing prompts</a> · <a href="category-marketing.html">Marketing</a> · <a href="category-business.html">Business</a> · <a href="category-coding.html">Coding</a></li>
+<li><a href="category-images.html">Image prompts</a> · <a href="category-learning.html">Learning</a> · <a href="category-productivity.html">Productivity</a> · <a href="category-fun.html">Fun</a></li>
+<li>Step-by-step instead? The <a href="prompt-builder.html">prompt builder</a> walks the same fields one at a time.</li>
+</ul>
+
+<h2>FAQ</h2>
+<h3>Is this AI prompt generator really free?</h3>
+<p>Yes. It runs entirely in your browser, needs no signup and no email, and the prompt it builds is yours to copy into ChatGPT, Claude, Gemini, or any AI tool. No trial, no locked half.</p>
+<h3>Prompt generator, creator, or builder — what's the difference?</h3>
+<p>Same job, different names: turning a vague idea into a structured prompt. A generator starts from a goal; a builder walks you through fields. This page does both.</p>
+<h3>Why not just type my request into ChatGPT?</h3>
+<p>For simple questions, do. A structured prompt wins when the output matters: role, audience, tone, and format fixed up front means a usable first draft instead of three rounds of corrections.</p>
+
+<div class="cta">
+<p><strong>Want the AI to just do it?</strong> Thirteen free AI tools run in your browser — chat, research, summarizer, image generator, more.</p>
+<p><a class="btn primary" href="ai-tools.html">Open the free AI tools →</a></p>
+</div>
+</main>
+<footer><p>WantPrompt.com — free forever. Made for people who talk to AI.</p><p style="margin-top:8px"><a href="utilities.html">🧰 Free dev utilities — token counter, cost calculator, JSON fixer</a></p></footer>
+<script>
+(function(){
+var ROLES={writing:"an experienced writer who produces clean, ready-to-publish copy",marketing:"a direct-response marketer who writes copy that sells without hype",business:"a sharp business operator who gives practical, numbers-first advice",coding:"a senior software engineer who writes correct, minimal, well-tested code",story:"a storyteller with a strong sense of scene, character, and pacing",video:"a short-form video creator who hooks in the first two seconds",learning:"a patient teacher who explains with concrete examples, not jargon",image:"an art director writing precise image-generation prompts"};
+var $=function(id){return document.getElementById(id)};
+function build(){
+ var goal=$("goal").value.trim(),kind=$("kind").value,aud=$("audience").value.trim(),tone=$("tone").value,fmt=$("format").value,det=$("details").value.trim(),avoid=$("avoid").value.trim();
+ if(!goal){$("out").textContent="Start typing above — your structured prompt appears here. Example: \"a launch email for my bakery's new sourdough\".";return}
+ var lines=[];
+ lines.push("Act as "+ROLES[kind]+".");
+ lines.push("");
+ lines.push("Task: Create "+goal+".");
+ if(aud)lines.push("Audience: "+aud+". Write for them specifically, not for everyone.");
+ lines.push("Tone: "+tone.toLowerCase()+".");
+ lines.push("Format: "+fmt.toLowerCase()+".");
+ if(det){lines.push("");lines.push("Use these facts exactly — do not invent others:");det.split("\n").forEach(function(d){d=d.trim();if(d)lines.push("- "+d)})}
+ if(avoid)lines.push("Avoid: "+avoid+".");
+ lines.push("");
+ lines.push("Rules: Be specific, not generic. If a detail is missing, make the most reasonable assumption and state it in one line at the end. No filler, no repeating the request back to me.");
+ $("out").textContent=lines.join("\n");
+}
+["goal","kind","audience","tone","format","details","avoid"].forEach(function(id){$(id).addEventListener("input",build);$(id).addEventListener("change",build)});
+var EX={bakery:{goal:"a launch email for my bakery's new Saturday sourdough",kind:"marketing",audience:"regular local customers",tone:"Warm and personal",format:"Ready-to-send text",details:"Baked Saturdays only\n$9 a loaf, pre-orders by Friday\nFirst bake this Saturday",avoid:"hype words and exclamation marks"},
+resume:{goal:"strong resume bullet points for a warehouse supervisor role",kind:"writing",audience:"hiring managers scanning in 10 seconds",tone:"Professional",format:"Bullet list",details:"Led a team of 12\nCut picking errors by training new hires\n5 years experience",avoid:"buzzwords like 'synergy' and 'results-driven'"},
+story:{goal:"a 600-word short story about a lighthouse keeper who receives a letter from himself",kind:"story",audience:"adult readers who like quiet, eerie fiction",tone:"Warm and personal",format:"Ready-to-send text",details:"Set in 1962\nEnds on an image, not an explanation",avoid:"cliches and twist-ending gimmicks"},
+video:{goal:"a 30-second video script reviewing a $20 kitchen gadget",kind:"video",audience:"busy home cooks scrolling TikTok",tone:"Playful",format:"Step-by-step plan",details:"Hook in first 2 seconds\nShow the before/after\nEnd with a verdict: worth it or not",avoid:"'hey guys' intros and begging for follows"}};
+document.querySelectorAll("[data-ex]").forEach(function(b){b.addEventListener("click",function(){var e=EX[b.dataset.ex];if(!e)return;$("goal").value=e.goal;$("kind").value=e.kind;$("audience").value=e.audience;$("tone").value=e.tone;$("format").value=e.format;$("details").value=e.details;$("avoid").value=e.avoid;build()})});
+$("copyBtn").addEventListener("click",function(){var t=$("out").textContent;if(!t||t.indexOf("Start typing")===0)return;navigator.clipboard.writeText(t).then(function(){$("copyBtn").textContent="✓ Copied";setTimeout(function(){$("copyBtn").textContent="📋 Copy prompt"},1400)})});
+$("clearBtn").addEventListener("click",function(){["goal","audience","details","avoid"].forEach(function(id){$(id).value=""});build()});
+build();
+})();
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "061d552496974c1095cabc9e6faf04b7"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
