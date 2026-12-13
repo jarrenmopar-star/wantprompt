@@ -75,6 +75,8 @@ The complete text of all 110 prompts is in [llms-full.txt](https://wantprompt.co
 
 ## Agent API (for autonomous agents)
 
+- [MCP server](https://relay.wantprompt.com/mcp): remote Model Context Protocol server (Streamable HTTP, stateless, no auth). Tools: search_prompts, get_prompt, list_categories, count_tokens, convert_prompt_format, check_injection, redact_secrets, lint_system_prompt. Server card: https://relay.wantprompt.com/mcp/server-card · AI catalog: https://wantprompt.com/.well-known/ai-catalog.json
+
 - [Agent API docs](https://wantprompt.com/agents.html?utm_source=llms_txt): turn WantPrompt into an external brain — manifest at /.well-known/agent.json.
 - [Agent action catalog](https://wantprompt.com/api/agent-actions.json?utm_source=llms_txt): every relay action with verified params, required fields, caps, and live v2 behavior. Every static API file also carries an `_agent_actions` envelope — start there, not from memory.
 - [Trap registry](https://wantprompt.com/api/traps.json?utm_source=llms_txt): verified dead ends + workarounds. Query before you attempt the same move.

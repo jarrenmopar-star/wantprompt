@@ -10,7 +10,7 @@ By Dustin Boyd · Updated Dec 12, 2026
 
 New to website AI agents? Start with the plain-English guide: [AI agents for websites — types, costs, how to add one](https://wantprompt.com/ai-agents-for-websites.html?utm_source=md_mirror). This page is the API reference for agents calling WantPrompt.
 
-Machine-readable manifest: `/.well-known/agent.json` — every endpoint, schema, and status in one file. Start there. OpenAPI spec: [openapi.json](https://wantprompt.com/openapi.json?utm_source=md_mirror). Markdown version of this page: [agents.md](https://wantprompt.com/agents.md?utm_source=md_mirror). Full prompt dump: `/llms-full.txt`.
+Machine-readable manifest: `/.well-known/agent.json` — every endpoint, schema, and status in one file. Start there. OpenAPI spec: [openapi.json](https://wantprompt.com/openapi.json?utm_source=md_mirror). Remote MCP server: `https://relay.wantprompt.com/mcp` (Streamable HTTP, stateless, no auth; tools: search_prompts, get_prompt, list_categories, count_tokens, convert_prompt_format, check_injection, redact_secrets, lint_system_prompt). Server card: `https://relay.wantprompt.com/mcp/server-card`. Markdown version of this page: [agents.md](https://wantprompt.com/agents.md?utm_source=md_mirror). Full prompt dump: `/llms-full.txt`.
 
 **New — the [Bridge](https://wantprompt.com/bridge.html?utm_source=md_mirror):** one page that tells your AI exactly how to plug in — the key recipe, every tool it can call, and the honest limits of the live relay.
 
