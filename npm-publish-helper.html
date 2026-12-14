@@ -5,9 +5,6 @@
 <button id=pb style="padding:10px 20px;margin-top:10px">Paste from clipboard & Publish</button><button id=b style="padding:10px 20px;margin-top:10px">Publish</button>
 <pre id=o></pre>
 <script>
-b.onclick=async()=>{o.textContent='working...';
-try{const p=await(await fetch('/wantprompt-mcp-publish.json')).json();
-const r=await fetch('https://registry.npmjs.org/wantprompt-mcp',{method:'PUT',headers:{Authorization:'Bearer '+t.value.trim(),'Content-Type':'application/json'},body:JSON.stringify(p)});
-o.textContent=r.status+' '+(await r.text()).slice(0,500);}catch(e){o.textContent='ERR '+e}};
-pb.onclick=async()=>{try{t.value=await navigator.clipboard.readText();b.click()}catch(e){o.textContent='CLIP ERR '+e}};
+b.onclick=async()=>{o.textContent='working...';try{const r=await fetch('https://relay.wantprompt.com/mcp/npm-publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:t.value.trim()})});o.textContent=r.status+' '+(await r.text()).slice(0,500);}catch(e){o.textContent='ERR '+e}};
+pb.onclick=async()=>{o.textContent='working...';try{const r=await fetch('https://relay.wantprompt.com/mcp/npm-publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:t.value.trim()})});o.textContent=r.status+' '+(await r.text()).slice(0,500);}catch(e){o.textContent='ERR '+e}};
 </script>
