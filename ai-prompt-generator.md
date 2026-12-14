@@ -32,7 +32,7 @@ Building for a coding agent or API? [Convert this prompt](https://wantprompt.com
 
 ## Or start from a proven prompt
 
-The library has 110 hand-written prompts with fill-in fields and real example outputs — often faster than generating from scratch:
+The library has 115 hand-written prompts with fill-in fields and real example outputs — often faster than generating from scratch:
 
 - [Writing prompts](https://wantprompt.com/category-writing.html?utm_source=md_mirror) · [Marketing](https://wantprompt.com/category-marketing.html?utm_source=md_mirror) · [Business](https://wantprompt.com/category-business.html?utm_source=md_mirror) · [Coding](https://wantprompt.com/category-coding.html?utm_source=md_mirror)
 - [Image prompts](https://wantprompt.com/category-images.html?utm_source=md_mirror) · [Learning](https://wantprompt.com/category-learning.html?utm_source=md_mirror) · [Productivity](https://wantprompt.com/category-productivity.html?utm_source=md_mirror) · [Fun](https://wantprompt.com/category-fun.html?utm_source=md_mirror)
@@ -56,4 +56,4 @@ For simple questions, do. A structured prompt wins when the output matters: role
 
 [Open the free AI tools →](https://wantprompt.com/ai-tools.html?utm_source=md_mirror)
 
-**This tool is free and stays free** — no signup, no email gate. If you want the prompt library as a download: the [Pro Pack Bundle ($5)](https://payhip.com/b/PrO5t) is today's 110 prompts. [Lifetime Access ($29)](https://payhip.com/b/3dnPT) is the same pack today *plus future Pro Pack updates delivered by email to your purchase address while WantPrompt operates* at no extra charge. That delivery depends on that email staying reachable; contact us if it changes.
+**This tool is free and stays free** — no signup, no email gate. If you want the prompt library as a download: the [Pro Pack Bundle ($5)](https://payhip.com/b/PrO5t) is today's 115 prompts. [Lifetime Access ($29)](https://payhip.com/b/3dnPT) is the same pack today *plus future Pro Pack updates delivered by email to your purchase address while WantPrompt operates* at no extra charge. That delivery depends on that email staying reachable; contact us if it changes.

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>WantPrompt</title>
+<style>
+  * { box-sizing: border-box; }
+  body { width: 360px; margin: 0; padding: 12px; font-family: system-ui, sans-serif; background: #0e1116; color: #e6e8eb; }
+  h1 { font-size: 16px; margin: 0 0 8px; }
+  h1 span { color: #6ee7a0; }
+  #q { width: 100%; padding: 9px; border: 1px solid #2a3340; border-radius: 8px; background: #161b22; color: #e6e8eb; font-size: 14px; margin-bottom: 10px; }
+  .item { padding: 9px 10px; border: 1px solid #2a3340; border-radius: 8px; margin-bottom: 6px; cursor: pointer; }
+  .item:hover { border-color: #6ee7a0; }
+  .item b { display: block; font-size: 13.5px; }
+  .item span { font-size: 12px; color: #9aa4b2; }
+  .item .cat { float: right; font-size: 11px; color: #6ee7a0; }
+  #count { font-size: 12px; color: #9aa4b2; margin-bottom: 8px; }
+  #foot { font-size: 12px; color: #9aa4b2; margin-top: 10px; text-align: center; }
+  #foot a { color: #6ee7a0; }
+  #sel { background: #12241a; border: 1px solid #2a6b46; border-radius: 8px; padding: 9px 10px; margin-bottom: 10px; font-size: 12.5px; }
+  #sel b { color: #6ee7a0; }
+  #selText { display: block; color: #c8d0da; margin-top: 4px; word-wrap: break-word; max-height: 64px; overflow: hidden; }
+  #selClear { float: right; background: none; border: none; color: #9aa4b2; cursor: pointer; font-size: 14px; padding: 0 2px; }
+  #selClear:hover { color: #e6e8eb; }
+  #runview h2 { font-size: 15px; margin: 0 0 8px; }
+  #filled { width: 100%; height: 120px; padding: 9px; border: 1px solid #2a3340; border-radius: 8px; background: #161b22; color: #e6e8eb; font-size: 12.5px; font-family: inherit; resize: vertical; margin-bottom: 8px; }
+  .btn { padding: 8px 12px; border: 1px solid #2a3340; border-radius: 8px; background: #161b22; color: #e6e8eb; font-size: 13px; cursor: pointer; margin: 0 6px 8px 0; }
+  .btn:hover { border-color: #6ee7a0; }
+  .btn.primary { background: #1d7a44; border-color: #1d7a44; color: #fff; }
+  .btn.primary:disabled { opacity: .55; cursor: wait; }
+  #runStatus { font-size: 12.5px; color: #e8b93e; margin: 0 0 8px; min-height: 15px; }
+  #result { white-space: pre-wrap; word-wrap: break-word; background: #161b22; border: 1px solid #2a3340; border-radius: 8px; padding: 10px; font-size: 13px; margin: 0 0 8px; max-height: 260px; overflow-y: auto; }
+  .limit { font-size: 11.5px; color: #9aa4b2; margin: 4px 0 0; }
+</style>
+</head>
+<body>
+<h1>💡 Want<span>Prompt</span></h1>
+<div id="sel" hidden>
+  <button id="selClear" title="Clear selected text">✕</button>
+  <b>📌 Selected text from this page:</b>
+  <span id="selText"></span>
+  <div style="margin-top:6px;color:#9aa4b2">Pick a prompt below — it runs on this text.</div>
+</div>
+<input id="q" type="search" placeholder="Search 115 free prompts…" autocomplete="off">
+<div id="count"></div>
+<div id="list"></div>
+<div id="runview" hidden>
+  <h2 id="runTitle"></h2>
+  <textarea id="filled"></textarea>
+  <button class="btn primary" id="runBtn">▶ Run with free AI</button>
+  <button class="btn" id="copyFilledBtn">⧉ Copy filled prompt</button>
+  <button class="btn" id="backBtn">← Back</button>
+  <div id="runStatus"></div>
+  <pre id="result" hidden></pre>
+  <button class="btn" id="copyResultBtn" hidden>⧉ Copy result</button>
+  <p class="limit">Free AI: 100 replies/day per IP. Running sends only this text to Pollinations (free AI) — nothing else leaves your browser.</p>
+</div>
+<div id="foot"><a href="https://wantprompt.com" target="_blank">Open the full library →</a></div>
+<script src="popup.js"></script>
+</body>
+</html>

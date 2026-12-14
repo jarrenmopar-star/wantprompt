@@ -11,7 +11,7 @@
       "displayName": "WantPrompt MCP Server",
       "type": "application/mcp-server-card+json",
       "url": "https://relay.wantprompt.com/mcp/server-card",
-      "description": "Remote MCP server: search/get 110 free prompts, token estimate, prompt format conversion, injection scan, secret redaction, system-prompt lint. Streamable HTTP, no auth."
+      "description": "Remote MCP server: search/get 115 free prompts, token estimate, prompt format conversion, injection scan, secret redaction, system-prompt lint. Streamable HTTP, no auth."
     }
   ]
 }
