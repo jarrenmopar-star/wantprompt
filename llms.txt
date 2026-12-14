@@ -139,4 +139,4 @@ Markdown mirrors (same content as the HTML pages, no JavaScript needed):
 - Discovery: https://wantprompt.com/.well-known/ai-plugin.json · /.well-known/mcp.json · /.well-known/agent.json · https://wantprompt.com/openapi.json
 - Markdown negotiation: Accept: text/markdown or ?format=md on relay prompt endpoints (list/search/by-id/edge)
 - Deep-link prefill for browser agents: https://wantprompt.com/?p=w1&var_topic=coffee (var_<snake_case variable>); legacy ?prompt=l15&fill=term also works
-- Stdio bridge for Claude Desktop/Cursor: npx -y wantprompt-mcp (package in repo, publish pending) or connect remote https://relay.wantprompt.com/mcp directly. Pro key via WANTPROMPT_PRO_KEY env.
+- Stdio bridge for Claude Desktop/Cursor: npx -y wantprompt-mcp (npm: https://www.npmjs.com/package/wantprompt-mcp) or connect remote https://relay.wantprompt.com/mcp directly. Pro key via WANTPROMPT_PRO_KEY env.
