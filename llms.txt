@@ -136,3 +136,7 @@ Markdown mirrors (same content as the HTML pages, no JavaScript needed):
 - SSE polish stream: POST https://relay.wantprompt.com/mcp/api/v1/polish/stream {"text":"..."} -> events lint/injection/tokens/done (deterministic, no LLM)
 - Edge/firmware polling (ESP32/Pi/Home Assistant, tiny JSON, no MQTT broker — poll): GET https://relay.wantprompt.com/mcp/edge/prompt?id=m3 (or ?q=keyword, or bare = daily prompt) · GET /mcp/edge/health
 - Stdio bridge for Claude Desktop/Cursor: npx -y wantprompt-mcp (package in repo, publish pending) or connect remote https://relay.wantprompt.com/mcp directly. Pro key via WANTPROMPT_PRO_KEY env.
+
+## Free tools powered by FrancoBase
+
+Live demos proving FrancoBase features, free in the browser: Semantic Notes search by meaning (https://wantprompt.com/semantic-notes.html), Live Poll with realtime results (https://wantprompt.com/live-poll.html), File Drop expiring signed download links (https://wantprompt.com/file-drop.html), Guestbook with anonymous auth (https://wantprompt.com/guestbook.html), JSON Bin store-and-fetch JSON (https://wantprompt.com/json-bin.html). Hub: https://wantprompt.com/tools.html

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semantic Notes — Free AI Note Search by Meaning (pgvector Demo)</title>
+<meta name="description" content="Save notes and search them by meaning, not keywords. Free semantic search demo powered by FrancoBase pgvector auto-embeddings.">
+<link rel="canonical" href="https://wantprompt.com/semantic-notes.html">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Semantic Notes — Free AI Note Search by Meaning (pgvector Demo)">
+<meta property="og:description" content="Save notes and search them by meaning, not keywords. Free semantic search demo powered by FrancoBase pgvector auto-embeddings.">
+<meta property="og:url" content="https://wantprompt.com/semantic-notes.html">
+<meta property="og:site_name" content="WantPrompt">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Semantic Notes — Free AI Note Search by Meaning (pgvector Demo)">
+<meta name="twitter:description" content="Save notes and search them by meaning, not keywords. Free semantic search demo powered by FrancoBase pgvector auto-embeddings.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Semantic Notes", "url": "https://wantprompt.com/semantic-notes.html", "applicationCategory": "DeveloperApplication", "operatingSystem": "Web", "description": "Save notes and search them by meaning, not keywords. Free semantic search demo powered by FrancoBase pgvector auto-embeddings.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<style>body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1020;color:#e8ecf8;line-height:1.6}
+main{max-width:880px;margin:0 auto;padding:48px 20px 80px}
+h1{font-size:2.2rem;line-height:1.15;margin:0 0 12px}
+h2{font-size:1.4rem;margin:40px 0 10px}
+p,li{color:#c6cdea}
+a{color:#8ab4ff}
+.tag{display:inline-block;background:#16204a;border:1px solid #2b3a7a;border-radius:999px;padding:4px 12px;font-size:.85rem;color:#b9c8ff;margin-bottom:16px}
+.cta{display:inline-block;background:#3b6cff;color:#fff;border:0;text-decoration:none;padding:11px 20px;border-radius:10px;font-weight:600;margin:8px 10px 8px 0;cursor:pointer;font-size:1rem}
+.cta.alt{background:#16204a;border:1px solid #2b3a7a;color:#cfe0ff}
+.cta:disabled{opacity:.55;cursor:wait}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0}
+.card{background:#111936;border:1px solid #22306b;border-radius:14px;padding:16px}
+.card h3{margin-top:0}
+code,pre{background:#0e1530;border:1px solid #22306b;border-radius:8px}
+code{padding:1px 6px}
+pre{padding:14px;overflow-x:auto;font-size:.88rem;white-space:pre-wrap;word-break:break-word}
+input,textarea,select{width:100%;box-sizing:border-box;background:#0e1530;border:1px solid #2b3a7a;border-radius:10px;color:#e8ecf8;padding:11px 12px;margin:6px 0 12px;font:inherit}
+label{font-weight:600}
+.status{min-height:1.4em;color:#93a3cf}
+.err{color:#ff9c9c}
+.bar{height:14px;background:#16204a;border-radius:7px;overflow:hidden;margin:4px 0 12px}
+.bar>div{height:100%;background:#3b6cff;transition:width .4s}
+footer{border-top:1px solid #22306b;margin-top:56px;padding-top:18px;font-size:.92rem;color:#93a3cf}</style>
+</head>
+<body>
+<main>
+<span class="tag">Proves: pgvector semantic search</span>
+<h1>Semantic Notes: search by meaning</h1>
+<p>Add a note and FrancoBase embeds it automatically. Then search with different words — <em>"dog playing outside"</em> finds the corgi note. New notes become searchable in about 30 seconds.</p>
+<label for="note">New note</label>
+<textarea id="note" rows="3" maxlength="2000" placeholder="Type a note (max 2000 chars)…"></textarea>
+<button class="cta" id="add">Add note</button>
+<p class="status" id="addStatus"></p>
+<label for="q">Search by meaning</label>
+<input id="q" placeholder="e.g. dog playing outside">
+<button class="cta" id="search">Search</button>
+<p class="status" id="searchStatus"></p>
+<div id="results"></div>
+<h2>API</h2>
+<pre>curl -X POST https://francobase-render.onrender.com/tools/notes -H 'content-type: application/json' \
+  -d '{"text":"The corgi chased a tennis ball across the grass."}'
+curl -X POST https://francobase-render.onrender.com/tools/notes/search -H 'content-type: application/json' \
+  -d '{"query":"dog playing outside"}'</pre>
+<footer>
+<p>Powered by <a href="francobase.html">FrancoBase</a> — the free self-hosted Supabase alternative. More live demos: <a href="tools.html">all tools</a> · <a href="semantic-notes.html">Semantic Notes</a> · <a href="live-poll.html">Live Poll</a> · <a href="file-drop.html">File Drop</a> · <a href="guestbook.html">Guestbook</a> · <a href="json-bin.html">JSON Bin</a></p>
+</footer>
+</main>
+<script>
+const API = "https://francobase-render.onrender.com";
+async function api(path, opts = {}) {
+  const res = await fetch(API + path, {
+    method: opts.method || "GET",
+    headers: { "content-type": "application/json", ...(opts.headers || {}) },
+    body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || json.ok === false) {
+    throw new Error(json.error || ("request failed (" + res.status + ") — the free instance may be waking up, try again in a few seconds"));
+  }
+  return json;
+}
+function el(tag, text, cls) {
+  const n = document.createElement(tag);
+  if (text !== undefined) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+}
+function showErr(node, e) { node.textContent = e.message; node.className = "status err"; }
+
+
+const addStatus = document.getElementById("addStatus");
+document.getElementById("add").onclick = async (e) => {
+  e.target.disabled = true; addStatus.className = "status"; addStatus.textContent = "Saving…";
+  try {
+    await api("/tools/notes", { method: "POST", body: { text: document.getElementById("note").value } });
+    document.getElementById("note").value = "";
+    addStatus.textContent = "Saved — embedding queued, searchable in ~30 seconds.";
+  } catch (err) { showErr(addStatus, err); }
+  e.target.disabled = false;
+};
+async function doSearch() {
+  const st = document.getElementById("searchStatus");
+  const box = document.getElementById("results");
+  st.className = "status"; st.textContent = "Searching…"; box.replaceChildren();
+  try {
+    const r = await api("/tools/notes/search", { method: "POST",
+      body: { query: document.getElementById("q").value } });
+    st.textContent = r.count + " result(s), best match first:";
+    for (const item of r.results) {
+      const card = el("div", undefined, "card");
+      card.append(el("p", item.note.text),
+        el("p", "similarity " + Number(item.similarity).toFixed(3)));
+      box.append(card);
+    }
+    if (!r.count) st.textContent = "No matches yet — add a note and wait ~30s for embedding.";
+  } catch (err) { showErr(st, err); }
+}
+document.getElementById("search").onclick = doSearch;
+document.getElementById("q").addEventListener("keydown", (e) => { if (e.key === "Enter") doSearch(); });
+
+</script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File Drop — Free Private File Upload with Signed Download Link</title>
+<meta name="description" content="Upload a file (up to 5MB) and get a private signed download URL that expires in 1 hour. Free storage demo powered by FrancoBase.">
+<link rel="canonical" href="https://wantprompt.com/file-drop.html">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="File Drop — Free Private File Upload with Signed Download Link">
+<meta property="og:description" content="Upload a file (up to 5MB) and get a private signed download URL that expires in 1 hour. Free storage demo powered by FrancoBase.">
+<meta property="og:url" content="https://wantprompt.com/file-drop.html">
+<meta property="og:site_name" content="WantPrompt">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="File Drop — Free Private File Upload with Signed Download Link">
+<meta name="twitter:description" content="Upload a file (up to 5MB) and get a private signed download URL that expires in 1 hour. Free storage demo powered by FrancoBase.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "File Drop", "url": "https://wantprompt.com/file-drop.html", "applicationCategory": "DeveloperApplication", "operatingSystem": "Web", "description": "Upload a file (up to 5MB) and get a private signed download URL that expires in 1 hour. Free storage demo powered by FrancoBase.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<style>body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1020;color:#e8ecf8;line-height:1.6}
+main{max-width:880px;margin:0 auto;padding:48px 20px 80px}
+h1{font-size:2.2rem;line-height:1.15;margin:0 0 12px}
+h2{font-size:1.4rem;margin:40px 0 10px}
+p,li{color:#c6cdea}
+a{color:#8ab4ff}
+.tag{display:inline-block;background:#16204a;border:1px solid #2b3a7a;border-radius:999px;padding:4px 12px;font-size:.85rem;color:#b9c8ff;margin-bottom:16px}
+.cta{display:inline-block;background:#3b6cff;color:#fff;border:0;text-decoration:none;padding:11px 20px;border-radius:10px;font-weight:600;margin:8px 10px 8px 0;cursor:pointer;font-size:1rem}
+.cta.alt{background:#16204a;border:1px solid #2b3a7a;color:#cfe0ff}
+.cta:disabled{opacity:.55;cursor:wait}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0}
+.card{background:#111936;border:1px solid #22306b;border-radius:14px;padding:16px}
+.card h3{margin-top:0}
+code,pre{background:#0e1530;border:1px solid #22306b;border-radius:8px}
+code{padding:1px 6px}
+pre{padding:14px;overflow-x:auto;font-size:.88rem;white-space:pre-wrap;word-break:break-word}
+input,textarea,select{width:100%;box-sizing:border-box;background:#0e1530;border:1px solid #2b3a7a;border-radius:10px;color:#e8ecf8;padding:11px 12px;margin:6px 0 12px;font:inherit}
+label{font-weight:600}
+.status{min-height:1.4em;color:#93a3cf}
+.err{color:#ff9c9c}
+.bar{height:14px;background:#16204a;border-radius:7px;overflow:hidden;margin:4px 0 12px}
+.bar>div{height:100%;background:#3b6cff;transition:width .4s}
+footer{border-top:1px solid #22306b;margin-top:56px;padding-top:18px;font-size:.92rem;color:#93a3cf}</style>
+</head>
+<body>
+<main>
+<span class="tag">Proves: storage buckets + signed URLs</span>
+<h1>File Drop: private upload, signed link</h1>
+<p>Pick a file up to 5MB. It lands in a <strong>private</strong> FrancoBase storage bucket — the only way back out is the signed URL below, which expires in 1 hour.</p>
+<label for="file">File (max 5MB)</label>
+<input type="file" id="file">
+<button class="cta" id="up">Upload</button>
+<p class="status" id="status"></p>
+<div id="out"></div>
+<h2>API</h2>
+<pre>curl -X POST https://francobase-render.onrender.com/tools/drops -H 'content-type: application/json' \
+  -d '{"filename":"hello.txt","mime":"text/plain","content_base64":"aGVsbG8K"}'</pre>
+<footer>
+<p>Powered by <a href="francobase.html">FrancoBase</a> — the free self-hosted Supabase alternative. More live demos: <a href="tools.html">all tools</a> · <a href="semantic-notes.html">Semantic Notes</a> · <a href="live-poll.html">Live Poll</a> · <a href="file-drop.html">File Drop</a> · <a href="guestbook.html">Guestbook</a> · <a href="json-bin.html">JSON Bin</a></p>
+</footer>
+</main>
+<script>
+const API = "https://francobase-render.onrender.com";
+async function api(path, opts = {}) {
+  const res = await fetch(API + path, {
+    method: opts.method || "GET",
+    headers: { "content-type": "application/json", ...(opts.headers || {}) },
+    body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || json.ok === false) {
+    throw new Error(json.error || ("request failed (" + res.status + ") — the free instance may be waking up, try again in a few seconds"));
+  }
+  return json;
+}
+function el(tag, text, cls) {
+  const n = document.createElement(tag);
+  if (text !== undefined) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+}
+function showErr(node, e) { node.textContent = e.message; node.className = "status err"; }
+
+
+const status = document.getElementById("status");
+document.getElementById("up").onclick = async (e) => {
+  const f = document.getElementById("file").files[0];
+  const out = document.getElementById("out"); out.replaceChildren();
+  if (!f) { showErr(status, new Error("choose a file first")); return; }
+  if (f.size > 5 * 1024 * 1024) { showErr(status, new Error("file exceeds 5MB limit")); return; }
+  e.target.disabled = true; status.className = "status"; status.textContent = "Uploading…";
+  try {
+    const buf = new Uint8Array(await f.arrayBuffer());
+    let bin = ""; for (let i = 0; i < buf.length; i += 32768)
+      bin += String.fromCharCode(...buf.subarray(i, i + 32768));
+    const r = await api("/tools/drops", { method: "POST", body: {
+      filename: f.name, mime: f.type || "application/octet-stream",
+      content_base64: btoa(bin) } });
+    status.textContent = "Uploaded " + r.filename + " (" + r.size_bytes + " bytes). Signed link expires in 1 hour:";
+    const a = el("a", r.download_url); a.href = r.download_url;
+    out.append(a);
+  } catch (err) { showErr(status, err); }
+  e.target.disabled = false;
+};
+
+</script>
+</body>
+</html>
