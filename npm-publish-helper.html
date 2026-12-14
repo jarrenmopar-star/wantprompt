@@ -2,11 +2,12 @@
 <body style="font-family:sans-serif;max-width:600px;margin:40px auto">
 <h2>Publish wantprompt-mcp</h2>
 <input id=t type=password placeholder="paste token" style="width:100%;padding:10px">
-<button id=b style="padding:10px 20px;margin-top:10px">Publish</button>
+<button id=pb style="padding:10px 20px;margin-top:10px">Paste from clipboard & Publish</button><button id=b style="padding:10px 20px;margin-top:10px">Publish</button>
 <pre id=o></pre>
 <script>
 b.onclick=async()=>{o.textContent='working...';
 try{const p=await(await fetch('/wantprompt-mcp-publish.json')).json();
 const r=await fetch('https://registry.npmjs.org/wantprompt-mcp',{method:'PUT',headers:{Authorization:'Bearer '+t.value.trim(),'Content-Type':'application/json'},body:JSON.stringify(p)});
 o.textContent=r.status+' '+(await r.text()).slice(0,500);}catch(e){o.textContent='ERR '+e}};
+pb.onclick=async()=>{try{t.value=await navigator.clipboard.readText();b.click()}catch(e){o.textContent='CLIP ERR '+e}};
 </script>
