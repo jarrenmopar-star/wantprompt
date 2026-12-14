@@ -130,6 +130,8 @@ Markdown mirrors (same content as the HTML pages, no JavaScript needed):
 - https://wantprompt.com/ai-prompt-generator-vs-chatgpt.md?utm_source=llms_txt
 - https://wantprompt.com/ai-model-pricing.md?utm_source=llms_txt
 
-## FrancoBase — free self-hosted Supabase alternative
-
-FrancoBase (https://wantprompt.com/francobase.html) is a lean self-hosted backend-as-a-service: PostgreSQL + PostgREST REST API with row-level security, GoTrue-style auth (magic links, TOTP MFA), storage buckets with signed URLs, realtime WebSockets (broadcast, presence, Postgres changes), and pgvector semantic search with auto-embeddings. Reference deployment runs at $0 on Neon + Render free tiers with no credit card and no idle-project pausing. Live instance: https://francobase-render.onrender.com (dashboard at /dashboard). It powers VaultMarket (https://wantprompt.com/vaultmarket.html), an API-first marketplace for AI builders selling datasets, prompt packs, and skill files with semantic search and metered downloads.
+## REST, SSE, edge & stdio (Dec 13, 2026)
+- REST (no key, CORS, gzip): GET https://relay.wantprompt.com/mcp/api/v1/prompts?q=resume · GET /mcp/api/v1/prompts/w1 · POST /mcp/api/v1/lint {"text":"..."} · POST /mcp/api/v1/tokens
+- SSE polish stream: POST https://relay.wantprompt.com/mcp/api/v1/polish/stream {"text":"..."} -> events lint/injection/tokens/done (deterministic, no LLM)
+- Edge/firmware polling (ESP32/Pi/Home Assistant, tiny JSON, no MQTT broker — poll): GET https://relay.wantprompt.com/mcp/edge/prompt?id=m3 (or ?q=keyword, or bare = daily prompt) · GET /mcp/edge/health
+- Stdio bridge for Claude Desktop/Cursor: npx -y wantprompt-mcp (package in repo, publish pending) or connect remote https://relay.wantprompt.com/mcp directly. Pro key via WANTPROMPT_PRO_KEY env.

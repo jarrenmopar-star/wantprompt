@@ -32,4 +32,8 @@ Allow: /
 User-agent: Meta-ExternalAgent
 Allow: /
 
+User-agent: Applebot-Extended
+Allow: /
+
+# LLM index: https://wantprompt.com/llms.txt
 Sitemap: https://wantprompt.com/sitemap.xml
