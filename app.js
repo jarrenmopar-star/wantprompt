@@ -1090,10 +1090,13 @@ if ("serviceWorker" in navigator) {
 (function () {
   const box = $("trendsBox"), chips = $("trendsChips");
   if (!box || !chips) return;
-  fetch("https://relay.wantprompt.com/mcp/api/v1/trends?geo=US")
+  const ctl = ("AbortController" in window) ? new AbortController() : null;
+  if (ctl) setTimeout(() => ctl.abort(), 6000); // tunnel can take 5-20s; late pop-in = layout shift, skip instead
+  fetch("https://relay.wantprompt.com/mcp/api/v1/trends?geo=US", ctl ? { signal: ctl.signal } : undefined)
     .then(r => r.json())
     .then(d => {
-      const list = (d && d.trends || []).filter(t => t && t.topic).slice(0, 10);
+      const seen = new Set();
+      const list = (d && d.trends || []).filter(t => t && t.topic && !seen.has(t.topic.toLowerCase()) && seen.add(t.topic.toLowerCase())).slice(0, 10);
       if (!list.length) return; // stay hidden on empty/error
       list.forEach(t => {
         const b = document.createElement("button");
@@ -1101,12 +1104,18 @@ if ("serviceWorker" in navigator) {
         b.textContent = t.topic;
         if (t.traffic) { const s = document.createElement("span"); s.className = "t-traffic"; s.textContent = t.traffic + " searches"; b.appendChild(s); }
         b.title = "Catch me up on " + t.topic;
+        b.setAttribute("aria-label", "Catch me up on " + t.topic + (t.traffic ? ", about " + t.traffic + " searches" : ""));
         b.onclick = () => {
           if (state.prompts.length) { state.pendingFill = t.topic; openModal("l15", "prompt"); }
           else location.href = "/?prompt=l15&fill=" + encodeURIComponent(t.topic);
         };
         chips.appendChild(b);
       });
+      const foot = box.querySelector(".trends-foot");
+      if (foot && d.fetched_at) { const mins = Math.max(0, Math.round((Date.now() - Date.parse(d.fetched_at)) / 60000));
+        foot.textContent = ""; foot.append("Data source: ");
+        const ga = document.createElement("a"); ga.href = "https://trends.google.com"; ga.target = "_blank"; ga.rel = "noopener"; ga.textContent = "Google Trends"; foot.appendChild(ga);
+        foot.append(" · US · updated " + (mins < 2 ? "just now" : mins < 90 ? mins + " min ago" : Math.round(mins / 60) + "h ago") + (d.stale ? " (may be stale)" : "") + " · runs the free Catch Me Up prompt"); }
       box.dataset.ready = "1"; box.hidden = false;
     })
     .catch(() => {}); // silent: section never shows on failure
