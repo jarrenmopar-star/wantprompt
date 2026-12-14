@@ -35,5 +35,23 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: Anthropic-AI
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: meta-externalagent
+Allow: /
+
 # LLM index: https://wantprompt.com/llms.txt
 Sitemap: https://wantprompt.com/sitemap.xml

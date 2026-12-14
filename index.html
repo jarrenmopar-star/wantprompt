@@ -57,8 +57,8 @@
       <p class="demo-prompt">“Invent 5 catchy business names for <strong id="demoIdeaEcho">a coffee shop for night owls</strong>, each with a one-line tagline.”</p>
       <div class="demo-row">
         <input id="demoInput" value="a coffee shop for night owls" maxlength="120" aria-label="Your business idea">
-        <button class="btn primary" id="demoRun">Run it</button>
-        <button class="btn ghost" id="demoCopy" hidden>📋 Copy result</button>
+        <button class="btn primary" id="demoRun" aria-label="Run demo prompt">Run it</button>
+        <button class="btn ghost" id="demoCopy" hidden aria-label="Copy result">📋 Copy result</button>
       </div>
       <p class="demo-status" id="demoStatus" hidden></p>
       <pre class="demo-output" id="demoOutput" hidden></pre>
@@ -258,7 +258,7 @@
       </div>
       <div class="modal-foot">
         <button class="icon-btn" id="modalFav" aria-label="Save to favorites">♡</button>
-        <button class="btn primary" id="modalCopy">📋 Copy prompt</button>
+        <button class="btn primary" id="modalCopy" aria-label="Copy prompt">📋 Copy prompt</button>
         <button class="btn" id="modalShare">🔗 Share link</button>
         <button class="btn" id="modalShareApp">📱 Share as app</button>
         <span class="ai-links share-links" style="display:inline-flex;gap:6px;align-items:center">Share: <a id="modalShareX" href="#" target="_blank" rel="noopener" aria-label="Share on X">X</a> · <a id="modalShareReddit" href="#" target="_blank" rel="noopener" aria-label="Share on Reddit">Reddit</a> · <a id="modalShareLinkedIn" href="#" target="_blank" rel="noopener" aria-label="Share on LinkedIn">LinkedIn</a></span>
@@ -273,9 +273,9 @@
       <p class="pane-label">Prompt being sent:</p>
       <pre class="prompt-preview" id="runPromptPreview"></pre>
       <div class="run-controls">
-        <button class="btn primary" id="runBtn">▶ Run prompt</button>
+        <button class="btn primary" id="runBtn" aria-label="Run prompt">▶ Run prompt</button>
         <button class="btn ghost" id="runRegen" hidden>↻ Regenerate</button>
-        <button class="btn ghost" id="runCopyResp" hidden>📋 Copy response</button>
+        <button class="btn ghost" id="runCopyResp" hidden aria-label="Copy response">📋 Copy response</button>
         <button class="btn ghost listen-btn" id="runListen" hidden>🔊 Listen</button>
       </div>
       <p class="fine run-privacy">Privacy: your text goes straight from your browser to a free AI service (Pollinations) to generate the answer. WantPrompt doesn&rsquo;t receive or store it &mdash; so leave out anything private.</p>
@@ -298,7 +298,7 @@
       <p class="pane-hint">Want a better result than one quick try? This runs your prompt 3 times: <strong>1) first draft → 2) the AI checks it for weak spots → 3) polished final version</strong>. It takes longer than “Try with AI”, but the result is usually stronger.</p>
       <div class="run-controls">
         <button class="btn primary" id="agentBtn">✨ Draft, check &amp; polish</button>
-        <button class="btn ghost" id="agentCopyFinal" hidden>📋 Copy final</button>
+        <button class="btn ghost" id="agentCopyFinal" hidden aria-label="Copy final output">📋 Copy final</button>
         <button class="btn ghost listen-btn" id="agentListen" hidden>🔊 Listen</button>
       </div>
       <p class="fine run-privacy">Privacy: your text goes straight from your browser to a free AI service (Pollinations) to generate the answer. WantPrompt doesn&rsquo;t receive or store it &mdash; so leave out anything private.</p>

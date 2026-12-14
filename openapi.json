@@ -209,7 +209,8 @@
      "200": {
       "description": "JSON results"
      }
-    }
+    },
+    "operationId": "searchPrompts"
    }
   },
   "/mcp/api/v1/lint": {
@@ -237,7 +238,8 @@
      "200": {
       "description": "score+findings"
      }
-    }
+    },
+    "operationId": "lintSystemPrompt"
    }
   },
   "/mcp/edge/prompt": {
@@ -263,7 +265,8 @@
      "200": {
       "description": "{id,t,c,p,f}"
      }
-    }
+    },
+    "operationId": "edgePrompt"
    }
   },
   "/mcp/api/v1/trends": {
@@ -287,6 +290,98 @@
      },
      "400": {
       "description": "bad geo"
+     }
+    },
+    "operationId": "getGoogleTrends"
+   }
+  },
+  "/mcp/api/v1/prompts/{id}": {
+   "get": {
+    "operationId": "getPrompt",
+    "summary": "Get one prompt by id (Accept: text/markdown or ?format=md for Markdown)",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "example": "w1"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Prompt with full text and fill-ins"
+     }
+    }
+   }
+  },
+  "/mcp/api/v1/tokens": {
+   "post": {
+    "operationId": "countTokens",
+    "summary": "Estimate token count (labeled estimate)",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "text": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "text"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Estimated tokens, chars, words"
+     }
+    }
+   }
+  },
+  "/mcp/api/v1/polish/stream": {
+   "post": {
+    "operationId": "polishStream",
+    "summary": "SSE deterministic polish audit (lint/injection/tokens events)",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "text": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "text"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "text/event-stream"
+     }
+    }
+   }
+  },
+  "/mcp/health": {
+   "get": {
+    "operationId": "mcpHealth",
+    "summary": "MCP server health, version, tool list",
+    "responses": {
+     "200": {
+      "description": "Health JSON"
      }
     }
    }

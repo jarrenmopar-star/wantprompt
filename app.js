@@ -697,6 +697,13 @@ function openModal(id, tab, focusFirst) {
     if (first) first.value = state.pendingFill;
     state.pendingFill = null;
   }
+  if (state.pendingVars) {
+    varsBox.querySelectorAll("input").forEach(inp => {
+      const slug = (inp.getAttribute("aria-label") || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+      if (state.pendingVars[slug] !== undefined) inp.value = state.pendingVars[slug];
+    });
+    state.pendingVars = null;
+  }
   $("modalText").textContent = guardedText(p);
   $("copiedTip").hidden = true;
   syncModalFav(); syncAiLinks(); syncModalShare(); loadModalExample(p);
@@ -1059,7 +1066,13 @@ fetch("prompts.json?v=3")
     applyPrefs(); updateFavCount(); render(); showPotd(); fetchVotes();
     const m = location.hash.match(/^#p=([A-Za-z0-9_-]+)$/);
     const qp = new URLSearchParams(location.search);
-    if (qp.get("prompt")) { state.pendingFill = (qp.get("fill") || "").slice(0, 200) || null; openModal(qp.get("prompt"), "prompt"); }
+    const deepId = qp.get("prompt") || qp.get("p");
+    if (deepId) {
+      state.pendingFill = (qp.get("fill") || "").slice(0, 200) || null;
+      state.pendingVars = {};
+      qp.forEach((val, key) => { if (key.startsWith("var_")) state.pendingVars[key.slice(4).toLowerCase()] = val.slice(0, 500); });
+      openModal(deepId, "prompt");
+    }
     else if (m) openModal(m[1], "prompt");
   })
   .catch(() => { grid.innerHTML = "<p style='color:var(--muted)'>Couldn't load the prompt library. Try refreshing.</p>"; });
