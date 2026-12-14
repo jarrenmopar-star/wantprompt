@@ -283,7 +283,7 @@
     ],
     "responses": {
      "200": {
-      "description": "{source, geo, cached, fetched_at, trends:[{topic,traffic,pubDate,newsTitle,newsUrl}]}; empty trends on upstream failure"
+      "description": "{source, updated_at, geo, cached, stale?, trends:[{term, volume, started_at, related_queries, suggested_prompt_url}]}; empty trends on upstream failure. Same schema as MCP get_google_trends tool."
      },
      "400": {
       "description": "bad geo"

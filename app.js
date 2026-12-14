@@ -1096,23 +1096,23 @@ if ("serviceWorker" in navigator) {
     .then(r => r.json())
     .then(d => {
       const seen = new Set();
-      const list = (d && d.trends || []).filter(t => t && t.topic && !seen.has(t.topic.toLowerCase()) && seen.add(t.topic.toLowerCase())).slice(0, 10);
+      const list = (d && d.trends || []).map(t => t && ({ term: t.term || t.topic, volume: t.volume })).filter(t => t.term && !seen.has(t.term.toLowerCase()) && seen.add(t.term.toLowerCase())).slice(0, 10);
       if (!list.length) return; // stay hidden on empty/error
       list.forEach(t => {
         const b = document.createElement("button");
         b.type = "button"; b.className = "trends-chip";
-        b.textContent = t.topic;
-        if (t.traffic) { const s = document.createElement("span"); s.className = "t-traffic"; s.textContent = t.traffic + " searches"; b.appendChild(s); }
-        b.title = "Catch me up on " + t.topic;
-        b.setAttribute("aria-label", "Catch me up on " + t.topic + (t.traffic ? ", about " + t.traffic + " searches" : ""));
+        b.textContent = t.term;
+        if (t.volume) { const s = document.createElement("span"); s.className = "t-traffic"; s.textContent = t.volume.toLocaleString() + "+ searches"; b.appendChild(s); }
+        b.title = "Catch me up on " + t.term;
+        b.setAttribute("aria-label", "Catch me up on " + t.term + (t.volume ? ", about " + t.volume.toLocaleString() + " searches" : ""));
         b.onclick = () => {
-          if (state.prompts.length) { state.pendingFill = t.topic; openModal("l15", "prompt"); }
-          else location.href = "/?prompt=l15&fill=" + encodeURIComponent(t.topic);
+          if (state.prompts.length) { state.pendingFill = t.term; openModal("l15", "prompt"); }
+          else location.href = "/?prompt=l15&fill=" + encodeURIComponent(t.term);
         };
         chips.appendChild(b);
       });
       const foot = box.querySelector(".trends-foot");
-      if (foot && d.fetched_at) { const mins = Math.max(0, Math.round((Date.now() - Date.parse(d.fetched_at)) / 60000));
+      const upd = d.updated_at || d.fetched_at; if (foot && upd) { const mins = Math.max(0, Math.round((Date.now() - Date.parse(upd)) / 60000));
         foot.textContent = ""; foot.append("Data source: ");
         const ga = document.createElement("a"); ga.href = "https://trends.google.com"; ga.target = "_blank"; ga.rel = "noopener"; ga.textContent = "Google Trends"; foot.appendChild(ga);
         foot.append(" · US · updated " + (mins < 2 ? "just now" : mins < 90 ? mins + " min ago" : Math.round(mins / 60) + "h ago") + (d.stale ? " (may be stale)" : "") + " · runs the free Catch Me Up prompt"); }
