@@ -580,6 +580,7 @@ function render() {
   /* Demo box + control row step aside too, so the result is the next
      thing under the search box instead of buried below them. */
   const demoBox = $("demoBox"); if (demoBox) demoBox.hidden = searching;
+  const trendsBox = $("trendsBox"); if (trendsBox && trendsBox.dataset.ready) trendsBox.hidden = searching;
   const toolbar = document.querySelector(".toolbar"); if (toolbar) toolbar.hidden = searching;
   ["minePanel", "submitPanel", "contactPanel"].forEach(id => {
     const panel = $(id); if (panel && searching) panel.hidden = true;
@@ -690,6 +691,11 @@ function openModal(id, tab, focusFirst) {
   if (state.goal && state.goal.text) {
     const first = varsBox.querySelector("input");
     if (first && !first.value.trim()) first.value = state.goal.text;
+  }
+  if (state.pendingFill) {
+    const first = varsBox.querySelector("input");
+    if (first) first.value = state.pendingFill;
+    state.pendingFill = null;
   }
   $("modalText").textContent = guardedText(p);
   $("copiedTip").hidden = true;
@@ -1052,7 +1058,9 @@ fetch("prompts.json?v=3")
     try { const lc = JSON.parse(localStorage.getItem("wp_vote_counts") || "{}"); for (const k in lc) state.votes[k] = (state.votes[k] || 0) + lc[k]; } catch (e) {}
     applyPrefs(); updateFavCount(); render(); showPotd(); fetchVotes();
     const m = location.hash.match(/^#p=([A-Za-z0-9_-]+)$/);
-    if (m) openModal(m[1], "prompt");
+    const qp = new URLSearchParams(location.search);
+    if (qp.get("prompt")) { state.pendingFill = (qp.get("fill") || "").slice(0, 200) || null; openModal(qp.get("prompt"), "prompt"); }
+    else if (m) openModal(m[1], "prompt");
   })
   .catch(() => { grid.innerHTML = "<p style='color:var(--muted)'>Couldn't load the prompt library. Try refreshing.</p>"; });
 
@@ -1077,3 +1085,29 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   });
 }
+
+/* ---------- Prompt today's trends (Google Trends via relay) ---------- */
+(function () {
+  const box = $("trendsBox"), chips = $("trendsChips");
+  if (!box || !chips) return;
+  fetch("https://relay.wantprompt.com/mcp/api/v1/trends?geo=US")
+    .then(r => r.json())
+    .then(d => {
+      const list = (d && d.trends || []).filter(t => t && t.topic).slice(0, 10);
+      if (!list.length) return; // stay hidden on empty/error
+      list.forEach(t => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "trends-chip";
+        b.textContent = t.topic;
+        if (t.traffic) { const s = document.createElement("span"); s.className = "t-traffic"; s.textContent = t.traffic + " searches"; b.appendChild(s); }
+        b.title = "Catch me up on " + t.topic;
+        b.onclick = () => {
+          if (state.prompts.length) { state.pendingFill = t.topic; openModal("l15", "prompt"); }
+          else location.href = "/?prompt=l15&fill=" + encodeURIComponent(t.topic);
+        };
+        chips.appendChild(b);
+      });
+      box.dataset.ready = "1"; box.hidden = false;
+    })
+    .catch(() => {}); // silent: section never shows on failure
+})();

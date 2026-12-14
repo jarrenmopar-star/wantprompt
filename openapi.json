@@ -265,6 +265,31 @@
      }
     }
    }
+  },
+  "/mcp/api/v1/trends": {
+   "get": {
+    "summary": "Live Google Trends top searches (30-min cache, stale fallback)",
+    "parameters": [
+     {
+      "name": "geo",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z]{2}$",
+       "default": "US"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "{source, geo, cached, fetched_at, trends:[{topic,traffic,pubDate,newsTitle,newsUrl}]}; empty trends on upstream failure"
+     },
+     "400": {
+      "description": "bad geo"
+     }
+    }
+   }
   }
  }
 }

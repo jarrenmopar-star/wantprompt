@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="origin-trial" content="AqhjBOr5yjfKAqnF1hmMG3T+LiafQ+DsEajOj4LriJ/TXFf6ExUrMnSRyfdjpDhDXz2jwLDVD/me1dvloPuxnAIAAABOeyJvcmlnaW4iOiJodHRwczovL3dhbnRwcm9tcHQuY29tOjQ0MyIsImZlYXR1cmUiOiJXZWJNQ1AiLCJleHBpcnkiOjE4MDYzNjQ4MDB9">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://text.pollinations.ai https://image.pollinations.ai https://formsubmit.co https://fonts.googleapis.com https://fonts.gstatic.com https://cloudflareinsights.com; worker-src 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://text.pollinations.ai https://image.pollinations.ai https://formsubmit.co https://fonts.googleapis.com https://fonts.gstatic.com https://cloudflareinsights.com https://relay.wantprompt.com; worker-src 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WantPrompt — 115 Free AI Prompts, No Signup, Run In-Browser</title>
 <meta name="description" content="WantPrompt is a free, searchable library of high-quality AI prompts for writing, marketing, business, coding, image generation and more. Copy, customize, run them with built-in free AI, or let the 3-step polish draft, check and improve it for you.">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://wantprompt.com/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"WantPrompt","url":"https://wantprompt.com/","description":"A free library of 115 hand-crafted AI prompts. Search, customize, run with free built-in AI, or use the 3-step polish. No signup.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
-<link rel="stylesheet" href="styles.css?v=10">
+<link rel="stylesheet" href="styles.css?v=11">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0e1116">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
@@ -64,6 +64,11 @@
       <pre class="demo-output" id="demoOutput" hidden></pre>
       <div class="ai-error" id="demoError" hidden></div>
       <p class="demo-foot" id="demoFoot">This runs on the free built-in AI, right here — no signup. Your text goes straight from your browser to a free AI service (Pollinations); WantPrompt doesn&rsquo;t receive or store it. Every prompt below works the same way.</p>
+    </div>
+    <div class="trends-box" id="trendsBox" hidden>
+      <p class="trends-head">🔥 Prompt today's trends — tap one, get the full backstory</p>
+      <div class="trends-chips" id="trendsChips"></div>
+      <p class="trends-foot">Data source: <a href="https://trends.google.com" target="_blank" rel="noopener">Google Trends</a> · runs the free Catch Me Up prompt</p>
     </div>
     <div class="toolbar">
       <button class="tool-btn" id="themeBtn" title="Toggle light / dark mode">☀️ Light</button>
@@ -304,7 +309,7 @@
   </div>
 </div>
 
-<script src="app.js?v=24"></script>
+<script src="app.js?v=25"></script>
 <script>
 (function(){
   var input=document.getElementById('demoInput'),echo=document.getElementById('demoIdeaEcho'),

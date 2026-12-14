@@ -132,6 +132,7 @@ Markdown mirrors (same content as the HTML pages, no JavaScript needed):
 
 ## REST, SSE, edge & stdio (Dec 13, 2026)
 - REST (no key, CORS, gzip): GET https://relay.wantprompt.com/mcp/api/v1/prompts?q=resume · GET /mcp/api/v1/prompts/w1 · POST /mcp/api/v1/lint {"text":"..."} · POST /mcp/api/v1/tokens
+- Live Google Trends (top trending searches, 30-min cache, ?geo=XX 2-letter): GET https://relay.wantprompt.com/mcp/api/v1/trends?geo=US
 - SSE polish stream: POST https://relay.wantprompt.com/mcp/api/v1/polish/stream {"text":"..."} -> events lint/injection/tokens/done (deterministic, no LLM)
 - Edge/firmware polling (ESP32/Pi/Home Assistant, tiny JSON, no MQTT broker — poll): GET https://relay.wantprompt.com/mcp/edge/prompt?id=m3 (or ?q=keyword, or bare = daily prompt) · GET /mcp/edge/health
 - Stdio bridge for Claude Desktop/Cursor: npx -y wantprompt-mcp (package in repo, publish pending) or connect remote https://relay.wantprompt.com/mcp directly. Pro key via WANTPROMPT_PRO_KEY env.
