@@ -220,7 +220,7 @@
     <h2>Latest listings</h2>
     <p class="lede">Fresh datasets, prompt packs, and skills from independent builders.</p>
     <div class="grid" id="listings-grid"></div>
-    <p id="listings-note"></p>
+    <p id="listings-note">Loading listings…</p>
   </div>
 </section>
 
@@ -270,7 +270,8 @@ function esc(s) {
 function priceLabel(l) {
   if (l.price_cents == null && l.price == null) return "Free";
   var cents = l.price_cents != null ? Number(l.price_cents) : Math.round(Number(l.price) * 100);
-  if (!isFinite(cents) || cents <= 0) return "Free";
+  if (!isFinite(cents) || cents < 0) return "Price on request"; // corrupt price must never read as Free
+  if (cents === 0) return "Free";
   return "$" + (cents / 100).toFixed(cents % 100 ? 2 : 0);
 }
 function listingCard(l, sample) {
@@ -305,7 +306,7 @@ var results = document.getElementById("search-results");
 
 function runSearch(q) {
   q = (q || "").trim();
-  if (!q) return;
+  if (!q) { results.innerHTML = '<div class="notice">Type what you are looking for first — e.g. "support chats with sentiment labels".</div>'; input.focus(); return; }
   btn.disabled = true;
   btn.textContent = "Searching…";
   results.innerHTML = "";
@@ -322,7 +323,7 @@ function runSearch(q) {
     }
     results.innerHTML = rows.map(function (r) {
       var score = (r.similarity != null && isFinite(r.similarity))
-        ? '<span class="score">' + Math.round(r.similarity * 100) + "% match</span>" : "";
+        ? '<span class="score">' + Math.max(0, Math.min(100, Math.round(r.similarity * 100))) + "% match</span>" : "";
       return '<div class="result"><div class="t">' + esc(r.title || "Untitled listing") + "</div>" +
         '<div class="d">' + esc(r.description || r.content || "") + "</div>" +
         '<div class="meta">' + score +
@@ -371,5 +372,6 @@ fetchJson(API + "/market/listings?limit=6").then(function (data) {
   note.textContent = LAUNCHING + " The cards above are samples of what listings will look like.";
 });
 </script>
+<p style="text-align:center;font-size:.9rem"><a href="francobase.html">Powered by FrancoBase — free self-hosted Supabase alternative</a></p>
 </body>
 </html>

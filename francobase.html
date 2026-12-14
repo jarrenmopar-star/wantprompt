@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FrancoBase — Free Self-Hosted Supabase Alternative (Postgres, Auth, Storage, Realtime, Vector Search)</title>
+<meta name="description" content="FrancoBase is a lean, self-hosted backend-as-a-service: PostgreSQL + PostgREST REST API, GoTrue-style auth with MFA, S3-style storage with signed URLs, realtime WebSockets, and pgvector semantic search. Runs on free tiers — no card, no idle pausing.">
+<link rel="canonical" href="https://wantprompt.com/francobase.html">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="FrancoBase — Free Self-Hosted Supabase Alternative">
+<meta property="og:description" content="Postgres, REST API, auth, storage, realtime, and vector search in one lean backend you own. Runs on $0 free tiers, never pauses for inactivity.">
+<meta property="og:url" content="https://wantprompt.com/francobase.html">
+<meta property="og:site_name" content="WantPrompt">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="FrancoBase — Free Self-Hosted Supabase Alternative">
+<meta name="twitter:description" content="Postgres + PostgREST + auth + storage + realtime + pgvector semantic search. Self-hosted, $0, no card.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"FrancoBase","applicationCategory":"DeveloperApplication","operatingSystem":"Linux, Docker","url":"https://wantprompt.com/francobase.html","description":"Lean self-hosted backend-as-a-service: PostgreSQL, PostgREST REST API, auth with MFA, storage with signed URLs, realtime WebSockets, and pgvector semantic search.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is FrancoBase a free Supabase alternative?","acceptedAnswer":{"@type":"Answer","text":"Yes. FrancoBase covers the core Supabase surface — Postgres database, auto-generated REST API via PostgREST, email/password auth with magic links and TOTP MFA, file storage with signed URLs, realtime broadcast/presence and Postgres changes, and pgvector semantic search — and it is self-hosted, so there is no per-project fee and no idle-project pausing."}},
+{"@type":"Question","name":"Does FrancoBase work with supabase-js?","acceptedAnswer":{"@type":"Answer","text":"The auth, REST, and storage endpoints follow Supabase/GoTrue shapes, and the official @supabase/supabase-js client has been tested against FrancoBase. Point the client at your FrancoBase gateway URL instead of a supabase.co URL."}},
+{"@type":"Question","name":"What does it cost to run FrancoBase?","acceptedAnswer":{"@type":"Answer","text":"The reference deployment runs at $0: Neon free-tier Postgres plus a Render free web service, no credit card required. You can also run the whole stack on your own Linux box or VPS."}},
+{"@type":"Question","name":"Does FrancoBase pause when idle like Supabase free projects?","acceptedAnswer":{"@type":"Answer","text":"No. Because you host it, nothing pauses your project for inactivity and your data is never deleted for being idle. Free compute may cold-start after idle, but the database stays put."}}
+]}
+</script>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1020;color:#e8ecf8;line-height:1.6}
+main{max-width:880px;margin:0 auto;padding:48px 20px 80px}
+h1{font-size:2.4rem;line-height:1.15;margin:0 0 12px}
+h2{font-size:1.5rem;margin:44px 0 10px}
+h3{font-size:1.1rem;margin:26px 0 6px}
+p,li{color:#c6cdea}
+a{color:#8ab4ff}
+.tag{display:inline-block;background:#16204a;border:1px solid #2b3a7a;border-radius:999px;padding:4px 12px;font-size:.85rem;color:#b9c8ff;margin-bottom:16px}
+.cta{display:inline-block;background:#3b6cff;color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:600;margin:8px 10px 8px 0}
+.cta.alt{background:#16204a;border:1px solid #2b3a7a;color:#cfe0ff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0}
+.card{background:#111936;border:1px solid #22306b;border-radius:14px;padding:16px}
+.card h3{margin-top:0}
+code,pre{background:#0e1530;border:1px solid #22306b;border-radius:8px}
+code{padding:1px 6px}
+pre{padding:14px;overflow-x:auto;font-size:.88rem}
+table{width:100%;border-collapse:collapse;margin:16px 0}
+th,td{border:1px solid #22306b;padding:9px 11px;text-align:left;font-size:.95rem}
+th{background:#111936}
+footer{border-top:1px solid #22306b;margin-top:56px;padding-top:18px;font-size:.92rem;color:#93a3cf}
+</style>
+</head>
+<body>
+<main>
+<span class="tag">Self-hosted backend-as-a-service · $0 to run</span>
+<h1>FrancoBase: the free, self-hosted Supabase alternative you actually own</h1>
+<p>FrancoBase is a lean backend-as-a-service built on <strong>PostgreSQL</strong> and <strong>PostgREST</strong>: an auto-generated REST API with row-level security, GoTrue-style <strong>auth</strong> (email/password, magic links, TOTP MFA), <strong>storage</strong> buckets with signed URLs, <strong>realtime</strong> WebSockets (broadcast, presence, Postgres changes), and <strong>pgvector semantic search</strong> with automatic embeddings — plus webhooks, scheduled jobs, an admin API, and a dashboard. The reference deployment runs on free tiers with no credit card, and because you host it, <strong>nothing pauses your project for inactivity</strong>.</p>
+<p>
+<a class="cta" href="https://francobase-render.onrender.com/dashboard">Open the live dashboard</a>
+<a class="cta alt" href="vaultmarket.html">See it powering VaultMarket</a>
+</p>
+
+<h2>Why developers look for a Supabase alternative</h2>
+<p>Hosted BaaS free tiers usually come with a catch: projects pause after a week of inactivity, databases get deleted, or a card is required before you can ship. FrancoBase was built to remove those catches. It keeps the parts of the Supabase developer experience people love — Postgres at the center, instant REST endpoints, JWT auth with RLS, storage, realtime — and drops the platform lock-in. Your data lives in a Postgres database you control, on infrastructure you chose.</p>
+
+<h2>What's inside</h2>
+<div class="grid">
+<div class="card"><h3>Postgres + instant REST API</h3><p>Real PostgreSQL 16 with PostgREST: filters, joins via embedding, JWT role-switching, and row-level security policies enforced in the database — not in your app code.</p></div>
+<div class="card"><h3>Auth that feels like GoTrue</h3><p>Signup, login, refresh-token rotation with reuse detection, magic links and 6-digit codes, password recovery, anonymous users, admin user management, and TOTP multi-factor auth.</p></div>
+<div class="card"><h3>Storage with signed URLs</h3><p>Public and private buckets, upload/download/list/move/copy, and Supabase-shaped signed URLs and signed uploads with expiry — so private files stay private.</p></div>
+<div class="card"><h3>Realtime</h3><p>Broadcast channels, presence diffs, private channels, and Postgres-changes streaming over WebSockets, permission-checked against the rows each subscriber may SELECT.</p></div>
+<div class="card"><h3>Vector / semantic search</h3><p>pgvector with HNSW cosine search. Upsert text and it auto-embeds (Gemini embeddings on the reference deployment); query by meaning, not keywords.</p></div>
+<div class="card"><h3>Webhooks, jobs &amp; admin</h3><p>Database webhooks, scheduled jobs, a service-role SQL endpoint with safety rails, table/stats/log inspection, and a single-file dashboard. No build step.</p></div>
+</div>
+
+<h2>FrancoBase vs hosted free tiers</h2>
+<table>
+<tr><th></th><th>FrancoBase (self-hosted)</th><th>Typical hosted BaaS free tier</th></tr>
+<tr><td>Idle pausing</td><td>None — your project never pauses</td><td>Often pauses after ~7 days idle</td></tr>
+<tr><td>Credit card</td><td>Not required on the reference setup</td><td>Frequently required</td></tr>
+<tr><td>Database</td><td>Your Postgres, export anytime</td><td>Platform-owned, export varies</td></tr>
+<tr><td>REST + RLS</td><td>PostgREST, JWT roles, RLS policies</td><td>Yes</td></tr>
+<tr><td>Auth + MFA</td><td>Email, magic link, TOTP MFA</td><td>Yes, MFA sometimes paid</td></tr>
+<tr><td>Vector search</td><td>pgvector + auto-embeddings built in</td><td>pgvector, embeddings DIY</td></tr>
+<tr><td>Cost to start</td><td>$0 (Neon + Render free tiers, or your own box)</td><td>$0 with limits, then per-project fees</td></tr>
+</table>
+<p>Honest trade-offs: you operate it, free compute cold-starts after idle, and there is no hosted OAuth-provider gallery or GraphQL layer yet. If you want a backend that is simply <em>yours</em>, that is the point.</p>
+
+<h2>Quickstart: talk to the live instance</h2>
+<pre># Health
+curl https://francobase-render.onrender.com/health
+
+# Sign up (GoTrue-shaped)
+curl -X POST https://francobase-render.onrender.com/auth/v1/signup \
+  -H 'content-type: application/json' \
+  -d '{"email":"you@example.com","password":"a-long-password-123"}'
+
+# Semantic search over published VaultMarket listings
+curl -X POST https://francobase-render.onrender.com/market/search \
+  -H 'content-type: application/json' \
+  -d '{"query":"prompt packs for cold email"}'</pre>
+<p>The same gateway serves <code>/rest/v1/*</code> (PostgREST), <code>/auth/v1/*</code>, <code>/storage/v1/*</code>, <code>/realtime/v1/*</code>, and <code>/vectors/search</code>. The official <code>@supabase/supabase-js</code> client has been tested against it — point it at your FrancoBase URL.</p>
+
+<h2>Built on FrancoBase</h2>
+<ul>
+<li><a href="vaultmarket.html">VaultMarket</a> — an API-first marketplace where AI builders sell datasets, prompt packs, and skill files, with semantic search and metered downloads.</li>
+<li><a href="adforge.html">AdForge</a> — AI video ads, delivered through FrancoBase-backed key minting.</li>
+<li><a href="index.html">WantPrompt</a> — 110 hand-crafted AI prompts with a built-in free AI.</li>
+</ul>
+
+<h2>FAQ</h2>
+<h3>Is FrancoBase a free Supabase alternative?</h3>
+<p>Yes — Postgres, REST, auth, storage, realtime, and vector search, self-hosted so there is no per-project fee and no idle pausing.</p>
+<h3>Does it work with supabase-js?</h3>
+<p>Auth, REST, and storage follow Supabase/GoTrue shapes and the official client has been tested against FrancoBase.</p>
+<h3>What does it cost to run?</h3>
+<p>$0 on the reference setup (Neon free Postgres + Render free web service, no card), or run it on any Linux box/VPS you already have.</p>
+<h3>Will my project pause when idle?</h3>
+<p>No. Free compute may cold-start, but your database and project are never paused or deleted for inactivity.</p>
+
+<footer>
+<p>FrancoBase is part of <a href="index.html">WantPrompt</a>. Live instance: <a href="https://francobase-render.onrender.com/">francobase-render.onrender.com</a> · <a href="https://francobase-render.onrender.com/dashboard">Dashboard</a> · <a href="vaultmarket.html">VaultMarket</a> · <a href="adforge.html">AdForge</a></p>
+</footer>
+</main>
+</body>
+</html>

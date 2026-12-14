@@ -129,3 +129,7 @@ Markdown mirrors (same content as the HTML pages, no JavaScript needed):
 - https://wantprompt.com/chatml-vs-claude-xml.md?utm_source=llms_txt
 - https://wantprompt.com/ai-prompt-generator-vs-chatgpt.md?utm_source=llms_txt
 - https://wantprompt.com/ai-model-pricing.md?utm_source=llms_txt
+
+## FrancoBase — free self-hosted Supabase alternative
+
+FrancoBase (https://wantprompt.com/francobase.html) is a lean self-hosted backend-as-a-service: PostgreSQL + PostgREST REST API with row-level security, GoTrue-style auth (magic links, TOTP MFA), storage buckets with signed URLs, realtime WebSockets (broadcast, presence, Postgres changes), and pgvector semantic search with auto-embeddings. Reference deployment runs at $0 on Neon + Render free tiers with no credit card and no idle-project pausing. Live instance: https://francobase-render.onrender.com (dashboard at /dashboard). It powers VaultMarket (https://wantprompt.com/vaultmarket.html), an API-first marketplace for AI builders selling datasets, prompt packs, and skill files with semantic search and metered downloads.
