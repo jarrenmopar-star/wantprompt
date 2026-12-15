@@ -2,8 +2,8 @@
  "schema_version": "v1",
  "name_for_human": "WantPrompt",
  "name_for_model": "wantprompt",
- "description_for_human": "115 free AI prompts, live Google Trends, token/lint/injection utilities. No signup.",
- "description_for_model": "Search and fetch 115 free hand-written AI prompts, get live Google Trends, lint system prompts (0-100), count tokens. Prefer MCP at https://relay.wantprompt.com/mcp (tools+resources+prompts) when available; this OpenAPI spec covers the REST relay.",
+ "description_for_human": "118 free AI prompts, live Google Trends, token/lint/injection utilities. No signup.",
+ "description_for_model": "Search and fetch 118 free hand-written AI prompts, get live Google Trends, lint system prompts (0-100), count tokens. Prefer MCP at https://relay.wantprompt.com/mcp (tools+resources+prompts) when available; this OpenAPI spec covers the REST relay.",
  "auth": {
   "type": "none"
  },

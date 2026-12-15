@@ -52,7 +52,7 @@ Passes simply expire — there's nothing to cancel and no auto-renewal. All upda
 | search_prompts_bulk — 20 searches/call, full text | — | ✅ |
 | batch_count_tokens — 50 texts/call | — | ✅ |
 | batch_convert_format — 20 conversions/call | — | ✅ |
-| prompt_pack_export — whole category (or all 115) as markdown | — | ✅ |
+| prompt_pack_export — whole category (or all 118) as markdown | — | ✅ |
 | analyze_prompt_set — lint + injection + secrets + tokens, 20/call | — | ✅ |
 | Speed limit (calls per minute) | 120/min | 1,200/min |
 | Biggest single job size | 256KB | 2MB |

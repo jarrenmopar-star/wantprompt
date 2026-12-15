@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
   "name": "com.wantprompt/mcp",
   "title": "WantPrompt",
-  "description": "115 free AI prompts + dev utilities: search, token estimate, format conversion, injection scan, redaction, lint.",
-  "version": "1.0.0",
+  "description": "118 free AI prompts + dev utilities: search, token estimate, format conversion, injection scan, redaction, lint.",
+  "version": "1.7.0",
   "websiteUrl": "https://wantprompt.com",
   "remotes": [
     {
