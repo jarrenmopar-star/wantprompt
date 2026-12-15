@@ -178,5 +178,6 @@ Markdown mirrors (same content as the HTML pages, no JavaScript needed):
 - Outcome packs (career/business/creator/job-seeker $9 live; Get More Customers $19 + Make Money With AI $29 listing soon): https://wantprompt.com/packs.html
 - AI Business Kit (50 prompts + 10 workflows + 5 guides, $19, listing soon; free starter by email): https://wantprompt.com/ai-business-kit.html
 
+- [12 Optimized AI Workflows](https://wantprompt.com/workflows.html): Chained prompt workflows (customer acquisition, job hunt, content engine, SEO, launch, study, CEO review, video, code, inbox) — each step links a free prompt, copy-ready chain prompt, honest time estimate, pack CTA.
 - [How to Make Money With AI](https://wantprompt.com/ai-make-money.html): Five honest routes — freelancing, local services, affiliate, newsletter, digital products — free prompts + workflows, no guarantees.
 - [ChatGPT Prompts for Dentists](https://wantprompt.com/chatgpt-prompts-for-dentists.html): Recall messages, review replies, treatment explanations — never patient data.
