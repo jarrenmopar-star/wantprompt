@@ -1,0 +1,46 @@
+name: Publish wantprompt-mcp to npm
+
+# npm Trusted Publishing (OIDC) — no npm token secret anywhere.
+# Configure once at npmjs.com -> wantprompt-mcp -> Settings -> Trusted Publisher:
+#   Provider: GitHub Actions
+#   Organization or user: jarrenmopar-star
+#   Repository: wantprompt
+#   Workflow filename: publish-npm.yml
+#   Environment: (leave blank)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "npm-v*"
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+
+      # Trusted Publishing requires npm CLI >= 11.5.1; make sure of it.
+      - name: Update npm
+        run: npm install -g npm@latest
+
+      - name: Show package being published
+        working-directory: mcp/bridge/npm
+        run: |
+          node -e "const p=require('./package.json'); console.log(p.name + '@' + p.version)"
+          npm pack --dry-run
+
+      - name: Publish to npm (OIDC, with provenance)
+        working-directory: mcp/bridge/npm
+        run: npm publish --provenance --access public
