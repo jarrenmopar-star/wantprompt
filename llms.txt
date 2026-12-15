@@ -75,7 +75,7 @@ The complete text of all 118 prompts is in [llms-full.txt](https://wantprompt.co
 
 ## Agent API (for autonomous agents)
 
-- [MCP server](https://relay.wantprompt.com/mcp): remote Model Context Protocol server (Streamable HTTP, stateless), updated weekly. 8 free tools, no auth, 120 req/min: search_prompts, get_prompt, list_categories, count_tokens, convert_prompt_format, check_injection, redact_secrets, lint_system_prompt. Pro tools (Bearer wppro key, passes $1 day / $5 30-day / $12 90-day at https://wantprompt.com/mcp-pro.html?utm_source=llms_txt, 1,200 req/min, all updates included during pass): search_prompts_bulk, batch_count_tokens, batch_convert_format, prompt_pack_export, analyze_prompt_set. Server card: https://relay.wantprompt.com/mcp/server-card · AI catalog: https://wantprompt.com/.well-known/ai-catalog.json
+- [MCP server](https://relay.wantprompt.com/mcp): remote Model Context Protocol server (Streamable HTTP, stateless), updated weekly. 13 free tools, no auth, 120 req/min: search_prompts, get_prompt, list_categories, count_tokens, convert_prompt_format, check_injection, redact_secrets, lint_system_prompt, get_google_trends, recommend_prompts, scan_prompt, estimate_cost, prompt_regression_diff. Pro tools (Bearer wppro key, passes $1 day / $5 30-day / $12 90-day at https://wantprompt.com/mcp-pro.html?utm_source=llms_txt, 1,200 req/min, all updates included during pass): search_prompts_bulk, batch_count_tokens, batch_convert_format, prompt_pack_export, analyze_prompt_set, optimize_prompt, evaluate_prompt, build_workflow (21 tools total, v1.7.0). Server card: https://relay.wantprompt.com/mcp/server-card · AI catalog: https://wantprompt.com/.well-known/ai-catalog.json
 
 - [Agent API docs](https://wantprompt.com/agents.html?utm_source=llms_txt): turn WantPrompt into an external brain — manifest at /.well-known/agent.json.
 - [Agent action catalog](https://wantprompt.com/api/agent-actions.json?utm_source=llms_txt): every relay action with verified params, required fields, caps, and live v2 behavior. Every static API file also carries an `_agent_actions` envelope — start there, not from memory.
@@ -141,7 +141,7 @@ Markdown mirrors (same content as the HTML pages, no JavaScript needed):
 - Deep-link prefill for browser agents: https://wantprompt.com/?p=w1&var_topic=coffee (var_<snake_case variable>); legacy ?prompt=l15&fill=term also works
 - Stdio bridge for Claude Desktop/Cursor: npx -y wantprompt-mcp (npm: https://www.npmjs.com/package/wantprompt-mcp) or connect remote https://relay.wantprompt.com/mcp directly. Pro key via WANTPROMPT_PRO_KEY env.
 
-- Prompt Intelligence Layer (ESLint+NPM for prompts; recommend/optimize/evaluate/scan/estimate/workflow/skills/versions): https://wantprompt.com/pil.html — REST POST https://relay.wantprompt.com/mcp/api/v1/recommend|scan|estimate (free), optimize|evaluate|workflow (Pro), GET /api/v1/skills, GET /api/v1/prompt/{id}/versions. Deterministic, scores labeled heuristic, no LLM.
+- Prompt Intelligence Layer (ESLint+NPM for prompts; recommend/optimize/evaluate/scan/estimate/regression-diff/workflow/skills/versions): https://wantprompt.com/pil.html — REST POST https://relay.wantprompt.com/mcp/api/v1/recommend|scan|estimate|regression-diff (free), optimize|evaluate|workflow (Pro), GET /api/v1/skills, GET /api/v1/prompt/{id}/versions. Deterministic, scores labeled heuristic, no LLM.
 - Playground (try search/lint live, code examples, rate limits): https://wantprompt.com/playground.html
 
 ## Prompts by profession
