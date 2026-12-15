@@ -15,7 +15,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"WantPrompt API Playground","applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://wantprompt.com/playground.html"}</script>
 <style>.wrap{max-width:760px;margin:0 auto;padding:28px 18px 60px;line-height:1.65}pre{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px;overflow-x:auto;font-size:13.5px}input,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:inherit;font-size:16px;box-sizing:border-box}button{min-height:44px;padding:10px 18px}.out{white-space:pre-wrap;word-break:break-word}.crumbs{color:var(--muted);font-size:14px;margin:0 0 10px}.crumbs a{color:var(--muted)}</style>
 </head><body>
-<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a><div class="header-actions"><a class="btn ghost" href="agents.html">Agent API</a> <a class="btn ghost" href="mcp-pro.html">MCP Pro $1</a></div></div></header>
+<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a><div class="header-actions"><a class="btn ghost" href="packs.html">📦 Packs</a><a class="btn ghost" href="agents.html">Agent API</a> <a class="btn ghost" href="mcp-pro.html">MCP Pro $1</a></div></div></header>
 <main class="wrap">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="./">Home</a> &rsaquo; <a href="tools-hub.html">Tools</a> &rsaquo; API &amp;amp; MCP Playground</nav><h1>API &amp; MCP Playground</h1>
 <p>Try it live — no key, no signup. These buttons call the real free relay at <code>relay.wantprompt.com</code>.</p>
@@ -63,7 +63,7 @@ with urllib.request.urlopen(
 }</pre>
 <p>Remote MCP endpoint: <code>https://relay.wantprompt.com/mcp</code> · npm: <a href="https://www.npmjs.com/package/wantprompt-mcp">wantprompt-mcp</a> · Full docs: <a href="agents.html">agents page</a> · <a href="openapi.json">OpenAPI spec</a> · <a href="llms.txt">llms.txt</a></p>
 </main>
-<footer><p>WantPrompt.com — free library &amp; tools, optional paid packs separate.</p></footer>
+<footer><p>WantPrompt.com — free library &amp; tools, optional paid packs separate.</p><p style="margin-top:8px"><a href="packs.html">📦 Prompt Packs — outcome systems from $9</a></p></footer>
 <script>
 function show(id,obj){document.getElementById(id).textContent=typeof obj==="string"?obj:JSON.stringify(obj,null,2);}
 document.getElementById("searchBtn").onclick=async function(){show("searchOut","Searching…");try{var q=encodeURIComponent(document.getElementById("q").value);var r=await fetch("https://relay.wantprompt.com/mcp/api/v1/prompts?q="+q);show("searchOut",await r.json());}catch(e){show("searchOut","Request failed: "+e.message);}};

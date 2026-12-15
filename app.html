@@ -11,7 +11,7 @@
 <style>.article{max-width:720px;margin:0 auto;padding:28px 18px 60px;line-height:1.7}.article h1{font-size:28px;line-height:1.25;margin:6px 0 4px}.article .dek{color:var(--muted);font-size:17px;margin:0 0 24px}.article p{margin:0 0 14px}.article .tip{color:var(--muted);font-size:14px}.article .prompt-text{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;margin:0 0 10px;max-height:320px;overflow-y:auto}.back{color:var(--muted);font-size:14px}.var-row{display:flex;gap:8px;align-items:center;margin:0 0 8px}.var-row label{flex:0 0 130px;font-weight:600;font-size:14px}.var-row input{flex:1;font-size:15px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:10px 12px;outline:none}.var-row input:focus{border-color:var(--accent)}.opt-status{color:var(--muted);font-size:14px;margin:10px 0}.opt-links a{margin:0 6px 6px 0;display:inline-block}.ai-output{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:14px;white-space:pre-wrap;min-height:80px}</style>
 <link rel="canonical" href="https://wantprompt.com/app.html"><meta property="og:title" content="Prompt App — WantPrompt"><meta property="og:description" content="A tiny shareable prompt app — fill in the blanks, copy it, or run it on free AI. Made with WantPrompt."><meta property="og:type" content="website"><meta property="og:url" content="https://wantprompt.com/app.html"><meta property="og:image" content="https://wantprompt.com/og-image.png"><meta name="twitter:card" content="summary_large_image"></head>
 <body>
-<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a><div class="header-actions"><a class="btn ghost" href="my-vault.html">♥ My Vault</a></div></div></header>
+<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a><div class="header-actions"><a class="btn ghost" href="packs.html">📦 Packs</a><a class="btn ghost" href="my-vault.html">♥ My Vault</a></div></div></header>
 <main class="article">
 <p><a class="back" href="./">← WantPrompt library</a></p>
 <div id="appBad" hidden>
@@ -30,7 +30,7 @@
   <p class="tip">Made with <a href="./">WantPrompt</a> — 100 free prompts, a prompt builder, and more tools.</p>
 </div>
 </main>
-<footer><p>WantPrompt.com — free library &amp; tools, optional paid packs separate. Made for people who talk to AI. · <a href="my-vault.html">My Vault</a></p><p style="margin-top:8px"><a href="utilities.html">🧰 Free dev utilities — token counter, cost calculator, JSON fixer</a></p></footer>
+<footer><p>WantPrompt.com — free library &amp; tools, optional paid packs separate. Made for people who talk to AI. · <a href="my-vault.html">My Vault</a></p><p style="margin-top:8px"><a href="utilities.html">🧰 Free dev utilities — token counter, cost calculator, JSON fixer</a></p><p style="margin-top:8px"><a href="packs.html">📦 Prompt Packs — outcome systems from $9</a></p></footer>
 <script>
 function unb64(s){ s = s.replace(/-/g,'+').replace(/_/g,'/'); while (s.length % 4) s += '='; return decodeURIComponent(escape(atob(s))); }
 function varsIn(text){ var out = [], re = /\[([^\[\]\n]{1,80})\]/g, m; while ((m = re.exec(text))) if (out.indexOf(m[1]) === -1) out.push(m[1]); return out; }
