@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free FrancoBase Demo Tools — Semantic Search, Live Polls, File Drop, Guestbook, JSON Bin</title>
+<meta name="description" content="Five free live tools powered by FrancoBase, the self-hosted Supabase alternative: semantic note search (pgvector), realtime polls, signed-URL file drop, auth guestbook, and a JSON bin API.">
+<link rel="canonical" href="https://wantprompt.com/francobase-tools.html">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free FrancoBase Demo Tools — Semantic Search, Live Polls, File Drop, Guestbook, JSON Bin">
+<meta property="og:description" content="Five free live tools powered by FrancoBase, the self-hosted Supabase alternative: semantic note search (pgvector), realtime polls, signed-URL file drop, auth guestbook, and a JSON bin API.">
+<meta property="og:url" content="https://wantprompt.com/francobase-tools.html">
+<meta property="og:site_name" content="WantPrompt">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Free FrancoBase Demo Tools — Semantic Search, Live Polls, File Drop, Guestbook, JSON Bin">
+<meta name="twitter:description" content="Five free live tools powered by FrancoBase, the self-hosted Supabase alternative: semantic note search (pgvector), realtime polls, signed-URL file drop, auth guestbook, and a JSON bin API.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Free FrancoBase Demo Tools", "url": "https://wantprompt.com/francobase-tools.html", "applicationCategory": "DeveloperApplication", "operatingSystem": "Web", "description": "Five free live tools powered by FrancoBase, the self-hosted Supabase alternative: semantic note search (pgvector), realtime polls, signed-URL file drop, auth guestbook, and a JSON bin API.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<style>body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1020;color:#e8ecf8;line-height:1.6}
+main{max-width:880px;margin:0 auto;padding:48px 20px 80px}
+h1{font-size:2.2rem;line-height:1.15;margin:0 0 12px}
+h2{font-size:1.4rem;margin:40px 0 10px}
+p,li{color:#c6cdea}
+a{color:#8ab4ff}
+.tag{display:inline-block;background:#16204a;border:1px solid #2b3a7a;border-radius:999px;padding:4px 12px;font-size:.85rem;color:#b9c8ff;margin-bottom:16px}
+.cta{display:inline-block;background:#3b6cff;color:#fff;border:0;text-decoration:none;padding:11px 20px;border-radius:10px;font-weight:600;margin:8px 10px 8px 0;cursor:pointer;font-size:1rem}
+.cta.alt{background:#16204a;border:1px solid #2b3a7a;color:#cfe0ff}
+.cta:disabled{opacity:.55;cursor:wait}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0}
+.card{background:#111936;border:1px solid #22306b;border-radius:14px;padding:16px}
+.card h3{margin-top:0}
+code,pre{background:#0e1530;border:1px solid #22306b;border-radius:8px}
+code{padding:1px 6px}
+pre{padding:14px;overflow-x:auto;font-size:.88rem;white-space:pre-wrap;word-break:break-word}
+input,textarea,select{width:100%;box-sizing:border-box;background:#0e1530;border:1px solid #2b3a7a;border-radius:10px;color:#e8ecf8;padding:11px 12px;margin:6px 0 12px;font:inherit}
+label{font-weight:600}
+.status{min-height:1.4em;color:#93a3cf}
+.err{color:#ff9c9c}
+.bar{height:14px;background:#16204a;border-radius:7px;overflow:hidden;margin:4px 0 12px}
+.bar>div{height:100%;background:#3b6cff;transition:width .4s}
+footer{border-top:1px solid #22306b;margin-top:56px;padding-top:18px;font-size:.92rem;color:#93a3cf}</style>
+</head>
+<body>
+<main>
+<span class="tag">Live demos · $0 backend</span>
+<h1>Five free tools, one self-hosted backend</h1>
+<p>Every tool below runs live on <a href="francobase.html">FrancoBase</a> — PostgreSQL, PostgREST, auth, storage, realtime, and pgvector in one lean backend on free tiers. Each tool proves a different feature. No signup, no card.</p>
+<div class="grid"><div class="card"><h3><a href="semantic-notes.html">Semantic Notes</a></h3><p>Save notes, search them by meaning. Proves pgvector + auto-embeddings.</p></div><div class="card"><h3><a href="live-poll.html">Live Poll</a></h3><p>Create a poll, share it, watch votes land in realtime. Proves WebSocket broadcast + Postgres.</p></div><div class="card"><h3><a href="file-drop.html">File Drop</a></h3><p>Upload a file, get a private signed download link. Proves storage buckets + signed URLs.</p></div><div class="card"><h3><a href="guestbook.html">Guestbook</a></h3><p>Sign the guestbook with anonymous auth. Proves JWT auth + row-level security.</p></div><div class="card"><h3><a href="json-bin.html">JSON Bin</a></h3><p>Store any JSON, get a URL that serves it back. Proves the REST API.</p></div></div><h2>How it works</h2><p>The pages call the public FrancoBase instance at <code>https://francobase-render.onrender.com/tools/*</code>. Notes are auto-embedded for semantic search, poll votes broadcast over WebSockets, dropped files live in a private bucket behind signed URLs, guestbook posts require an anonymous-auth JWT enforced by row-level security, and JSON bins are plain REST rows.</p>
+<footer>
+<p>Powered by <a href="francobase.html">FrancoBase</a> — the free self-hosted Supabase alternative. More live demos: <a href="francobase-tools.html">all tools</a> · <a href="semantic-notes.html">Semantic Notes</a> · <a href="live-poll.html">Live Poll</a> · <a href="file-drop.html">File Drop</a> · <a href="guestbook.html">Guestbook</a> · <a href="json-bin.html">JSON Bin</a></p>
+</footer>
+</main>
+<script>
+const API = "https://francobase-render.onrender.com";
+async function api(path, opts = {}) {
+  const res = await fetch(API + path, {
+    method: opts.method || "GET",
+    headers: { "content-type": "application/json", ...(opts.headers || {}) },
+    body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || json.ok === false) {
+    throw new Error(json.error || ("request failed (" + res.status + ") — the free instance may be waking up, try again in a few seconds"));
+  }
+  return json;
+}
+function el(tag, text, cls) {
+  const n = document.createElement(tag);
+  if (text !== undefined) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+}
+function showErr(node, e) { node.textContent = e.message; node.className = "status err"; }
+
+
+</script>
+</body>
+</html>

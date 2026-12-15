@@ -84,6 +84,24 @@ footer{border-top:1px solid #22306b;margin-top:56px;padding-top:18px;font-size:.
 <tr><td>Cost to start</td><td>$0 (Neon + Render free tiers, or your own box)</td><td>$0 with limits, then per-project fees</td></tr>
 </table>
 <p>Now with Google + GitHub OAuth, passkeys, Edge Functions, GraphQL, S3/TUS/image-transform storage, app templates, and an AI-native layer: MCP server for AI agents, RAG chat-with-your-data (BYOK), and auto-embedding triggers. Self-host in 60 seconds with <code>npx francobase</code>.</p>
+<h2>Test semantic search live</h2>
+<p>pgvector + auto-embeddings, right here. Try "dog playing outside":</p>
+<p><input id="pg-q" value="dog playing outside" style="width:60%;padding:8px"> <button id="pg-go" class="cta">Search</button></p>
+<div id="pg-out"></div>
+<script>
+document.getElementById("pg-go").onclick=async()=>{
+  const out=document.getElementById("pg-out");out.textContent="Searching (free instance may wake ~30s)…";
+  try{
+    const r=await fetch("https://francobase-render.onrender.com/tools/notes/search",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({query:document.getElementById("pg-q").value})});
+    const j=await r.json();
+    out.innerHTML=(j.results||[]).map(i=>"<p>"+i.note.text.replace(/</g,"&lt;")+" <em>similarity "+Number(i.similarity).toFixed(3)+"</em></p>").join("")||"No results yet — add notes in Semantic Notes.";
+  }catch(e){out.textContent="Waking up — try again in a few seconds.";}
+};
+</script>
+<h2>Self-host in 60 seconds</h2>
+<pre>npx francobase
+# or: git clone https://github.com/jarrenmopar-star/francobase && cd francobase && cp .env.example .env && docker compose up --build</pre>
+<p><a class="cta" href="https://render.com/deploy?repo=https://github.com/jarrenmopar-star/francobase">Deploy to Render</a> <a class="cta" href="https://github.com/jarrenmopar-star/francobase/blob/main/docker-compose.yml">docker-compose.yml</a> <a class="cta" href="https://www.npmjs.com/package/francobase">npm</a></p>
 <p>Honest trade-offs: you operate it, and hosted free compute cold-starts after idle. If you want a backend that is simply <em>yours</em>, that is the point.</p>
 
 <h2>Quickstart: talk to the live instance</h2>
@@ -103,7 +121,7 @@ curl -X POST https://francobase-render.onrender.com/market/search \
 
 <h2>Built on FrancoBase</h2>
 <ul>
-<li><a href="tools.html">Free FrancoBase tools</a> — semantic notes, live polls, file drop, guestbook, JSON bin, each proving a feature live.</li>
+<li><a href="francobase-tools.html">Free FrancoBase tools</a> — semantic notes, live polls, file drop, guestbook, JSON bin, each proving a feature live.</li>
 <li><a href="vaultmarket.html">VaultMarket</a> — an API-first marketplace where AI builders sell datasets, prompt packs, and skill files, with semantic search and metered downloads.</li>
 <li><a href="adforge.html">AdForge</a> — AI video ads, delivered through FrancoBase-backed key minting.</li>
 <li><a href="index.html">WantPrompt</a> — 110 hand-crafted AI prompts with a built-in free AI.</li>
