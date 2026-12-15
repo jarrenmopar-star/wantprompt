@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://text.pollinations.ai https://api.openai.com https://api.anthropic.com https://generativelanguage.googleapis.com https://openrouter.ai https://cloudflareinsights.com; object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt Workspace — Generate, Optimize, Compress, Run, Export | WantPrompt</title>
+<meta name="description" content="One workspace for the whole prompt pipeline: generate, optimize and lint, compress and count tokens, run with free AI or your own key, export ChatML, Claude XML or JSON. No signup.">
+<link rel="canonical" href="https://wantprompt.com/workspace.html">
+<meta property="og:title" content="Prompt Workspace | WantPrompt">
+<meta property="og:description" content="Generate → Optimize/Lint → Compress/Count → Run → Export. One page, free AI or your own key, no signup.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://wantprompt.com/workspace.html">
+<meta property="og:image" content="https://wantprompt.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"WantPrompt Prompt Workspace","url":"https://wantprompt.com/workspace.html","description":"Unified prompt pipeline: generate, optimize/lint, compress/count tokens, run, export ChatML/Claude XML/JSON.","applicationCategory":"DeveloperApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+.wrap{max-width:860px;margin:0 auto;padding:28px 18px 60px;line-height:1.6}
+.stepbar{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0}
+.stepbar button{flex:1 1 140px;min-height:48px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;cursor:pointer;font-weight:700;padding:8px}
+.stepbar button.active{border-color:var(--accent);color:var(--accent)}
+.panel{border:1px solid var(--border);border-radius:12px;padding:18px;margin:14px 0}
+textarea,input,select{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px}
+textarea{width:100%;box-sizing:border-box}
+pre.out{white-space:pre-wrap;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px;overflow:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
+.row .btn{min-height:44px}
+</style>
+</head><body>
+<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a><div class="header-actions"><a class="btn ghost" href="workflows.html">⚙️ Workflows</a><a class="btn ghost" href="chain.html">⛓️ Chain Runner</a><a class="btn ghost" href="utilities.html">🧰 Utilities</a><a class="btn ghost" href="packs.html">📦 Packs</a></div></div></header>
+<main class="wrap">
+<h1>Prompt Workspace</h1>
+<p>Builder, Generator, Optimizer and Sandbox used to be four pages. Now it's one pipeline — your prompt carries through every step. Free AI by default, your own key if you prefer, nothing stored on our servers.</p>
+<div id="byokMount"></div>
+<nav class="stepbar" aria-label="Workspace steps">
+<button data-step="generate" class="active">1 · Generate</button>
+<button data-step="optimize">2 · Optimize / Lint</button>
+<button data-step="compress">3 · Compress / Count</button>
+<button data-step="run">4 · Run</button>
+<button data-step="export">5 · Export</button>
+</nav>
+
+<section class="panel" id="step-generate">
+<h2>1 · Generate</h2>
+<p>Describe the job. Get a structured prompt with [variables] you can reuse.</p>
+<textarea id="genGoal" rows="3" placeholder="e.g. Turn messy meeting notes into decisions, owners and deadlines for my team"></textarea>
+<div class="row"><button class="btn primary" id="genBtn">✨ Generate prompt</button><span id="genStatus" role="status"></span></div>
+<p class="fine">Or skip ahead: paste an existing prompt in step 2.</p>
+</section>
+
+<section class="panel" id="step-optimize" hidden>
+<h2>2 · Optimize / Lint</h2>
+<textarea id="promptText" rows="10" placeholder="Your prompt lives here — every step below uses this text."></textarea>
+<div class="row"><button class="btn primary" id="optBtn">✨ Optimize with AI</button><button class="btn" id="lintBtn">🧹 Lint (instant, local)</button><span id="optStatus" role="status"></span></div>
+<div id="lintOut"></div>
+</section>
+
+<section class="panel" id="step-compress" hidden>
+<h2>3 · Compress / Count tokens</h2>
+<p id="tokenOut" role="status"></p>
+<div class="row"><button class="btn primary" id="compressBtn">🗜️ Compress with AI</button><button class="btn" id="trimBtn">✂️ Local trim (instant)</button><span id="compressStatus" role="status"></span></div>
+<p class="fine">Token count is a BPE-style estimate (±~10%), not an exact tokenizer count — exact counts depend on the model's tokenizer. See <a href="utilities.html">Dev Utilities</a> for cost math.</p>
+</section>
+
+<section class="panel" id="step-run" hidden>
+<h2>4 · Run</h2>
+<div class="row"><button class="btn primary" id="runBtn">▶ Run prompt</button><button class="btn" id="polishBtn">✨ Draft → Check → Polish</button><span id="runStatus" role="status"></span></div>
+<pre class="out" id="runOut" hidden></pre>
+<div class="row" id="openInRow"></div>
+</section>
+
+<section class="panel" id="step-export" hidden>
+<h2>5 · Export</h2>
+<div class="row">
+<button class="btn" data-export="plain">Plain text</button>
+<button class="btn" data-export="chatml">ChatML</button>
+<button class="btn" data-export="xml">Claude XML</button>
+<button class="btn" data-export="json">JSON</button>
+<button class="btn" id="shareBtn">🔗 Copy shareable URL</button>
+</div>
+<pre class="out" id="exportOut"></pre>
+<div class="row"><button class="btn primary" id="copyExport">📋 Copy export</button><span id="exportStatus" role="status"></span></div>
+<p class="fine">Shareable URL encodes the prompt in the link itself (compressed hash) — no account, no server copy. Anyone with the link can read it, so don't share secrets.</p>
+</section>
+
+<p class="fine">Prefer the single-purpose pages? <a href="prompt-builder.html">Prompt Builder</a> · <a href="optimizer.html">Optimizer</a> · <a href="ai-prompt-generator.html">Generator</a> · <a href="sandbox.html">Sandbox</a> still work.</p>
+</main>
+<footer><p>WantPrompt.com — <a href="./">118 free prompts</a> · <a href="workflows.html">Workflows</a> · <a href="chain.html">Chain Runner</a> · <a href="utilities.html">16 dev utilities</a></p></footer>
+<script src="wp-ai.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+WPAI.mountBYOK($("byokMount"));
+function show(step){
+ document.querySelectorAll(".stepbar button").forEach(function(b){b.classList.toggle("active",b.dataset.step===step)});
+ ["generate","optimize","compress","run","export"].forEach(function(s){$("step-"+s).hidden=s!==step});
+ if(step==="compress")renderTokens();
+ if(step==="export")renderExport("plain");
+ if(step==="run")renderOpenIn();
+}
+document.querySelectorAll(".stepbar button").forEach(function(b){b.onclick=function(){show(b.dataset.step)}});
+function prompt(){return $("promptText").value.trim()}
+function setPrompt(t){$("promptText").value=t}
+$("genBtn").onclick=async function(){
+ var goal=$("genGoal").value.trim();if(!goal){$("genStatus").textContent="Describe the job first.";return}
+ $("genBtn").disabled=true;
+ try{
+  var out=await WPAI.chat([
+   {role:"system",content:"You write reusable AI prompts. Output ONLY the prompt, no preamble. Use [BRACKETED VARIABLES] for fill-in parts. Include role, task, constraints, and output format."},
+   {role:"user",content:"Write a reusable prompt for this job: "+goal}
+  ],function(s){$("genStatus").textContent=s});
+  setPrompt(out);$("genStatus").textContent="Done ✓";show("optimize");
+ }catch(e){$("genStatus").textContent="⚠️ AI unavailable right now — paste a prompt in step 2 instead."}
+ $("genBtn").disabled=false;
+};
+$("optBtn").onclick=async function(){
+ if(!prompt()){$("optStatus").textContent="Nothing to optimize yet.";return}
+ $("optBtn").disabled=true;
+ try{
+  var out=await WPAI.chat([
+   {role:"system",content:"You optimize prompts. Output ONLY the improved prompt. Keep every [VARIABLE]. Add role, constraints and output format if missing. Remove vagueness."},
+   {role:"user",content:prompt()}
+  ],function(s){$("optStatus").textContent=s});
+  setPrompt(out);$("optStatus").textContent="Optimized ✓";renderLint();
+ }catch(e){$("optStatus").textContent="⚠️ AI unavailable — lint fixes below still apply."}
+ $("optBtn").disabled=false;
+};
+function lint(t){
+ var f=[];var lower=t.toLowerCase();
+ if(!t)return[{m:"Empty prompt.",fix:"Generate one in step 1 or paste your own."}];
+ if(!/(you are|act as|your role)/.test(lower))f.push({m:"No role defined.",fix:"Add “You are a …” as line one.",apply:function(x){return "You are an expert assistant.\n\n"+x}});
+ if(!/(json|markdown|bullet|table|format|headings|list|paragraph)/.test(lower))f.push({m:"No output format.",fix:"Say what the answer looks like.",apply:function(x){return x+"\n\nOutput format: markdown — one-line summary first, then bullets."}});
+ if(!/(do not|don't|never|avoid|must not)/.test(lower))f.push({m:"No boundaries.",fix:"Add one hard negative.",apply:function(x){return x+"\n\nNever invent facts, prices or sources. If unsure, say so."}});
+ if(!/(example|e\.g\.|for instance)/.test(lower))f.push({m:"No example.",fix:"One short example beats paragraphs.",apply:function(x){return x+"\n\nExample input → output: [paste one short example here]"}});
+ ["appropriate","properly","good","nice","etc","stuff","somehow","generally","try to"].forEach(function(v){
+  if(new RegExp("\\b"+v+"\\b").test(lower))f.push({m:"Vague word: “"+v+"”.",fix:"Replace with a measurable rule."});
+ });
+ var caps=(t.match(/\b[A-Z]{3,}\b/g)||[]).filter(function(w){return["JSON","API","URL","SQL","HTML","CSS","MCP","LLM","CSV","XML"].indexOf(w)===-1});
+ if(caps.length>=3)f.push({m:caps.length+" ALL-CAPS words.",fix:"Keep caps for 1–2 hard rules."});
+ return f;
+}
+function renderLint(){
+ var f=lint(prompt());
+ $("lintOut").innerHTML=f.length?f.map(function(x,i){
+  return "<p>⚠️ "+x.m+" <span class='fine'>"+x.fix+"</span>"+(x.apply?" <button class='btn ghost' data-fix='"+i+"' style='min-height:44px'>Apply fix</button>":"")+"</p>";
+ }).join(""):"<p>✅ No issues found by these checks.</p>";
+ $("lintOut").querySelectorAll("[data-fix]").forEach(function(b){b.onclick=function(){setPrompt(f[+b.dataset.fix].apply(prompt()));renderLint()}});
+}
+$("lintBtn").onclick=renderLint;
+function renderTokens(){
+ var t=prompt();var n=WPAI.estimateTokens(t);
+ $("tokenOut").textContent=t?("~"+n.toLocaleString()+" tokens (estimate) · "+t.length.toLocaleString()+" chars · "+(t.match(/\S+/g)||[]).length.toLocaleString()+" words"):"No prompt yet — generate or paste one in step 2.";
+}
+$("trimBtn").onclick=function(){
+ var before=prompt();
+ var t=before.replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n").replace(/^(please|kindly)\s+/gim,"").trim();
+ setPrompt(t);renderTokens();
+ $("compressStatus").textContent="Trimmed "+before.length+" → "+t.length+" chars ✓";
+};
+$("compressBtn").onclick=async function(){
+ if(!prompt())return;$("compressBtn").disabled=true;
+ try{
+  var out=await WPAI.chat([
+   {role:"system",content:"Compress this prompt to the fewest words that keep every instruction, constraint and [VARIABLE] intact. Output ONLY the compressed prompt."},
+   {role:"user",content:prompt()}
+  ],function(s){$("compressStatus").textContent=s});
+  setPrompt(out);renderTokens();$("compressStatus").textContent="Compressed ✓";
+ }catch(e){$("compressStatus").textContent="⚠️ AI unavailable — local trim still works."}
+ $("compressBtn").disabled=false;
+};
+function renderOpenIn(){
+ var l=WPAI.openInLinks(prompt());
+ $("openInRow").innerHTML=prompt()?
+  "Open in: <a class='btn ghost' target='_blank' rel='noopener' href='"+l.chatgpt+"'>ChatGPT</a> <a class='btn ghost' target='_blank' rel='noopener' href='"+l.claude+"'>Claude</a> <a class='btn ghost' target='_blank' rel='noopener' href='"+l.perplexity+"'>Perplexity</a>"+(l.truncated?" <span class='fine'>(prompt truncated to 6,000 chars for the link — copy instead for the full text)</span>":""):"";
+}
+$("runBtn").onclick=async function(){
+ if(!prompt()){$("runStatus").textContent="No prompt yet.";return}
+ $("runBtn").disabled=true;$("runOut").hidden=false;$("runOut").textContent="…";
+ try{
+  var out=await WPAI.chat([{role:"user",content:prompt()}],function(s){$("runStatus").textContent=s});
+  $("runOut").textContent=out;$("runStatus").textContent="Done ✓";
+ }catch(e){$("runOut").textContent="⚠️ AI unavailable right now. Use the Open-in buttons below, or add your own key above.";$("runStatus").textContent=""}
+ renderOpenIn();$("runBtn").disabled=false;
+};
+$("polishBtn").onclick=async function(){
+ if(!prompt()){$("runStatus").textContent="No prompt yet.";return}
+ $("polishBtn").disabled=true;$("runOut").hidden=false;
+ try{
+  $("runStatus").textContent="1/3 Drafting…";
+  var draft=await WPAI.chat([{role:"user",content:prompt()}],function(s){$("runStatus").textContent="1/3 Drafting… "+s});
+  $("runOut").textContent=draft;
+  $("runStatus").textContent="2/3 Critiquing…";
+  var critique=await WPAI.chat([{role:"system",content:"Ruthless critic. Top 3-5 specific weaknesses as bullets. No praise."},{role:"user",content:draft}],function(s){$("runStatus").textContent="2/3 Critiquing… "+s});
+  $("runStatus").textContent="3/3 Polishing…";
+  var final=await WPAI.chat([{role:"system",content:"Expert editor. Output ONLY the improved version."},{role:"user",content:"Rewrite fixing every critique point.\n\nDRAFT:\n"+draft+"\n\nCRITIQUE:\n"+critique}],function(s){$("runStatus").textContent="3/3 Polishing… "+s});
+  $("runOut").textContent=final;$("runStatus").textContent="3/3 Done ✓";
+ }catch(e){$("runStatus").textContent="⚠️ Stopped — AI busy. Draft above (if any) is kept; try again or use your own key."}
+ $("polishBtn").disabled=false;
+};
+var exportKind="plain";
+function renderExport(kind){
+ exportKind=kind;var t=prompt();
+ if(kind==="chatml")$("exportOut").textContent="<|im_start|>system\nYou are a helpful AI assistant.<|im_end|>\n<|im_start|>user\n"+t+"\n<|im_end|>\n<|im_start|>assistant";
+ else if(kind==="xml")$("exportOut").textContent="<prompt>\n"+t.replace(/&/g,"&amp;").replace(/</g,"&lt;")+"\n</prompt>";
+ else if(kind==="json")$("exportOut").textContent=JSON.stringify({messages:[{role:"system",content:"You are a helpful AI assistant."},{role:"user",content:t}]},null,2);
+ else $("exportOut").textContent=t;
+}
+document.querySelectorAll("[data-export]").forEach(function(b){b.onclick=function(){renderExport(b.dataset.export)}});
+$("copyExport").onclick=function(){
+ navigator.clipboard.writeText($("exportOut").textContent).then(function(){$("exportStatus").textContent="Copied ✓"});
+};
+$("shareBtn").onclick=async function(){
+ var enc=await WPAI.encodeShare({t:"Workspace prompt",p:prompt()});
+ var url=location.origin+location.pathname+"#p="+enc;
+ try{await navigator.clipboard.writeText(url);$("exportStatus").textContent="Shareable URL copied ✓ ("+url.length+" chars)"}
+ catch(e){$("exportStatus").textContent=url}
+ history.replaceState(null,"","#p="+enc);
+};
+/* load shared prompt from hash */
+(async function(){
+ var m=location.hash.match(/#p=([^&]+)/);if(!m)return;
+ try{var obj=await WPAI.decodeShare(decodeURIComponent(m[1]));
+  if(obj&&obj.p){setPrompt(obj.p);show("optimize");$("optStatus").textContent="Loaded from shared link ✓";}
+ }catch(e){}
+})();
+})();
+</script>
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "061d552496974c1095cabc9e6faf04b7"}'></script>
+</body></html>

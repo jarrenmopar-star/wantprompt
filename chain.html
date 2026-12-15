@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://text.pollinations.ai https://api.openai.com https://api.anthropic.com https://generativelanguage.googleapis.com https://openrouter.ai https://cloudflareinsights.com; object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chain Runner — Run Workflows Step by Step in Your Browser | WantPrompt</title>
+<meta name="description" content="Pick a workflow, enter your inputs once, and each step runs automatically — output feeds the next step via {{prev_output}}. Free AI or your own key, no signup, no copy-paste between steps.">
+<link rel="canonical" href="https://wantprompt.com/chain.html">
+<meta property="og:title" content="Chain Runner | WantPrompt">
+<meta property="og:description" content="Workflows that actually chain: step output feeds the next step automatically.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://wantprompt.com/chain.html">
+<meta property="og:image" content="https://wantprompt.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"WantPrompt Chain Runner","url":"https://wantprompt.com/chain.html","description":"Sequential workflow runner: each prompt step output feeds the next via prev_output.","applicationCategory":"DeveloperApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>.wrap{max-width:860px;margin:0 auto;padding:28px 18px 60px;line-height:1.6}
+.panel{border:1px solid var(--border);border-radius:12px;padding:18px;margin:14px 0}
+textarea,select{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px}
+textarea{width:100%;box-sizing:border-box}
+pre.out{white-space:pre-wrap;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px;overflow:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}.row .btn{min-height:44px}
+.step{border-left:3px solid var(--border);padding:6px 0 6px 14px;margin:14px 0}.step.working{border-color:var(--accent)}.step.done{border-color:#3a3}</style>
+</head><body>
+<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a><div class="header-actions"><a class="btn ghost" href="workflows.html">⚙️ Workflows</a><a class="btn ghost" href="workspace.html">🧪 Workspace</a><a class="btn ghost" href="packs.html">📦 Packs</a></div></div></header>
+<main class="wrap">
+<h1>⛓️ Chain Runner</h1>
+<p>Pick a workflow, paste your inputs once. Each step runs in order and its output is injected into the next step as <code>{{prev_output}}</code> — no copy-paste between prompts. Free AI by default (steps wait out the free rate limit, so a 5-step chain takes a few minutes); your own key runs at full speed.</p>
+<div id="byokMount"></div>
+<section class="panel">
+<label>Workflow <select id="wfSel" style="min-height:44px"></select></label>
+<div id="wfSteps" style="margin:12px 0"></div>
+<label>Your inputs (offer, resume, topic, notes — whatever the workflow needs)
+<textarea id="wfInput" rows="5" placeholder="Paste your details here. [VARIABLES] in step prompts are filled from this where possible; anything left is flagged to the AI as an assumption to state."></textarea></label>
+<div class="row"><button class="btn primary" id="runChain">▶ Run chain</button><button class="btn" id="stopChain" hidden>⏹ Stop</button><span id="chainStatus" role="status"></span></div>
+</section>
+<div id="chainOut"></div>
+<section class="panel" id="exportPanel" hidden>
+<h2>Export</h2>
+<div class="row"><button class="btn" id="copyAll">📋 Copy all outputs</button><button class="btn" id="dlAll">⬇ Download .md</button><span id="exportStatus" role="status"></span></div>
+</section>
+<p class="fine">Custom chain? Write steps in the <a href="workspace.html">Workspace</a>, or grab a done-for-you <a href="packs.html">workflow pack</a>.</p>
+</main>
+<footer><p>WantPrompt.com — <a href="./">118 free prompts</a> · <a href="workflows.html">12 workflows</a> · <a href="workspace.html">Workspace</a></p></footer>
+<script src="wp-ai.js"></script>
+<script>
+(function(){
+"use strict";
+var WORKFLOWS=[{"id": "customer-acquisition", "title": "Customer Acquisition Sprint", "steps": [{"label": "Mystery-shop competitors", "prompt": "m15"}, {"label": "Lock brand voice", "prompt": "m6"}, {"label": "Landing page copy", "prompt": "m4"}, {"label": "Cold email", "prompt": "m3"}, {"label": "Testimonial request", "prompt": "m7"}]}, {"id": "job-hunt", "title": "Job Hunt System", "steps": [{"label": "ATS keyword pass", "prompt": "b15"}, {"label": "Resume bullets", "prompt": "b3"}, {"label": "Cover letter", "prompt": "w10"}, {"label": "Interview prep", "prompt": "b9"}, {"label": "Negotiation prep", "prompt": "b4"}]}, {"id": "content-engine", "title": "30-Day Content Engine", "steps": [{"label": "Content calendar", "prompt": "m5"}, {"label": "Hook bank", "prompt": "m8"}, {"label": "Newsletter draft", "prompt": "w8"}, {"label": "Captions", "prompt": "w5"}, {"label": "SEO meta", "prompt": "m9"}]}, {"id": "business-launch", "title": "Business Launch Validation", "steps": [{"label": "Validate the idea", "prompt": "b1"}, {"label": "SWOT reality check", "prompt": "b12"}, {"label": "Pricing sanity check", "prompt": "b8"}, {"label": "Landing copy", "prompt": "m4"}, {"label": "Launch teaser", "prompt": "m11"}]}, {"id": "seo-article", "title": "SEO Article Pipeline", "steps": [{"label": "Trend/news brief", "prompt": "l15"}, {"label": "Outline", "prompt": "w1"}, {"label": "Rewrite & tighten", "prompt": "w2"}, {"label": "SEO meta", "prompt": "m9"}, {"label": "Social captions", "prompt": "w5"}]}, {"id": "cold-outreach", "title": "Cold Outreach Machine", "steps": [{"label": "Competitor gaps", "prompt": "m15"}, {"label": "Cold email", "prompt": "m3"}, {"label": "Polish", "prompt": "w4"}, {"label": "Testimonial ask", "prompt": "m7"}, {"label": "Negotiation prep", "prompt": "b4"}]}, {"id": "study-exam", "title": "Study & Exam System", "steps": [{"label": "Study plan", "prompt": "l3"}, {"label": "Explain it simply", "prompt": "l1"}, {"label": "Flashcards", "prompt": "l13"}, {"label": "Mock quiz", "prompt": "l12"}, {"label": "Weekly review", "prompt": "p7"}]}, {"id": "product-launch", "title": "Product Launch Week", "steps": [{"label": "Launch teaser", "prompt": "m11"}, {"label": "Announcement kit", "prompt": "m14"}, {"label": "Product description", "prompt": "m1"}, {"label": "Ad variations", "prompt": "m10"}, {"label": "Hook pack", "prompt": "m8"}]}, {"id": "weekly-ceo", "title": "Weekly CEO Review", "steps": [{"label": "15-minute review", "prompt": "p13"}, {"label": "Meeting actions", "prompt": "p5"}, {"label": "Decision matrix", "prompt": "p2"}, {"label": "SWOT check", "prompt": "b12"}, {"label": "Goal breakdown", "prompt": "p4"}]}, {"id": "video-pipeline", "title": "Creator Video Pipeline", "steps": [{"label": "Thumbnail brief", "prompt": "i6"}, {"label": "Hooks", "prompt": "m8"}, {"label": "Script outline", "prompt": "w1"}, {"label": "Captions", "prompt": "w5"}, {"label": "Calendar slot", "prompt": "m5"}]}, {"id": "code-ship", "title": "Code Ship Pipeline", "steps": [{"label": "Translate the spec", "prompt": "c9"}, {"label": "Generate function", "prompt": "c7"}, {"label": "Code review", "prompt": "c5"}, {"label": "Test cases", "prompt": "c10"}, {"label": "API docs", "prompt": "c6"}]}, {"id": "inbox-meetings", "title": "Inbox-to-Action System", "steps": [{"label": "Inbox triage rules", "prompt": "p3"}, {"label": "Declutter plan", "prompt": "p10"}, {"label": "Meeting actions", "prompt": "p5"}, {"label": "Day plan", "prompt": "p1"}, {"label": "Weekly review", "prompt": "p7"}]}];
+var $=function(id){return document.getElementById(id)};
+WPAI.mountBYOK($("byokMount"));
+var prompts={},stopped=false,outputs=[];
+fetch("prompts.json").then(function(r){return r.json()}).then(function(list){
+ list.forEach(function(p){prompts[p.id]=p});renderSteps();
+}).catch(function(){$("chainStatus").textContent="Could not load prompt library — reload."});
+WORKFLOWS.forEach(function(w){var o=document.createElement("option");o.value=w.id;o.textContent=w.title;$("wfSel").appendChild(o)});
+var q=new URLSearchParams(location.search).get("w");
+if(q&&WORKFLOWS.some(function(w){return w.id===q}))$("wfSel").value=q;
+function current(){return WORKFLOWS.find(function(w){return w.id===$("wfSel").value})}
+function renderSteps(){
+ var w=current();
+ $("wfSteps").innerHTML="<ol style='line-height:1.8'>"+w.steps.map(function(s){
+  var p=prompts[s.prompt];
+  return "<li><strong>"+s.label+"</strong> — "+(p?"<a href='prompt/"+p.id+".html'>"+p.title+"</a>":s.prompt)+"</li>";
+ }).join("")+"</ol>";
+}
+$("wfSel").onchange=renderSteps;
+$("stopChain").onclick=function(){stopped=true;$("chainStatus").textContent="Stopping after current step…"};
+$("runChain").onclick=async function(){
+ var w=current(),input=$("wfInput").value.trim();
+ if(!input){$("chainStatus").textContent="Paste your inputs first.";return}
+ stopped=false;outputs=[];$("chainOut").innerHTML="";$("exportPanel").hidden=true;
+ $("runChain").disabled=true;$("stopChain").hidden=false;
+ var prev="";
+ for(var i=0;i<w.steps.length;i++){
+  if(stopped){$("chainStatus").textContent="Stopped at step "+(i+1)+". Outputs so far kept below.";break}
+  var s=w.steps[i],p=prompts[s.prompt];
+  var div=document.createElement("div");div.className="step working";
+  div.innerHTML="<h3>Step "+(i+1)+"/"+w.steps.length+" — "+s.label+"</h3><p class='fine step-status'>Running…</p><pre class='out' hidden></pre>";
+  $("chainOut").appendChild(div);div.scrollIntoView({behavior:"smooth",block:"center"});
+  var base=p?p.prompt:("Do this step: "+s.label);
+  var filled=base.replace(/\{\{prev_output\}\}/g,prev||"(first step — no previous output)");
+  var msg="Workflow: "+w.title+". Step "+(i+1)+" of "+w.steps.length+": "+s.label+".\n\nMy inputs:\n"+input+
+   (prev?"\n\nPrevious step output ({{prev_output}}):\n"+prev:"")+
+   "\n\nNow do this step using the following prompt. Fill its [VARIABLES] from my inputs and the previous output; state any assumption you had to make at the end.\n\n"+filled;
+  try{
+   var out=await WPAI.chat([{role:"system",content:"You execute one step of a chained workflow. Be concrete and complete. Output only this step's deliverable plus a short Assumptions line if needed."},{role:"user",content:msg}],
+    function(st){div.querySelector(".step-status").textContent="Step "+(i+1)+"/"+w.steps.length+" — "+st});
+   prev=out;outputs.push({label:s.label,out:out});
+   div.className="step done";div.querySelector(".step-status").textContent="✓ Done";
+   var pre=div.querySelector("pre");pre.hidden=false;pre.textContent=out;
+  }catch(e){
+   div.className="step";div.querySelector(".step-status").textContent="⚠️ Step failed (AI busy/unavailable). Outputs so far kept — re-run to retry, or add your own key above for full speed.";
+   break;
+  }
+ }
+ if(outputs.length){$("exportPanel").hidden=false;
+  if(!stopped&&outputs.length===w.steps.length)$("chainStatus").textContent="Chain complete ✓ "+outputs.length+" steps.";}
+ $("runChain").disabled=false;$("stopChain").hidden=true;
+};
+function allText(){var w=current();return "# "+w.title+" — Chain Runner output\n\n"+outputs.map(function(o,i){return "## Step "+(i+1)+": "+o.label+"\n\n"+o.out}).join("\n\n")}
+$("copyAll").onclick=function(){navigator.clipboard.writeText(allText()).then(function(){$("exportStatus").textContent="Copied ✓"})};
+$("dlAll").onclick=function(){
+ var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([allText()],{type:"text/markdown"}));
+ a.download=current().id+"-chain.md";a.click();URL.revokeObjectURL(a.href);
+};
+})();
+</script>
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "061d552496974c1095cabc9e6faf04b7"}'></script>
+</body></html>

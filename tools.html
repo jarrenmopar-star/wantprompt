@@ -19,7 +19,7 @@
 <p class="dek">See what a prompt costs before you send it — then shrink it by stripping filler words.</p>
 
 <h2>Token &amp; cost estimator</h2>
-<p>Paste any prompt. Counts are estimated (about 1 token per 4 characters for English, accurate to roughly ±10% — the exact count depends on the model's tokenizer).</p>
+<p>Paste any prompt. Counts use a BPE-style word-piece estimate (short words ≈1 token, long words split, numbers ≈3 digits/token) — closer than chars÷4, still roughly ±10%. Exact counts need the model's own tokenizer.</p>
 <textarea id="tokText" rows="5" placeholder="Paste your prompt here…"></textarea>
 <p><select id="tokModel" aria-label="Model for cost estimate">
   <option value="gpt">GPT-5 — ~$1.25 / 1M input tokens</option>
@@ -42,7 +42,18 @@
 <footer><p>WantPrompt.com — free library &amp; tools, optional paid packs separate. Made for people who talk to AI. · <a href="my-vault.html">My Vault</a></p><p style="margin-top:8px"><a href="utilities.html">🧰 Free dev utilities — token counter, cost calculator, JSON fixer</a></p><p style="margin-top:8px"><a href="packs.html">📦 Prompt Packs — outcome systems from $9</a></p></footer>
 <script>
 var PRICES = { gpt: 1.25, claude: 3.00, gemini: 0.30 };
-function estTokens(t){ return Math.ceil(t.length / 4); }
+function estTokens(t){
+  if(!t)return 0;var total=0;
+  var parts=String(t).match(/[A-Za-z]+(?:'[A-Za-z]+)?|[0-9]+|\s+|[^\sA-Za-z0-9]/gu)||[];
+  for(var i=0;i<parts.length;i++){var p=parts[i];
+    if(/^\s+$/.test(p)){total+=Math.floor((p.match(/\n/g)||[]).length/2);continue;}
+    if(/^[A-Za-z]/.test(p)){var w=p.replace(/'/g,'');
+      total+=w.length<=4?1:w.length<=8?2:Math.ceil(w.length/4);
+      if(p.indexOf("'")>-1)total+=1;}
+    else if(/^[0-9]+$/.test(p))total+=Math.ceil(p.length/3);
+    else total+=1;}
+  return total;
+}
 function fmt(n){ return n.toLocaleString('en-US'); }
 function updateTok(){
   var t = document.getElementById('tokText').value;

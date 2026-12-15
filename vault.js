@@ -5,15 +5,15 @@ const grid = $("grid"), catsEl = $("cats");
 const state = { prompts: [], mine: [], favs: new Set(), uses: {}, q: "", cat: "All", filter: "all", sort: "used", editingId: null };
 const CATS = ["Writing", "Marketing", "Business", "Coding", "Images", "Productivity", "Learning", "Fun"];
 
-function esc(s) { return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function loadAll() {
   try { state.favs = new Set(JSON.parse(localStorage.getItem("wp_favs") || "[]")); } catch (e) { state.favs = new Set(); }
   try { state.mine = JSON.parse(localStorage.getItem("wp_mine") || "[]"); } catch (e) { state.mine = []; }
   try { state.uses = JSON.parse(localStorage.getItem("wp_uses") || "{}"); } catch (e) { state.uses = {}; }
 }
-function saveFavs() { localStorage.setItem("wp_favs", JSON.stringify([...state.favs])); }
-function saveMine() { localStorage.setItem("wp_mine", JSON.stringify(state.mine)); }
-function saveUses() { localStorage.setItem("wp_uses", JSON.stringify(state.uses)); }
+function saveFavs() { try { localStorage.setItem("wp_favs", JSON.stringify([...state.favs])); return true; } catch (e) { return false; } }
+function saveMine() { try { localStorage.setItem("wp_mine", JSON.stringify(state.mine)); return true; } catch (e) { return false; } }
+function saveUses() { try { localStorage.setItem("wp_uses", JSON.stringify(state.uses)); return true; } catch (e) { return false; } }
 function savedList() {
   const lib = state.prompts.filter(p => state.favs.has(p.id));
   return [...lib, ...state.mine];
@@ -100,6 +100,7 @@ function render() {
       '<div class="card-foot"><span class="used-tag">' + (uses ? "Used " + uses + "×" : "") + '</span>' +
       '<span class="card-foot-right">' +
       (vars.length ? '<button class="mini-try fill-btn">✎ Fill in &amp; copy</button>' : "") +
+      '<button class="mini-copy share-url">🔗 Share URL</button>' +
       '<button class="mini-copy">📋 Copy</button></span></div>' +
       (p.mine ? '<div class="card-foot"><span></span><span class="card-foot-right"><button class="mini-copy edit-btn">✎ Edit</button></span></div>' : "") +
       '<div class="fill-box" hidden></div>';
@@ -112,7 +113,12 @@ function render() {
     };
     const del = card.querySelector(".del-mine");
     if (del) del.onclick = e => { e.stopPropagation(); state.mine = state.mine.filter(x => x.id !== p.id); saveMine(); render(); };
-    card.querySelector(".mini-copy").onclick = e => { e.stopPropagation(); bumpUse(p.id); copyText(fillVars(p, {}), e.target); render(); };
+    card.querySelector(".share-url").onclick = async e => {
+      e.stopPropagation();
+      const enc = await WPAI.encodeShare({ t: p.title, p: p.prompt, cat: p.category, desc: p.desc || "" });
+      copyText(location.origin + "/my-vault.html#p=" + enc, e.target);
+    };
+    card.querySelector(".mini-copy:not(.share-url)").onclick = e => { e.stopPropagation(); bumpUse(p.id); copyText(fillVars(p, {}), e.target); render(); };
     const editBtn = card.querySelector(".edit-btn");
     if (editBtn) editBtn.onclick = e => { e.stopPropagation(); startEdit(p); };
     const fillBtn = card.querySelector(".fill-btn");
@@ -178,8 +184,8 @@ $("vSave").onclick = () => {
     state.mine.push({ id: "mine-" + Date.now(), title, category: $("vCat").value, desc: $("vDesc").value.trim() || "Your custom prompt.", prompt, mine: true });
     st.textContent = "Saved — it's now in your vault and the library.";
   }
+  if (!saveMine()) { st.textContent = "Couldn't save — browser storage is full. Export a backup, then delete old prompts."; st.className = "panel-status err"; return; }
   st.className = "panel-status ok";
-  saveMine();
   resetForm();
   $("addPanel").hidden = true;
   render();
@@ -236,3 +242,21 @@ fetch("prompts.json?v=2")
   .then(r => r.json())
   .then(data => { state.prompts = data; loadAll(); applyTheme(); render(); })
   .catch(() => { loadAll(); applyTheme(); render(); grid.innerHTML = "<p style='color:var(--muted)'>Couldn't load the prompt library — your own saved prompts still show below.</p>"; });
+
+/* Shareable URL: #p=<compressed prompt> adds it to My prompts (no account). */
+(async function(){
+  const m = location.hash.match(/#p=([^&]+)/); if (!m || !window.WPAI) return;
+  try {
+    const obj = await WPAI.decodeShare(decodeURIComponent(m[1]));
+    if (!obj || !obj.p) return;
+    loadAll();
+    const id = "shared-" + Math.abs([...obj.p].reduce((a,c)=>((a<<5)-a+c.charCodeAt(0))|0,0)).toString(36);
+    if (!state.mine.some(p => p.id === id)) {
+      state.mine.push({ id, title: obj.t || "Shared prompt", category: obj.cat || "Writing",
+        desc: obj.desc || "Added from a shareable URL.", prompt: obj.p, mine: true });
+      saveMine();
+    }
+    history.replaceState(null, "", location.pathname);
+    if (state.prompts.length) render();
+  } catch (e) {}
+})();

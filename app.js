@@ -162,6 +162,9 @@ async function aiChatOnce(messages, onToken) {
 }
 
 async function aiChat(messages, onStatus, onToken) {
+  // BYOK / Chrome built-in AI bypass the free tier entirely (wp-ai.js).
+  if (window.WPAI) { const b = WPAI.getBYOK(); if (b.enabled && (b.key || b.provider === "windowai")) {
+    const out = await WPAI.chat(messages, onStatus); if (onToken) onToken(out); return out; } }
   // Stay inside the free tier's rate limit instead of hammering it.
   const gap = AI_MIN_GAP - (Date.now() - lastAiAt);
   if (gap > 0) await aiWait(gap, onStatus, "Waiting for the free AI");
@@ -182,6 +185,10 @@ async function aiChat(messages, onStatus, onToken) {
       break;
     }
   }
+  if (window.WPAI && WPAI.windowAIAvailable()) {
+    if (onStatus) onStatus("Free AI busy — trying Chrome built-in AI…");
+    const out = await WPAI.chat(messages, onStatus); if (onToken) onToken(out); return out;
+  }
   throw lastErr;
 }
 function aiErrorHTML(filled) {
@@ -193,10 +200,12 @@ function aiErrorHTML(filled) {
 
 /* ---------- run it in your own AI (deep links, pre-filled) ---------- */
 function aiLinksHTML(text) {
-  const q = encodeURIComponent(text);
-  return 'Run it in your AI: <a href="https://chatgpt.com/?q=' + q + '" target="_blank" rel="noopener">ChatGPT</a> · ' +
-    '<a href="https://claude.ai/new?q=' + q + '" target="_blank" rel="noopener">Claude</a> · ' +
-    '<a href="https://www.perplexity.ai/search?q=' + q + '" target="_blank" rel="noopener">Perplexity</a>';
+  const l = window.WPAI ? WPAI.openInLinks(text)
+    : { chatgpt: "https://chatgpt.com/?q=" + encodeURIComponent(text), claude: "https://claude.ai/new?q=" + encodeURIComponent(text), perplexity: "https://www.perplexity.ai/search?q=" + encodeURIComponent(text), truncated: false };
+  return 'Open in: <a class="btn ghost" style="min-height:44px;display:inline-flex;align-items:center" href="' + l.chatgpt + '" target="_blank" rel="noopener">ChatGPT ↗</a> ' +
+    '<a class="btn ghost" style="min-height:44px;display:inline-flex;align-items:center" href="' + l.claude + '" target="_blank" rel="noopener">Claude ↗</a> ' +
+    '<a class="btn ghost" style="min-height:44px;display:inline-flex;align-items:center" href="' + l.perplexity + '" target="_blank" rel="noopener">Perplexity ↗</a>' +
+    (l.truncated ? ' <span class="fine">(truncated to 6,000 chars for the link — Copy prompt keeps the full text)</span>' : '');
 }
 function syncAiLinks() {
   const p = getPrompt(); if (!p) return;
@@ -844,17 +853,18 @@ async function runAgent() {
   resetAgentPane();
   $("agentBtn").disabled = true; $("agentError").hidden = true;
   const filled = fillVars(p, currentValues(p));
+  let agentStepLabel = "1/3 Drafting…";
   const agentStatus = t => {
     const el = document.querySelector(".agent-step.working .agent-state");
-    if (el) el.textContent = "⏳ " + t;
+    if (el) el.textContent = "⏳ " + agentStepLabel + " " + t;
   };
   const agentToken = partial => {
     const el = document.querySelector(".agent-step.working .agent-body");
     if (el) { el.hidden = false; el.innerHTML = renderMarkdown(partial); }
   };
-  const s1 = agentStepEl(1, "Draft — AI writes a first version");
-  const s2 = agentStepEl(2, "Critique — AI finds the weaknesses");
-  const s3 = agentStepEl(3, "Polish — AI rewrites using the critique");
+  const s1 = agentStepEl(1, "1/3 Drafting — AI writes a first version");
+  const s2 = agentStepEl(2, "2/3 Critiquing — AI finds the weaknesses");
+  const s3 = agentStepEl(3, "3/3 Polishing — AI rewrites using the critique");
   try {
     setStepState(s1, "working");
     const draft = await aiChat([
@@ -863,14 +873,14 @@ async function runAgent() {
     ], agentStatus, agentToken);
     setStepState(s1, "done", draft);
 
-    setStepState(s2, "working");
+    agentStepLabel = "2/3 Critiquing…"; setStepState(s2, "working");
     const critique = await aiChat([
       { role: "system", content: "You are a ruthless but constructive critic. Find real weaknesses: inaccuracies, vagueness, missing pieces, weak structure. Be specific." },
       { role: "user", content: "Critique this AI-generated output. List the top 3-5 specific weaknesses as bullets. No praise, no fluff:\n\n" + draft }
     ], agentStatus, agentToken);
     setStepState(s2, "done", critique);
 
-    setStepState(s3, "working");
+    agentStepLabel = "3/3 Polishing…"; setStepState(s3, "working");
     const final = await aiChat([
       { role: "system", content: "You are an expert editor. Rewrite and improve. Output ONLY the improved version — no commentary, no headers about what you changed." },
       { role: "user", content: "Rewrite this draft, fixing every issue in the critique below. Output only the improved version.\n\nDRAFT:\n" + draft + "\n\nCRITIQUE:\n" + critique }
@@ -1132,4 +1142,21 @@ if ("serviceWorker" in navigator) {
       box.dataset.ready = "1"; box.hidden = false;
     })
     .catch(() => {}); // silent: section never shows on failure
+})();
+
+/* ---------- BYOK mount + shareable prompt URL ---------- */
+if (window.WPAI && document.getElementById("byokMount")) WPAI.mountBYOK(document.getElementById("byokMount"));
+(function(){
+  const foot = document.querySelector(".modal-foot"); if (!foot || !window.WPAI) return;
+  const b = document.createElement("button"); b.className = "btn"; b.id = "modalShareUrl";
+  b.textContent = "🔗 Copy shareable URL"; b.title = "Encodes this prompt + filled variables in the link — no account";
+  b.onclick = async () => {
+    const p = getPrompt(); if (!p) return;
+    const enc = await WPAI.encodeShare({ t: p.title, p: guardedText(p), vars: currentValues(p), id: p.id });
+    const url = location.origin + "/workspace.html#p=" + enc;
+    try { await navigator.clipboard.writeText(url); b.textContent = "✓ URL copied"; }
+    catch (e) { b.textContent = url; }
+    setTimeout(() => b.textContent = "🔗 Copy shareable URL", 2500);
+  };
+  foot.appendChild(b);
 })();

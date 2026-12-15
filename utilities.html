@@ -276,6 +276,7 @@ input[type=file].file-in{width:100%;background:var(--bg);border:1px dashed var(-
     </div>
     <div class="btn-row">
       <button type="button" class="btn primary" id="lintRun">Lint it</button>
+      <button type="button" class="btn" id="lintFix">🪄 1-Click Apply Fixes</button>
       <button type="button" class="btn" data-example="linter">✨ Try an example</button>
       <button type="button" class="btn ghost" data-clear="lintInput">Clear</button>
     </div>
@@ -607,11 +608,13 @@ var U = (function () {
   // ~4 chars/token refined: alpha runs, digit runs, punctuation counted separately.
   function estimateTokens(text) {
     if (!text) return 0;
-    var parts = String(text).match(/[A-Za-z]+|[0-9]+|[^\sA-Za-z0-9]/gu) || [];
+    var parts = String(text).match(/[A-Za-z]+(?:'[A-Za-z]+)?|[0-9]+|[^\sA-Za-z0-9]/gu) || [];
     var total = 0;
     for (var i = 0; i < parts.length; i++) {
       var p = parts[i];
-      if (/^[A-Za-z]+$/.test(p)) total += Math.max(1, Math.round(p.length / 4));
+      if (/^[A-Za-z]/.test(p)) { var w = p.replace(/'/g, '');
+        total += w.length <= 4 ? 1 : w.length <= 8 ? 2 : Math.ceil(w.length / 4);
+        if (p.indexOf("'") > -1) total += 1; }
       else if (/^[0-9]+$/.test(p)) total += Math.max(1, Math.ceil(p.length / 3));
       else total += 1;
     }
@@ -1511,6 +1514,42 @@ if (typeof module !== 'undefined' && module.exports) module.exports = U;
       }).join('');
   }
   $('lintRun').addEventListener('click', renderLint);
+  function applyLintFixes(t) {
+    var lower = t.toLowerCase(), applied = [];
+    if (!/(you are|act as|your role|you're an?|assistant|expert|specialist)/i.test(t)) {
+      t = 'You are an expert assistant.\n\n' + t; applied.push('added role line'); }
+    if (!/(json|markdown|bullet|table|format|structure|headings?|sections?|list|paragraph|xml|yaml|csv|schema|fields?)/i.test(t)) {
+      t += '\n\nOutput format: markdown — one-line summary first, then bullets.'; applied.push('added output format'); }
+    if (!/(do not|don't|never|avoid|refuse|must not)/i.test(t)) {
+      t += '\n\nNever invent facts, prices or sources. If unsure, say so.'; applied.push('added boundaries'); }
+    if (!/(example|e\.g\.|for instance|sample)/i.test(t)) {
+      t += '\n\nExample input → output: [paste one short example here]'; applied.push('added example placeholder'); }
+    // de-shout: lowercase ALL-CAPS words except known acronyms, keep first occurrence emphasis out
+    var keep = ['JSON','API','URL','SQL','HTML','CSS','MCP','LLM','PDF','CSV','XML','YAML','AI'];
+    var shouted = 0;
+    t = t.replace(/\b[A-Z]{3,}\b/g, function (w) {
+      if (keep.indexOf(w) > -1) return w; shouted++;
+      return w.charAt(0) + w.slice(1).toLowerCase(); });
+    if (shouted) applied.push('de-shouted ' + shouted + ' caps word(s)');
+    // vague words: flag-only replacements that are safe
+    var vague = { 'try to': '', 'generally': '', 'usually': '', 'somehow': '', 'appropriately': '', 'properly': '' };
+    Object.keys(vague).forEach(function (v) {
+      var re = new RegExp('\\b' + v + '\\s+', 'gi');
+      if (re.test(t)) { t = t.replace(re, ''); applied.push('removed vague “' + v + '”'); } });
+    t = t.replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+    return { text: t, applied: applied };
+  }
+  $('lintFix').addEventListener('click', function () {
+    var before = $('lintInput').value;
+    if (!before.trim()) { $('lintOut').innerHTML = '<div class="finding">Paste a system prompt first.</div>'; return; }
+    var r = applyLintFixes(before);
+    $('lintInput').value = r.text;
+    renderLint();
+    $('lintOut').innerHTML = '<div class="finding good">🪄 Applied: ' +
+      (r.applied.length ? esc(r.applied.join(' · ')) : 'nothing needed changing') +
+      '.<div class="fix">Review the rewrite — contradictions and remaining vague words need your call, they were not auto-decided.</div></div>' + $('lintOut').innerHTML;
+  });
+
   $('lintInput').addEventListener('input', function () { if (this.value.trim()) renderLint(); else $('lintOut').innerHTML = ''; });
 
   /* ---------- 5. json ---------- */

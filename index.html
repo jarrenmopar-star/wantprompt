@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="origin-trial" content="AqhjBOr5yjfKAqnF1hmMG3T+LiafQ+DsEajOj4LriJ/TXFf6ExUrMnSRyfdjpDhDXz2jwLDVD/me1dvloPuxnAIAAABOeyJvcmlnaW4iOiJodHRwczovL3dhbnRwcm9tcHQuY29tOjQ0MyIsImZlYXR1cmUiOiJXZWJNQ1AiLCJleHBpcnkiOjE4MDYzNjQ4MDB9">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://text.pollinations.ai https://image.pollinations.ai https://formsubmit.co https://fonts.googleapis.com https://fonts.gstatic.com https://cloudflareinsights.com https://relay.wantprompt.com; worker-src 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://text.pollinations.ai https://image.pollinations.ai https://formsubmit.co https://fonts.googleapis.com https://fonts.gstatic.com https://cloudflareinsights.com https://relay.wantprompt.com https://api.openai.com https://api.anthropic.com https://generativelanguage.googleapis.com https://openrouter.ai; worker-src 'self'; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WantPrompt — Get Customers, Get Hired, Make Content With AI Workflows</title>
 <meta name="description" content="Start a business, create content, find customers, and save hours using proven AI workflows. 118 free prompts to copy, customize, and run in-browser — no signup.">
@@ -33,6 +33,8 @@
   <div class="nav-wrap"><nav class="main-nav" aria-label="Sections"><div class="main-nav-inner">
     <a class="nav-tab active" href="./">📚 Library</a>
     <a class="nav-tab" href="workflows.html">⚙️ Workflows</a>
+    <a class="nav-tab" href="workspace.html">🧪 Workspace</a>
+    <a class="nav-tab" href="chain.html">⛓️ Chain Runner</a>
     <a class="nav-tab" href="packs/">📦 Packs</a>
     <a class="nav-tab" href="guides.html">📖 Guides</a>
     <a class="nav-tab" href="tools-hub.html">🛠 Tools</a>
@@ -289,6 +291,7 @@
     </div>
 
     <div class="tabpane" id="pane-run" hidden>
+      <div id="byokMount"></div>
       <p class="pane-hint">Your customized prompt runs on free built-in AI. No signup, no key.</p>
       <div class="run-warn" id="runWarn" hidden><span id="runWarnText"></span> <button type="button" class="btn ghost" id="runFillExamples">Fill with examples</button></div>
       <p class="pane-label">Prompt being sent:</p>
@@ -330,7 +333,8 @@
   </div>
 </div>
 
-<script src="app.js?v=25"></script>
+<script src="wp-ai.js"></script>
+<script src="app.js?v=26"></script>
 <script>
 (function(){
   var input=document.getElementById('demoInput'),echo=document.getElementById('demoIdeaEcho'),
