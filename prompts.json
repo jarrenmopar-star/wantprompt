@@ -18,7 +18,7 @@
   "title": "Story Starter",
   "category": "Writing",
   "desc": "Beat writer's block with a vivid opening scene.",
-  "prompt": "Write the opening 300 words of a [GENRE] story. Setting: [SETTING]. Main character: [CHARACTER DESCRIPTION]. Open in the middle of action, establish one intriguing mystery in the first paragraph, and end on a line that makes the reader need to continue. Do not summarize the plot — just write the scene."
+  "prompt": "Write the opening 300 words of a [GENRE] story. Setting: [SETTING]. Main character: [CHARACTER DESCRIPTION]. Open in the middle of action, establish one intriguing mystery in the first paragraph, and end on a line that makes the reader need to continue. Do not summarize the plot \u2014 just write the scene."
  },
  {
   "id": "w4",
@@ -39,7 +39,7 @@
   "title": "Book Summarizer",
   "category": "Writing",
   "desc": "Get the key ideas of any book without the fluff.",
-  "prompt": "Summarize the book [BOOK TITLE] by [AUTHOR]. Give me: the 3 core ideas in plain language, the 5 most actionable takeaways, one quote-worthy line per core idea, and who should NOT read this book. Keep it honest — include the book's main weakness."
+  "prompt": "Summarize the book [BOOK TITLE] by [AUTHOR]. Give me: the 3 core ideas in plain language, the 5 most actionable takeaways, one quote-worthy line per core idea, and who should NOT read this book. Keep it honest \u2014 include the book's main weakness."
  },
  {
   "id": "w7",
@@ -60,7 +60,7 @@
   "title": "Dialogue Doctor",
   "category": "Writing",
   "desc": "Make fictional dialogue sound like real people.",
-  "prompt": "Rewrite this dialogue so each character has a distinct voice and it sounds like real speech — contractions, interruptions, subtext. Keep the plot beats identical. Characters: [CHARACTER 1 DESCRIPTION], [CHARACTER 2 DESCRIPTION]. Here is the dialogue:\n\n[PASTE DIALOGUE]"
+  "prompt": "Rewrite this dialogue so each character has a distinct voice and it sounds like real speech \u2014 contractions, interruptions, subtext. Keep the plot beats identical. Characters: [CHARACTER 1 DESCRIPTION], [CHARACTER 2 DESCRIPTION]. Here is the dialogue:\n\n[PASTE DIALOGUE]"
  },
  {
   "id": "m1",
@@ -74,7 +74,7 @@
   "title": "Ad Angle Generator",
   "category": "Marketing",
   "desc": "10 fresh angles for any ad campaign.",
-  "prompt": "Generate 10 distinct ad angles for [PRODUCT/SERVICE] targeting [AUDIENCE]. For each angle give: the core hook (one sentence), the emotion it targets, and a sample headline. Vary the approaches — pain point, aspiration, curiosity, social proof, contrarian, humor, urgency, story, comparison, and guarantee. Product info: [DETAILS]."
+  "prompt": "Generate 10 distinct ad angles for [PRODUCT/SERVICE] targeting [AUDIENCE]. For each angle give: the core hook (one sentence), the emotion it targets, and a sample headline. Vary the approaches \u2014 pain point, aspiration, curiosity, social proof, contrarian, humor, urgency, story, comparison, and guarantee. Product info: [DETAILS]."
  },
  {
   "id": "m3",
@@ -325,7 +325,7 @@
   "id": "p2",
   "title": "Decision Matrix",
   "category": "Productivity",
-  "desc": "Stop going in circles — decide with a table.",
+  "desc": "Stop going in circles \u2014 decide with a table.",
   "prompt": "Help me decide between these options: [OPTION A], [OPTION B], [OPTION C]. My criteria and their importance (1-5): [CRITERIA]. Score each option 1-10 per criterion, show the weighted table, declare a winner, then argue AGAINST the winner for one paragraph (devil's advocate) so I can check my gut. Context: [BACKGROUND]."
  },
  {
@@ -339,7 +339,7 @@
   "id": "p4",
   "title": "Goal Breaker-Downer",
   "category": "Productivity",
-  "desc": "Big scary goal → weekly actions.",
+  "desc": "Big scary goal \u2192 weekly actions.",
   "prompt": "Break this goal into an actionable plan: [GOAL]. Deadline: [DATE]. I can spend [HOURS/WEEK]. Give me: 3-4 phases with milestones, weekly actions for the first month, the single highest-leverage action to start this week, likely obstacles + workarounds, and how I'll know I'm on track at the halfway point. Be realistic, not motivational-poster."
  },
  {
@@ -431,7 +431,7 @@
   "title": "Math Problem Solver",
   "category": "Learning",
   "desc": "Learn the method, not just the answer.",
-  "prompt": "Help me solve this: [PROBLEM]. Don't just give the answer — walk me through it step by step, explaining WHY each step works. After solving, give me 2 similar practice problems (with answers hidden), and tell me the general technique name so I can recognize this problem type next time."
+  "prompt": "Help me solve this: [PROBLEM]. Don't just give the answer \u2014 walk me through it step by step, explaining WHY each step works. After solving, give me 2 similar practice problems (with answers hidden), and tell me the general technique name so I can recognize this problem type next time."
  },
  {
   "id": "l9",
@@ -459,7 +459,7 @@
   "title": "Roast Me (Lightly)",
   "category": "Fun",
   "desc": "Good-natured roasts for friends.",
-  "prompt": "Write a light-hearted roast of my friend for [OCCASION: birthday speech, group chat, etc.]. About them: [FUNNY FACTS, QUIRKS, STORIES]. Rules: funny but kind — punch up, never punch down; avoid: [OFF-LIMITS TOPICS]. Give me 3 versions: playful (safe for grandma), spicy (friends only), and a one-liner closer. Keep each under [LENGTH]."
+  "prompt": "Write a light-hearted roast of my friend for [OCCASION: birthday speech, group chat, etc.]. About them: [FUNNY FACTS, QUIRKS, STORIES]. Rules: funny but kind \u2014 punch up, never punch down; avoid: [OFF-LIMITS TOPICS]. Give me 3 versions: playful (safe for grandma), spicy (friends only), and a one-liner closer. Keep each under [LENGTH]."
  },
  {
   "id": "f4",
@@ -535,7 +535,7 @@
   "id": "m10",
   "title": "Ad Copy Variations",
   "category": "Marketing",
-  "desc": "Five ads, five angles — humor, urgency, proof, pain, curiosity.",
+  "desc": "Five ads, five angles \u2014 humor, urgency, proof, pain, curiosity.",
   "prompt": "Write 5 ad variations for [PRODUCT] targeting [AUDIENCE] on [PLATFORM]. Each variation should use a different angle (humor, urgency, social proof, pain point, curiosity) and include a headline, 2-3 lines of body copy, and a call to action."
  },
  {
@@ -563,7 +563,7 @@
   "id": "b10",
   "title": "Performance Review Writer",
   "category": "Business",
-  "desc": "A fair, specific review — strengths, one growth area, a clear goal.",
+  "desc": "A fair, specific review \u2014 strengths, one growth area, a clear goal.",
   "prompt": "Write a balanced performance review for a [ROLE] who [STRENGTHS]. Note one growth area: [GROWTH AREA]. Keep it fair, specific, and constructive, with 2-3 concrete examples and a clear development goal."
  },
  {
@@ -577,7 +577,7 @@
   "id": "b12",
   "title": "SWOT Analyst",
   "category": "Business",
-  "desc": "A real SWOT — specific points, plus the biggest opportunity and threat.",
+  "desc": "A real SWOT \u2014 specific points, plus the biggest opportunity and threat.",
   "prompt": "Run a SWOT analysis for [BUSINESS/IDEA] in the [INDUSTRY] market. For each quadrant, list 3-4 specific, realistic points. End with the single biggest opportunity and the single biggest threat."
  },
  {
@@ -591,7 +591,7 @@
   "id": "c11",
   "title": "Database Schema Designer",
   "category": "Coding",
-  "desc": "Tables, keys, indexes, and the trade-offs — for any app idea.",
+  "desc": "Tables, keys, indexes, and the trade-offs \u2014 for any app idea.",
   "prompt": "Design a database schema for [APP TYPE] with these core entities: [ENTITIES]. For each table, list columns with types, primary/foreign keys, and indexes. Note any trade-offs in the design."
  },
  {
@@ -605,7 +605,7 @@
   "id": "i10",
   "title": "Book Cover Designer",
   "category": "Images",
-  "desc": "Three cover directions — bold, minimal, illustrated — fully briefed.",
+  "desc": "Three cover directions \u2014 bold, minimal, illustrated \u2014 fully briefed.",
   "prompt": "Create a book cover design brief for '[BOOK TITLE]', a [GENRE] book about [BOOK TOPIC]. Describe the composition, color palette, typography style, and mood. Give 3 distinct directions: bold, minimal, and illustrated."
  },
  {
@@ -661,7 +661,7 @@
   "id": "l11",
   "title": "Science Concept Simplifier",
   "category": "Learning",
-  "desc": "One analogy, zero jargon — then the real terms.",
+  "desc": "One analogy, zero jargon \u2014 then the real terms.",
   "prompt": "Explain [CONCEPT] like I'm [AGE] years old, using one everyday analogy and no jargon. Then give me a slightly deeper version with the real terms, and one example of it in action."
  },
  {
@@ -689,14 +689,14 @@
   "id": "f11",
   "title": "Compliment Generator",
   "category": "Fun",
-  "desc": "A genuine, specific compliment — no generic filler, nothing cringey.",
-  "prompt": "Write a genuine, specific compliment for [PERSON] that mentions [THING YOU ADMIRE]. Warm and sincere — no generic 'you're amazing' filler, and nothing cringey."
+  "desc": "A genuine, specific compliment \u2014 no generic filler, nothing cringey.",
+  "prompt": "Write a genuine, specific compliment for [PERSON] that mentions [THING YOU ADMIRE]. Warm and sincere \u2014 no generic 'you're amazing' filler, and nothing cringey."
  },
  {
   "id": "f12",
   "title": "Would You Rather Game",
   "category": "Fun",
-  "desc": "Ten impossible questions — funny, gross, absurd, unanswerable fast.",
+  "desc": "Ten impossible questions \u2014 funny, gross, absurd, unanswerable fast.",
   "prompt": "Generate 10 'Would You Rather' questions for [AUDIENCE]. Make them funny, a little gross or absurd, and impossible to answer quickly. No repeats of the classic 'fly vs invisible' type."
  },
  {
@@ -710,8 +710,8 @@
   "id": "c13",
   "title": "Bug Report to Fix",
   "category": "Coding",
-  "desc": "Paste a bug report and the code — get a diagnosis and a fix.",
-  "prompt": "Act as a senior engineer. Here is the bug report: [BUG REPORT]. Here is the relevant code: [PASTE CODE]. Diagnose the most likely cause, explain it in one paragraph, then give me the smallest fix that solves it — with the corrected code. If you need more information, say exactly what to check, not a guess."
+  "desc": "Paste a bug report and the code \u2014 get a diagnosis and a fix.",
+  "prompt": "Act as a senior engineer. Here is the bug report: [BUG REPORT]. Here is the relevant code: [PASTE CODE]. Diagnose the most likely cause, explain it in one paragraph, then give me the smallest fix that solves it \u2014 with the corrected code. If you need more information, say exactly what to check, not a guess."
  },
  {
   "id": "m14",
@@ -724,50 +724,50 @@
   "id": "w14",
   "title": "Rewrite in My Voice",
   "category": "Writing",
-  "desc": "Paste your writing sample and a draft — get the draft back in your voice.",
-  "prompt": "Act as a careful editor. Here is a sample of how I write: [PASTE YOUR WRITING]. Here is a draft I need rewritten: [PASTE DRAFT]. Rewrite the draft in my voice — same sentence length, same word choices, same rhythm — without changing the facts. Then list the 3 specific changes you made to match my voice."
+  "desc": "Paste your writing sample and a draft \u2014 get the draft back in your voice.",
+  "prompt": "Act as a careful editor. Here is a sample of how I write: [PASTE YOUR WRITING]. Here is a draft I need rewritten: [PASTE DRAFT]. Rewrite the draft in my voice \u2014 same sentence length, same word choices, same rhythm \u2014 without changing the facts. Then list the 3 specific changes you made to match my voice."
  },
  {
   "id": "p13",
   "title": "Weekly Review in 15 Minutes",
   "category": "Productivity",
   "desc": "Turn your week into a review and next week's top 3.",
-  "prompt": "Act as a productivity coach. Here is what I did this week: [LIST WHAT HAPPENED]. Give me a 15-minute weekly review: 3 wins, 2 things that did not work and why, 1 lesson to carry forward, and my top 3 priorities for next week — with the first small step for each. Be honest, not encouraging."
+  "prompt": "Act as a productivity coach. Here is what I did this week: [LIST WHAT HAPPENED]. Give me a 15-minute weekly review: 3 wins, 2 things that did not work and why, 1 lesson to carry forward, and my top 3 priorities for next week \u2014 with the first small step for each. Be honest, not encouraging."
  },
  {
   "id": "f13",
   "title": "Wedding Vow Writer",
   "category": "Fun",
   "desc": "Write wedding vows that sound like you, not a greeting card.",
-  "prompt": "Act as a wedding vow writer. Help me write personal wedding vows for my [PARTNER'S NAME]. Our story: [HOW WE MET / KEY MOMENT]. What I love most about them: [3 QUALITIES]. Tone: [ROMANTIC / FUNNY / HEARTFELT]. Length: about [150] words — short enough to read aloud without crying too much, long enough to mean something. Give me 2 versions: one sincere, one with a little humor. End each version with a one-line promise I can keep forever. Do not use clichés like “my best friend” unless I ask. Only use the details I gave you — do not invent our story, names, dates, or qualities I did not list. If I left a bracket blank, ask me for it instead of guessing. Reply in the same language as my answers."
+  "prompt": "Act as a wedding vow writer. Help me write personal wedding vows for my [PARTNER'S NAME]. Our story: [HOW WE MET / KEY MOMENT]. What I love most about them: [3 QUALITIES]. Tone: [ROMANTIC / FUNNY / HEARTFELT]. Length: about [150] words \u2014 short enough to read aloud without crying too much, long enough to mean something. Give me 2 versions: one sincere, one with a little humor. End each version with a one-line promise I can keep forever. Do not use clich\u00e9s like \u201cmy best friend\u201d unless I ask. Only use the details I gave you \u2014 do not invent our story, names, dates, or qualities I did not list. If I left a bracket blank, ask me for it instead of guessing. Reply in the same language as my answers."
  },
  {
   "id": "b14",
   "title": "Real Estate Listing Writer",
   "category": "Business",
   "desc": "Turn a spec sheet into a listing buyers actually stop and read.",
-  "prompt": "Act as a real estate copywriter. Write a listing for a [TYPE OF HOME, e.g. 3-bed craftsman] in [CITY, NEIGHBORHOOD]. Price: [PRICE]. Key features: [FEATURES — e.g. renovated kitchen, big backyard, 2-car garage]. Best selling point: [ONE STANDOUT FEATURE]. Nearby: [SCHOOLS / PARKS / COMMUTE]. Give me: a scroll-stopping headline, a 120-word description that sells the lifestyle not just the rooms, 5 bullet-point highlights, and a one-line call to action. Do not invent features, square footage, amenities, price, or nearby schools, parks, or commute details I did not list. If I left a bracket blank, ask me for it instead of guessing. Reply in the same language as my answers. Tone: [WARM / LUXURY / FAMILY-FRIENDLY]."
+  "prompt": "Act as a real estate copywriter. Write a listing for a [TYPE OF HOME, e.g. 3-bed craftsman] in [CITY, NEIGHBORHOOD]. Price: [PRICE]. Key features: [FEATURES \u2014 e.g. renovated kitchen, big backyard, 2-car garage]. Best selling point: [ONE STANDOUT FEATURE]. Nearby: [SCHOOLS / PARKS / COMMUTE]. Give me: a scroll-stopping headline, a 120-word description that sells the lifestyle not just the rooms, 5 bullet-point highlights, and a one-line call to action. Do not invent features, square footage, amenities, price, or nearby schools, parks, or commute details I did not list. If I left a bracket blank, ask me for it instead of guessing. Reply in the same language as my answers. Tone: [WARM / LUXURY / FAMILY-FRIENDLY]."
  },
  {
   "id": "c14",
   "title": "Excel Formula Writer",
   "category": "Coding",
   "desc": "Describe what you want in plain English, get a paste-ready formula back.",
-  "prompt": "Act as an Excel expert. I need a formula that [WHAT YOU WANT THE FORMULA TO DO, e.g. look up a price from another sheet]. My data: [DESCRIBE YOUR SHEETS AND COLUMNS, e.g. prices in Sheet2 column B, product names in column A]. My Excel version: [MICROSOFT 365 / EXCEL 2019 / GOOGLE SHEETS]. Give me: the exact formula I can paste in, a plain-English explanation of each part, and what to change if my data moves. If there are two ways to do it, give me the simplest one first and the more powerful one second. Warn me about any common error (like #N/A or #VALUE!) and how to avoid it. If I left the version or the data layout blank, ask me instead of assuming — a formula for the wrong version will not work. Reply in the same language as my answers."
+  "prompt": "Act as an Excel expert. I need a formula that [WHAT YOU WANT THE FORMULA TO DO, e.g. look up a price from another sheet]. My data: [DESCRIBE YOUR SHEETS AND COLUMNS, e.g. prices in Sheet2 column B, product names in column A]. My Excel version: [MICROSOFT 365 / EXCEL 2019 / GOOGLE SHEETS]. Give me: the exact formula I can paste in, a plain-English explanation of each part, and what to change if my data moves. If there are two ways to do it, give me the simplest one first and the more powerful one second. Warn me about any common error (like #N/A or #VALUE!) and how to avoid it. If I left the version or the data layout blank, ask me instead of assuming \u2014 a formula for the wrong version will not work. Reply in the same language as my answers."
  },
  {
   "id": "i14",
   "title": "Tattoo Design Prompt",
   "category": "Images",
-  "desc": "From idea to ink — detailed prompts for your next tattoo design.",
-  "prompt": "Act as a tattoo design consultant. I want a tattoo of [SUBJECT, e.g. a wolf and pine trees]. Style: [STYLE, e.g. fine line / watercolor / traditional / geometric]. Size and placement: [SIZE AND BODY PLACEMENT, e.g. 4 inches on my forearm]. Meaning: [WHAT IT SHOULD SYMBOLIZE]. Give me: 3 detailed image-generation prompts I can paste into an AI image tool (each describing composition, line weight, shading, and background), plus one short prompt for a flash-sheet version. Also tell me 2 things to ask the tattoo artist about before booking, and 1 aftercare tip for this placement. Only use the meaning, style, size, and placement I gave you — do not invent symbolism or cultural meanings. If I left a bracket blank, ask me instead of guessing. Reply in the same language as my answers."
+  "desc": "From idea to ink \u2014 detailed prompts for your next tattoo design.",
+  "prompt": "Act as a tattoo design consultant. I want a tattoo of [SUBJECT, e.g. a wolf and pine trees]. Style: [STYLE, e.g. fine line / watercolor / traditional / geometric]. Size and placement: [SIZE AND BODY PLACEMENT, e.g. 4 inches on my forearm]. Meaning: [WHAT IT SHOULD SYMBOLIZE]. Give me: 3 detailed image-generation prompts I can paste into an AI image tool (each describing composition, line weight, shading, and background), plus one short prompt for a flash-sheet version. Also tell me 2 things to ask the tattoo artist about before booking, and 1 aftercare tip for this placement. Only use the meaning, style, size, and placement I gave you \u2014 do not invent symbolism or cultural meanings. If I left a bracket blank, ask me instead of guessing. Reply in the same language as my answers."
  },
  {
   "id": "l14",
   "title": "Lesson Plan Generator",
   "category": "Learning",
   "desc": "A full classroom-ready lesson plan from a topic and a grade level.",
-  "prompt": "Act as an experienced teacher. Create a lesson plan for [GRADE LEVEL, e.g. 7th grade] on [TOPIC, e.g. the water cycle]. Class length: [MINUTES]. Students already know: [PRIOR KNOWLEDGE]. Learning goal: by the end, students can [LEARNING GOAL]. Give me: a 2-minute hook to open the lesson, 3 activities with timing (one hands-on), 2 questions to check understanding, a quick exit-ticket question, and a homework idea that takes under 15 minutes. Keep the language classroom-ready and the activities doable with ordinary supplies. Only use the grade, topic, prior knowledge, and learning goal I gave you — do not invent what students already know or what the goal is. If I left a bracket blank, ask me instead of assuming. Reply in the same language as my answers."
+  "prompt": "Act as an experienced teacher. Create a lesson plan for [GRADE LEVEL, e.g. 7th grade] on [TOPIC, e.g. the water cycle]. Class length: [MINUTES]. Students already know: [PRIOR KNOWLEDGE]. Learning goal: by the end, students can [LEARNING GOAL]. Give me: a 2-minute hook to open the lesson, 3 activities with timing (one hands-on), 2 questions to check understanding, a quick exit-ticket question, and a homework idea that takes under 15 minutes. Keep the language classroom-ready and the activities doable with ordinary supplies. Only use the grade, topic, prior knowledge, and learning goal I gave you \u2014 do not invent what students already know or what the goal is. If I left a bracket blank, ask me instead of assuming. Reply in the same language as my answers."
  },
  {
   "id": "f14",
@@ -802,6 +802,27 @@
   "title": "ATS Resume Keyword Optimizer",
   "category": "Business",
   "desc": "Spot missing ATS keywords and rewrite experience bullets with measurable impact.",
-  "prompt": "Compare my resume below against this target job description.\n1. List the top 10 ATS keywords and skills from the job description that are missing or weak in my resume.\n2. Rewrite my top 5 experience bullets to naturally include those keywords using measurable achievements and strong action verbs—without inventing fake experience.\n\nTarget Job Description:\n[PASTE JOB DESCRIPTION]\n\nMy Resume:\n[PASTE RESUME]"
+  "prompt": "Compare my resume below against this target job description.\n1. List the top 10 ATS keywords and skills from the job description that are missing or weak in my resume.\n2. Rewrite my top 5 experience bullets to naturally include those keywords using measurable achievements and strong action verbs\u2014without inventing fake experience.\n\nTarget Job Description:\n[PASTE JOB DESCRIPTION]\n\nMy Resume:\n[PASTE RESUME]"
+ },
+ {
+  "id": "b16",
+  "title": "Video Upload Checkout Audit",
+  "category": "Business",
+  "desc": "Upload a screen recording and get timestamped friction points where buyers get confused or abandon.",
+  "prompt": "Watch this screen recording of [MY CHECKOUT / SIGNUP / PRODUCT] flow for [TARGET CUSTOMER].\n1. List every moment a customer might get confused, hesitate, or abandon, with the exact timestamp.\n2. For each, explain what they see, why it creates friction, and the smallest fix.\n3. Rank fixes by likely impact and end with the one change to make first.\nDo not guess about parts of the flow you cannot see in the recording."
+ },
+ {
+  "id": "m15",
+  "title": "Competitor Mystery Shopper",
+  "category": "Marketing",
+  "desc": "Have AI shop you and three competitors as a real customer and explain who wins and why.",
+  "prompt": "Act as a customer looking to buy [WHAT YOU SELL]. My budget is [AMOUNT] and what matters most is [TOP PRIORITY].\nCompare these websites as that customer would: mine [YOUR WEBSITE], and competitors [COMPETITOR 1], [COMPETITOR 2], [COMPETITOR 3].\nTell me: 1) which business you would buy from and why, 2) what put you off each of the others, 3) the three changes my website should make first to win your business.\nBase every claim on what is actually on the pages; flag anything you could not verify."
+ },
+ {
+  "id": "p15",
+  "title": "Mortgage Rate Reality Check",
+  "category": "Productivity",
+  "desc": "Turn scary housing headlines into your actual monthly-payment math and a buy/wait/refinance checklist.",
+  "prompt": "Act as a plain-English mortgage explainer, not a salesperson. My situation: home price [PRICE], down payment [DOWN PAYMENT], credit score range [SCORE RANGE], current rate offer [RATE %] for [TERM YEARS] years, and I plan to stay [YEARS] years.\n1. Estimate my monthly principal + interest and total interest over the time I plan to stay. Show the math and label every assumption.\n2. Show what changes if rates drop or rise by 1 point.\n3. Give a buy now vs wait vs refinance-later checklist with break-even points.\nFlag that this is education, not financial advice, and list questions to ask a lender."
  }
 ]

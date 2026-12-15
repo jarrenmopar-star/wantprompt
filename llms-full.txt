@@ -1,6 +1,6 @@
 # WantPrompt — Full Prompt Library (llms-full.txt)
 
-> All 115 prompts from WantPrompt.com. Free to use, no signup, no API key. Each prompt has fill-in-the-blank [VARIABLES] — replace them with your details, then paste into ChatGPT, Claude, Gemini, or any AI chat tool, or run it on the site with the built-in free AI.
+> All 118 prompts from WantPrompt.com. Free to use, no signup, no API key. Each prompt has fill-in-the-blank [VARIABLES] — replace them with your details, then paste into ChatGPT, Claude, Gemini, or any AI chat tool, or run it on the site with the built-in free AI.
 
 ## Writing (14 prompts)
 
