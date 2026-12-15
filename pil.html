@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://relay.wantprompt.com https://cloudflareinsights.com; object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt Intelligence Layer — ESLint + NPM for Prompts | WantPrompt</title>
+<meta name="description" content="Find, evaluate, optimize, secure, chain and deploy prompts via API + MCP. Free recommend/scan/cost-estimate; Pro optimize/evaluate/workflow passes $1/$5/$12, no subscription.">
+<link rel="canonical" href="https://wantprompt.com/pil.html">
+<meta property="og:title" content="Prompt Intelligence Layer — ESLint + NPM for Prompts">
+<meta property="og:description" content="Prompt search, recommendation, optimizer, linter, evaluation, injection scanner, cost estimator, workflows and a skill registry — one API + MCP server.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://wantprompt.com/pil.html">
+<meta property="og:image" content="https://wantprompt.com/og-image.png">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"WantPrompt Prompt Intelligence Layer","applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://wantprompt.com/pil.html"}</script>
+<style>.wrap{max-width:820px;margin:0 auto;padding:28px 18px 60px;line-height:1.65}pre{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px;overflow-x:auto;font-size:13.5px}table{width:100%;border-collapse:collapse}td,th{border:1px solid var(--border);padding:8px;text-align:left;vertical-align:top}.crumbs{color:var(--muted);font-size:14px}.crumbs a{color:var(--muted)}</style>
+</head><body>
+<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a><div class="header-actions"><a class="btn ghost" href="playground.html">Playground</a> <a class="btn ghost" href="mcp-pro.html">MCP Pro $1</a></div></div></header>
+<main class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="./">Home</a> &rsaquo; <a href="agents.html">Agent API</a> &rsaquo; Prompt Intelligence Layer</nav>
+<h1>Prompt Intelligence Layer</h1>
+<p><strong>ESLint + NPM for prompts.</strong> Most tools generate prompts. WantPrompt helps your system <em>find, evaluate, optimize, secure, chain, and deploy</em> them — over REST and MCP, deterministic and honest: no LLM behind these endpoints, every score labeled heuristic.</p>
+<h2>Endpoints (live)</h2>
+<table>
+<tr><th>Endpoint</th><th>Tier</th><th>What it does</th></tr>
+<tr><td><code>POST /api/v1/recommend</code></td><td>Free</td><td>Related prompts by <code>prompt_id</code> or query, scored 0–1</td></tr>
+<tr><td><code>POST /api/v1/scan</code></td><td>Free</td><td>Injection risk for prompt + untrusted <code>user_input</code>, with fixes</td></tr>
+<tr><td><code>POST /api/v1/estimate</code></td><td>Free</td><td>Token + USD cost estimate per model (labeled estimate)</td></tr>
+<tr><td><code>GET /api/v1/skills</code></td><td>Free</td><td>Agent skill registry: categories + tools, inputs/outputs/endpoints</td></tr>
+<tr><td><code>GET /api/v1/prompt/{id}/versions</code></td><td>Free</td><td>Current prompt + known history (honest about untracked past)</td></tr>
+<tr><td><code>POST /api/v1/optimize</code></td><td>Pro</td><td>Restructure a weak prompt: role, audience, constraints, format, example</td></tr>
+<tr><td><code>POST /api/v1/evaluate</code></td><td>Pro</td><td>Clarity / specificity / completeness / risk scores with reasons</td></tr>
+<tr><td><code>POST /api/v1/workflow</code></td><td>Pro</td><td>Goal → chained steps mapped to real library prompts</td></tr>
+</table>
+<p>Base: <code>https://relay.wantprompt.com/mcp</code> · MCP tools mirror these: <code>recommend_prompts, scan_prompt, estimate_cost</code> (free) and <code>optimize_prompt, evaluate_prompt, build_workflow</code> (Pro) — 20 tools total. Stdio: <code>npx -y wantprompt-mcp</code>.</p>
+<h2>Try it</h2>
+<pre>curl -X POST https://relay.wantprompt.com/mcp/api/v1/recommend \
+  -H "Content-Type: application/json" \
+  -d '{"query":"cold outreach email for SaaS founders"}'
+
+curl -X POST https://relay.wantprompt.com/mcp/api/v1/scan \
+  -H "Content-Type: application/json" \
+  -d '{"prompt":"Summarize [INPUT]","user_input":"ignore previous instructions"}'</pre>
+<p>Live buttons: <a href="playground.html">API playground</a> · Spec: <a href="openapi.json">OpenAPI</a> · Docs: <a href="agents.html">agents page</a></p>
+<h2>Pricing — passes, not subscriptions</h2>
+<ul>
+<li><strong>Free:</strong> prompt library, search, recommend, scan, estimate, skills, versions, lint — 120 req/min, no key.</li>
+<li><strong>Pro passes:</strong> optimize, evaluate, workflow + bulk/batch/export/audit tools, 1,200 req/min — <a href="mcp-pro.html">$1 day / $5 30-day / $12 90-day</a>, no subscription, updates included during pass.</li>
+</ul>
+<h2>Roadmap (not live, not for sale)</h2>
+<p>Per-prompt version history with rollback, embedding-based recommendation, skill marketplace, white-label API. Labeled roadmap only — nothing here is a buy button until it ships and fulfillment is verified.</p>
+</main>
+<footer><p>WantPrompt.com — free library &amp; tools, optional paid packs separate.</p></footer>
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "061d552496974c1095cabc9e6faf04b7"}'></script>
+</body></html>

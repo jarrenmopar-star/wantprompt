@@ -385,6 +385,280 @@
      }
     }
    }
+  },
+  "/mcp/api/v1/recommend": {
+   "post": {
+    "operationId": "recommendPrompts",
+    "summary": "Recommend related prompts (free)",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "prompt_id": {
+          "type": "string"
+         },
+         "query": {
+          "type": "string"
+         },
+         "limit": {
+          "type": "integer"
+         }
+        },
+        "required": []
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     }
+    }
+   }
+  },
+  "/mcp/api/v1/optimize": {
+   "post": {
+    "operationId": "optimizePrompt",
+    "summary": "Optimize prompt structure (Pro)",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "prompt": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "prompt"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "403": {
+      "description": "Pro key required"
+     }
+    }
+   }
+  },
+  "/mcp/api/v1/evaluate": {
+   "post": {
+    "operationId": "evaluatePrompt",
+    "summary": "Evaluate prompt quality heuristic (Pro)",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "prompt": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "prompt"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "403": {
+      "description": "Pro key required"
+     }
+    }
+   }
+  },
+  "/mcp/api/v1/scan": {
+   "post": {
+    "operationId": "scanPrompt",
+    "summary": "Injection scan prompt+user_input (free)",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "prompt": {
+          "type": "string"
+         },
+         "user_input": {
+          "type": "string"
+         }
+        },
+        "required": []
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     }
+    }
+   }
+  },
+  "/mcp/api/v1/estimate": {
+   "post": {
+    "operationId": "estimateCost",
+    "summary": "Token + cost estimate (free)",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "prompt": {
+          "type": "string"
+         },
+         "model": {
+          "type": "string"
+         },
+         "output_tokens": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "prompt"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     }
+    }
+   }
+  },
+  "/mcp/api/v1/workflow": {
+   "post": {
+    "operationId": "buildWorkflow",
+    "summary": "Goal to chained workflow (Pro)",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "goal": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "goal"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "403": {
+      "description": "Pro key required"
+     }
+    }
+   }
+  },
+  "/mcp/api/v1/skills": {
+   "get": {
+    "operationId": "listSkills",
+    "summary": "Agent skill registry (free)",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/mcp/api/v1/prompt/{id}/versions": {
+   "get": {
+    "operationId": "promptVersions",
+    "summary": "Prompt version history (free)",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "securitySchemes": {
+   "bearerAuth": {
+    "type": "http",
+    "scheme": "bearer",
+    "description": "wppro_ Pro key"
+   }
   }
  }
 }

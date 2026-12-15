@@ -141,6 +141,7 @@ Markdown mirrors (same content as the HTML pages, no JavaScript needed):
 - Deep-link prefill for browser agents: https://wantprompt.com/?p=w1&var_topic=coffee (var_<snake_case variable>); legacy ?prompt=l15&fill=term also works
 - Stdio bridge for Claude Desktop/Cursor: npx -y wantprompt-mcp (npm: https://www.npmjs.com/package/wantprompt-mcp) or connect remote https://relay.wantprompt.com/mcp directly. Pro key via WANTPROMPT_PRO_KEY env.
 
+- Prompt Intelligence Layer (ESLint+NPM for prompts; recommend/optimize/evaluate/scan/estimate/workflow/skills/versions): https://wantprompt.com/pil.html — REST POST https://relay.wantprompt.com/mcp/api/v1/recommend|scan|estimate (free), optimize|evaluate|workflow (Pro), GET /api/v1/skills, GET /api/v1/prompt/{id}/versions. Deterministic, scores labeled heuristic, no LLM.
 - Playground (try search/lint live, code examples, rate limits): https://wantprompt.com/playground.html
 
 ## Prompts by profession
