@@ -1,4 +1,4 @@
-# Free AI Prompt Generator — Build a Better Prompt in 30 Seconds
+# Free AI Prompt Generator — Turn an Idea Into a Prompt | WantPrompt
 
 > Markdown mirror of https://wantprompt.com/ai-prompt-generator.html — same content, no JavaScript needed. By Dustin Boyd · Updated Dec 12, 2026.
 

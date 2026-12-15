@@ -248,3 +248,7 @@ Tracking money in spreadsheets? [Price Drop Refund ($19)](https://payhip.com/b/U
 Bookmark this page. Everything here is free; most tools run offline once loaded, and the tools do not upload your text. Found a tool missing? The [prompt library](https://wantprompt.com/?utm_source=md_mirror) and [AI tools](https://wantprompt.com/ai-tools.html?utm_source=md_mirror) are one tap away.
 
 **These utilities are free and stay free** — no signup, no email gate. If you want the prompt library as a download: the [Pro Pack Bundle ($5)](https://payhip.com/b/PrO5t) is today's 115 prompts. [Lifetime Access ($29)](https://payhip.com/b/3dnPT) is the same pack today *plus future Pro Pack updates delivered by email to your purchase address while WantPrompt operates* at no extra charge. That delivery depends on that email staying reachable; contact us if it changes.
+
+**Running these in bulk?**
+
+These utilities are free in your browser. The same tools run inside Claude/Cursor via our MCP server — batch token counting (50/call), bulk prompt search, set audits with [MCP Pro from $1](https://wantprompt.com/mcp-pro.html?utm_source=md_mirror), no subscription.

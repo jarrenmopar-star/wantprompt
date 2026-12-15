@@ -99,6 +99,22 @@ Replace `wppro_YOUR_KEY` with your key.
 }
 ```
 
+**Claude Desktop / stdio-only apps** (mcp.json):
+
+```
+{
+  "mcpServers": {
+    "wantprompt": {
+      "command": "npx",
+      "args": ["-y", "wantprompt-mcp"],
+      "env": { "WANTPROMPT_PRO_KEY": "wppro_YOUR_KEY" }
+    }
+  }
+}
+```
+
+Free tools work with the env block removed. npm: [wantprompt-mcp](https://www.npmjs.com/package/wantprompt-mcp).
+
 **No key yet?** Skip the header — the 8 free tools work without one. Add the header later when you buy a pass; nothing else changes.
 
 **Lost your key?** Claim again with the same receipt below — you get a fresh key instantly (the old one stops working).
