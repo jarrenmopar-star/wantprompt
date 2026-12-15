@@ -142,3 +142,16 @@ Markdown mirrors (same content as the HTML pages, no JavaScript needed):
 - Stdio bridge for Claude Desktop/Cursor: npx -y wantprompt-mcp (npm: https://www.npmjs.com/package/wantprompt-mcp) or connect remote https://relay.wantprompt.com/mcp directly. Pro key via WANTPROMPT_PRO_KEY env.
 
 - Playground (try search/lint live, code examples, rate limits): https://wantprompt.com/playground.html
+
+## Prompts by profession
+
+- [ChatGPT Prompts for Lawyers](https://wantprompt.com/chatgpt-prompts-for-lawyers.html): Drafting, summarizing, and prep work AI can accelerate — plus the lines you must never cross with client information.
+- [ChatGPT Prompts for Recruiters](https://wantprompt.com/chatgpt-prompts-for-recruiters.html): Fill roles faster: sharper job posts, outreach that gets replies, and structured interviews instead of gut feel.
+- [ChatGPT Prompts for Coaches](https://wantprompt.com/chatgpt-prompts-for-coaches.html): Session prep, client follow-ups, and content without the Sunday-night scramble.
+- [ChatGPT Prompts for Fitness Trainers](https://wantprompt.com/chatgpt-prompts-for-fitness-trainers.html): Programs, check-ins, and content that keep clients progressing — and renewing.
+- [ChatGPT Prompts for Nurses](https://wantprompt.com/chatgpt-prompts-for-nurses.html): Study help, patient teaching drafts, and career paperwork — never patient data.
+- [ChatGPT Prompts for Etsy Sellers](https://wantprompt.com/chatgpt-prompts-for-etsy-sellers.html): Listings that get found, descriptions that get bought, and customer messages that do not eat your evening.
+- [ChatGPT Prompts for Sales Reps](https://wantprompt.com/chatgpt-prompts-for-sales-reps.html): Outreach, follow-ups, and objection prep — the writing between the calls, done in minutes.
+- [ChatGPT Prompts for Project Managers](https://wantprompt.com/chatgpt-prompts-for-project-managers.html): Status reports, risk logs, and stakeholder updates without the Friday-afternoon dread.
+- [ChatGPT Prompts for Social Media Managers](https://wantprompt.com/chatgpt-prompts-for-social-media-managers.html): Calendars, captions, and hooks at volume — without sounding like a robot wrote them.
+- [ChatGPT Prompts for Customer Support Teams](https://wantprompt.com/chatgpt-prompts-for-customer-support.html): Faster replies, calmer escalations, and help articles customers actually read.
