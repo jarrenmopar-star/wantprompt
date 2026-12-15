@@ -1,0 +1,256 @@
+name: Publish wantprompt-mcp via web login v2
+
+# Push-through route v2 (Dec 15, 2026). v1 proved web login works from
+# Actions but session-token publish was rejected E403 (2FA / bypass-2FA GAT
+# required). Research: creating a granular bypass-2FA token via
+# POST /-/npm/v1/tokens requires the account password + npm-otp header
+# (api-docs.npmjs.com; npm CLI token create always prompts for password),
+# so session-token -> GAT escalation is dead in-job and is NOT attempted.
+# v2 instead does the publish PUT directly with npm-auth-type: web headers
+# to elicit the registry web-OTP challenge (authUrl/doneUrl, the flow npm
+# CLI otplease handles), prints authUrl for the signed-in jarrenmopar
+# browser session, polls doneUrl for the OTP, retries once with npm-otp,
+# then revokes the session token in finally (v1 exit-in-try bug fixed).
+# Token/OTP masked, in-memory only, never printed. One publish attempt +
+# at most one OTP retry per run; no token-creation attempts.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+      - name: Web-login publish wantprompt-mcp v2
+        run: |
+          cat > /tmp/weblogin-publish-v2.mjs <<'SCRIPT_EOF'
+          // npm web-login publish v2 — runs entirely inside one GitHub Actions job.
+          //
+          // Why v2: v1 proved web login works from Actions (POST /-/v1/login, browser
+          // approval + email OTP, session token received in-job) but `npm publish`
+          // with the session token was rejected E403 "Two-factor authentication or
+          // granular access token with bypass 2fa enabled is required".
+          //
+          // Research (Dec 15, 2026, api-docs.npmjs.com + npm/cli source):
+          // - Creating a granular bypass-2FA token via POST /-/npm/v1/tokens requires
+          //   the account PASSWORD in the request body AND an npm-otp header (always
+          //   required; email OTP when 2FA is not enabled). npm CLI token create
+          //   always prompts for the password. No password exists in this job, so
+          //   session-token -> GAT escalation is a dead route. NOT attempted here.
+          // - Publish itself supports a web-auth OTP challenge: registry responses
+          //   can carry authUrl/doneUrl (npm CLI otplease handles EOTP + authUrl +
+          //   doneUrl by browser approval, polling doneUrl for an OTP, then retrying
+          //   with the npm-otp header). v1's CLI publish did not surface a challenge.
+          //   v2 does the publish PUT directly with npm-auth-type: web headers to
+          //   elicit that challenge, prints authUrl for the signed-in browser
+          //   session, polls doneUrl, retries once with npm-otp.
+          //
+          // Token/OTP live only in this process's memory, masked, never printed.
+          // Revoke runs in finally with await; no process.exit inside try (v1 bug:
+          // exit(5) skipped revoke). Distinct exit codes:
+          //   0 published+verified   1 unexpected error   2 login init failed
+          //   3 login poll failed    4 login poll timeout 5 publish rejected, no challenge
+          //   6 email-OTP-only (no authUrl; code cannot enter job)  7 challenge poll timeout
+          //   8 publish retry after OTP failed            9 registry verify mismatch
+          import { spawnSync } from 'node:child_process';
+          import { appendFileSync, readFileSync } from 'node:fs';
+          import { createHash } from 'node:crypto';
+
+          const REG = 'https://registry.npmjs.org';
+          const PKG_DIR = process.env.PKG_DIR || 'mcp/bridge/npm';
+          const PKG_NAME = 'wantprompt-mcp';
+          const PKG_VERSION = '1.3.0';
+          const POLL_DEADLINE_MS = 12 * 60 * 1000;
+
+          const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+          const mask = (v) => { if (v) console.log(`::add-mask::${v}`); };
+
+          function summary(lines) {
+            if (process.env.GITHUB_STEP_SUMMARY) {
+              appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines + '\n');
+            }
+          }
+
+          async function pollDoneUrl(doneUrl, label) {
+            const deadline = Date.now() + POLL_DEADLINE_MS;
+            while (Date.now() < deadline) {
+              const res = await fetch(doneUrl, {
+                headers: { 'npm-auth-type': 'web', 'npm-command': 'login' },
+              });
+              if (res.status === 200) return { ok: true, body: await res.json() };
+              if (res.status !== 202) {
+                console.log(`${label}_POLL_FAILED status=${res.status}`);
+                console.log((await res.text()).slice(0, 500));
+                return { ok: false, fatal: true };
+              }
+              const wait = Math.min(15, Math.max(2, Number(res.headers.get('retry-after')) || 5));
+              await sleep(wait * 1000);
+            }
+            return { ok: false, fatal: false };
+          }
+
+          function buildPublishPayload() {
+            const pack = spawnSync('npm', ['pack', '--json'], { cwd: PKG_DIR, encoding: 'utf8' });
+            if (pack.status !== 0) throw new Error(`npm pack failed: ${(pack.stderr || '').slice(-500)}`);
+            const [info] = JSON.parse(pack.stdout);
+            const tarball = readFileSync(`${PKG_DIR}/${info.filename}`);
+            const pkg = JSON.parse(readFileSync(`${PKG_DIR}/package.json`, 'utf8'));
+            if (pkg.name !== PKG_NAME || pkg.version !== PKG_VERSION) {
+              throw new Error(`package mismatch: ${pkg.name}@${pkg.version}, expected ${PKG_NAME}@${PKG_VERSION}`);
+            }
+            const integrity = 'sha512-' + createHash('sha512').update(tarball).digest('base64');
+            const shasum = createHash('sha1').update(tarball).digest('hex');
+            return {
+              _id: PKG_NAME,
+              name: PKG_NAME,
+              'dist-tags': { latest: PKG_VERSION },
+              versions: {
+                [PKG_VERSION]: {
+                  ...pkg,
+                  _id: `${PKG_NAME}@${PKG_VERSION}`,
+                  dist: {
+                    integrity,
+                    shasum,
+                    tarball: `${REG}/${PKG_NAME}/-/${PKG_NAME}-${PKG_VERSION}.tgz`,
+                  },
+                },
+              },
+              access: 'public',
+              _attachments: {
+                [`${PKG_NAME}-${PKG_VERSION}.tgz`]: {
+                  content_type: 'application/octet-stream',
+                  data: tarball.toString('base64'),
+                  length: tarball.length,
+                },
+              },
+            };
+          }
+
+          async function publishPut(token, payload, otp) {
+            const headers = {
+              authorization: `Bearer ${token}`,
+              'content-type': 'application/json',
+              'npm-auth-type': 'web',
+              'npm-command': 'publish',
+            };
+            if (otp) headers['npm-otp'] = otp;
+            const res = await fetch(`${REG}/${PKG_NAME}`, {
+              method: 'PUT',
+              headers,
+              body: JSON.stringify(payload),
+            });
+            const text = await res.text();
+            let body = null;
+            try { body = JSON.parse(text); } catch { /* non-JSON body */ }
+            return { status: res.status, text, body };
+          }
+
+          async function main() {
+            let exitCode = 0;
+            let sessionToken = null;
+
+            try {
+              // 1. Initiate web login (proven in v1)
+              const init = await fetch(`${REG}/-/v1/login`, {
+                method: 'POST',
+                headers: { 'content-type': 'application/json', 'npm-auth-type': 'web', 'npm-command': 'login' },
+                body: JSON.stringify({ hostname: 'github-actions-wantprompt' }),
+              });
+              const initBody = await init.text();
+              if (!init.ok) {
+                console.log(`LOGIN_INIT_FAILED status=${init.status}`);
+                console.log(initBody.slice(0, 500));
+                return 2;
+              }
+              const { loginUrl, doneUrl } = JSON.parse(initBody);
+              console.log(`LOGIN_URL=${loginUrl}`);
+              summary(`## Approve npm publish (login)\nOpen in the signed-in jarrenmopar browser session:\n\n${loginUrl}\n\nValid ~15 min. A second approval URL may follow for the publish OTP challenge.`);
+
+              // 2. Poll for session token
+              const login = await pollDoneUrl(doneUrl, 'LOGIN');
+              if (!login.ok) return login.fatal ? 3 : 4;
+              sessionToken = login.body.token;
+              if (!sessionToken) { console.log('LOGIN_NO_TOKEN in doneUrl response'); return 3; }
+              mask(sessionToken);
+              console.log('SESSION_TOKEN_RECEIVED (masked, in-memory only)');
+
+              // 3. Direct publish PUT with web-auth headers to elicit OTP challenge
+              const payload = buildPublishPayload();
+              let attempt = await publishPut(sessionToken, payload, null);
+              console.log(`PUBLISH_ATTEMPT1 status=${attempt.status}`);
+
+              if (attempt.status === 200 || attempt.status === 201) {
+                console.log('PUBLISH_OK (no challenge)');
+              } else {
+                const authUrl = attempt.body?.authUrl;
+                const otpDoneUrl = attempt.body?.doneUrl;
+                if (authUrl && otpDoneUrl) {
+                  // 4. Web OTP challenge: browser approval, poll doneUrl for OTP, retry once
+                  console.log(`AUTH_URL=${authUrl}`);
+                  summary(`## Approve npm publish (OTP challenge)\nOpen in the signed-in jarrenmopar browser session:\n\n${authUrl}\n\nThis job polls for approval, then retries the publish once and revokes the session token.`);
+                  const challenge = await pollDoneUrl(otpDoneUrl, 'OTP');
+                  if (!challenge.ok) return challenge.fatal ? 8 : 7;
+                  const otp = challenge.body.token;
+                  if (!otp) { console.log('OTP_NO_TOKEN in doneUrl response'); return 8; }
+                  mask(otp);
+                  console.log('OTP_RECEIVED (masked, in-memory only)');
+                  attempt = await publishPut(sessionToken, payload, otp);
+                  console.log(`PUBLISH_ATTEMPT2 status=${attempt.status}`);
+                  if (attempt.status === 200 || attempt.status === 201) {
+                    console.log('PUBLISH_OK (after OTP challenge)');
+                  } else {
+                    console.log('PUBLISH_FAILED_AFTER_OTP');
+                    console.log(attempt.text.slice(0, 1000));
+                    return 8;
+                  }
+                } else if (/one-time pass|otp|email/i.test(attempt.text)) {
+                  // Email-OTP-only challenge: the code lands in Gmail and cannot be
+                  // injected into this job without exposing it. Report, don't retry.
+                  console.log('EMAIL_OTP_ONLY no authUrl in publish response');
+                  console.log(attempt.text.slice(0, 1000));
+                  return 6;
+                } else {
+                  console.log('PUBLISH_REJECTED_NO_CHALLENGE');
+                  console.log(attempt.text.slice(0, 1000));
+                  return 5;
+                }
+              }
+
+              // 5. Verify registry
+              const check = await fetch(`${REG}/${PKG_NAME}`);
+              const meta = await check.json();
+              const latest = meta['dist-tags']?.latest;
+              console.log(`REGISTRY_LATEST=${latest}`);
+              console.log(`REGISTRY_DESC=${meta.versions?.[PKG_VERSION]?.description || 'MISSING'}`);
+              if (latest !== PKG_VERSION) exitCode = 9;
+              return exitCode;
+            } finally {
+              // 6. Revoke session token no matter what (awaited; no exit inside try)
+              if (sessionToken) {
+                try {
+                  const rev = await fetch(`${REG}/-/npm/v1/tokens/token/${encodeURIComponent(sessionToken)}`, {
+                    method: 'DELETE',
+                    headers: { authorization: `Bearer ${sessionToken}` },
+                  });
+                  console.log(`SESSION_TOKEN_REVOKE status=${rev.status}`);
+                } catch (e) {
+                  console.log(`SESSION_TOKEN_REVOKE_ERROR ${e.message}`);
+                }
+              }
+            }
+          }
+
+          main()
+            .then((code) => { process.exitCode = code; })
+            .catch((e) => { console.log('ERROR', e.message); process.exitCode = 1; });
+          SCRIPT_EOF
+          node /tmp/weblogin-publish-v2.mjs
