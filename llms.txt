@@ -175,4 +175,5 @@ Markdown mirrors (same content as the HTML pages, no JavaScript needed):
 - [Prompt Engineering Fundamentals](https://wantprompt.com/prompt-engineering-fundamentals.html): The handful of principles behind prompts that work — context, structure, examples, constraints, iteration.
 - [How Professionals Use AI Prompts](https://wantprompt.com/how-professionals-use-ai-prompts.html): Patterns from real workflows: drafting layers, checklists, templates, and verification — not magic.
 
-- Outcome packs (career/business/creator/job-seeker, 25 prompts + 2 workflows each): https://wantprompt.com/packs.html
+- Outcome packs (career/business/creator/job-seeker $9 live; Get More Customers $19 + Make Money With AI $29 listing soon): https://wantprompt.com/packs.html
+- AI Business Kit (50 prompts + 10 workflows + 5 guides, $19, listing soon; free starter by email): https://wantprompt.com/ai-business-kit.html
