@@ -53,4 +53,22 @@ if(fine&&!ls("wp_exit_seen",0)){
   });
  });
 }
+
+// sticky prompt CTA: relevant pack, after scroll or copy, dismissible 7d
+if(isPrompt){
+ var packs={m:["AI Customer Acquisition System",19,"flUF7"],b:["AI Business Kit",19,"xBahJ"],c:["Make Money With AI",29,"9zBOj"],w:["30-Day Creator Growth System",9,"3xhn4"],i:["30-Day Creator Growth System",9,"3xhn4"],f:["30-Day Creator Growth System",9,"3xhn4"],p:["Land More Interviews Toolkit",9,"vkSK3"],l:["Study System",19,"8Zmsh"]};
+ var pk=packs[(path.match(/\/prompt\/([a-z])\d+/)||[])[1]];
+ var dismissed=ls("wp_sticky_dismissed",0);
+ if(pk&&Date.now()-dismissed>7*864e5){
+  var bar=document.createElement("div");bar.id="wp-sticky-cta";bar.setAttribute("role","complementary");bar.setAttribute("aria-label","Recommended pack");
+  bar.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:998;background:var(--surface,#1a2230);color:var(--text,#e8edf3);border-top:1px solid var(--border,#2a3340);padding:8px 12px;display:none;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;box-shadow:0 -6px 24px rgba(0,0,0,.35)";
+  bar.innerHTML='<span style="font-size:15px">Liked this? Get the full <strong>'+pk[0]+'</strong> — 25 prompts + workflows.</span><a href="https://payhip.com/b/'+pk[2]+'" style="display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;background:var(--accent,#2563eb);color:#fff;font-weight:700;text-decoration:none">Get it — $'+pk[1]+'</a><button aria-label="Dismiss" style="min-height:44px;min-width:44px;background:none;border:none;color:inherit;font-size:18px;cursor:pointer">×</button>';
+  document.body.appendChild(bar);
+  var shown=false;
+  function showBar(){if(shown)return;shown=true;bar.style.display="flex";document.body.style.paddingBottom="84px";}
+  window.addEventListener("scroll",function(){if(window.scrollY>400)showBar();},{passive:true});
+  document.addEventListener("click",function(e){if(e.target&&e.target.id==="copyBtn")showBar();});
+  bar.querySelector("button").onclick=function(){set("wp_sticky_dismissed",Date.now());bar.remove();document.body.style.paddingBottom="";};
+ }
+}
 })();
