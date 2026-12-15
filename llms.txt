@@ -173,3 +173,5 @@ Markdown mirrors (same content as the HTML pages, no JavaScript needed):
 - [Why Curated Prompts Beat Giant Prompt Libraries](https://wantprompt.com/why-curated-prompts-beat-giant-libraries.html): A library of 100 tested prompts beats 100,000 untested ones — here is the reasoning, honestly stated.
 - [Prompt Engineering Fundamentals](https://wantprompt.com/prompt-engineering-fundamentals.html): The handful of principles behind prompts that work — context, structure, examples, constraints, iteration.
 - [How Professionals Use AI Prompts](https://wantprompt.com/how-professionals-use-ai-prompts.html): Patterns from real workflows: drafting layers, checklists, templates, and verification — not magic.
+
+- Outcome packs (career/business/creator/job-seeker, 25 prompts + 2 workflows each): https://wantprompt.com/packs.html
