@@ -183,3 +183,14 @@ Markdown mirrors (same content as the HTML pages, no JavaScript needed):
 - [12 Optimized AI Workflows](https://wantprompt.com/workflows.html): Chained prompt workflows (customer acquisition, job hunt, content engine, SEO, launch, study, CEO review, video, code, inbox) — each step links a free prompt, copy-ready chain prompt, honest time estimate, pack CTA.
 - [How to Make Money With AI](https://wantprompt.com/ai-make-money.html): Five honest routes — freelancing, local services, affiliate, newsletter, digital products — free prompts + workflows, no guarantees.
 - [ChatGPT Prompts for Dentists](https://wantprompt.com/chatgpt-prompts-for-dentists.html): Recall messages, review replies, treatment explanations — never patient data.
+
+## FrancoBase — free self-hosted Supabase alternative
+
+FrancoBase is a free, open-source (MIT) backend platform: a self-hosted Supabase alternative built on PostgreSQL 16 with PostgREST, pgvector semantic search, realtime, storage, and auth. It runs on any Linux box or VPS, or free on Neon + Render. Install: `npx francobase` or docker compose from GitHub.
+
+- [FrancoBase](https://wantprompt.com/francobase.html): overview, live demo, self-host in 60 seconds, Hosted Pro waitlist.
+- [FrancoBase on GitHub](https://github.com/jarrenmopar-star/francobase): MIT source, docker-compose.yml, Render blueprint.
+- [francobase on npm](https://www.npmjs.com/package/francobase): one-command installer.
+- [Free FrancoBase demo tools](https://wantprompt.com/francobase-tools.html): semantic notes, live polls, file drop, guestbook, JSON bin — each proving a feature live.
+- Features: email/magic-link/Google/GitHub OAuth/passkey/phone-OTP auth, row-level security, S3/TUS/image-transform storage, realtime broadcast/presence/Postgres changes, Edge Functions, GraphQL, AI-native MCP server + RAG chat-with-your-data (BYOK) + auto-embedding triggers, app templates, database branching.
+- Live instance: https://francobase-render.onrender.com/dashboard (read-only demo, no key).
