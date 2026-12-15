@@ -155,3 +155,21 @@ Markdown mirrors (same content as the HTML pages, no JavaScript needed):
 - [ChatGPT Prompts for Project Managers](https://wantprompt.com/chatgpt-prompts-for-project-managers.html): Status reports, risk logs, and stakeholder updates without the Friday-afternoon dread.
 - [ChatGPT Prompts for Social Media Managers](https://wantprompt.com/chatgpt-prompts-for-social-media-managers.html): Calendars, captions, and hooks at volume — without sounding like a robot wrote them.
 - [ChatGPT Prompts for Customer Support Teams](https://wantprompt.com/chatgpt-prompts-for-customer-support.html): Faster replies, calmer escalations, and help articles customers actually read.
+- [ChatGPT Prompts for Accountants](https://wantprompt.com/chatgpt-prompts-for-accountants.html): Client emails, month-end checklists, and plain-English explanations of numbers — without ever pasting real client financials into a chatbot.
+- [ChatGPT Prompts for Consultants](https://wantprompt.com/chatgpt-prompts-for-consultants.html): Proposals, workshop agendas, and client-ready frameworks — the drafting layer of consulting, accelerated.
+- [ChatGPT Prompts for Therapists](https://wantprompt.com/chatgpt-prompts-for-therapists.html): Psychoeducation handouts, practice paperwork, and marketing copy — never session content, never client details.
+- [AI Prompts for Healthcare Teams](https://wantprompt.com/ai-prompts-for-healthcare.html): Patient education drafts, staff training outlines, and admin paperwork for clinics — with patient data kept out, always.
+- [AI Prompts for Construction](https://wantprompt.com/ai-prompts-for-construction.html): Bid letters, safety talks, change-order explanations, and client updates — the paperwork side of the job site.
+- [AI Prompts for Ecommerce](https://wantprompt.com/ai-prompts-for-ecommerce.html): Product descriptions, email flows, and ad angles at catalog scale — without every listing sounding the same.
+- [AI Prompts for SaaS Teams](https://wantprompt.com/ai-prompts-for-saas.html): Onboarding emails, help docs, release notes, and landing copy — the writing surface of a software product.
+- [AI Prompts for Lead Generation](https://wantprompt.com/ai-prompts-for-lead-generation.html): Lead magnets, landing pages, and follow-up sequences that turn attention into conversations.
+- [AI Prompts for SEO](https://wantprompt.com/ai-prompts-for-seo.html): Keyword mapping, briefs, meta copy, and internal-link plans — SEO writing support that respects how search actually works.
+- [AI Prompts for Cold Email](https://wantprompt.com/ai-prompts-for-cold-email.html): Personalized openers, tight value props, and follow-ups that respect the inbox — and the law.
+- [AI Prompts for YouTube Creators](https://wantprompt.com/ai-prompts-for-youtube.html): Titles, hooks, scripts, and descriptions built for retention — not just uploads.
+- [AI Prompts for Podcasters](https://wantprompt.com/ai-prompts-for-podcasters.html): Episode outlines, guest prep, show notes, and clips — the production writing around the conversation.
+- [AI Prompts for Authors](https://wantprompt.com/ai-prompts-for-authors.html): Outlines, character work, blurb copy, and launch emails — assistance that keeps your voice yours.
+- [ChatGPT Prompts for HR Managers](https://wantprompt.com/chatgpt-prompts-for-hr-managers.html): Job descriptions, policy drafts, and employee communications — with bias and privacy guardrails built in.
+- [AI Prompts for Data Analysts](https://wantprompt.com/ai-prompts-for-data-analysts.html): SQL drafts, analysis plans, and stakeholder explanations — with verification against your actual data.
+- [Why Curated Prompts Beat Giant Prompt Libraries](https://wantprompt.com/why-curated-prompts-beat-giant-libraries.html): A library of 100 tested prompts beats 100,000 untested ones — here is the reasoning, honestly stated.
+- [Prompt Engineering Fundamentals](https://wantprompt.com/prompt-engineering-fundamentals.html): The handful of principles behind prompts that work — context, structure, examples, constraints, iteration.
+- [How Professionals Use AI Prompts](https://wantprompt.com/how-professionals-use-ai-prompts.html): Patterns from real workflows: drafting layers, checklists, templates, and verification — not magic.
