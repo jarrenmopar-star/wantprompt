@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://relay.wantprompt.com https://cloudflareinsights.com; object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API &amp; MCP Playground — Try WantPrompt Live | WantPrompt</title>
+<meta name="description" content="Try the free WantPrompt API and MCP server live: search 115 prompts, lint a system prompt, copy curl, JavaScript and Python examples. No key, no signup.">
+<link rel="canonical" href="https://wantprompt.com/playground.html">
+<meta property="og:title" content="API &amp; MCP Playground — Try WantPrompt Live">
+<meta property="og:description" content="Search prompts and lint system prompts live via the free WantPrompt relay. Code examples included.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://wantprompt.com/playground.html">
+<meta property="og:image" content="https://wantprompt.com/og-image.png">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"WantPrompt API Playground","applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://wantprompt.com/playground.html"}</script>
+<style>.wrap{max-width:760px;margin:0 auto;padding:28px 18px 60px;line-height:1.65}pre{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px;overflow-x:auto;font-size:13.5px}input,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:inherit;font-size:16px;box-sizing:border-box}button{min-height:44px;padding:10px 18px}.out{white-space:pre-wrap;word-break:break-word}</style>
+</head><body>
+<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a><div class="header-actions"><a class="btn ghost" href="agents.html">Agent API</a> <a class="btn ghost" href="mcp-pro.html">MCP Pro $1</a></div></div></header>
+<main class="wrap">
+<h1>API &amp; MCP Playground</h1>
+<p>Try it live — no key, no signup. These buttons call the real free relay at <code>relay.wantprompt.com</code>.</p>
+<h2>1. Search prompts</h2>
+<label for="q">Search term</label>
+<input id="q" value="resume" autocomplete="off">
+<p><button class="btn primary" id="searchBtn">Search prompts</button></p>
+<pre class="out" id="searchOut" aria-live="polite">Results appear here.</pre>
+<h2>2. Lint a system prompt</h2>
+<label for="lintText">System prompt text</label>
+<textarea id="lintText" rows="4">You are a helpful assistant. Answer questions about our store.</textarea>
+<p><button class="btn primary" id="lintBtn">Lint it</button></p>
+<pre class="out" id="lintOut" aria-live="polite">Lint findings appear here.</pre>
+<h2>Rate limits (transparent)</h2>
+<ul>
+<li><strong>Free MCP:</strong> 8 tools + live Google Trends, no auth, 120 requests/min, 256KB max body.</li>
+<li><strong>MCP Pro:</strong> 14 tools, 1,200 requests/min per key, 2MB body. Passes $1/day, $5/30 days, $12/90 days — <a href="mcp-pro.html">no subscription</a>.</li>
+<li><strong>REST:</strong> free, CORS open, JSON or markdown (<code>Accept: text/markdown</code>).</li>
+</ul>
+<h2>Code examples</h2>
+<h3>curl</h3>
+<pre>curl "https://relay.wantprompt.com/mcp/api/v1/prompts?q=resume"
+curl -X POST https://relay.wantprompt.com/mcp/api/v1/lint \
+  -H "Content-Type: application/json" \
+  -d '{"text":"You are a helpful assistant."}'</pre>
+<h3>JavaScript</h3>
+<pre>const r = await fetch("https://relay.wantprompt.com/mcp/api/v1/prompts?q=resume");
+const data = await r.json();
+console.log(data.results);</pre>
+<h3>Python</h3>
+<pre>import urllib.request, json
+with urllib.request.urlopen(
+  "https://relay.wantprompt.com/mcp/api/v1/prompts?q=resume") as r:
+    print(json.load(r)["results"])</pre>
+<h3>MCP (Claude Desktop / Cursor)</h3>
+<pre>{
+  "mcpServers": {
+    "wantprompt": { "command": "npx", "args": ["-y", "wantprompt-mcp"] }
+  }
+}</pre>
+<p>Remote MCP endpoint: <code>https://relay.wantprompt.com/mcp</code> · npm: <a href="https://www.npmjs.com/package/wantprompt-mcp">wantprompt-mcp</a> · Full docs: <a href="agents.html">agents page</a> · <a href="openapi.json">OpenAPI spec</a> · <a href="llms.txt">llms.txt</a></p>
+</main>
+<footer><p>WantPrompt.com — free library &amp; tools, optional paid packs separate.</p></footer>
+<script>
+function show(id,obj){document.getElementById(id).textContent=typeof obj==="string"?obj:JSON.stringify(obj,null,2);}
+document.getElementById("searchBtn").onclick=async function(){show("searchOut","Searching…");try{var q=encodeURIComponent(document.getElementById("q").value);var r=await fetch("https://relay.wantprompt.com/mcp/api/v1/prompts?q="+q);show("searchOut",await r.json());}catch(e){show("searchOut","Request failed: "+e.message);}};
+document.getElementById("lintBtn").onclick=async function(){show("lintOut","Linting…");try{var r=await fetch("https://relay.wantprompt.com/mcp/api/v1/lint",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:document.getElementById("lintText").value})});show("lintOut",await r.json());}catch(e){show("lintOut","Request failed: "+e.message);}};
+</script>
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "061d552496974c1095cabc9e6faf04b7"}'></script>
+</body></html>
