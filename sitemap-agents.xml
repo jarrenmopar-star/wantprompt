@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>https://wantprompt.com/.well-known/agent.json</loc><lastmod>2026-12-16</lastmod></url>
+<url><loc>https://wantprompt.com/.well-known/mcp.json</loc><lastmod>2026-12-16</lastmod></url>
+<url><loc>https://wantprompt.com/.well-known/ai-plugin.json</loc><lastmod>2026-12-16</lastmod></url>
+<url><loc>https://wantprompt.com/llms.txt</loc><lastmod>2026-12-16</lastmod></url>
+<url><loc>https://wantprompt.com/llms-full.txt</loc><lastmod>2026-12-16</lastmod></url>
+<url><loc>https://wantprompt.com/agents.md</loc><lastmod>2026-12-16</lastmod></url>
+<url><loc>https://wantprompt.com/AGENTS.md</loc><lastmod>2026-12-16</lastmod></url>
+<url><loc>https://wantprompt.com/agents.html</loc><lastmod>2026-12-16</lastmod></url>
+<url><loc>https://wantprompt.com/bridge.html</loc><lastmod>2026-12-16</lastmod></url>
+<url><loc>https://wantprompt.com/openapi.json</loc><lastmod>2026-12-16</lastmod></url>
+<url><loc>https://wantprompt.com/mcp-setup.html</loc><lastmod>2026-12-16</lastmod></url>
+<url><loc>https://wantprompt.com/mcp-claude.html</loc><lastmod>2026-12-16</lastmod></url>
+<url><loc>https://wantprompt.com/mcp-cursor.html</loc><lastmod>2026-12-16</lastmod></url>
+<url><loc>https://wantprompt.com/mcp-windsurf.html</loc><lastmod>2026-12-16</lastmod></url>
+<url><loc>https://relay.wantprompt.com/mcp/server-card</loc><lastmod>2026-12-16</lastmod></url>
+<url><loc>https://relay.wantprompt.com/mcp/health</loc><lastmod>2026-12-16</lastmod></url>
+</urlset>

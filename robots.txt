@@ -55,3 +55,15 @@ Allow: /
 
 # LLM index: https://wantprompt.com/llms.txt
 Sitemap: https://wantprompt.com/sitemap.xml
+
+# AI / Agent discovery
+Allow: /.well-known/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /agents.md
+Allow: /AGENTS.md
+Allow: /agents.html
+Allow: /bridge.html
+Allow: /openapi.json
+Allow: /api/
+Sitemap: https://wantprompt.com/sitemap-agents.xml
