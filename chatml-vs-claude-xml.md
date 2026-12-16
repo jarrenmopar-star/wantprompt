@@ -57,7 +57,7 @@ Notice what changed: the menu stopped being part of the user's sentence and beca
 
 ## Converting between them
 
-The mapping is mechanical: system turn → `<instructions>`, example turns → `<example>` blocks, documents → named tags, final user turn → the request. Going the other way, tags become labeled sections inside the appropriate turn. Our free [prompt format converter](https://wantprompt.com/prompt-format-converter.html?utm_source=md_mirror) does ChatML ↔ OpenAI messages JSON ↔ Claude XML ↔ plain text in your browser, auto-detects the input, and uploads nothing.
+The mapping is mechanical: system turn → `<instructions>`, example turns → `<example>` blocks, documents → named tags, final user turn → the request. Going the other way, tags become labeled sections inside the appropriate turn. Our free [prompt format converter](https://wantprompt.com/prompt-format-converter.html) does ChatML ↔ OpenAI messages JSON ↔ Claude XML ↔ plain text in your browser, auto-detects the input, and uploads nothing.
 
 ## FAQ
 
@@ -79,4 +79,4 @@ Map roles to sections: the ChatML system turn becomes , prior user/assistant tur
 
 **Need to convert a prompt right now?** The converter handles all four formats, free, in-browser.
 
-[Open the format converter →](https://wantprompt.com/prompt-format-converter.html?utm_source=md_mirror)
+[Open the format converter →](https://wantprompt.com/prompt-format-converter.html)

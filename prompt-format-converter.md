@@ -21,7 +21,7 @@ By Dustin Boyd · Updated Dec 12, 2026
 | Claude XML | Separate `system` parameter; XML tags structure the user turn | Anthropic API prompting convention |
 | Plain text | `System:` heading | Docs, tickets, code review, humans |
 
-Moving a prompt between providers? Convert the envelope here, then check the cost difference in the [token & cost calculator](https://wantprompt.com/utilities.html?utm_source=md_mirror#tokens) and lint the system prompt with the [system prompt linter](https://wantprompt.com/utilities.html?utm_source=md_mirror#linter). Generating a prompt from scratch instead: the [free AI prompt generator](https://wantprompt.com/ai-prompt-generator.html?utm_source=md_mirror).
+Moving a prompt between providers? Convert the envelope here, then check the cost difference in the [token & cost calculator](https://wantprompt.com/utilities.html#tokens) and lint the system prompt with the [system prompt linter](https://wantprompt.com/utilities.html#linter). Generating a prompt from scratch instead: the [free AI prompt generator](https://wantprompt.com/ai-prompt-generator.html).
 
 ## FAQ
 

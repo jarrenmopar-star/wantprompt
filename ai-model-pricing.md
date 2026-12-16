@@ -41,7 +41,7 @@ Setup: a 4,000-token stable prefix (system prompt + docs), 2,000 calls/day, Clau
 - **With caching:** 8,000,000 × $0.10/1M = $0.80/day in cache reads, plus roughly one cache write per day (4,000 tokens × $2.50/1M at the 1.25× write premium ≈ $0.01) ≈ **$0.81/day**.
 - **Saving:** about $15.19/day, roughly **$455 per 30 days**, on the prefix alone — assuming calls are frequent enough to keep the cache warm within its TTL. Bursty traffic with long idle gaps expires the cache and shrinks the saving; that's the break-even question.
 
-Run your own prefix size, call volume, and TTL in the free [prompt caching calculator](https://wantprompt.com/utilities.html?utm_source=md_mirror#caching), and estimate token counts with the [token counter & cost calculator](https://wantprompt.com/utilities.html?utm_source=md_mirror#tokens) — same price data, editable fields, nothing uploaded.
+Run your own prefix size, call volume, and TTL in the free [prompt caching calculator](https://wantprompt.com/utilities.html#caching), and estimate token counts with the [token counter & cost calculator](https://wantprompt.com/utilities.html#tokens) — same price data, editable fields, nothing uploaded.
 
 ## Method, honestly
 
@@ -69,4 +69,4 @@ They are list prices checked Dec 8, 2026 and rechecked Dec 13, 2026 from provide
 
 **Your numbers, not ours:** paste your prompt, get token counts and per-model costs instantly.
 
-[Open the cost calculator →](https://wantprompt.com/utilities.html?utm_source=md_mirror#tokens)
+[Open the cost calculator →](https://wantprompt.com/utilities.html#tokens)

@@ -205,7 +205,7 @@ At least a few sentences. Nothing is uploaded — cards are built in your browse
 
 Flashcards
 
-Want Claude to tutor you from your own material, step by step? The skill packs on our [seasonal page](https://wantprompt.com/december-money-leaks.html?utm_source=md_mirror) show how the paid packs work — this study kit stays free either way.
+Want Claude to tutor you from your own material, step by step? The skill packs on our [seasonal page](https://wantprompt.com/december-money-leaks.html) show how the paid packs work — this study kit stays free either way.
 
 ## 🎧 Audio Overview — Listen to Your Notes
 
@@ -245,10 +245,10 @@ Chart values (numeric)
 
 Tracking money in spreadsheets? [Price Drop Refund ($19)](https://payhip.com/b/U4spI) helps you claim sale-price differences on things you already bought.
 
-Bookmark this page. Everything here is free; most tools run offline once loaded, and the tools do not upload your text. Found a tool missing? The [prompt library](https://wantprompt.com/?utm_source=md_mirror) and [AI tools](https://wantprompt.com/ai-tools.html?utm_source=md_mirror) are one tap away.
+Bookmark this page. Everything here is free; most tools run offline once loaded, and the tools do not upload your text. Found a tool missing? The [prompt library](https://wantprompt.com/) and [AI tools](https://wantprompt.com/ai-tools.html) are one tap away.
 
 **These utilities are free and stay free** — no signup, no email gate. If you want the prompt library as a download: the [Pro Pack Bundle ($5)](https://payhip.com/b/PrO5t) is today's 118 prompts. [Lifetime Access ($29)](https://payhip.com/b/3dnPT) is the same pack today *plus future Pro Pack updates delivered by email to your purchase address while WantPrompt operates* at no extra charge. That delivery depends on that email staying reachable; contact us if it changes.
 
 **Running these in bulk?**
 
-These utilities are free in your browser. The same tools run inside Claude/Cursor via our MCP server — batch token counting (50/call), bulk prompt search, set audits with [MCP Pro from $1](https://wantprompt.com/mcp-pro.html?utm_source=md_mirror), no subscription.
+These utilities are free in your browser. The same tools run inside Claude/Cursor via our MCP server — batch token counting (50/call), bulk prompt search, set audits with [MCP Pro from $1](https://wantprompt.com/mcp-pro.html), no subscription.

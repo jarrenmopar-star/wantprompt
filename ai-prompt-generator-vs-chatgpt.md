@@ -35,10 +35,10 @@ By Dustin Boyd · Updated Dec 12, 2026
 
 ## The workflow that uses both
 
-1. Build the prompt in the [free generator](https://wantprompt.com/ai-prompt-generator.html?utm_source=md_mirror) (goal, audience, tone, format, details, what to avoid).
+1. Build the prompt in the [free generator](https://wantprompt.com/ai-prompt-generator.html) (goal, audience, tone, format, details, what to avoid).
 2. Paste it into ChatGPT or Claude. Judge the first answer on content, not formatting — formatting was decided in step 1.
 3. Iterate in chat for tone and specifics. When you land a version you love, save the final prompt — that's your reusable asset.
-4. For recurring jobs, start from a proven template instead: the library has 118 hand-written prompts by category — [writing](https://wantprompt.com/category-writing.html?utm_source=md_mirror), [marketing](https://wantprompt.com/category-marketing.html?utm_source=md_mirror), [business](https://wantprompt.com/category-business.html?utm_source=md_mirror), [coding](https://wantprompt.com/category-coding.html?utm_source=md_mirror), [images](https://wantprompt.com/category-images.html?utm_source=md_mirror), [learning](https://wantprompt.com/category-learning.html?utm_source=md_mirror), [productivity](https://wantprompt.com/category-productivity.html?utm_source=md_mirror), [fun](https://wantprompt.com/category-fun.html?utm_source=md_mirror).
+4. For recurring jobs, start from a proven template instead: the library has 118 hand-written prompts by category — [writing](https://wantprompt.com/category-writing.html), [marketing](https://wantprompt.com/category-marketing.html), [business](https://wantprompt.com/category-business.html), [coding](https://wantprompt.com/category-coding.html), [images](https://wantprompt.com/category-images.html), [learning](https://wantprompt.com/category-learning.html), [productivity](https://wantprompt.com/category-productivity.html), [fun](https://wantprompt.com/category-fun.html).
 
 ## FAQ
 
@@ -60,4 +60,4 @@ When you already know the domain and the format — experienced users often type
 
 **Try the builder:** free, no signup, no email gate — then paste the result into whichever AI you use.
 
-[Open the prompt generator →](https://wantprompt.com/ai-prompt-generator.html?utm_source=md_mirror)
+[Open the prompt generator →](https://wantprompt.com/ai-prompt-generator.html)

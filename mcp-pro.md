@@ -123,4 +123,4 @@ Free tools work with the env block removed. npm: [wantprompt-mcp](https://www.np
 
 ## Connect
 
-Endpoint: `https://relay.wantprompt.com/mcp` (Streamable HTTP, stateless). Free tools need no header; Pro tools need `Authorization: Bearer wppro_…`. Server version and tool list are always current — `initialize` reports the live version, and changes land in the [changelog](https://wantprompt.com/changelog.html?utm_source=md_mirror) weekly. Docs: [agents page](https://wantprompt.com/agents.html?utm_source=md_mirror).
+Endpoint: `https://relay.wantprompt.com/mcp` (Streamable HTTP, stateless). Free tools need no header; Pro tools need `Authorization: Bearer wppro_…`. Server version and tool list are always current — `initialize` reports the live version, and changes land in the [changelog](https://wantprompt.com/changelog.html) weekly. Docs: [agents page](https://wantprompt.com/agents.html).
