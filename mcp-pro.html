@@ -58,7 +58,7 @@
 <li><strong>Claim your key below.</strong> Enter the order email, order ID, and which pass you bought. Your key (starts <code>wppro_</code>) is minted instantly and shown once — save it.</li>
 <li><strong>Use it</strong> as a header on the MCP endpoint: <code>Authorization: Bearer wppro_…</code> to <code>https://relay.wantprompt.com/mcp</code>. Check your tier any time at <code>GET https://relay.wantprompt.com/mcp/tier</code>.</li>
 </ol>
-<p><strong>Honest notes:</strong> Payhip has no automatic way for us to confirm a payment, so claims are verified against real Payhip sales by hand (usually within a day) — a claim that doesn't match a real sale gets its key revoked. Re-claiming the same order mints a fresh key and revokes the old one, so a lost key is recoverable. Token counts are labeled estimates, injection scanning is pattern-matching (a clean score isn't a safety guarantee), and calls can take a few seconds. No money-back guarantee — that's why the day pass is $1: try it first. If claiming fails, email your receipt to jarrenmopar@gmail.com with subject "MCP Pro — key please" and your key comes back by email within 1 business day.</p>
+<p><strong>Honest notes:</strong> Payhip has no automatic way for us to confirm a payment, so claims are verified against real Payhip sales by hand (usually within a day) — a claim that doesn't match a real sale gets its key revoked. Re-claiming the same order mints a fresh key and revokes the old one, so a lost key is recoverable. Token counts are labeled estimates, injection scanning is pattern-matching (a clean score isn't a safety guarantee), and calls can take a few seconds. No money-back guarantee — that's why the day pass is $1: try it first. If claiming fails, send your receipt via the contact form on services.html with subject "MCP Pro — key please" and your key comes back by email within 1 business day.</p>
 
 <div class="cta" id="claimBox">
 <p style="margin:0 0 6px"><strong>🔑 Claim your Pro key</strong></p>
@@ -76,7 +76,7 @@
 </select>
 <button class="btn primary" type="submit" id="claimBtn" style="width:100%">Mint my Pro key</button>
 </form>
-<noscript><p style="margin:10px 0 0;font-size:14px">Claiming needs JavaScript. Email your receipt to jarrenmopar@gmail.com with subject "MCP Pro — key please" instead.</p></noscript>
+<noscript><p style="margin:10px 0 0;font-size:14px">Claiming needs JavaScript. Email your receipt to the intake form with subject "MCP Pro — key please" instead.</p></noscript>
 <p id="claimStatus" style="margin:10px 0 0;font-size:14px"></p>
 <div id="keyResult" hidden style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px">
 <p style="margin:0 0 6px"><strong>Your Pro key — save it now, shown once.</strong></p>
@@ -140,10 +140,10 @@ document.getElementById('claimForm').addEventListener('submit',function(ev){
    fd.append('pass',pass);fd.append('key_fingerprint',x.d.fingerprint);fd.append('key_expires',x.d.expires_at);
    return fetch('https://formsubmit.co/ajax/jarrenmopar@gmail.com',{method:'POST',headers:{'Accept':'application/json'},body:fd})
      .then(function(r){return r.json().catch(function(){return {};});})
-     .then(function(d){setStatus(d&&d.success==='true'?'Claim sent — your order will be verified against Payhip sales, usually within a day.':'Your key works, but the claim did not send. Email your receipt + fingerprint to jarrenmopar@gmail.com.');})
-     .catch(function(){setStatus('Your key works, but the claim did not send. Email your receipt + fingerprint to jarrenmopar@gmail.com.');});
+     .then(function(d){setStatus(d&&d.success==='true'?'Claim sent — your order will be verified against Payhip sales, usually within a day.':'Your key works, but the claim did not send. Email your receipt + fingerprint to the intake form.');})
+     .catch(function(){setStatus('Your key works, but the claim did not send. Email your receipt + fingerprint to the intake form.');});
  })
- .catch(function(e){setStatus('Couldn’t mint a key: '+e.message+' Email your receipt to jarrenmopar@gmail.com with subject “MCP Pro — key please”.',true);})
+ .catch(function(e){setStatus('Couldn’t mint a key: '+e.message+' Email your receipt to the intake form with subject “MCP Pro — key please”.',true);})
  .finally(function(){btn.disabled=false;btn.textContent='Mint my Pro key';});
 });
 document.getElementById('copyBtn').addEventListener('click',function(){

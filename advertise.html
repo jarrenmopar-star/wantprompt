@@ -41,8 +41,8 @@ document.getElementById('sponsorForm').addEventListener('submit', function (e) {
   e.preventDefault();
   var f = e.target, data = new FormData(f);
   fetch(f.action, { method: 'POST', body: data, headers: { 'Accept': 'application/json' } })
-    .then(function (r) { document.getElementById('sponsorNote').textContent = r.ok ? 'Sent — you will hear back within 2 business days.' : 'Something went wrong — please email jarrenmopar@gmail.com directly.'; if (r.ok) f.reset(); })
-    .catch(function () { document.getElementById('sponsorNote').textContent = 'Something went wrong — please email jarrenmopar@gmail.com directly.'; });
+    .then(function (r) { document.getElementById('sponsorNote').textContent = r.ok ? 'Sent — you will hear back within 2 business days.' : 'Something went wrong — please use the contact form on services.html.'; if (r.ok) f.reset(); })
+    .catch(function () { document.getElementById('sponsorNote').textContent = 'Something went wrong — please use the contact form on services.html.'; });
 });
 </script>
 <p class="fine-print">WantPrompt does not run AdSense or any ad network. Sponsorships are the only ads on the site, and there is at most one at a time.</p>

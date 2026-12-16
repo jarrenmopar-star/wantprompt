@@ -56,8 +56,8 @@
 <li><strong>Open the generator and build.</strong> Paste your key and your product URL, press "Build my ads", and your video and statics are ready to download in a few minutes — the job page refreshes itself while it builds.</li>
 </ol>
 <p>Your key lasts 7 days. If it expires before you've used all your videos, mint a fresh one below with the same order details — your remaining videos carry over. Each build (including building a video for a different angle) uses 1 video from your order.</p>
-<p><strong>Prefer email delivery instead?</strong> Email jarrenmopar@gmail.com with the subject "AdForge — my product" (or "AdForge — my products" for 3 or 10 videos) and your product URL(s). Your ads arrive by email within 3 business days. Larger orders (10 videos) may take up to 5.</p>
-<p><strong>Honest note:</strong> anyone can mint a key — Payhip has no automatic way to confirm a payment, so the receipt check is done by hand, and claims that don't match a real Payhip sale are ignored (and the key's videos can be revoked). Minting is capped at 20 new keys an hour across everyone, so if minting says the hourly cap is hit, wait a bit and try again. One build runs at a time, so if someone else's video is building when you start, yours queues behind it — the job page tells you the stage. If the generator's server restarts while your video is building, the video is refunded to your order automatically and the job page says so — if it doesn't, email your receipt and it will be fixed by hand. If this page can't reach the relay for any reason, email your receipt to jarrenmopar@gmail.com with the subject "AdForge — key please" and your key will come back by email instead.</p>
+<p><strong>Prefer email delivery instead?</strong> Use the contact form (services.html) with the subject "AdForge — my product" (or "AdForge — my products" for 3 or 10 videos) and your product URL(s). Your ads arrive by email within 3 business days. Larger orders (10 videos) may take up to 5.</p>
+<p><strong>Honest note:</strong> anyone can mint a key — Payhip has no automatic way to confirm a payment, so the receipt check is done by hand, and claims that don't match a real Payhip sale are ignored (and the key's videos can be revoked). Minting is capped at 20 new keys an hour across everyone, so if minting says the hourly cap is hit, wait a bit and try again. One build runs at a time, so if someone else's video is building when you start, yours queues behind it — the job page tells you the stage. If the generator's server restarts while your video is building, the video is refunded to your order automatically and the job page says so — if it doesn't, send your receipt via the contact form and it will be fixed by hand. If this page can't reach the relay for any reason, send your receipt via the contact form on services.html with the subject "AdForge — key please" and your key will come back by email instead.</p>
 <div class="cta" id="mintBox" style="text-align:left">
 <p style="margin:0 0 6px"><strong>🔑 Get instant access</strong></p>
 <p style="margin:0 0 12px;color:var(--muted);font-size:15px">Bought a tier already? Enter the order email, order ID and tier from your Payhip receipt.</p>
@@ -72,14 +72,14 @@
 <option value="3">3 videos — $69</option>
 <option value="10">10 videos — $199</option>
 </select>
-<p style="margin:0 0 10px;font-size:13px;color:var(--muted)">Pick the tier on your receipt — this can't be changed after minting. If you pick the wrong tier, email your receipt to jarrenmopar@gmail.com and it will be fixed by hand.</p>
+<p style="margin:0 0 10px;font-size:13px;color:var(--muted)">Pick the tier on your receipt — this can't be changed after minting. If you pick the wrong tier, send your receipt via the contact form on services.html and it will be fixed by hand.</p>
 <label style="display:block;font-size:14px;margin:0 0 4px">Payhip order email</label>
 <input type="email" name="email" id="mintEmail" required placeholder="you@example.com" autocomplete="email" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px;margin-bottom:10px">
 <label style="display:block;font-size:14px;margin:0 0 4px">Payhip order ID</label>
 <input type="text" name="payhip_order_id" id="mintOrderId" required maxlength="100" placeholder="From your Payhip receipt" autocomplete="off" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px;margin-bottom:12px">
 <button class="btn primary" type="submit" id="mintBtn" style="width:100%">Mint my key</button>
 </form>
-<noscript><p style="margin:10px 0 0;font-size:14px">Minting a key needs JavaScript (it solves a small proof-of-work in your browser). With JavaScript off, email your receipt to jarrenmopar@gmail.com with the subject "AdForge — key please" and your key will come back by email.</p></noscript>
+<noscript><p style="margin:10px 0 0;font-size:14px">Minting a key needs JavaScript (it solves a small proof-of-work in your browser). With JavaScript off, send your receipt via the contact form on services.html with the subject "AdForge — key please" and your key will come back by email.</p></noscript>
 <p id="priorMint" hidden style="margin:10px 0 0;font-size:14px"></p>
 <p id="mintStatus" style="margin:10px 0 0;font-size:14px"></p>
 <div id="keyResult" hidden style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px">
@@ -165,7 +165,7 @@ f.addEventListener('submit',function(ev){
   var tier=parseInt(document.getElementById('mintTier').value,10);
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setStatus('Enter a full email address from your Payhip receipt (like you@example.com).',true);return;}
   if(orderId.length<4||/\s/.test(orderId)){setStatus('Enter the full order ID from your Payhip receipt (at least 4 characters, no spaces).',true);return;}
-  if(!window.crypto||!crypto.subtle){setStatus('This page needs a modern browser over HTTPS to mint a key. Email your receipt to jarrenmopar@gmail.com with the subject "AdForge — key please" and your key will come back by email.',true);return;}
+  if(!window.crypto||!crypto.subtle){setStatus('This page needs a modern browser over HTTPS to mint a key. Email your receipt to the intake form with the subject "AdForge — key please" and your key will come back by email.',true);return;}
   btn.disabled=true;btn.textContent='Minting…';setStatus('Getting a challenge from the relay…');box.hidden=true;
   fetchTimeout(RELAY+'?action=challenge',{headers:{'Accept':'application/json'}},30000)
     .then(function(r){if(!r.ok)throw new Error('relay returned HTTP '+r.status);return r.json().catch(function(){throw new Error('the relay returned an unreadable response');});})
@@ -192,7 +192,7 @@ f.addEventListener('submit',function(ev){
           return sendClaim(email,orderId,tier,minted.fingerprint,minted.expires).then(function(sent){
             if(sent&&linked){claimEl.textContent='Claim sent and your key is linked to your '+tier+' video(s) — open the generator and build. Dustin will verify your Payhip receipt and email you to confirm your order is on record.';}
             else if(sent){claimEl.textContent='Claim sent — Dustin will verify your Payhip receipt. Your key works: open the generator and add your order details on first run if it asks.';}
-            else{claimEl.textContent='Your key works, but the claim did not send. Please email your receipt and this fingerprint ('+minted.fingerprint+') to jarrenmopar@gmail.com with the subject “AdForge — key please”.';}
+            else{claimEl.textContent='Your key works, but the claim did not send. Please send your receipt and this fingerprint via the contact form on services.html ('+minted.fingerprint+') to the intake form with the subject “AdForge — key please”.';}
             btn.disabled=false;btn.textContent='Mint my key';
           });
         });
@@ -202,7 +202,7 @@ f.addEventListener('submit',function(ev){
       btn.disabled=false;btn.textContent='Mint my key';
       var msg=(err&&err.message?err.message:'relay unreachable');
       if(err&&err.name==='AbortError')msg='the relay took too long to answer (over 30 seconds)';
-      setStatus('Couldn’t mint a key: '+msg+'. If this keeps failing, email your receipt to jarrenmopar@gmail.com with the subject “AdForge — key please” and your key will come back by email.',true);
+      setStatus('Couldn’t mint a key: '+msg+'. If this keeps failing, send your receipt via the contact form on services.html with the subject “AdForge — key please” and your key will come back by email.',true);
     });
 });
 copyBtn.addEventListener('click',function(){
@@ -225,7 +225,7 @@ copyBtn.addEventListener('click',function(){
 <li>Every fact in the ads comes from your product page. Anything the page doesn't say is left out, not invented.</li>
 <li>If your page is a 404 or blocks automated reads, we'll tell you and refund that video instead of building ads for a page we can't read.</li>
 </ul>
-<p>Questions? <a href="mailto:jarrenmopar@gmail.com">jarrenmopar@gmail.com</a></p>
+<p>Questions? <a href="services.html">use the intake form</a></p>
 </main>
 <footer><p>WantPrompt.com — free library &amp; tools, optional paid packs separate. Made for people who talk to AI.</p><p style="margin-top:8px"><a href="utilities.html">🧰 Free dev utilities — token counter, cost calculator, JSON fixer</a></p><p style="margin-top:8px"><a href="packs.html">📦 Prompt Packs — outcome systems from $9</a></p></footer>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "061d552496974c1095cabc9e6faf04b7"}'></script><!-- End Cloudflare Web Analytics -->
