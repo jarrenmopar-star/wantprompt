@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FrancoBase — Free Self-Hosted Supabase Alternative (Postgres, Auth, Storage, Realtime, Vector Search)</title>
 <meta name="description" content="FrancoBase is a lean, self-hosted backend-as-a-service: PostgreSQL + PostgREST REST API, GoTrue-style auth with MFA, S3-style storage with signed URLs, realtime WebSockets, and pgvector semantic search. Runs on free tiers — no card, no idle pausing.">
@@ -55,8 +57,7 @@ footer{border-top:1px solid #22306b;margin-top:56px;padding-top:18px;font-size:.
 <h1>FrancoBase: the free, self-hosted Supabase alternative you actually own</h1>
 <p>FrancoBase is a lean backend-as-a-service built on <strong>PostgreSQL</strong> and <strong>PostgREST</strong>: an auto-generated REST API with row-level security, GoTrue-style <strong>auth</strong> (email/password, magic links, TOTP MFA), <strong>storage</strong> buckets with signed URLs, <strong>realtime</strong> WebSockets (broadcast, presence, Postgres changes), and <strong>pgvector semantic search</strong> with automatic embeddings — plus webhooks, scheduled jobs, an admin API, and a dashboard. The reference deployment runs on free tiers with no credit card, and because you host it, <strong>nothing pauses your project for inactivity</strong>.</p>
 <p>
-<a class="cta" href="https://francobase-render.onrender.com/dashboard">Try the live demo (read-only, no key)</a> <a class="cta" href="https://github.com/jarrenmopar-star/francobase">★ Star on GitHub — MIT, self-host free</a>
-<a class="cta alt" href="vaultmarket.html">See it powering VaultMarket</a>
+<a class="cta" href="https://francobase-render.onrender.com/dashboard">Try the live demo (read-only, no key)</a>
 </p>
 
 <h2>Why developers look for a Supabase alternative</h2>
@@ -83,26 +84,7 @@ footer{border-top:1px solid #22306b;margin-top:56px;padding-top:18px;font-size:.
 <tr><td>Vector search</td><td>pgvector + auto-embeddings built in</td><td>pgvector, embeddings DIY</td></tr>
 <tr><td>Cost to start</td><td>$0 (Neon + Render free tiers, or your own box)</td><td>$0 with limits, then per-project fees</td></tr>
 </table>
-<p>Now with Google + GitHub OAuth, passkeys, Edge Functions, GraphQL, S3/TUS/image-transform storage, app templates, and an AI-native layer: MCP server for AI agents, RAG chat-with-your-data (BYOK), and auto-embedding triggers. Self-host in 60 seconds with <code>npx francobase</code>.</p>
-<h2>Test semantic search live</h2>
-<p>pgvector + auto-embeddings, right here. Try "dog playing outside":</p>
-<p><input id="pg-q" value="dog playing outside" style="width:60%;padding:8px"> <button id="pg-go" class="cta">Search</button></p>
-<div id="pg-out"></div>
-<script>
-document.getElementById("pg-go").onclick=async()=>{
-  const out=document.getElementById("pg-out");out.textContent="Searching (free instance may wake ~30s)…";
-  try{
-    const r=await fetch("https://francobase-render.onrender.com/tools/notes/search",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({query:document.getElementById("pg-q").value})});
-    const j=await r.json();
-    out.innerHTML=(j.results||[]).map(i=>"<p>"+i.note.text.replace(/</g,"&lt;")+" <em>similarity "+Number(i.similarity).toFixed(3)+"</em></p>").join("")||"No results yet — add notes in Semantic Notes.";
-  }catch(e){out.textContent="Waking up — try again in a few seconds.";}
-};
-</script>
-<h2>Self-host in 60 seconds</h2>
-<pre>npx francobase
-# or: git clone https://github.com/jarrenmopar-star/francobase && cd francobase && cp .env.example .env && docker compose up --build</pre>
-<p><a class="cta" href="https://render.com/deploy?repo=https://github.com/jarrenmopar-star/francobase">Deploy to Render</a> <a class="cta" href="https://github.com/jarrenmopar-star/francobase/blob/main/docker-compose.yml">docker-compose.yml</a> <a class="cta" href="https://www.npmjs.com/package/francobase">npm</a></p>
-<p>Honest trade-offs: you operate it, and hosted free compute cold-starts after idle. If you want a backend that is simply <em>yours</em>, that is the point.</p>
+<p>Honest trade-offs: you operate it, free compute cold-starts after idle, and there is no hosted OAuth-provider gallery or GraphQL layer yet. If you want a backend that is simply <em>yours</em>, that is the point.</p>
 
 <h2>Quickstart: talk to the live instance</h2>
 <pre># Health
@@ -121,10 +103,10 @@ curl -X POST https://francobase-render.onrender.com/market/search \
 
 <h2>Built on FrancoBase</h2>
 <ul>
-<li><a href="francobase-tools.html">Free FrancoBase tools</a> — semantic notes, live polls, file drop, guestbook, JSON bin, each proving a feature live.</li>
-<li><a href="vaultmarket.html">VaultMarket</a> — an API-first marketplace where AI builders sell datasets, prompt packs, and skill files, with semantic search and metered downloads.</li>
+<li><a href="tools.html">Free FrancoBase tools</a> — semantic notes, live polls, file drop, guestbook, JSON bin, each proving a feature live.</li>
+<li>VaultMarket — an API-first marketplace where AI builders sell datasets, prompt packs, and skill files, with semantic search and metered downloads.</li>
 <li><a href="adforge.html">AdForge</a> — AI video ads, delivered through FrancoBase-backed key minting.</li>
-<li><a href="index.html">WantPrompt</a> — 118 hand-crafted AI prompts with a built-in free AI.</li>
+<li><a href="index.html">WantPrompt</a> — 110 hand-crafted AI prompts with a built-in free AI.</li>
 </ul>
 
 <h2>FAQ</h2>
@@ -138,12 +120,9 @@ curl -X POST https://francobase-render.onrender.com/market/search \
 <p>No. Free compute may cold-start, but your database and project are never paused or deleted for inactivity.</p>
 
 <footer>
-<h2>Hosted Pro — $9/month, coming soon</h2>
-<p>Don't want to run it yourself? Hosted Pro gives you a managed FrancoBase instance: updates, backups, and support handled for you. Join the waitlist and we'll email you when it opens — no card, no commitment.</p>
-<p><a class="cta" href="mailto:jarrenmopar@gmail.com?subject=FrancoBase%20Hosted%20Pro%20waitlist">Join the Hosted Pro waitlist</a></p>
-<p>FrancoBase is part of <a href="index.html">WantPrompt</a>. Open source (MIT): <a href="https://github.com/jarrenmopar-star/francobase">github.com/jarrenmopar-star/francobase</a> · Live instance: <a href="https://francobase-render.onrender.com/">francobase-render.onrender.com</a> · <a href="https://francobase-render.onrender.com/dashboard">Dashboard</a> · <a href="vaultmarket.html">VaultMarket</a> · <a href="adforge.html">AdForge</a></p>
-<p><a href="https://startupbase.io/products/francobase?utm_source=startupbase&utm_medium=badge&utm_campaign=launch-badge-light" target="_blank" rel="noopener noreferrer"><img src="https://statics.startupbase.io/site/badges/launched-on-sb.svg" alt="Launched on StartupBase" height="55" style="height:55px;width:auto;" /></a></p>
-</footer>
+<p>FrancoBase is part of <a href="index.html">WantPrompt</a>. Live instance: <a href="https://francobase-render.onrender.com/">francobase-render.onrender.com</a> · <a href="https://francobase-render.onrender.com/dashboard">Dashboard</a> · VaultMarket · <a href="adforge.html">AdForge</a></p>
+<p style="margin-top:12px"><a href="https://startupbase.io/products/francobase?utm_source=startupbase&utm_medium=badge&utm_campaign=launch-badge-light" target="_blank" rel="noopener noreferrer"><img src="https://statics.startupbase.io/site/badges/launched-on-sb.svg" alt="Launched on StartupBase" height="55" style="height:55px;width:auto;" /></a></p>
+<p style="margin-top:8px"><a href="packs.html">📦 Prompt Packs — outcome systems from $9</a></p></footer>
 </main>
 </body>
 </html>
