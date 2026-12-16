@@ -3,7 +3,7 @@
   "name": "com.wantprompt/mcp",
   "title": "WantPrompt",
   "description": "118 free AI prompts + dev utilities: search, Google Trends, token estimate, format conversion, injection scan, redaction, lint",
-  "version": "1.7.0",
+  "version": "1.9.0",
   "websiteUrl": "https://wantprompt.com",
   "remotes": [
     {

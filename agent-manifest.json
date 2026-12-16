@@ -1,9 +1,9 @@
 {
   "prompts": 118,
-  "tools": 21,
-  "free_tools": 13,
+  "tools": 25,
+  "free_tools": 17,
   "pro_tools": 8,
-  "version": "1.8.0",
+  "version": "1.9.0",
   "mcp": "https://relay.wantprompt.com/mcp",
   "updated": "2026-12-16",
   "backend": {
@@ -12,5 +12,14 @@
     "jobs": "POST /mcp/api/v1/jobs",
     "stats": "GET /mcp/api/v1/stats",
     "x402_enabled": false
+  },
+  "agent_native": {
+    "benchmark": "POST /mcp/api/v1/benchmark",
+    "attest": "POST /mcp/api/v1/attest",
+    "attestation_public_key": "GET /mcp/api/v1/attestation/public-key",
+    "compile": "POST /mcp/api/v1/compile",
+    "sandbox": "https://wantprompt.com/preview.html",
+    "bounty": "POST /mcp/api/v1/bounty (untrusted, no payment)",
+    "bounty_stats": "GET /mcp/api/v1/bounty/stats"
   }
 }

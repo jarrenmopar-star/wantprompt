@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://relay.wantprompt.com https://cloudflareinsights.com; object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt Preview Sandbox — Interactive Variables & Export | WantPrompt</title>
+<meta name="description" content="Fill prompt variables, tune length/tone, benchmark, attest, export Cursor rules, Claude Skill, GitHub Actions. Free.">
+<link rel="canonical" href="https://wantprompt.com/preview.html">
+<meta property="og:title" content="Chain Runner | WantPrompt">
+<meta property="og:description" content="Workflows that actually chain: step output feeds the next step automatically.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://wantprompt.com/preview.html">
+<meta property="og:image" content="https://wantprompt.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"WantPrompt Chain Runner","url":"https://wantprompt.com/preview.html","description":"Sequential workflow runner: each prompt step output feeds the next via prev_output.","applicationCategory":"DeveloperApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>.wrap{max-width:860px;margin:0 auto;padding:28px 18px 60px;line-height:1.6}
+.panel{border:1px solid var(--border);border-radius:12px;padding:18px;margin:14px 0}
+textarea,select{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px}
+textarea{width:100%;box-sizing:border-box}
+pre.out{white-space:pre-wrap;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px;overflow:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}.row .btn{min-height:44px}
+.step{border-left:3px solid var(--border);padding:6px 0 6px 14px;margin:14px 0}.step.working{border-color:var(--accent)}.step.done{border-color:#3a3}</style>
+</head><body>
+<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a><div class="header-actions"><a class="btn ghost" href="workflows.html">⚙️ Workflows</a><a class="btn ghost" href="workspace.html">🧪 Workspace</a><a class="btn ghost" href="packs.html">📦 Packs</a></div></div></header>
+<main class="wrap"><h1>🧪 Prompt Preview Sandbox</h1>
+<p>Fill variables, tune length/tone, benchmark + signed attestation, export. Agents arrive via <code>sandbox_preview</code> MCP tool.</p>
+<section class="panel"><label>Prompt<textarea id="prompt" rows="9" placeholder="Paste prompt with [VARIABLES]"></textarea></label>
+<div id="vars"></div>
+<label>Length <span id="lenVal">balanced</span><input type="range" id="len" min="0" max="2" step="1" value="1" style="width:100%"></label>
+<label>Tone <span id="toneVal">professional</span><input type="range" id="tone" min="0" max="2" step="1" value="1" style="width:100%"></label>
+<div class="row"><button class="btn primary" id="render">Render</button><button class="btn" id="bench">📊 Benchmark</button><button class="btn" id="attest">🔏 Attest</button><span id="status" role="status"></span></div>
+<pre class="out" id="out"></pre><pre class="out" id="apiOut" hidden></pre></section>
+<section class="panel"><h2>Export</h2><div class="row">
+<button class="btn" data-exp="cursor">⬇ Cursor rules (.mdc)</button>
+<button class="btn" data-exp="claude">⬇ Claude Skill (SKILL.md)</button>
+<button class="btn" data-exp="gha">⬇ GitHub Actions (.yml)</button>
+<button class="btn" id="copyBtn">📋 Copy filled</button></div>
+<p>GitHub Actions export echoes prompt for your own step; calls no AI itself.</p></section></main>
+<script>
+var $=function(id){return document.getElementById(id)},title='Custom prompt';
+function fillIns(t){return [...new Set(t.match(/\[[A-Z][A-Z0-9 /_-]*\]/g)||[])]}
+function buildVars(){var v=fillIns($('prompt').value);$('vars').innerHTML=v.map(function(x){return '<label>'+x+'<input type="text" data-var="'+x+'" style="width:100%;box-sizing:border-box;padding:10px"></label>'}).join('')}
+function filled(){var t=$('prompt').value;document.querySelectorAll('[data-var]').forEach(function(i){if(i.value)t=t.split(i.dataset.var).join(i.value)});
+return t+'\n\n'+['Keep output short.','Use balanced length.','Be thorough.'][+$('len').value]+' '+['Tone: casual.','Tone: professional.','Tone: formal.'][+$('tone').value]}
+function render(){$('out').textContent=filled()}
+$('prompt').addEventListener('input',buildVars);
+$('len').oninput=function(){$('lenVal').textContent=['short','balanced','thorough'][this.value];render()};
+$('tone').oninput=function(){$('toneVal').textContent=['casual','professional','formal'][this.value];render()};
+$('render').onclick=render;$('copyBtn').onclick=function(){navigator.clipboard.writeText(filled());$('status').textContent='Copied.'};
+function dl(n,t){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t]));a.download=n;a.click()}
+document.querySelectorAll('[data-exp]').forEach(function(b){b.onclick=function(){var t=filled();
+if(b.dataset.exp==='cursor')dl('wantprompt.mdc','---\ndescription: '+title+'\nalwaysApply: false\n---\n\n'+t+'\n');
+if(b.dataset.exp==='claude')dl('SKILL.md','---\nname: wantprompt-preview\ndescription: '+title+'\n---\n\n# '+title+'\n\n'+t+'\n');
+if(b.dataset.exp==='gha')dl('wantprompt-prompt.yml','name: WantPrompt prompt\non: workflow_dispatch\njobs:\n  prompt:\n    runs-on: ubuntu-latest\n    steps:\n      - run: |\n          cat <<\'EOF\'\n'+t.split('\n').map(function(l){return '          '+l}).join('\n')+'\n          EOF\n');}});
+function api(p){$('status').textContent='Calling relay…';fetch('https://relay.wantprompt.com/mcp/api/v1/'+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt:filled()})}).then(function(r){return r.json()}).then(function(j){$('apiOut').hidden=false;$('apiOut').textContent=JSON.stringify(j,null,2);$('status').textContent='Done.'}).catch(function(e){$('status').textContent='Relay unreachable: '+e.message})}
+$('bench').onclick=function(){api('benchmark')};$('attest').onclick=function(){api('attest')};
+try{var h=location.hash.match(/#p=([A-Za-z0-9_-]+)/);if(h){var j=JSON.parse(decodeURIComponent(escape(atob(h[1].replace(/-/g,'+').replace(/_/g,'/')))));title=j.title||title;$('prompt').value=j.prompt||''}}catch(e){}
+buildVars();render();
+</script></body></html>
