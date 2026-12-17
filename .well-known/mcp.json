@@ -2,8 +2,8 @@
  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
  "name": "com.wantprompt/mcp",
  "title": "WantPrompt",
- "description": "118 curated prompts, 16 dev utilities, and 36 tools (28 free tools, no auth): search, lint, token counting, injection checks, benchmark, signed attestations, pack compiler, skill export.",
- "version": "1.12.0",
+ "description": "118 curated prompts, 16 dev utilities, and 36 tools (28 free tools, no auth): search, lint, token counting, injection checks, trends, benchmark, signed attestations, pack compiler, skill export.",
+ "version": "1.13.0",
  "websiteUrl": "https://wantprompt.com",
  "remotes": [
   {
@@ -11,7 +11,7 @@
    "url": "https://relay.wantprompt.com/mcp"
   }
  ],
- "tools_total": 30,
+ "tools_total": 36,
  "free_tools": [
   "search_prompts",
   "get_prompt",
@@ -26,14 +26,21 @@
   "scan_prompt",
   "estimate_cost",
   "prompt_regression_diff",
-  "benchmark_prompt",
-  "attest_prompt",
-  "compile_prompt_pack",
-  "sandbox_preview",
   "optimize_prompt_light",
   "evaluate_prompt_light",
   "build_simple_workflow",
-  "export_as_skill"
+  "export_as_skill",
+  "run_workflow",
+  "get_prompt_as_markdown",
+  "validate_variables",
+  "get_related_prompts",
+  "convert_to_skill_md",
+  "get_trends",
+  "trend_to_prompt",
+  "benchmark_prompt",
+  "attest_prompt",
+  "compile_prompt_pack",
+  "sandbox_preview"
  ],
  "pro_tools": [
   "search_prompts_bulk",
