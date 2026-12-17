@@ -4,7 +4,7 @@
 
 # MCP Pro — rent the heavy tools, from $1
 
-The WantPrompt MCP server is free: 13 tools, no signup, no key. Pro is a cheap unlock for batch work — less than a coffee, no subscription to cancel, and every pass includes all updates shipped during your pass period. We update the server weekly and it's built to be the cheapest MCP pro tier we know of.
+The WantPrompt MCP server is free: 25 tools, no signup, no key. Pro is a cheap unlock for batch work — less than a coffee, no subscription to cancel, and every pass includes all updates shipped during your pass period. We update the server weekly and it's built to be the cheapest MCP pro tier we know of.
 
 By Dustin Boyd · Updated Dec 13, 2026
 
