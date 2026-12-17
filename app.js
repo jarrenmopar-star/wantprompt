@@ -1169,3 +1169,6 @@ if (window.WPAI && document.getElementById("byokMount")) WPAI.mountBYOK(document
   };
   foot.appendChild(b);
 })();
+
+// local-only search log (never sent)
+document.addEventListener('input',e=>{if(e.target&&/search/i.test(e.target.id+' '+e.target.placeholder)){try{let l=JSON.parse(localStorage.getItem('wp-search-log')||'[]');let v=e.target.value.trim();if(v.length>2&&l[l.length-1]!==v){l.push(v);localStorage.setItem('wp-search-log',JSON.stringify(l.slice(-100)))}}catch(_){}}});
