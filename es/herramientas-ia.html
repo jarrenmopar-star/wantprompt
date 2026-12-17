@@ -405,7 +405,7 @@ async function callAI(messages){
   var res=await fetch("https://text.pollinations.ai/openai",{
     method:"POST",
     headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({model:"openai-fast",messages:messages,private:true})
+    body:JSON.stringify({model:"openai",messages:messages,private:true})
   });
   if(!res.ok){
     throw new Error(res.status===402||res.status===429?RATE_MSG:("La solicitud a la IA falló (HTTP "+res.status+"). Inténtalo de nuevo en un momento."));

@@ -53,7 +53,7 @@ document.getElementById('upgradeBtn').onclick = async function(){
   var msgs = [{role:'system', content:'You are a prompt engineer. Rewrite the user\'s messy prompt into a clear, high-performing prompt: give it a role, a specific task, context and constraints, step-by-step logic where useful, and an exact output format. Return ONLY the rewritten prompt, no explanation, no markdown fences, no quotation marks around it.'}, {role:'user', content: messy}];
   try {
     optLastAt = Date.now();
-    var res = await fetch('https://text.pollinations.ai/openai', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({model:'openai-fast', messages: msgs, private: true})});
+    var res = await fetch('https://text.pollinations.ai/openai', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({model:'openai', messages: msgs, private: true})});
     if (res.status === 402 || res.status === 429 || res.status >= 500) throw new Error('busy');
     if (!res.ok) throw new Error('hard:' + res.status);
     var data = await res.json();

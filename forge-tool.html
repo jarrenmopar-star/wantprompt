@@ -52,7 +52,7 @@
       lastAt = Date.now();
       var sys = 'You are a tool-smith. Given a tool description and a data sample, output EXACTLY two fenced blocks and nothing else: first a python block with ONE dependency-free function (stdlib only, no imports beyond the standard library, with a clear name, docstring, and no side effects), then a json block with the OpenAI function-calling tool schema for that function (name, description, parameters with types). The function must handle the sample data. If the sample is missing or unusable, say so in one line instead of guessing.';
       var user = 'TOOL: ' + desc + '\n\nSAMPLE:\n' + (sample || '(no sample provided)');
-      var res = await fetch('https://text.pollinations.ai/openai', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({model:'openai-fast', messages: [{role:'system', content: sys}, {role:'user', content: user}], private: true})});
+      var res = await fetch('https://text.pollinations.ai/openai', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({model:'openai', messages: [{role:'system', content: sys}, {role:'user', content: user}], private: true})});
       if (res.status === 402 || res.status === 429 || res.status >= 500) throw new Error('busy');
       if (!res.ok) throw new Error('hard:' + res.status);
       var data = await res.json();

@@ -58,7 +58,7 @@ document.getElementById('revBtn').onclick = async function(){
   var msgs = [{role:'system', content: sys}, {role:'user', content: src}];
   try {
     revLastAt = Date.now();
-    var res = await fetch('https://text.pollinations.ai/openai', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({model:'openai-fast', messages: msgs, private: true})});
+    var res = await fetch('https://text.pollinations.ai/openai', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({model:'openai', messages: msgs, private: true})});
     if (res.status === 402 || res.status === 429 || res.status >= 500) throw new Error('busy');
     if (!res.ok) throw new Error('hard:' + res.status);
     var data = await res.json();

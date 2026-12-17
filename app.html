@@ -85,7 +85,7 @@ if (!payload || !payload.p) {
     if (gap > 0) { status.textContent = 'Waiting for the free AI (' + Math.ceil(gap/1000) + 's)…'; await new Promise(function(r){ setTimeout(r, gap); }); }
     try {
       appLastAt = Date.now();
-      var res = await fetch('https://text.pollinations.ai/openai', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({model:'openai-fast', messages: [{role:'user', content: fill()}], private: true})});
+      var res = await fetch('https://text.pollinations.ai/openai', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({model:'openai', messages: [{role:'user', content: fill()}], private: true})});
       if (res.status === 402 || res.status === 429 || res.status >= 500) throw new Error('busy');
       if (!res.ok) throw new Error('hard:' + res.status);
       var data = await res.json();

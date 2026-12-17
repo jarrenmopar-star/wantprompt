@@ -109,7 +109,7 @@ async function aiChatStream(messages, onToken) {
   const res = await fetch("https://text.pollinations.ai/openai", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ model: "openai-fast", messages, private: true, stream: true })
+    body: JSON.stringify({ model: "openai", messages, private: true, stream: true })
   });
   if (res.status === 402 || res.status === 429 || res.status >= 500) throw new Error("busy");
   if (!res.ok) throw new Error("hard:" + res.status);
@@ -152,7 +152,7 @@ async function aiChatOnce(messages, onToken) {
   const res = await fetch("https://text.pollinations.ai/openai", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ model: "openai-fast", messages, private: true })
+    body: JSON.stringify({ model: "openai", messages, private: true })
   });
   if (res.status === 402 || res.status === 429 || res.status >= 500) throw new Error("busy");
   if (!res.ok) throw new Error("hard:" + res.status);

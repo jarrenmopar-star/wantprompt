@@ -47,7 +47,7 @@ async function freeChat(messages,onStatus){
  for(var attempt=0;;attempt++){
   try{
    lastFree=Date.now();
-   var res=await fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai-fast",messages:messages,private:true})});
+   var res=await fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:messages,private:true})});
    if(res.status===402||res.status===429||res.status>=500)throw new Error("busy");
    if(!res.ok)throw new Error("Free AI "+res.status);
    var d=await res.json();var out=d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;
