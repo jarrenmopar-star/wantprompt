@@ -223,3 +223,6 @@ Markdown mirrors (same content as the HTML pages, no JavaScript needed):
 ## Generated index (auto, prompts.json)
 - 118 prompts, 12 use-case sets (36 pages), 12 comparisons: /use-case/, /compare/
 - Sitemaps: /sitemap.xml (index), /sitemap-prompts.xml, /sitemap-pages.xml
+
+- [Proof](https://wantprompt.com/proof.html): live runners, honest numbers, test log
+- [WantPrompt vs ChatGPT](https://wantprompt.com/best/wantprompt-vs-chatgpt-prompts.html): honest comparison
