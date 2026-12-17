@@ -18,4 +18,4 @@
 <script src="/wp-ai.js" defer></script><script>
 var P={};fetch('/prompts.json').then(r=>r.json()).then(d=>{(d.prompts||d).forEach(p=>P[p.id]=p)});
 async function runProof(id){var o=document.getElementById('out-'+id),v=document.getElementById('in-'+id).value.trim();if(!v){o.textContent='Type your input first.';return}o.textContent='Running…';try{var r=await WPAI.chatMeta([{role:'user',content:P[id].prompt+'\n\nMy input: '+v}]);o.textContent=(r.text||r)+'\n\n'+(WPAI.metaLine?WPAI.metaLine(r):'')}catch(e){o.textContent='Free AI busy/unavailable right now. Copy the prompt from its full page and open in ChatGPT/Claude, or add your own key in Workspace. Error: '+e.message}}
-</script></main></body></html>
+</script><section><h2>Listed on public-apis</h2><p>WantPrompt is listed in <a href="https://github.com/public-apis/public-apis/pull/10331" target="_blank" rel="noopener">public-apis (PR #10331)</a>, one of GitHub's most-starred API directories.</p></section></main></body></html>
