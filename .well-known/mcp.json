@@ -3,7 +3,7 @@
  "name": "com.wantprompt/mcp",
  "title": "WantPrompt",
  "description": "119 curated prompts, 16 dev utilities, and 36 tools (28 free tools, no auth): search, lint, token counting, injection checks, trends, benchmark, signed attestations, pack compiler, skill export.",
- "version": "1.13.0",
+ "version": "1.13.1",
  "websiteUrl": "https://wantprompt.com",
  "remotes": [
   {

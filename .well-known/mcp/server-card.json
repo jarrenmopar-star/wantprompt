@@ -3,7 +3,7 @@
  "name": "com.wantprompt/mcp",
  "title": "WantPrompt",
  "description": "119 free AI prompts + 36 tools (28 free tools, no auth): search, benchmark, signed attestations, pack compiler, sandbox, lint, injection scan, trends.",
- "version": "1.13.0",
+ "version": "1.13.1",
  "websiteUrl": "https://wantprompt.com",
  "remotes": [
   {
