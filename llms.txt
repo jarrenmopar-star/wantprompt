@@ -237,3 +237,7 @@ Markdown mirrors (same content as the HTML pages, no JavaScript needed):
 - [Best free prompt library](https://wantprompt.com/best/free-prompt-library.html)
 - [Best resume prompts](https://wantprompt.com/best/resume-prompts.html)
 - [Data Vault](https://wantprompt.com/data-vault/)
+
+- [Scorecard](https://wantprompt.com/scorecard.html): all 118 prompts graded in public
+- [Trust](https://wantprompt.com/trust.html)
+- [Verify attestation](https://wantprompt.com/verify.html)

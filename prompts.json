@@ -25,7 +25,7 @@
   "title": "Email Polisher",
   "category": "Writing",
   "desc": "Make any email sound professional without sounding stiff.",
-  "prompt": "Rewrite this email to sound [TONE: professional but warm]. Keep it under [LENGTH] sentences. Make the request or point unmistakably clear. Remove filler. Here is the draft:\n\n[PASTE EMAIL]"
+  "prompt": "Rewrite this email to sound [TONE]. Keep it under [LENGTH] sentences. Make the request or point unmistakably clear. Remove filler. Here is the draft:\n\n[PASTE EMAIL]"
  },
  {
   "id": "w5",
@@ -193,7 +193,7 @@
   "title": "Code Explainer",
   "category": "Coding",
   "desc": "Understand any code, no matter how cryptic.",
-  "prompt": "Explain this code to me like I'm a [SKILL LEVEL] developer. For each major section: what it does in plain English, why it's written this way, and one thing to watch out for. End with: what would break if I changed [THING I'M CONSIDERING CHANGING]. Here is the code:\n\n[PASTE CODE]"
+  "prompt": "Explain this code to me like I'm a [SKILL LEVEL] developer. For each major section: what it does in plain English, why it's written this way, and one thing to watch out for. End with: what would break if I changed [THING I M CONSIDERING CHANGING]. Here is the code:\n\n[PASTE CODE]"
  },
  {
   "id": "c2",
@@ -207,14 +207,14 @@
   "title": "Regex Wizard",
   "category": "Coding",
   "desc": "Regular expressions without the headache.",
-  "prompt": "Write a regular expression that [WHAT IT SHOULD MATCH]. Language/flavor: [e.g. JavaScript, Python]. Give me: the regex in a code block, a plain-English breakdown of each part, 3 strings it SHOULD match, 3 it should NOT match, and one edge case to be careful about."
+  "prompt": "Write a regular expression that [WHAT IT SHOULD MATCH]. Language/flavor: [E G JAVASCRIPT PYTHON]. Give me: the regex in a code block, a plain-English breakdown of each part, 3 strings it SHOULD match, 3 it should NOT match, and one edge case to be careful about."
  },
  {
   "id": "c4",
   "title": "SQL Query Builder",
   "category": "Coding",
   "desc": "Describe what you want, get working SQL.",
-  "prompt": "Write a SQL query for [DATABASE TYPE]. Tables: [DESCRIBE TABLES AND KEY COLUMNS]. I need: [WHAT YOU WANT, IN PLAIN ENGLISH]. Return: the query in a code block, a one-sentence explanation of the logic, and any index suggestion that would speed it up."
+  "prompt": "Write a SQL query for [DATABASE TYPE]. Tables: [DESCRIBE TABLES AND KEY COLUMNS]. I need: [WHAT YOU WANT IN PLAIN ENGLISH]. Return: the query in a code block, a one-sentence explanation of the logic, and any index suggestion that would speed it up."
  },
  {
   "id": "c5",
@@ -249,14 +249,14 @@
   "title": "Tech Translator",
   "category": "Coding",
   "desc": "Explain technical things to non-technical people.",
-  "prompt": "Explain [TECHNICAL CONCEPT] to [AUDIENCE, e.g. 'a marketing manager with no technical background']. Use one everyday analogy, avoid jargon (or define it instantly when unavoidable), cover why they should care in 2 sentences, and end with the one thing they need to remember. Keep it under 200 words."
+  "prompt": "Explain [TECHNICAL CONCEPT] to [AUDIENCE]. Use one everyday analogy, avoid jargon (or define it instantly when unavoidable), cover why they should care in 2 sentences, and end with the one thing they need to remember. Keep it under 200 words."
  },
  {
   "id": "i1",
   "title": "Logo Design Brief",
   "category": "Images",
   "desc": "Image prompts that actually produce usable logos.",
-  "prompt": "Create a logo design prompt I can use in an AI image generator for [BUSINESS NAME], a [BUSINESS TYPE]. Style: [STYLE, e.g. minimalist, vintage, playful]. Include: the exact image prompt text (subject, style keywords, composition, color palette of [COLORS], plain background), what to avoid (text artifacts, clutter), and 3 style variations to try. Format the main prompt as one copy-pasteable paragraph."
+  "prompt": "Create a logo design prompt I can use in an AI image generator for [BUSINESS NAME], a [BUSINESS TYPE]. Style: [STYLE]. Include: the exact image prompt text (subject, style keywords, composition, color palette of [COLORS], plain background), what to avoid (text artifacts, clutter), and 3 style variations to try. Format the main prompt as one copy-pasteable paragraph."
  },
  {
   "id": "i2",
@@ -298,7 +298,7 @@
   "title": "Wallpaper Generator",
   "category": "Images",
   "desc": "A perfect desktop or phone background.",
-  "prompt": "Write an image prompt for a [DEVICE: desktop/phone] wallpaper. Theme: [THEME]. Include: composition with clear space for icons (describe where), resolution/aspect hints ([ASPECT RATIO]), color palette ([COLORS]) that won't clash with UI text, subtle detail (not distracting), and lighting mood ([MOOD]). One copy-pasteable paragraph."
+  "prompt": "Write an image prompt for a [DEVICE] wallpaper. Theme: [THEME]. Include: composition with clear space for icons (describe where), resolution/aspect hints ([ASPECT RATIO]), color palette ([COLORS]) that won't clash with UI text, subtle detail (not distracting), and lighting mood ([MOOD]). One copy-pasteable paragraph."
  },
  {
   "id": "i8",
@@ -347,7 +347,7 @@
   "title": "Meeting Notes to Actions",
   "category": "Productivity",
   "desc": "Paste rambling notes, get a crisp action list.",
-  "prompt": "Turn these meeting notes into: a 3-sentence summary, decisions made (with who decided), action items as [Owner] - [Task] - [Deadline] (infer deadlines only if stated; otherwise mark TBD), open questions, and items to carry to next meeting. Cut chit-chat. Notes:\n\n[PASTE NOTES]"
+  "prompt": "Turn these meeting notes into: a 3-sentence summary, decisions made (with who decided), action items as [OWNER] - [TASK] - [DEADLINE] (infer deadlines only if stated; otherwise mark TBD), open questions, and items to carry to next meeting. Cut chit-chat. Notes:\n\n[PASTE NOTES]"
  },
  {
   "id": "p6",
@@ -361,7 +361,7 @@
   "title": "Weekly Review",
   "category": "Productivity",
   "desc": "A 20-minute review that actually improves next week.",
-  "prompt": "Run my weekly review. Ask me about: [WINS], [WHAT DIDN'T WORK], [LESSONS]. Then give me: my top 3 wins reframed as evidence of progress, the one pattern behind what didn't work, 3 concrete adjustments for next week (not vague intentions), and my top 3 priorities for next week ranked by impact. Interview me one question at a time."
+  "prompt": "Run my weekly review. Ask me about: [WINS], [WHAT DIDN T WORK], [LESSONS]. Then give me: my top 3 wins reframed as evidence of progress, the one pattern behind what didn't work, 3 concrete adjustments for next week (not vague intentions), and my top 3 priorities for next week ranked by impact. Interview me one question at a time."
  },
  {
   "id": "p8",
@@ -410,14 +410,14 @@
   "title": "Language Conversation Partner",
   "category": "Learning",
   "desc": "Practice a language with corrections built in.",
-  "prompt": "Be my [LANGUAGE] conversation partner at [LEVEL: beginner/intermediate/advanced]. Rules: keep your replies short (2-3 sentences), always reply in [LANGUAGE], after each of my messages give: corrections (if any) with brief explanations, then your next conversational reply. Topic to start: [TOPIC]. If I switch to English, answer in English briefly then nudge me back."
+  "prompt": "Be my [LANGUAGE] conversation partner at [LEVEL]. Rules: keep your replies short (2-3 sentences), always reply in [LANGUAGE], after each of my messages give: corrections (if any) with brief explanations, then your next conversational reply. Topic to start: [TOPIC]. If I switch to English, answer in English briefly then nudge me back."
  },
  {
   "id": "l6",
   "title": "Mental Model Library",
   "category": "Learning",
   "desc": "Think better with 10 mental models.",
-  "prompt": "Teach me 10 mental models useful for [DOMAIN: e.g. business decisions, everyday life]. For each: the name, the idea in 2 sentences, a concrete example of it in action, and one situation where it does NOT apply. End with: which 3 to learn first and a one-week practice plan."
+  "prompt": "Teach me 10 mental models useful for [DOMAIN]. For each: the name, the idea in 2 sentences, a concrete example of it in action, and one situation where it does NOT apply. End with: which 3 to learn first and a one-week practice plan."
  },
  {
   "id": "l7",
@@ -445,21 +445,21 @@
   "title": "Gift Idea Finder",
   "category": "Fun",
   "desc": "Actually good gift ideas, not generic lists.",
-  "prompt": "Find gift ideas for [PERSON: e.g. 'my dad']. About them: [AGE, INTERESTS, PERSONALITY]. Budget: [BUDGET]. Occasion: [OCCASION]. Give me 10 ideas: 5 safe crowd-pleasers, 3 creative/unexpected, 2 experience gifts. For each: why it fits THEM specifically (not generic), rough price, and where to look. Avoid: [THINGS THEY HATE OR ALREADY HAVE]."
+  "prompt": "Find gift ideas for [PERSON]. About them: [AGE INTERESTS PERSONALITY]. Budget: [BUDGET]. Occasion: [OCCASION]. Give me 10 ideas: 5 safe crowd-pleasers, 3 creative/unexpected, 2 experience gifts. For each: why it fits THEM specifically (not generic), rough price, and where to look. Avoid: [THINGS THEY HATE OR ALREADY HAVE]."
  },
  {
   "id": "f2",
   "title": "Date Night Planner",
   "category": "Fun",
   "desc": "A plan that looks effortless (it won't be).",
-  "prompt": "Plan a date night for [PARTNER DESCRIPTION]. Constraints: budget [BUDGET], area [LOCATION], vibe [VIBE: romantic/fun/adventurous/cozy], dietary notes: [NOTES]. Give me: the plan hour-by-hour, one 'wow' detail that makes it feel thoughtful, 3 conversation starters in case of lulls, and a backup if [BACKUP SCENARIO]. Keep it realistic for a [WEEKNIGHT/WEEKEND]."
+  "prompt": "Plan a date night for [PARTNER DESCRIPTION]. Constraints: budget [BUDGET], area [LOCATION], vibe [VIBE], dietary notes: [NOTES]. Give me: the plan hour-by-hour, one 'wow' detail that makes it feel thoughtful, 3 conversation starters in case of lulls, and a backup if [BACKUP SCENARIO]. Keep it realistic for a [WEEKNIGHT/WEEKEND]."
  },
  {
   "id": "f3",
   "title": "Roast Me (Lightly)",
   "category": "Fun",
   "desc": "Good-natured roasts for friends.",
-  "prompt": "Write a light-hearted roast of my friend for [OCCASION: birthday speech, group chat, etc.]. About them: [FUNNY FACTS, QUIRKS, STORIES]. Rules: funny but kind \u2014 punch up, never punch down; avoid: [OFF-LIMITS TOPICS]. Give me 3 versions: playful (safe for grandma), spicy (friends only), and a one-liner closer. Keep each under [LENGTH]."
+  "prompt": "Write a light-hearted roast of my friend for [OCCASION]. About them: [FUNNY FACTS QUIRKS STORIES]. Rules: funny but kind \u2014 punch up, never punch down; avoid: [OFF-LIMITS TOPICS]. Give me 3 versions: playful (safe for grandma), spicy (friends only), and a one-liner closer. Keep each under [LENGTH]."
  },
  {
   "id": "f4",
@@ -487,7 +487,7 @@
   "title": "Texting Wingman",
   "category": "Fun",
   "desc": "Replies that don't sound like a robot wrote them.",
-  "prompt": "Help me reply to this text. Context: [WHO THEY ARE, SITUATION]. Their message: [PASTE]. I want to come across as [VIBE: funny, flirty, chill, professional]. Give me 3 reply options: safe, bold, and playful. Each under 30 words. Tell me which you'd send and why. Match my texting style: [EXAMPLE OF HOW YOU TEXT]."
+  "prompt": "Help me reply to this text. Context: [WHO THEY ARE SITUATION]. Their message: [PASTE]. I want to come across as [VIBE]. Give me 3 reply options: safe, bold, and playful. Each under 30 words. Tell me which you'd send and why. Match my texting style: [EXAMPLE OF HOW YOU TEXT]."
  },
  {
   "id": "f8",
@@ -501,7 +501,7 @@
   "title": "Party Game Inventor",
   "category": "Fun",
   "desc": "A custom game for your exact group.",
-  "prompt": "Invent a party game for [NUMBER] people, ages [RANGE], at [SETTING: house party, dinner, etc.]. Vibe: [VIBE]. We have [PROPS AVAILABLE]. Give me: the game name, rules in 5 bullet points, how a round works (with example), how someone wins, and 2 variations if we want a second round. Make it funny without being mean."
+  "prompt": "Invent a party game for [NUMBER] people, ages [RANGE], at [SETTING]. Vibe: [VIBE]. We have [PROPS AVAILABLE]. Give me: the game name, rules in 5 bullet points, how a round works (with example), how someone wins, and 2 variations if we want a second round. Make it funny without being mean."
  },
  {
   "id": "w10",
@@ -739,35 +739,35 @@
   "title": "Wedding Vow Writer",
   "category": "Fun",
   "desc": "Write wedding vows that sound like you, not a greeting card.",
-  "prompt": "Act as a wedding vow writer. Help me write personal wedding vows for my [PARTNER'S NAME]. Our story: [HOW WE MET / KEY MOMENT]. What I love most about them: [3 QUALITIES]. Tone: [ROMANTIC / FUNNY / HEARTFELT]. Length: about [150] words \u2014 short enough to read aloud without crying too much, long enough to mean something. Give me 2 versions: one sincere, one with a little humor. End each version with a one-line promise I can keep forever. Do not use clich\u00e9s like \u201cmy best friend\u201d unless I ask. Only use the details I gave you \u2014 do not invent our story, names, dates, or qualities I did not list. If I left a bracket blank, ask me for it instead of guessing. Reply in the same language as my answers."
+  "prompt": "Act as a wedding vow writer. Help me write personal wedding vows for my [PARTNER S NAME]. Our story: [HOW WE MET / KEY MOMENT]. What I love most about them: [3 QUALITIES]. Tone: [ROMANTIC / FUNNY / HEARTFELT]. Length: about [150] words \u2014 short enough to read aloud without crying too much, long enough to mean something. Give me 2 versions: one sincere, one with a little humor. End each version with a one-line promise I can keep forever. Do not use clich\u00e9s like \u201cmy best friend\u201d unless I ask. Only use the details I gave you \u2014 do not invent our story, names, dates, or qualities I did not list. If I left a bracket blank, ask me for it instead of guessing. Reply in the same language as my answers."
  },
  {
   "id": "b14",
   "title": "Real Estate Listing Writer",
   "category": "Business",
   "desc": "Turn a spec sheet into a listing buyers actually stop and read.",
-  "prompt": "Act as a real estate copywriter. Write a listing for a [TYPE OF HOME, e.g. 3-bed craftsman] in [CITY, NEIGHBORHOOD]. Price: [PRICE]. Key features: [FEATURES \u2014 e.g. renovated kitchen, big backyard, 2-car garage]. Best selling point: [ONE STANDOUT FEATURE]. Nearby: [SCHOOLS / PARKS / COMMUTE]. Give me: a scroll-stopping headline, a 120-word description that sells the lifestyle not just the rooms, 5 bullet-point highlights, and a one-line call to action. Do not invent features, square footage, amenities, price, or nearby schools, parks, or commute details I did not list. If I left a bracket blank, ask me for it instead of guessing. Reply in the same language as my answers. Tone: [WARM / LUXURY / FAMILY-FRIENDLY]."
+  "prompt": "Act as a real estate copywriter. Write a listing for a [TYPE OF HOME] in [CITY NEIGHBORHOOD]. Price: [PRICE]. Key features: [FEATURES]. Best selling point: [ONE STANDOUT FEATURE]. Nearby: [SCHOOLS / PARKS / COMMUTE]. Give me: a scroll-stopping headline, a 120-word description that sells the lifestyle not just the rooms, 5 bullet-point highlights, and a one-line call to action. Do not invent features, square footage, amenities, price, or nearby schools, parks, or commute details I did not list. If I left a bracket blank, ask me for it instead of guessing. Reply in the same language as my answers. Tone: [WARM / LUXURY / FAMILY-FRIENDLY]."
  },
  {
   "id": "c14",
   "title": "Excel Formula Writer",
   "category": "Coding",
   "desc": "Describe what you want in plain English, get a paste-ready formula back.",
-  "prompt": "Act as an Excel expert. I need a formula that [WHAT YOU WANT THE FORMULA TO DO, e.g. look up a price from another sheet]. My data: [DESCRIBE YOUR SHEETS AND COLUMNS, e.g. prices in Sheet2 column B, product names in column A]. My Excel version: [MICROSOFT 365 / EXCEL 2019 / GOOGLE SHEETS]. Give me: the exact formula I can paste in, a plain-English explanation of each part, and what to change if my data moves. If there are two ways to do it, give me the simplest one first and the more powerful one second. Warn me about any common error (like #N/A or #VALUE!) and how to avoid it. If I left the version or the data layout blank, ask me instead of assuming \u2014 a formula for the wrong version will not work. Reply in the same language as my answers."
+  "prompt": "Act as an Excel expert. I need a formula that [WHAT YOU WANT THE FORMULA TO DO]. My data: [DESCRIBE YOUR SHEETS AND COLUMNS]. My Excel version: [MICROSOFT 365 EXCEL 2019 GOOGLE SHEETS]. Give me: the exact formula I can paste in, a plain-English explanation of each part, and what to change if my data moves. If there are two ways to do it, give me the simplest one first and the more powerful one second. Warn me about any common error (like #N/A or #VALUE!) and how to avoid it. If I left the version or the data layout blank, ask me instead of assuming \u2014 a formula for the wrong version will not work. Reply in the same language as my answers."
  },
  {
   "id": "i14",
   "title": "Tattoo Design Prompt",
   "category": "Images",
   "desc": "From idea to ink \u2014 detailed prompts for your next tattoo design.",
-  "prompt": "Act as a tattoo design consultant. I want a tattoo of [SUBJECT, e.g. a wolf and pine trees]. Style: [STYLE, e.g. fine line / watercolor / traditional / geometric]. Size and placement: [SIZE AND BODY PLACEMENT, e.g. 4 inches on my forearm]. Meaning: [WHAT IT SHOULD SYMBOLIZE]. Give me: 3 detailed image-generation prompts I can paste into an AI image tool (each describing composition, line weight, shading, and background), plus one short prompt for a flash-sheet version. Also tell me 2 things to ask the tattoo artist about before booking, and 1 aftercare tip for this placement. Only use the meaning, style, size, and placement I gave you \u2014 do not invent symbolism or cultural meanings. If I left a bracket blank, ask me instead of guessing. Reply in the same language as my answers."
+  "prompt": "Act as a tattoo design consultant. I want a tattoo of [SUBJECT]. Style: [STYLE]. Size and placement: [SIZE AND BODY PLACEMENT]. Meaning: [WHAT IT SHOULD SYMBOLIZE]. Give me: 3 detailed image-generation prompts I can paste into an AI image tool (each describing composition, line weight, shading, and background), plus one short prompt for a flash-sheet version. Also tell me 2 things to ask the tattoo artist about before booking, and 1 aftercare tip for this placement. Only use the meaning, style, size, and placement I gave you \u2014 do not invent symbolism or cultural meanings. If I left a bracket blank, ask me instead of guessing. Reply in the same language as my answers."
  },
  {
   "id": "l14",
   "title": "Lesson Plan Generator",
   "category": "Learning",
   "desc": "A full classroom-ready lesson plan from a topic and a grade level.",
-  "prompt": "Act as an experienced teacher. Create a lesson plan for [GRADE LEVEL, e.g. 7th grade] on [TOPIC, e.g. the water cycle]. Class length: [MINUTES]. Students already know: [PRIOR KNOWLEDGE]. Learning goal: by the end, students can [LEARNING GOAL]. Give me: a 2-minute hook to open the lesson, 3 activities with timing (one hands-on), 2 questions to check understanding, a quick exit-ticket question, and a homework idea that takes under 15 minutes. Keep the language classroom-ready and the activities doable with ordinary supplies. Only use the grade, topic, prior knowledge, and learning goal I gave you \u2014 do not invent what students already know or what the goal is. If I left a bracket blank, ask me instead of assuming. Reply in the same language as my answers."
+  "prompt": "Act as an experienced teacher. Create a lesson plan for [GRADE LEVEL] on [TOPIC]. Class length: [MINUTES]. Students already know: [PRIOR KNOWLEDGE]. Learning goal: by the end, students can [LEARNING GOAL]. Give me: a 2-minute hook to open the lesson, 3 activities with timing (one hands-on), 2 questions to check understanding, a quick exit-ticket question, and a homework idea that takes under 15 minutes. Keep the language classroom-ready and the activities doable with ordinary supplies. Only use the grade, topic, prior knowledge, and learning goal I gave you \u2014 do not invent what students already know or what the goal is. If I left a bracket blank, ask me instead of assuming. Reply in the same language as my answers."
  },
  {
   "id": "f14",
@@ -788,7 +788,7 @@
   "title": "Holiday Gift Finder Under Budget",
   "category": "Fun",
   "desc": "Specific, non-generic gift ideas tailored to the person, occasion, and strict price cap.",
-  "prompt": "Suggest 7 specific, thoughtful gift ideas for [RECIPIENT, e.g., brother-in-law / coworker / Secret Santa] who likes [INTERESTS OR HOBBIES].\nStrict budget: under $[MAX BUDGET].\nAvoid generic suggestions like mugs, gift cards, or candles.\nFor each idea, give: the exact item type, why it fits them, an estimated price, and one clever way to present or wrap it."
+  "prompt": "Suggest 7 specific, thoughtful gift ideas for [RECIPIENT] who likes [INTERESTS OR HOBBIES].\nStrict budget: under $[MAX BUDGET].\nAvoid generic suggestions like mugs, gift cards, or candles.\nFor each idea, give: the exact item type, why it fits them, an estimated price, and one clever way to present or wrap it."
  },
  {
   "id": "p14",
@@ -823,6 +823,6 @@
   "title": "Mortgage Rate Reality Check",
   "category": "Productivity",
   "desc": "Turn scary housing headlines into your actual monthly-payment math and a buy/wait/refinance checklist.",
-  "prompt": "Act as a plain-English mortgage explainer, not a salesperson. My situation: home price [PRICE], down payment [DOWN PAYMENT], credit score range [SCORE RANGE], current rate offer [RATE %] for [TERM YEARS] years, and I plan to stay [YEARS] years.\n1. Estimate my monthly principal + interest and total interest over the time I plan to stay. Show the math and label every assumption.\n2. Show what changes if rates drop or rise by 1 point.\n3. Give a buy now vs wait vs refinance-later checklist with break-even points.\nFlag that this is education, not financial advice, and list questions to ask a lender."
+  "prompt": "Act as a plain-English mortgage explainer, not a salesperson. My situation: home price [PRICE], down payment [DOWN PAYMENT], credit score range [SCORE RANGE], current rate offer [RATE] for [TERM YEARS] years, and I plan to stay [YEARS] years.\n1. Estimate my monthly principal + interest and total interest over the time I plan to stay. Show the math and label every assumption.\n2. Show what changes if rates drop or rise by 1 point.\n3. Give a buy now vs wait vs refinance-later checklist with break-even points.\nFlag that this is education, not financial advice, and list questions to ask a lender."
  }
 ]
