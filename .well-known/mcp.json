@@ -2,8 +2,8 @@
  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
  "name": "com.wantprompt/mcp",
  "title": "WantPrompt",
- "description": "118 free AI prompts + 25 MCP tools (17 free, no auth): search, benchmark, signed attestations, pack compiler, sandbox, lint, injection scan, trends.",
- "version": "1.9.0",
+ "description": "118 curated prompts, 16 dev utilities, and 29 MCP tools (21 free, no auth): search, lint, token counting, injection checks, benchmark, signed attestations, pack compiler, skill export.",
+ "version": "1.10.0",
  "websiteUrl": "https://wantprompt.com",
  "remotes": [
   {
@@ -11,7 +11,7 @@
    "url": "https://relay.wantprompt.com/mcp"
   }
  ],
- "tools_total": 25,
+ "tools_total": 29,
  "free_tools": [
   "search_prompts",
   "get_prompt",
@@ -29,7 +29,11 @@
   "benchmark_prompt",
   "attest_prompt",
   "compile_prompt_pack",
-  "sandbox_preview"
+  "sandbox_preview",
+  "optimize_prompt_light",
+  "evaluate_prompt_light",
+  "build_simple_workflow",
+  "export_as_skill"
  ],
  "pro_tools": [
   "search_prompts_bulk",

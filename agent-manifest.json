@@ -1,7 +1,7 @@
 {
   "prompts": 118,
-  "tools": 25,
-  "free_tools": 17,
+  "tools": 29,
+  "free_tools": 21,
   "pro_tools": 8,
   "version": "1.10.0",
   "mcp": "https://relay.wantprompt.com/mcp",
@@ -21,5 +21,19 @@
     "sandbox": "https://wantprompt.com/preview.html",
     "bounty": "POST /mcp/api/v1/bounty (untrusted, no payment)",
     "bounty_stats": "GET /mcp/api/v1/bounty/stats"
+  },
+  "dev_utilities": 16,
+  "canonical_base": "https://wantprompt.com",
+  "contact": "https://wantprompt.com/services.html#contact",
+  "contact_note": "No MX on wantprompt.com \u2014 hello@ is NOT a live mailbox. Use the contact form.",
+  "pricing": {
+    "first_workflow_pack": "$5",
+    "pro_pack": "$5",
+    "ai_business_kit": "$19",
+    "lifetime_library_pass": "$29",
+    "everything_lifetime": "$99",
+    "mcp_pro_24h": "$1",
+    "mcp_pro_30d": "$5",
+    "mcp_pro_90d": "$12"
   }
 }

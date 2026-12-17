@@ -47,7 +47,7 @@ document.getElementById('listForm').addEventListener('submit', function(e) {
   fd.append('_subject', 'Site listing submission');
   fetch('https://formsubmit.co/ajax/jarrenmopar@gmail.com', { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } })
     .then(() => { document.getElementById('listForm').style.display = 'none'; document.getElementById('listMsg').style.display = 'block'; })
-    .catch(() => { document.getElementById('listMsg').textContent = 'Something went wrong — please email jarrenmopar@gmail.com directly.'; document.getElementById('listMsg').style.display = 'block'; });
+    .catch(() => { document.getElementById('listMsg').textContent = 'Something went wrong — please email https://wantprompt.com/services.html#contact directly.'; document.getElementById('listMsg').style.display = 'block'; });
 });
 </script>
 <p>How it differs from Flippa: no listing packages, no success fee, no commission — $9 to list, you keep the sale. The trade-off is reach: Flippa has the buyers, this board is new. Every marketplace starts with one listing — this one is WantPrompt itself.</p>

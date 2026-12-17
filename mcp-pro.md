@@ -68,13 +68,13 @@ Why so cheap? Comparable paid MCP tiers we checked on Dec 13, 2026 start around 
 2. **Claim your key below.** Enter the order email, order ID, and which pass you bought. Your key (starts `wppro_`) is minted instantly and shown once — save it.
 3. **Use it** as a header on the MCP endpoint: `Authorization: Bearer wppro_…` to `https://relay.wantprompt.com/mcp`. Check your tier any time at `GET https://relay.wantprompt.com/mcp/tier`.
 
-**Honest notes:** Payhip has no automatic way for us to confirm a payment, so claims are verified against real Payhip sales by hand (usually within a day) — a claim that doesn't match a real sale gets its key revoked. Re-claiming the same order mints a fresh key and revokes the old one, so a lost key is recoverable. Token counts are labeled estimates, injection scanning is pattern-matching (a clean score isn't a safety guarantee), and calls can take a few seconds. No money-back guarantee — that's why the day pass is $1: try it first. If claiming fails, email your receipt to jarrenmopar@gmail.com with subject "MCP Pro — key please" and your key comes back by email within 1 business day.
+**Honest notes:** Payhip has no automatic way for us to confirm a payment, so claims are verified against real Payhip sales by hand (usually within a day) — a claim that doesn't match a real sale gets its key revoked. Re-claiming the same order mints a fresh key and revokes the old one, so a lost key is recoverable. Token counts are labeled estimates, injection scanning is pattern-matching (a clean score isn't a safety guarantee), and calls can take a few seconds. No money-back guarantee — that's why the day pass is $1: try it first. If claiming fails, email your receipt to https://wantprompt.com/services.html#contact with subject "MCP Pro — key please" and your key comes back by email within 1 business day.
 
 **🔑 Claim your Pro key**
 
 Bought a pass already? Enter your Payhip receipt details.
 
-Claiming needs JavaScript. Email your receipt to jarrenmopar@gmail.com with subject "MCP Pro — key please" instead.
+Claiming needs JavaScript. Email your receipt to https://wantprompt.com/services.html#contact with subject "MCP Pro — key please" instead.
 
 **Your Pro key — save it now, shown once.**
 

@@ -74,7 +74,7 @@ The complete text of all 118 prompts is in [llms-full.txt](https://wantprompt.co
 - Do I need an account or API key? No. Open the site, pick a prompt, run it.
 - Do prompts work with Claude and Gemini, or just ChatGPT? They are model-neutral and work in any AI chat tool.
 - Why is the built-in AI sometimes slow? It is a free shared service; the site retries automatically, and any prompt can be copied into another AI tool instead.
-- Can I suggest a prompt or report one that doesn't work? Yes — hello@wantprompt.com.
+- Can I suggest a prompt or report one that doesn't work? Yes — https://wantprompt.com/services.html#contact.
 
 ## Site
 

@@ -360,7 +360,7 @@
    "free_body_max": "256KB",
    "pro_body_max": "2MB"
   },
-  "tools_total": 25,
+  "tools_total": 29,
   "free_tools": [
    "search_prompts",
    "get_prompt",

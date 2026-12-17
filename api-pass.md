@@ -23,13 +23,13 @@ Three steps, no waiting on email:
 2. **Mint your key below.** Enter the order email and order ID from your receipt and press "Mint my key". Your key works the moment it's minted.
 3. **That's it for you.** Your order details go to Dustin automatically so he can verify the Payhip sale. Once he does (usually within a day), he'll email you to confirm your pass is on record. Your key itself still expires after 7 days — when it does, mint a fresh one free on this page; your pass stays valid.
 
-**Honest note:** the key you mint here lasts 7 days, the same as a free key — anyone can mint one, and there is no permanent key: the relay expires every key after 7 days. What your $29 buys is commercial use and priority support. Payhip has no automatic way to confirm a payment, so the receipt check is done by hand, and claims that don't match a real Payhip sale are ignored. Minting is capped at 20 new keys an hour across everyone, so if minting says the hourly cap is hit, wait a bit and try again. If this page can't reach the relay for any reason, email your receipt to jarrenmopar@gmail.com with the subject "API Pass — key please" and your key will come back by email instead. Full docs: [the bridge page](https://wantprompt.com/bridge.html).
+**Honest note:** the key you mint here lasts 7 days, the same as a free key — anyone can mint one, and there is no permanent key: the relay expires every key after 7 days. What your $29 buys is commercial use and priority support. Payhip has no automatic way to confirm a payment, so the receipt check is done by hand, and claims that don't match a real Payhip sale are ignored. Minting is capped at 20 new keys an hour across everyone, so if minting says the hourly cap is hit, wait a bit and try again. If this page can't reach the relay for any reason, email your receipt to https://wantprompt.com/services.html#contact with the subject "API Pass — key please" and your key will come back by email instead. Full docs: [the bridge page](https://wantprompt.com/bridge.html).
 
 **🔑 Get your key**
 
 Bought the pass already? Enter the order email and order ID from your Payhip receipt.
 
-Minting a key needs JavaScript (it solves a small proof-of-work in your browser). With JavaScript off, email your receipt to jarrenmopar@gmail.com with the subject "API Pass — key please" and your key will come back by email.
+Minting a key needs JavaScript (it solves a small proof-of-work in your browser). With JavaScript off, email your receipt to https://wantprompt.com/services.html#contact with the subject "API Pass — key please" and your key will come back by email.
 
 **Your key — save it now, this page shows it once.**
 
