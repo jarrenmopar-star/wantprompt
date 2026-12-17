@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://text.pollinations.ai https://api.openai.com https://api.anthropic.com https://generativelanguage.googleapis.com https://openrouter.ai https://api.groq.com https://cloudflareinsights.com; object-src 'none'; base-uri 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="X-Content-Type-Options" content="nosniff">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WantPrompt Dev Kit — Lint, Improve, Export Any Prompt | WantPrompt</title><meta name="description" content="Lint any library prompt 0-100, improve it with a diff, and export as Markdown, system prompt, MCP tool, API call, Cursor rule or Claude skill.">
+<link rel="canonical" href="https://wantprompt.com/dev-kit.html">
+<meta property="og:title" content="WantPrompt Dev Kit — Lint, Improve, Export Any Prompt | WantPrompt"><meta property="og:description" content="Lint any library prompt 0-100, improve it with a diff, and export as Markdown, system prompt, MCP tool, API call, Cursor rule or Claude skill.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://wantprompt.com/dev-kit.html">
+<meta property="og:image" content="https://wantprompt.com/og-image.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="styles.css">
+<style>.wrap{max-width:900px;margin:0 auto;padding:28px 18px 60px;line-height:1.65}.panel{border:1px solid var(--border);border-radius:12px;padding:18px;margin:16px 0}textarea,input,select{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px}textarea{width:100%;box-sizing:border-box}pre.out{white-space:pre-wrap;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px;overflow:auto}.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}.row .btn{min-height:44px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--border);padding:10px;text-align:left;vertical-align:top}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.fine{color:var(--muted);font-size:14px}</style>
+</head><body>
+<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a><div class="header-actions"><a class="btn ghost" href="stack.html">🧩 Stack</a><a class="btn ghost" href="workflows.html">Workflows</a><a class="btn ghost" href="pricing.html">Pricing</a><a class="btn ghost" href="packs.html">📦 Packs</a></div></div></header>
+<main class="wrap"><h1>🧰 Dev Kit</h1>
+<p>The dev utilities, connected to the library: pick a prompt (or paste your own), see its lint score, improve it with a visible diff, then export it in the format your stack eats.</p>
+<section class="panel"><div class="row"><label>Library prompt <select id="dkSel" style="min-height:44px;max-width:100%"></select></label>
+<button class="btn" id="dkLoad">Load</button><span id="dkScore" role="status"></span></div>
+<textarea id="dkText" rows="8" placeholder="…or paste any prompt here"></textarea>
+<div class="row"><button class="btn primary" id="dkLint">Lint 0–100</button>
+<button class="btn" id="dkImprove">✨ Improve + diff</button>
+<button class="btn ghost" id="dkSave">Save output to Stack</button></div>
+<div id="dkChecks"></div><pre class="out" id="dkDiff" hidden></pre></section>
+<section class="panel"><h2 style="margin-top:0">Export</h2>
+<div class="row" id="dkExports"></div>
+<pre class="out" id="dkOut">Pick an export format.</pre>
+<div class="row"><button class="btn" id="dkCopy">📋 Copy export</button><button class="btn ghost" id="dkDl">⬇ Download</button></div>
+<p class="fine">MCP endpoint: <code>https://relay.wantprompt.com/mcp</code> · 30 tools (22 free) · <a href="mcp-setup.html">setup</a> · <a href="utilities.html">16 dev utilities</a></p></section></main><footer><p>WantPrompt.com — <a href="./">118 free prompts</a> · <a href="stack.html">Your Stack</a> · <a href="leaderboard.html">Leaderboard (this browser)</a> · <a href="gallery.html">Output gallery</a> · <a href="dev-kit.html">Dev Kit</a> · <a href="pricing.html">Pricing</a></p></footer>
+<script src="stack.js"></script><script>
+(function(){var S=window.WPStack,$=function(id){return document.getElementById(id)},cur=null,fmt="md";
+var FORMATS={md:["Markdown",".md"],system:["System prompt",".txt"],mcp:["MCP tool JSON",".json"],api:["API call (curl)",".sh"],cursor:["Cursor rule",".mdc"],claude:["Claude SKILL.md",".md"]};
+Object.keys(FORMATS).forEach(function(k){var b=document.createElement("button");b.className="btn ghost";b.textContent=FORMATS[k][0];
+ b.onclick=function(){fmt=k;showExport()};$("dkExports").appendChild(b)});
+function current(){return cur||{id:"",title:"Custom prompt",desc:"",prompt:$("dkText").value}}
+function showExport(){var f=S.exportFormats(current());$("dkOut").textContent=f[fmt]}
+function lintUI(){var l=S.lint($("dkText").value);
+ $("dkScore").innerHTML="<strong>Lint "+l.score+"/100</strong> <span class='fine'>(heuristic)</span>";
+ $("dkChecks").innerHTML="<ul>"+l.checks.map(function(c){return "<li>"+(c.ok?"✅":"⚠️")+" "+S.esc(c.label)+(c.ok?"":" — <span class='fine'>"+S.esc(c.fix)+"</span>")+"</li>"}).join("")+"</ul>";
+ return l}
+fetch("prompts.json").then(function(r){return r.json()}).then(function(list){
+ list.forEach(function(p){var o=document.createElement("option");o.value=p.id;
+  o.textContent=p.title+" ("+S.lint(p.prompt).score+"/100)";$("dkSel").appendChild(o)});
+ var want=new URLSearchParams(location.search).get("id");
+ if(want&&list.some(function(p){return p.id===want}))$("dkSel").value=want;
+ function load(){cur=list.find(function(p){return p.id===$("dkSel").value});
+  $("dkText").value=cur.prompt;lintUI();showExport()}
+ $("dkLoad").onclick=load;$("dkSel").onchange=load;load();
+});
+$("dkText").addEventListener("input",function(){cur=null});
+$("dkLint").onclick=function(){lintUI();showExport()};
+$("dkImprove").onclick=function(){var before=$("dkText").value,r=S.improve(before);
+ $("dkText").value=r.improved;cur=null;
+ var d=$("dkDiff");d.hidden=false;
+ d.textContent="Lint "+r.before.score+" → "+r.after.score+"/100\n\n"+S.diffLines(before,r.improved);
+ lintUI();showExport()};
+$("dkSave").onclick=function(){S.saveOutput({title:"Dev Kit: "+current().title,kind:"dev-kit",output:$("dkText").value});
+ $("dkScore").textContent="Saved to your Stack ✓"};
+$("dkCopy").onclick=function(){navigator.clipboard.writeText($("dkOut").textContent);this.textContent="Copied ✓"};
+$("dkDl").onclick=function(){S.download(current().title.toLowerCase().replace(/[^a-z0-9]+/g,"-")+FORMATS[fmt][1],$("dkOut").textContent)};
+})();
+</script>
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token":"061d552496974c1095cabc9e6faf04b7"}'></script>
+</body></html>

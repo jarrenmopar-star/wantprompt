@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://text.pollinations.ai https://api.openai.com https://api.anthropic.com https://generativelanguage.googleapis.com https://openrouter.ai https://cloudflareinsights.com; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://text.pollinations.ai https://api.openai.com https://api.anthropic.com https://generativelanguage.googleapis.com https://openrouter.ai https://api.groq.com https://cloudflareinsights.com; object-src 'none'; base-uri 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -32,6 +32,7 @@ pre.out{white-space:pre-wrap;background:var(--surface);border:1px solid var(--bo
 <section class="panel">
 <label>Workflow <select id="wfSel" style="min-height:44px"></select></label>
 <div id="wfSteps" style="margin:12px 0"></div>
+<p class="fine">Fill variables <strong>once</strong> — every step reuses them, and the finished output pack saves to <a href="stack.html">your Stack</a>. Shared variables from your Stack prefill below.</p>
 <label>Your inputs (offer, resume, topic, notes — whatever the workflow needs)
 <textarea id="wfInput" rows="5" placeholder="Paste your details here. [VARIABLES] in step prompts are filled from this where possible; anything left is flagged to the AI as an assumption to state."></textarea></label>
 <div class="row"><button class="btn primary" id="runChain">▶ Run chain</button><button class="btn" id="stopChain" hidden>⏹ Stop</button><span id="chainStatus" role="status"></span></div>
@@ -44,13 +45,15 @@ pre.out{white-space:pre-wrap;background:var(--surface);border:1px solid var(--bo
 <p class="fine">Custom chain? Write steps in the <a href="workspace.html">Workspace</a>, or grab a done-for-you <a href="packs.html">workflow pack</a>.</p>
 </main>
 <footer><p>WantPrompt.com — <a href="./">118 free prompts</a> · <a href="workflows.html">12 workflows</a> · <a href="workspace.html">Workspace</a></p></footer>
-<script src="wp-ai.js"></script>
+<script src="stack.js"></script><script src="wp-ai.js"></script>
 <script>
 (function(){
 "use strict";
 var WORKFLOWS=[{"id": "customer-acquisition", "title": "Customer Acquisition Sprint", "steps": [{"label": "Mystery-shop competitors", "prompt": "m15"}, {"label": "Lock brand voice", "prompt": "m6"}, {"label": "Landing page copy", "prompt": "m4"}, {"label": "Cold email", "prompt": "m3"}, {"label": "Testimonial request", "prompt": "m7"}]}, {"id": "job-hunt", "title": "Job Hunt System", "steps": [{"label": "ATS keyword pass", "prompt": "b15"}, {"label": "Resume bullets", "prompt": "b3"}, {"label": "Cover letter", "prompt": "w10"}, {"label": "Interview prep", "prompt": "b9"}, {"label": "Negotiation prep", "prompt": "b4"}]}, {"id": "content-engine", "title": "30-Day Content Engine", "steps": [{"label": "Content calendar", "prompt": "m5"}, {"label": "Hook bank", "prompt": "m8"}, {"label": "Newsletter draft", "prompt": "w8"}, {"label": "Captions", "prompt": "w5"}, {"label": "SEO meta", "prompt": "m9"}]}, {"id": "business-launch", "title": "Business Launch Validation", "steps": [{"label": "Validate the idea", "prompt": "b1"}, {"label": "SWOT reality check", "prompt": "b12"}, {"label": "Pricing sanity check", "prompt": "b8"}, {"label": "Landing copy", "prompt": "m4"}, {"label": "Launch teaser", "prompt": "m11"}]}, {"id": "seo-article", "title": "SEO Article Pipeline", "steps": [{"label": "Trend/news brief", "prompt": "l15"}, {"label": "Outline", "prompt": "w1"}, {"label": "Rewrite & tighten", "prompt": "w2"}, {"label": "SEO meta", "prompt": "m9"}, {"label": "Social captions", "prompt": "w5"}]}, {"id": "cold-outreach", "title": "Cold Outreach Machine", "steps": [{"label": "Competitor gaps", "prompt": "m15"}, {"label": "Cold email", "prompt": "m3"}, {"label": "Polish", "prompt": "w4"}, {"label": "Testimonial ask", "prompt": "m7"}, {"label": "Negotiation prep", "prompt": "b4"}]}, {"id": "study-exam", "title": "Study & Exam System", "steps": [{"label": "Study plan", "prompt": "l3"}, {"label": "Explain it simply", "prompt": "l1"}, {"label": "Flashcards", "prompt": "l13"}, {"label": "Mock quiz", "prompt": "l12"}, {"label": "Weekly review", "prompt": "p7"}]}, {"id": "product-launch", "title": "Product Launch Week", "steps": [{"label": "Launch teaser", "prompt": "m11"}, {"label": "Announcement kit", "prompt": "m14"}, {"label": "Product description", "prompt": "m1"}, {"label": "Ad variations", "prompt": "m10"}, {"label": "Hook pack", "prompt": "m8"}]}, {"id": "weekly-ceo", "title": "Weekly CEO Review", "steps": [{"label": "15-minute review", "prompt": "p13"}, {"label": "Meeting actions", "prompt": "p5"}, {"label": "Decision matrix", "prompt": "p2"}, {"label": "SWOT check", "prompt": "b12"}, {"label": "Goal breakdown", "prompt": "p4"}]}, {"id": "video-pipeline", "title": "Creator Video Pipeline", "steps": [{"label": "Thumbnail brief", "prompt": "i6"}, {"label": "Hooks", "prompt": "m8"}, {"label": "Script outline", "prompt": "w1"}, {"label": "Captions", "prompt": "w5"}, {"label": "Calendar slot", "prompt": "m5"}]}, {"id": "code-ship", "title": "Code Ship Pipeline", "steps": [{"label": "Translate the spec", "prompt": "c9"}, {"label": "Generate function", "prompt": "c7"}, {"label": "Code review", "prompt": "c5"}, {"label": "Test cases", "prompt": "c10"}, {"label": "API docs", "prompt": "c6"}]}, {"id": "inbox-meetings", "title": "Inbox-to-Action System", "steps": [{"label": "Inbox triage rules", "prompt": "p3"}, {"label": "Declutter plan", "prompt": "p10"}, {"label": "Meeting actions", "prompt": "p5"}, {"label": "Day plan", "prompt": "p1"}, {"label": "Weekly review", "prompt": "p7"}]}];
 var $=function(id){return document.getElementById(id)};
 WPAI.mountBYOK($("byokMount"));
+if(window.WPStack){var sv=WPStack.sharedVars(),svk=Object.keys(sv);
+ if(svk.length&&!$("wfInput").value)$("wfInput").value=svk.map(function(k){return k+": "+sv[k]}).join("\n")+"\n\n";}
 var prompts={},stopped=false,outputs=[];
 fetch("prompts.json").then(function(r){return r.json()}).then(function(list){
  list.forEach(function(p){prompts[p.id]=p});renderSteps();
@@ -86,10 +89,12 @@ $("runChain").onclick=async function(){
    (prev?"\n\nPrevious step output ({{prev_output}}):\n"+prev:"")+
    "\n\nNow do this step using the following prompt. Fill its [VARIABLES] from my inputs and the previous output; state any assumption you had to make at the end.\n\n"+filled;
   try{
-   var out=await WPAI.chat([{role:"system",content:"You execute one step of a chained workflow. Be concrete and complete. Output only this step's deliverable plus a short Assumptions line if needed."},{role:"user",content:msg}],
+   var meta=await WPAI.chatMeta([{role:"system",content:"You execute one step of a chained workflow. Be concrete and complete. Output only this step's deliverable plus a short Assumptions line if needed."},{role:"user",content:msg}],
     function(st){div.querySelector(".step-status").textContent="Step "+(i+1)+"/"+w.steps.length+" — "+st});
-   prev=out;outputs.push({label:s.label,out:out});
-   div.className="step done";div.querySelector(".step-status").textContent="✓ Done";
+   var out=meta.text;
+   prev=out;outputs.push({label:s.label,out:out,meta:WPAI.metaLine(meta)});
+   if(window.WPStack)WPStack.recordUsed(s.prompt);
+   div.className="step done";div.querySelector(".step-status").textContent="✓ Done · "+WPAI.metaLine(meta);
    var pre=div.querySelector("pre");pre.hidden=false;pre.textContent=out;
   }catch(e){
    div.className="step";div.querySelector(".step-status").textContent="⚠️ Step failed (AI busy/unavailable). Outputs so far kept — re-run to retry, or add your own key above for full speed.";
@@ -97,6 +102,7 @@ $("runChain").onclick=async function(){
   }
  }
  if(outputs.length){$("exportPanel").hidden=false;
+  if(window.WPStack)WPStack.saveOutput({title:w.title+" — output pack",kind:"workflow",input:input,output:allText()});
   if(!stopped&&outputs.length===w.steps.length)$("chainStatus").textContent="Chain complete ✓ "+outputs.length+" steps.";}
  $("runChain").disabled=false;$("stopChain").hidden=true;
 };

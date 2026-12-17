@@ -34,7 +34,7 @@
    "path": "/optimizer.html"
   }
  ],
- "description": "118 free hand-written AI prompts + 29 MCP tools (21 free, no auth) for prompt search, linting, injection scanning, benchmarking, signed attestations, context-budget compilation, workflows and trends.",
+ "description": "118 free hand-written AI prompts + 30 tools (22 free tools, no auth) for prompt search, linting, injection scanning, benchmarking, signed attestations, context-budget compilation, workflows and trends.",
  "docs": "https://wantprompt.com/agents.html",
  "endpoints": {
   "context_offloading": [
@@ -360,7 +360,7 @@
    "free_body_max": "256KB",
    "pro_body_max": "2MB"
   },
-  "tools_total": 29,
+  "tools_total": 30,
   "free_tools": [
    "search_prompts",
    "get_prompt",

@@ -538,6 +538,8 @@ function filtered() {
   });
   if (state.sort === "az") list = [...list].sort((a, b) => a.title.localeCompare(b.title));
   if (state.sort === "votes") list = [...list].sort((a, b) => (state.votes[b.id] || 0) - (state.votes[a.id] || 0));
+  if (window.WPStack && state.sort === "used") { const pf = WPStack.perf(); list = [...list].sort((a,b)=>((pf[b.id]||{}).used||0)-((pf[a.id]||{}).used||0)); }
+  if (window.WPStack && state.sort === "rated") { const pf = WPStack.perf(); list = [...list].sort((a,b)=>WPStack.ratingScore(pf[b.id])-WPStack.ratingScore(pf[a.id])); }
   return list;
 }
 
@@ -627,13 +629,19 @@ function render() {
       '<button class="fav' + (state.favs.has(p.id) ? " active" : "") + '" aria-label="Save">' +
       (state.favs.has(p.id) ? "♥" : "♡") + "</button></span></div>" +
       "<h3>" + esc(p.title) + "</h3><p>" + esc(p.desc) + "</p>" +
-      '<div class="card-foot"><button class="vote-btn' + (state.voted.has(p.id) ? " voted" : "") + '" aria-label="Upvote this prompt">▲' + (v > 0 ? " " + v : " Upvote") + '</button>' +
+      '<div class="card-foot"><span>' +
+      (window.WPStack ? '<button class="thumb-up" aria-label="Thumbs up (this browser)" title="Works for me (saved in this browser)">👍' + (((WPStack.perf()[p.id]||{}).up)||"") + '</button><button class="thumb-down" aria-label="Thumbs down (this browser)" title="Did not work (saved in this browser)">👎</button>' +
+      '<span class="fine" title="Deterministic lint heuristic"> lint ' + WPStack.lint(p.prompt).score + '</span>' +
+      (((WPStack.perf()[p.id]||{}).used) ? '<span class="fine"> · used ' + WPStack.perf()[p.id].used + '×</span>' : '') : '') +
+      '</span>' +
       '<span class="card-foot-right"><button class="mini-try">▶ Try</button><button class="mini-copy">📋 Copy</button></span></div>';
     card.querySelector(".fav").onclick = e => { e.stopPropagation(); toggleFav(p.id); };
-    card.querySelector(".vote-btn").onclick = e => { e.stopPropagation(); vote(p.id, e.target); };
+    const tu = card.querySelector(".thumb-up"), td = card.querySelector(".thumb-down");
+    if (tu) tu.onclick = e => { e.stopPropagation(); WPStack.rate(p.id, 1); render(); };
+    if (td) td.onclick = e => { e.stopPropagation(); WPStack.rate(p.id, -1); render(); };
     const del = card.querySelector(".del-mine");
     if (del) del.onclick = e => { e.stopPropagation(); deleteMine(p.id); };
-    card.querySelector(".mini-copy").onclick = e => { e.stopPropagation(); copyText(fillVars(p, {}), e.target); };
+    card.querySelector(".mini-copy").onclick = e => { e.stopPropagation(); if (window.WPStack) WPStack.recordUsed(p.id); copyText(fillVars(p, {}), e.target); };
     card.querySelector(".mini-try").onclick = e => { e.stopPropagation(); openModal(p.id, "prompt", true); };
     card.onclick = () => openModal(p.id, "prompt");
     grid.appendChild(card);
@@ -815,6 +823,7 @@ async function runPrompt() {
     partial => { $("runOutput").innerHTML = renderMarkdown(partial); $("runOutput").hidden = false; $("runStatus").hidden = true; });
     $("runOutput").innerHTML = renderMarkdown(out); $("runOutput").hidden = false;
     $("runRegen").hidden = false; $("runCopyResp").hidden = false; $("runListen").hidden = false;
+    if (window.WPStack) { WPStack.recordUsed(p.id); WPStack.saveOutput({title:p.title,kind:"run",prompt_id:p.id,input:filled,output:out}); }
   } catch (err) {
     $("runError").innerHTML = aiErrorHTML(filled); $("runError").hidden = false;
   }

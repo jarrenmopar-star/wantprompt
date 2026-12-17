@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://text.pollinations.ai https://api.openai.com https://api.anthropic.com https://generativelanguage.googleapis.com https://openrouter.ai https://api.groq.com https://cloudflareinsights.com; object-src 'none'; base-uri 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="X-Content-Type-Options" content="nosniff">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your WantPrompt Stack — Local Workspace, History & Sync-by-Export | WantPrompt</title><meta name="description" content="One local workspace for WantPrompt: profile, favorites, variables, outputs and history saved in your browser, exportable to move devices. No account, no fake sync.">
+<link rel="canonical" href="https://wantprompt.com/stack.html">
+<meta property="og:title" content="Your WantPrompt Stack — Local Workspace, History & Sync-by-Export | WantPrompt"><meta property="og:description" content="One local workspace for WantPrompt: profile, favorites, variables, outputs and history saved in your browser, exportable to move devices. No account, no fake sync.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://wantprompt.com/stack.html">
+<meta property="og:image" content="https://wantprompt.com/og-image.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="styles.css">
+<style>.wrap{max-width:900px;margin:0 auto;padding:28px 18px 60px;line-height:1.65}.panel{border:1px solid var(--border);border-radius:12px;padding:18px;margin:16px 0}textarea,input,select{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px}textarea{width:100%;box-sizing:border-box}pre.out{white-space:pre-wrap;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px;overflow:auto}.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}.row .btn{min-height:44px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--border);padding:10px;text-align:left;vertical-align:top}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.fine{color:var(--muted);font-size:14px}</style>
+</head><body>
+<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a><div class="header-actions"><a class="btn ghost" href="stack.html">🧩 Stack</a><a class="btn ghost" href="workflows.html">Workflows</a><a class="btn ghost" href="pricing.html">Pricing</a><a class="btn ghost" href="packs.html">📦 Packs</a></div></div></header>
+<main class="wrap"><h1>🧩 Your WantPrompt Stack</h1>
+<p>Everything compounds here: favorites from the <a href="./">library</a>, workflow outputs from the <a href="chain.html">Chain Runner</a>, your variables and history — saved <strong>in this browser only</strong>. No account, no password, and honestly: <strong>no server sync</strong>. Export one JSON file and import it on another device to move your whole stack. API keys are never included in the export.</p>
+<section class="panel"><h2 style="margin-top:0">Local profile</h2>
+<p class="fine">Optional. It personalizes this browser and records which plan you bought so pricing pages stop nagging you. It is self-declared and not verified — paid files/keys still arrive via Payhip/MCP claim.</p>
+<div class="row"><label>Name <input id="pName" placeholder="Your name" style="min-height:44px"></label>
+<label>Plan <select id="pPlan" style="min-height:44px"><option value="free">Free</option><option value="pro">Pro Pack $5</option><option value="lifetime">Lifetime $29</option><option value="mcp">MCP Pass</option></select></label>
+<button class="btn primary" id="pSave">Save profile</button><span id="pStatus" role="status"></span></div>
+<p id="pSummary"></p></section>
+<section class="panel"><h2 style="margin-top:0">Move your stack</h2>
+<div class="row"><button class="btn primary" id="expBtn">⬇ Export stack JSON</button>
+<label class="btn" for="impFile" style="display:inline-flex;align-items:center">⬆ Import stack JSON</label>
+<input type="file" id="impFile" accept=".json" hidden><span id="impStatus" role="status"></span></div>
+<p class="fine">Includes profile, favorites, my prompts, performance, history, shared variables. Excludes API keys on purpose.</p></section>
+<section class="panel"><h2 style="margin-top:0">Shared variables</h2>
+<p class="fine">Fill once, reuse across prompts/workflows in this browser (e.g. BUSINESS, AUDIENCE, TONE).</p>
+<div id="varList"></div>
+<div class="row"><input id="varKey" placeholder="BUSINESS" style="min-height:44px"><input id="varVal" placeholder="Acme Plumbing, Tulsa" style="min-height:44px;flex:1"><button class="btn" id="varSave">Save variable</button></div></section>
+<section class="panel"><h2 style="margin-top:0">Favorites &amp; my prompts</h2><div id="favList">Loading…</div></section>
+<section class="panel"><h2 style="margin-top:0">Output history</h2><div id="histList"></div>
+<div class="row"><button class="btn ghost" id="histClear">Clear history</button></div></section>
+<section class="panel"><h2 style="margin-top:0">How the stack compounds</h2>
+<ul><li>Run a prompt → thumbs/used counts feed <a href="leaderboard.html">your leaderboard</a> and library sorting.</li>
+<li>Run a <a href="workflows.html">workflow</a> → the whole output pack lands in history above.</li>
+<li>Improve a prompt in the <a href="dev-kit.html">Dev Kit</a> → export it as Markdown, system prompt, MCP tool, API call or Cursor rule.</li>
+<li>Buy once → <a href="pricing.html">what unlocks where</a>, in one table, no credit confusion.</li></ul></section></main><footer><p>WantPrompt.com — <a href="./">118 free prompts</a> · <a href="stack.html">Your Stack</a> · <a href="leaderboard.html">Leaderboard (this browser)</a> · <a href="gallery.html">Output gallery</a> · <a href="dev-kit.html">Dev Kit</a> · <a href="pricing.html">Pricing</a></p></footer>
+<script src="stack.js"></script><script>
+(function(){var S=window.WPStack,$=function(id){return document.getElementById(id)};
+function render(){var p=S.profile();$("pName").value=p.name||"";$("pPlan").value=p.plan||"free";
+ var favs=S.get("wp_favs",[]),mine=S.get("wp_mine",[]),hist=S.history(),perf=S.perf();
+ var used=Object.values(perf).reduce(function(a,r){return a+(r.used||0)},0);
+ $("pSummary").innerHTML="<strong>"+S.esc(p.name||"Guest")+"</strong> · plan: <strong>"+S.esc(p.plan)+"</strong> · "+favs.length+" favorites · "+mine.length+" my prompts · "+used+" prompt uses (this browser) · "+hist.length+" saved outputs";
+ var vars=S.sharedVars(),vk=Object.keys(vars);
+ $("varList").innerHTML=vk.length?"<ul>"+vk.map(function(k){return "<li><code>["+S.esc(k)+"]</code> = "+S.esc(vars[k])+"</li>"}).join("")+"</ul>":"<p class='fine'>None yet.</p>";
+ fetch("prompts.json").then(function(r){return r.json()}).then(function(list){
+  var by={};list.forEach(function(x){by[x.id]=x});
+  var items=favs.map(function(id){return by[id]}).filter(Boolean).concat(mine);
+  $("favList").innerHTML=items.length?"<ul>"+items.map(function(x){return "<li><a href='prompt/"+S.esc(x.id)+".html'>"+S.esc(x.title)+"</a> <span class='fine'>"+S.esc(x.category||"")+"</span></li>"}).join("")+"</ul>":"<p class='fine'>No favorites yet — tap ♡ on any prompt in the <a href='./'>library</a>.</p>";
+ }).catch(function(){$("favList").textContent="Could not load library."});
+ $("histList").innerHTML=hist.length?hist.slice(0,20).map(function(h,i){
+  return "<details style='margin:10px 0'><summary><strong>"+S.esc(h.title)+"</strong> <span class='fine'>"+S.esc((h.ts||"").slice(0,16).replace("T"," "))+(h.model?" · "+S.esc(h.model):"")+"</span></summary><pre class='out'>"+S.esc(h.output)+"</pre><button class='btn ghost' data-copy='"+i+"'>Copy output</button></details>"}).join("")
+  :"<p class='fine'>Nothing saved yet. Run a prompt or a workflow and it lands here.</p>";
+ document.querySelectorAll("[data-copy]").forEach(function(b){b.onclick=function(){navigator.clipboard.writeText(hist[+b.dataset.copy].output);b.textContent="Copied ✓"}});
+}
+$("pSave").onclick=function(){S.saveProfile({name:$("pName").value,plan:$("pPlan").value});$("pStatus").textContent="Saved locally ✓";render()};
+$("expBtn").onclick=function(){S.download("wantprompt-stack.json",JSON.stringify(S.exportAll(),null,2),"application/json")};
+$("impFile").onchange=function(){var f=this.files[0];if(!f)return;f.text().then(function(t){
+ try{var n=S.importAll(JSON.parse(t));$("impStatus").textContent="Imported "+n+" sections ✓ Reloading…";setTimeout(function(){location.reload()},600)}
+ catch(e){$("impStatus").textContent="Import failed: "+e.message}})};
+$("varSave").onclick=function(){var k=$("varKey").value.trim().toUpperCase();if(!k)return;
+ var o={};o[k]=$("varVal").value;S.saveSharedVars(o);render()};
+$("histClear").onclick=function(){S.set("wp_history",[]);render()};
+render();})();
+</script>
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token":"061d552496974c1095cabc9e6faf04b7"}'></script>
+</body></html>

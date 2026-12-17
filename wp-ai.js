@@ -10,8 +10,17 @@ var PROVIDERS={
  openai:{label:"OpenAI",model:"gpt-4o-mini",url:"https://api.openai.com/v1/chat/completions"},
  anthropic:{label:"Anthropic",model:"claude-3-5-haiku-latest",url:"https://api.anthropic.com/v1/messages"},
  gemini:{label:"Gemini",model:"gemini-2.0-flash",url:"https://generativelanguage.googleapis.com/v1beta/models/"},
- openrouter:{label:"OpenRouter",model:"openai/gpt-4o-mini",url:"https://openrouter.ai/api/v1/chat/completions"}
+ openrouter:{label:"OpenRouter",model:"openai/gpt-4o-mini",url:"https://openrouter.ai/api/v1/chat/completions"},
+ groq:{label:"Groq",model:"llama-3.3-70b-versatile",url:"https://api.groq.com/openai/v1/chat/completions"}
 };
+/* Model picker tiers: Fast / Smart / Cheap per provider (custom model overrides) */
+var TIERS={
+ openai:{fast:"gpt-4o-mini",smart:"gpt-4o",cheap:"gpt-4o-mini"},
+ anthropic:{fast:"claude-3-5-haiku-latest",smart:"claude-sonnet-4-5",cheap:"claude-3-5-haiku-latest"},
+ gemini:{fast:"gemini-2.0-flash",smart:"gemini-2.5-pro",cheap:"gemini-2.0-flash-lite"},
+ openrouter:{fast:"openai/gpt-4o-mini",smart:"anthropic/claude-sonnet-4.5",cheap:"meta-llama/llama-3.3-70b-instruct"},
+ groq:{fast:"llama-3.1-8b-instant",smart:"llama-3.3-70b-versatile",cheap:"llama-3.1-8b-instant"}};
+function tierModel(b){if(b.model)return b.model;var t=TIERS[b.provider];return t?(t[b.tier]||t.fast):undefined}
 async function byokChat(provider,key,model,messages){
  model=model||PROVIDERS[provider].model;
  if(provider==="anthropic"){
@@ -68,7 +77,7 @@ async function chat(messages,onStatus){
  var b=getBYOK();
  if(b.enabled&&b.provider&&b.key&&PROVIDERS[b.provider]){
   if(onStatus)onStatus("Running on your "+PROVIDERS[b.provider].label+" key…");
-  return byokChat(b.provider,b.key,b.model,messages);
+  return byokChat(b.provider,b.key,tierModel(b),messages);
  }
  if(b.enabled&&b.provider==="windowai"){
   if(onStatus)onStatus("Running on Chrome built-in AI…");
@@ -76,6 +85,18 @@ async function chat(messages,onStatus){
  }
  return freeChat(messages,onStatus);
 }
+/* chatMeta: same as chat + provider/model/latency/est tokens for output footers */
+async function chatMeta(messages,onStatus){
+ var b=getBYOK(),t0=Date.now(),provider="Pollinations (free)",model="openai";
+ if(b.enabled&&b.provider&&PROVIDERS[b.provider]){provider=PROVIDERS[b.provider].label+" (your key)";model=tierModel(b)||PROVIDERS[b.provider].model}
+ else if(b.enabled&&b.provider==="windowai"){provider="Chrome built-in AI";model="on-device"}
+ var text=await chat(messages,onStatus);
+ var inp=messages.map(function(m){return m.content}).join("\n");
+ return {text:text,provider:provider,model:model,latency_ms:Date.now()-t0,
+  est_input_tokens:estimateTokens(inp),est_output_tokens:estimateTokens(text),
+  note:"Token counts are estimates."};
+}
+function metaLine(m){return m.provider+" · "+m.model+" · "+(m.latency_ms/1000).toFixed(1)+"s · ~"+m.est_output_tokens+" output tokens (est.)"}
 /* Improved BPE-style token estimate (not exact — labeled as estimate everywhere).
    Word-piece heuristics: common short words ~1 token, long words split ~4 chars,
    numbers ~3 digits/token, punctuation/emoji counted, code symbols denser. */
@@ -136,11 +157,12 @@ function mountBYOK(el){
  '<summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">🔑 Use my own API key (optional)</summary>'+
  '<p class="fine">Free AI is the default. Your key is stored <strong>only in this browser</strong> (localStorage), sent <strong>only to the provider you pick</strong>, never to WantPrompt. Anyone with access to this browser profile could read it — use a limited/spend-capped key, and clear it on shared devices.</p>'+
  '<label style="display:block;margin:8px 0">Provider <select id="byokProvider" style="min-height:44px">'+
- '<option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="gemini">Gemini</option><option value="openrouter">OpenRouter</option>'+
+ '<option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="gemini">Gemini</option><option value="openrouter">OpenRouter</option><option value="groq">Groq</option>'+
  (windowAIAvailable()?'<option value="windowai">Chrome built-in AI (no key, on-device)</option>':"")+
  '</select></label>'+
  '<label style="display:block;margin:8px 0">API key <input id="byokKey" type="password" autocomplete="off" placeholder="Paste key (stays in this browser)" style="min-height:44px;width:min(420px,100%)"></label>'+
- '<label style="display:block;margin:8px 0">Model (optional) <input id="byokModel" placeholder="default" style="min-height:44px;width:min(280px,100%)"></label>'+
+ '<label style="display:block;margin:8px 0">Model picker <select id="byokTier" style="min-height:44px"><option value="fast">Fast</option><option value="smart">Smart</option><option value="cheap">Cheap</option></select></label>'+
+ '<label style="display:block;margin:8px 0">Custom model (optional, overrides picker) <input id="byokModel" placeholder="default" style="min-height:44px;width:min(280px,100%)"></label>'+
  '<label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="byokEnabled"> Use my key instead of free AI</label>'+
  '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="byokSave" style="min-height:44px">Save in this browser</button>'+
  '<button type="button" class="btn ghost" id="byokClear" style="min-height:44px">Clear key</button><span id="byokStatus" class="fine" role="status"></span></div>'+
@@ -150,12 +172,13 @@ function mountBYOK(el){
  if(b.provider)q("byokProvider").value=b.provider;
  if(b.key)q("byokKey").value=b.key;
  if(b.model)q("byokModel").value=b.model;
+ if(b.tier)q("byokTier").value=b.tier;
  q("byokEnabled").checked=!!b.enabled;
  q("byokSave").onclick=function(){
-  var ok=setBYOK({provider:q("byokProvider").value,key:q("byokKey").value.trim(),model:q("byokModel").value.trim(),enabled:q("byokEnabled").checked});
+  var ok=setBYOK({provider:q("byokProvider").value,key:q("byokKey").value.trim(),model:q("byokModel").value.trim(),tier:q("byokTier").value,enabled:q("byokEnabled").checked});
   q("byokStatus").textContent=ok?"Saved locally ✓":"Could not save (storage blocked).";
  };
  q("byokClear").onclick=function(){clearBYOK();q("byokKey").value="";q("byokEnabled").checked=false;q("byokStatus").textContent="Cleared ✓";};
 }
-window.WPAI={chat:chat,estimateTokens:estimateTokens,openInLinks:openInLinks,encodeShare:encodeShare,decodeShare:decodeShare,mountBYOK:mountBYOK,getBYOK:getBYOK,windowAIAvailable:windowAIAvailable,PROVIDERS:PROVIDERS};
+window.WPAI={chat:chat,chatMeta:chatMeta,metaLine:metaLine,TIERS:TIERS,estimateTokens:estimateTokens,openInLinks:openInLinks,encodeShare:encodeShare,decodeShare:decodeShare,mountBYOK:mountBYOK,getBYOK:getBYOK,windowAIAvailable:windowAIAvailable,PROVIDERS:PROVIDERS};
 })();

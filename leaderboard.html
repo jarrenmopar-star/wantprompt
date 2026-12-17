@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://text.pollinations.ai https://api.openai.com https://api.anthropic.com https://generativelanguage.googleapis.com https://openrouter.ai https://api.groq.com https://cloudflareinsights.com; object-src 'none'; base-uri 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="X-Content-Type-Options" content="nosniff">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt Leaderboard — Your Most-Run & Highest-Rated (This Browser) | WantPrompt</title><meta name="description" content="Top 20 WantPrompt prompts by your real usage and thumbs ratings in this browser. Local data only — no fake global counters.">
+<link rel="canonical" href="https://wantprompt.com/leaderboard.html">
+<meta property="og:title" content="Prompt Leaderboard — Your Most-Run & Highest-Rated (This Browser) | WantPrompt"><meta property="og:description" content="Top 20 WantPrompt prompts by your real usage and thumbs ratings in this browser. Local data only — no fake global counters.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://wantprompt.com/leaderboard.html">
+<meta property="og:image" content="https://wantprompt.com/og-image.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="styles.css">
+<style>.wrap{max-width:900px;margin:0 auto;padding:28px 18px 60px;line-height:1.65}.panel{border:1px solid var(--border);border-radius:12px;padding:18px;margin:16px 0}textarea,input,select{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px}textarea{width:100%;box-sizing:border-box}pre.out{white-space:pre-wrap;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px;overflow:auto}.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}.row .btn{min-height:44px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--border);padding:10px;text-align:left;vertical-align:top}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.fine{color:var(--muted);font-size:14px}</style>
+</head><body>
+<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a><div class="header-actions"><a class="btn ghost" href="stack.html">🧩 Stack</a><a class="btn ghost" href="workflows.html">Workflows</a><a class="btn ghost" href="pricing.html">Pricing</a><a class="btn ghost" href="packs.html">📦 Packs</a></div></div></header>
+<main class="wrap"><h1>🏆 Prompt leaderboard</h1>
+<p><strong>Honest label:</strong> this is <em>your</em> leaderboard, from this browser only. WantPrompt does not collect global usage, so there are no invented “X runs this week” numbers. Rate prompts with 👍/👎 in the library and run them — this page, and the library's Most-run / Highest-rated sorts, get smarter for you.</p>
+<section class="panel"><h2 style="margin-top:0">Top 20 by your usage + rating</h2><div id="board">Loading…</div></section>
+<p>New here? Start with the <a href="gallery.html">output gallery</a> or a <a href="workflows.html">workflow</a> — then your board fills itself.</p></main><footer><p>WantPrompt.com — <a href="./">118 free prompts</a> · <a href="stack.html">Your Stack</a> · <a href="leaderboard.html">Leaderboard (this browser)</a> · <a href="gallery.html">Output gallery</a> · <a href="dev-kit.html">Dev Kit</a> · <a href="pricing.html">Pricing</a></p></footer>
+<script src="stack.js"></script><script>
+(function(){var S=window.WPStack;
+fetch("prompts.json").then(function(r){return r.json()}).then(function(list){
+ var perf=S.perf();
+ var rows=list.map(function(p){var r=perf[p.id]||{used:0,up:0,down:0};
+  return {p:p,r:r,score:(r.used||0)*2+S.ratingScore(r)*10+((r.up||0)-(r.down||0))}})
+  .filter(function(x){return x.r.used||x.r.up||x.r.down})
+  .sort(function(a,b){return b.score-a.score}).slice(0,20);
+ document.getElementById("board").innerHTML=rows.length?
+  "<table><tr><th>#</th><th>Prompt</th><th>Used</th><th>👍/👎</th><th>Lint</th></tr>"+
+  rows.map(function(x,i){return "<tr><td>"+(i+1)+"</td><td><a href='prompt/"+x.p.id+".html'>"+S.esc(x.p.title)+"</a><br><span class='fine'>"+S.esc(x.p.category)+"</span></td><td>"+(x.r.used||0)+"</td><td>"+(x.r.up||0)+"/"+(x.r.down||0)+"</td><td>"+S.lint(x.p.prompt).score+"/100</td></tr>"}).join("")+"</table>"
+  :"<p class='fine'>No usage yet in this browser. <a href='./'>Run a prompt</a>, give it a 👍, and it appears here.</p>";
+});})();
+</script>
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token":"061d552496974c1095cabc9e6faf04b7"}'></script>
+</body></html>
