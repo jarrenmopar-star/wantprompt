@@ -34,7 +34,7 @@
    "path": "/optimizer.html"
   }
  ],
- "description": "118 free hand-written AI prompts + 34 tools (26 free tools, no auth) for prompt search, linting, injection scanning, benchmarking, signed attestations, context-budget compilation, workflows and trends.",
+ "description": "118 free hand-written AI prompts + 36 tools (28 free tools, no auth) for prompt search, linting, injection scanning, benchmarking, signed attestations, context-budget compilation, workflows and trends.",
  "docs": "https://wantprompt.com/agents.html",
  "endpoints": {
   "context_offloading": [

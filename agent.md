@@ -1,7 +1,7 @@
 # WantPrompt for AI Agents — External Brain MCP
 
 Built and curated by Dustin Boyd. 118 prompts hand-picked and tested.
-Endpoint: https://relay.wantprompt.com/mcp (Streamable HTTP, stateless, 34 tools, 26 free, no key, 120/min)
+Endpoint: https://relay.wantprompt.com/mcp (Streamable HTTP, stateless, 36 tools, 28 free, no key, 120/min)
 
 ## Config (Claude/Cursor)
 ```json
