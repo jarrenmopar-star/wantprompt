@@ -28,9 +28,13 @@
 <p class="dek">A thorough review before you merge.</p>
 <div class="meta-block"><div><strong>Best for</strong><p>developers seeking code feedback</p></div><div><strong>You provide</strong><p>your code</p></div><div><strong>You get</strong><p>issues ranked by severity, problems, and suggested fixes</p></div></div>
 <h2>The prompt</h2>
-<pre class="prompt-box">Review this code as a senior engineer. Check: correctness, edge cases, readability, performance, and security. For each issue give severity (critical/major/minor), the problem, and the fix. Don&#x27;t nitpick style unless it hurts readability. End with one genuine compliment about what&#x27;s done well. Code:
+<pre class="prompt-box">You are a senior engineer who writes correct, minimal, tested code and explains trade-offs briefly.
 
-[PASTE CODE]</pre>
+Review this code as a senior engineer. Check: correctness, edge cases, readability, performance, and security. For each issue give severity (critical/major/minor), the problem, and the fix. Don&#x27;t nitpick style unless it hurts readability. End with one genuine compliment about what&#x27;s done well. Code:
+
+[PASTE CODE]
+
+Output format: code block first, then brief bullets for usage, edge cases, and tests. Example of the bar: show one call with real inputs and its exact output, e.g. f(2,3) -&gt; 5. Bounds: do not invent facts, names, numbers, or prices not given; if a key input is missing, ask one short question instead of guessing. Avoid filler and generic advice. Success check: before answering, verify every input was used, the format matches, and each claim is specific enough to act on; fix anything vague.</pre>
 <p><button class="btn primary" id="copyBtn">📋 Copy prompt</button> <a class="btn" href="../#p=c5">▶ Try it with free AI</a></p>
 <p class="ai-links">Run it in your AI: <a class="ai-link" data-ai="chatgpt" target="_blank" rel="noopener">ChatGPT</a> · <a class="ai-link" data-ai="claude" target="_blank" rel="noopener">Claude</a> · <a class="ai-link" data-ai="perplexity" target="_blank" rel="noopener">Perplexity</a></p>
 <p class="ai-links share-links">Share this prompt: <a href="https://x.com/intent/tweet?text=Code%20Reviewer%20%E2%80%94%20free%20AI%20prompt&amp;url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc5.html" target="_blank" rel="noopener" aria-label="Share on X">X</a> &middot; <a href="https://www.reddit.com/submit?url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc5.html&amp;title=Code%20Reviewer%20%E2%80%94%20free%20AI%20prompt" target="_blank" rel="noopener" aria-label="Share on Reddit">Reddit</a> &middot; <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc5.html" target="_blank" rel="noopener" aria-label="Share on LinkedIn">LinkedIn</a></p>
@@ -70,7 +74,7 @@ Fix: list the columns you actually use.
 <ul>
 <li><a href="c1.html">Code Explainer</a> — Understand any code, no matter how cryptic.</li><li><a href="c2.html">Bug Hunter</a> — A second pair of eyes on your broken code.</li><li><a href="c3.html">Regex Wizard</a> — Regular expressions without the headache.</li>
 <li><a href="c4.html">SQL Query Builder</a> — Describe what you want, get working SQL.</li></ul>
-<!--wp-recursive--><p class="direct-answer"><strong>Direct answer:</strong> The Code Reviewer prompt helps you a thorough review before you merge Fill in Paste Code, run it free on WantPrompt or paste it into ChatGPT, Claude, or Gemini, then edit the result with your real specifics. No signup, no prompt-engineering guesswork, and commercial use is allowed.</p>
+<!--wp-recursive--><p class="direct-answer"><strong>Direct answer:</strong> The Code Reviewer prompt: a thorough review before you merge. Fill in Paste Code, run it free on WantPrompt or paste it into ChatGPT, Claude, or Gemini, then edit the result with your real specifics. No signup, no prompt-engineering guesswork, and commercial use is allowed.</p>
 <h2>Example at a glance</h2><table><thead><tr><th>You provide</th><th>You get</th></tr></thead><tbody>
 <tr><td>Paste Code</td><td>A thorough review before you merge.</td></tr></tbody></table>
 <h2>WantPrompt vs asking ChatGPT cold</h2><table><thead><tr><th></th><th>WantPrompt Code Reviewer</th><th>Blank ChatGPT chat</th></tr></thead><tbody>

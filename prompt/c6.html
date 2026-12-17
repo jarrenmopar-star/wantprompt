@@ -28,9 +28,13 @@
 <p class="dek">Documentation people will actually read.</p>
 <div class="meta-block"><div><strong>Best for</strong><p>developers documenting APIs</p></div><div><strong>You provide</strong><p>your details or code</p></div><div><strong>You get</strong><p>API docs with examples, parameters, and auth details</p></div></div>
 <h2>The prompt</h2>
-<pre class="prompt-box">Write API documentation for this endpoint. Include: one-line description, method + path, auth requirements, request parameters table (name, type, required, description), example request, example success response, and the 3 most likely error responses with causes. Keep descriptions plain and jargon-free. Endpoint details:
+<pre class="prompt-box">You are a senior engineer who writes correct, minimal, tested code and explains trade-offs briefly.
 
-[PASTE DETAILS OR CODE]</pre>
+Write API documentation for this endpoint. Include: one-line description, method + path, auth requirements, request parameters table (name, type, required, description), example request, example success response, and the 3 most likely error responses with causes. Keep descriptions plain and jargon-free. Endpoint details:
+
+[PASTE DETAILS OR CODE]
+
+Keep the output format above exactly; audience: the reader named in the inputs — match their level, no jargon without a plain-English gloss. Bounds: do not invent facts, names, numbers, or prices not given; if a key input is missing, ask one short question instead of guessing. Avoid filler and generic advice. Success check: before answering, verify every input was used, the format matches, and each claim is specific enough to act on; fix anything vague.</pre>
 <p><button class="btn primary" id="copyBtn">📋 Copy prompt</button> <a class="btn" href="../#p=c6">▶ Try it with free AI</a></p>
 <p class="ai-links">Run it in your AI: <a class="ai-link" data-ai="chatgpt" target="_blank" rel="noopener">ChatGPT</a> · <a class="ai-link" data-ai="claude" target="_blank" rel="noopener">Claude</a> · <a class="ai-link" data-ai="perplexity" target="_blank" rel="noopener">Perplexity</a></p>
 <p class="ai-links share-links">Share this prompt: <a href="https://x.com/intent/tweet?text=API%20Doc%20Writer%20%E2%80%94%20free%20AI%20prompt&amp;url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc6.html" target="_blank" rel="noopener" aria-label="Share on X">X</a> &middot; <a href="https://www.reddit.com/submit?url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc6.html&amp;title=API%20Doc%20Writer%20%E2%80%94%20free%20AI%20prompt" target="_blank" rel="noopener" aria-label="Share on Reddit">Reddit</a> &middot; <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fc6.html" target="_blank" rel="noopener" aria-label="Share on LinkedIn">LinkedIn</a></p>
@@ -90,7 +94,7 @@ Cause: The supplied customer_id or a product_id in items does not match any exis
 <ul>
 <li><a href="c1.html">Code Explainer</a> — Understand any code, no matter how cryptic.</li><li><a href="c2.html">Bug Hunter</a> — A second pair of eyes on your broken code.</li><li><a href="c3.html">Regex Wizard</a> — Regular expressions without the headache.</li>
 <li><a href="c4.html">SQL Query Builder</a> — Describe what you want, get working SQL.</li></ul>
-<!--wp-recursive--><p class="direct-answer"><strong>Direct answer:</strong> The API Doc Writer prompt helps you documentation people will actually read Fill in Paste Details Or Code, run it free on WantPrompt or paste it into ChatGPT, Claude, or Gemini, then edit the result with your real specifics. No signup, no prompt-engineering guesswork, and commercial use is allowed.</p>
+<!--wp-recursive--><p class="direct-answer"><strong>Direct answer:</strong> The API Doc Writer prompt: documentation people will actually read. Fill in Paste Details Or Code, run it free on WantPrompt or paste it into ChatGPT, Claude, or Gemini, then edit the result with your real specifics. No signup, no prompt-engineering guesswork, and commercial use is allowed.</p>
 <h2>Example at a glance</h2><table><thead><tr><th>You provide</th><th>You get</th></tr></thead><tbody>
 <tr><td>Paste Details Or Code</td><td>Documentation people will actually read.</td></tr></tbody></table>
 <h2>WantPrompt vs asking ChatGPT cold</h2><table><thead><tr><th></th><th>WantPrompt API Doc Writer</th><th>Blank ChatGPT chat</th></tr></thead><tbody>

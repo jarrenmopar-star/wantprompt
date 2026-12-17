@@ -28,9 +28,13 @@
 <p class="dek">Paste rambling notes, get a crisp action list.</p>
 <div class="meta-block"><div><strong>Best for</strong><p>meeting attendees with messy notes</p></div><div><strong>You provide</strong><p>your notes</p></div><div><strong>You get</strong><p>summary, decisions, action items, questions, and carry-forwards</p></div></div>
 <h2>The prompt</h2>
-<pre class="prompt-box">Turn these meeting notes into: a 3-sentence summary, decisions made (with who decided), action items as [Owner] - [Task] - [Deadline] (infer deadlines only if stated; otherwise mark TBD), open questions, and items to carry to next meeting. Cut chit-chat. Notes:
+<pre class="prompt-box">You are a calm operations coach who turns vague goals into scheduled next actions.
 
-[PASTE NOTES]</pre>
+Turn these meeting notes into: a 3-sentence summary, decisions made (with who decided), action items as [OWNER] - [TASK] - [DEADLINE] (infer deadlines only if stated; otherwise mark TBD), open questions, and items to carry to next meeting. Cut chit-chat. Notes:
+
+[PASTE NOTES]
+
+Output format: a table or numbered list with times/owners, ending with the first action. Example of the bar: &quot;9:00-9:25 draft outline; 9:30 send to Sam; success = sent before 10.&quot; Bounds: do not invent facts, names, numbers, or prices not given; if a key input is missing, ask one short question instead of guessing. Avoid filler and generic advice. Success check: before answering, verify every input was used, the format matches, and each claim is specific enough to act on; fix anything vague.</pre>
 <p><button class="btn primary" id="copyBtn">📋 Copy prompt</button> <a class="btn" href="../#p=p5">▶ Try it with free AI</a></p>
 <p class="ai-links">Run it in your AI: <a class="ai-link" data-ai="chatgpt" target="_blank" rel="noopener">ChatGPT</a> · <a class="ai-link" data-ai="claude" target="_blank" rel="noopener">Claude</a> · <a class="ai-link" data-ai="perplexity" target="_blank" rel="noopener">Perplexity</a></p>
 <p class="ai-links share-links">Share this prompt: <a href="https://x.com/intent/tweet?text=Meeting%20Notes%20to%20Actions%20%E2%80%94%20free%20AI%20prompt&amp;url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fp5.html" target="_blank" rel="noopener" aria-label="Share on X">X</a> &middot; <a href="https://www.reddit.com/submit?url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fp5.html&amp;title=Meeting%20Notes%20to%20Actions%20%E2%80%94%20free%20AI%20prompt" target="_blank" rel="noopener" aria-label="Share on Reddit">Reddit</a> &middot; <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fwantprompt.com%2Fprompt%2Fp5.html" target="_blank" rel="noopener" aria-label="Share on LinkedIn">LinkedIn</a></p>
@@ -72,7 +76,7 @@ CARRY TO NEXT MEETING
 <ul>
 <li><a href="p1.html">Day Planner</a> — Turn a to-do dump into a realistic schedule.</li><li><a href="p2.html">Decision Matrix</a> — Stop going in circles — decide with a table.</li><li><a href="p3.html">Inbox Triage Rules</a> — A personal system for email overload.</li>
 <li><a href="p4.html">Goal Breaker-Downer</a> — Big scary goal → weekly actions.</li></ul>
-<!--wp-recursive--><p class="direct-answer"><strong>Direct answer:</strong> The Meeting Notes to Actions prompt helps you paste rambling notes, get a crisp action list Fill in Paste Notes, run it free on WantPrompt or paste it into ChatGPT, Claude, or Gemini, then edit the result with your real specifics. No signup, no prompt-engineering guesswork, and commercial use is allowed.</p>
+<!--wp-recursive--><p class="direct-answer"><strong>Direct answer:</strong> The Meeting Notes to Actions prompt: paste rambling notes, get a crisp action list. Fill in Paste Notes, run it free on WantPrompt or paste it into ChatGPT, Claude, or Gemini, then edit the result with your real specifics. No signup, no prompt-engineering guesswork, and commercial use is allowed.</p>
 <h2>Example at a glance</h2><table><thead><tr><th>You provide</th><th>You get</th></tr></thead><tbody>
 <tr><td>Paste Notes</td><td>Paste rambling notes, get a crisp action list.</td></tr></tbody></table>
 <h2>WantPrompt vs asking ChatGPT cold</h2><table><thead><tr><th></th><th>WantPrompt Meeting Notes to Actions</th><th>Blank ChatGPT chat</th></tr></thead><tbody>
