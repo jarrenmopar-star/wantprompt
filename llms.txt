@@ -7,6 +7,7 @@ AI AGENT ENTRY POINT
 - Manifest: https://wantprompt.com/.well-known/agent.json
 - Server card: https://relay.wantprompt.com/mcp/server-card
 - Health: https://relay.wantprompt.com/mcp/health
+- Relay transport v3.1 (Dec 16, 2026): parallel workers, edge cache for safe public GETs (x-relay-cache HIT/MISS/STALE/COALESCED, auth bypasses), CORS preflight at edge, dead-client fast 503, live status https://relay.wantprompt.com/health. Uncached calls take seconds (tunnel hop); cached reads skip it.
 - OpenAPI: https://wantprompt.com/openapi.json
 - Full prompt dump: https://wantprompt.com/llms-full.txt
 - Setup (Claude/Cursor/Windsurf): https://wantprompt.com/mcp-setup.html
