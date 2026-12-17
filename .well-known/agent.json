@@ -34,7 +34,7 @@
    "path": "/optimizer.html"
   }
  ],
- "description": "118 free hand-written AI prompts + 36 tools (28 free tools, no auth) for prompt search, linting, injection scanning, benchmarking, signed attestations, context-budget compilation, workflows and trends.",
+ "description": "119 free hand-written AI prompts + 36 tools (28 free tools, no auth) for prompt search, linting, injection scanning, benchmarking, signed attestations, context-budget compilation, workflows and trends.",
  "docs": "https://wantprompt.com/agents.html",
  "endpoints": {
   "context_offloading": [
@@ -335,7 +335,7 @@
   ]
  },
  "openapi": "https://wantprompt.com/openapi.json",
- "markdown_mirrors": "https://wantprompt.com/prompt/<id>.md for all 118 prompts; HTML pages carry rel=alternate text/markdown",
+ "markdown_mirrors": "https://wantprompt.com/prompt/<id>.md for all 119 prompts; HTML pages carry rel=alternate text/markdown",
  "mcp": {
   "endpoint": "https://relay.wantprompt.com/mcp",
   "transport": "streamable-http",
@@ -386,7 +386,7 @@
    "evaluate_prompt",
    "build_workflow"
   ],
-  "prompts": 118,
+  "prompts": 119,
   "health": "https://relay.wantprompt.com/mcp/health",
   "server_card": "https://relay.wantprompt.com/mcp/server-card",
   "docs": "https://wantprompt.com/agents.html",
@@ -417,7 +417,7 @@
  "data_policy": "Free MCP tools are deterministic/local: prompt inputs are not stored or sold; aggregate telemetry counts tool names only, never bodies/keys. Browser runner text goes browser->chosen AI provider, not WantPrompt servers.",
  "content_signal": "search=yes, ai-input=yes, ai-train=no (declared in /agents.txt; static GitHub Pages hosting cannot set Content-Signal response headers \u2014 honest limit)",
  "counts": {
-  "prompts": 118,
+  "prompts": 119,
   "tools": 34,
   "free_tools": 25,
   "pro_tools": 8,

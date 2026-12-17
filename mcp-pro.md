@@ -4,7 +4,7 @@
 
 # MCP Pro — rent the heavy tools, from $1
 
-The WantPrompt MCP server is free: 25 tools, no signup, no key. Pro is a cheap unlock for batch work — less than a coffee, no subscription to cancel, and every pass includes all updates shipped during your pass period. We update the server weekly and it's built to be the cheapest MCP pro tier we know of.
+The WantPrompt MCP server is free: 26 of 36 tools, no signup, no key. Pro is a cheap unlock for batch work — less than a coffee, no subscription to cancel, and every pass includes all updates shipped during your pass period. We update the server weekly and it's built to be the cheapest MCP pro tier we know of.
 
 By Dustin Boyd · Updated Dec 13, 2026
 
@@ -54,7 +54,7 @@ Passes simply expire — there's nothing to cancel and no auto-renewal. All upda
 | search_prompts_bulk — 20 searches/call, full text | — | ✅ |
 | batch_count_tokens — 50 texts/call | — | ✅ |
 | batch_convert_format — 20 conversions/call | — | ✅ |
-| prompt_pack_export — whole category (or all 118) as markdown | — | ✅ |
+| prompt_pack_export — whole category (or all 119) as markdown | — | ✅ |
 | analyze_prompt_set — lint + injection + secrets + tokens, 20/call | — | ✅ |
 | Speed limit (calls per minute) | 120/min | 1,200/min |
 | Biggest single job size | 256KB | 2MB |
@@ -68,13 +68,13 @@ Why so cheap? Comparable paid MCP tiers we checked on Dec 13, 2026 start around 
 2. **Claim your key below.** Enter the order email, order ID, and which pass you bought. Your key (starts `wppro_`) is minted instantly and shown once — save it.
 3. **Use it** as a header on the MCP endpoint: `Authorization: Bearer wppro_…` to `https://relay.wantprompt.com/mcp`. Check your tier any time at `GET https://relay.wantprompt.com/mcp/tier`.
 
-**Honest notes:** Payhip has no automatic way for us to confirm a payment, so claims are verified against real Payhip sales by hand (usually within a day) — a claim that doesn't match a real sale gets its key revoked. Re-claiming the same order mints a fresh key and revokes the old one, so a lost key is recoverable. Token counts are labeled estimates, injection scanning is pattern-matching (a clean score isn't a safety guarantee), and calls can take a few seconds. No money-back guarantee — that's why the day pass is $1: try it first. If claiming fails, email your receipt to https://wantprompt.com/services.html#contact with subject "MCP Pro — key please" and your key comes back by email within 1 business day.
+**Honest notes:** Payhip has no automatic way for us to confirm a payment, so claims are verified against real Payhip sales by hand (usually within a day) — a claim that doesn't match a real sale gets its key revoked. Re-claiming the same order mints a fresh key and revokes the old one, so a lost key is recoverable. Token counts are labeled estimates, injection scanning is pattern-matching (a clean score isn't a safety guarantee), and calls can take a few seconds. No money-back guarantee — that's why the day pass is $1: try it first. If claiming fails, send your receipt via the contact form on services.html with subject "MCP Pro — key please" and your key comes back by email within 1 business day.
 
 **🔑 Claim your Pro key**
 
 Bought a pass already? Enter your Payhip receipt details.
 
-Claiming needs JavaScript. Email your receipt to https://wantprompt.com/services.html#contact with subject "MCP Pro — key please" instead.
+Claiming needs JavaScript. Email your receipt to the intake form with subject "MCP Pro — key please" instead.
 
 **Your Pro key — save it now, shown once.**
 
@@ -117,10 +117,20 @@ Replace `wppro_YOUR_KEY` with your key.
 
 Free tools work with the env block removed. npm: [wantprompt-mcp](https://www.npmjs.com/package/wantprompt-mcp).
 
-**No key yet?** Skip the header — the 13 free tools work without one. Add the header later when you buy a pass; nothing else changes.
+**No key yet?** Skip the header — the 28 free tools work without one. Add the header later when you buy a pass; nothing else changes.
 
 **Lost your key?** Claim again with the same receipt below — you get a fresh key instantly (the old one stops working).
 
 ## Connect
 
-Endpoint: `https://relay.wantprompt.com/mcp` (Streamable HTTP, stateless). Free tools need no header; Pro tools need `Authorization: Bearer wppro_…`. Server version and tool list are always current — `initialize` reports the live version, and changes land in the [changelog](https://wantprompt.com/changelog.html) weekly. Docs: [agents page](https://wantprompt.com/agents.html).
+Endpoint: `https://relay.wantprompt.com/mcp` (Streamable HTTP, stateless). Free tools need no header; Pro tools need `Authorization: Bearer wppro_…`. Server version and tool list are always current — `initialize` reports the live version, and changes land in the [changelog](https://wantprompt.com/changelog.html?utm_source=md_mirror) weekly. Docs: [agents page](https://wantprompt.com/agents.html?utm_source=md_mirror).
+
+## Support
+
+Problem claiming or using your pass? Use the [working support contact form](https://wantprompt.com/services.html?utm_source=md_mirror#support) with your Payhip order ID — reply within 1 business day. Product names on Payhip checkout match the names on this page.
+
+## Claiming your key
+
+Claim below and your key appears **instantly on this page** (shown once — copy it). Manual verification, when needed, is **usually under 1 hour, max 1 business day**. Stuck? Use the [contact form](https://wantprompt.com/services.html?utm_source=md_mirror) with subject “MCP Pro — key please” and your Payhip order ID.
+
+[MCP setup for Claude / Cursor →](https://wantprompt.com/mcp-setup.html?utm_source=md_mirror)

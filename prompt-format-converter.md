@@ -21,7 +21,7 @@ By Dustin Boyd · Updated Dec 12, 2026
 | Claude XML | Separate `system` parameter; XML tags structure the user turn | Anthropic API prompting convention |
 | Plain text | `System:` heading | Docs, tickets, code review, humans |
 
-Moving a prompt between providers? Convert the envelope here, then check the cost difference in the [token & cost calculator](https://wantprompt.com/utilities.html#tokens) and lint the system prompt with the [system prompt linter](https://wantprompt.com/utilities.html#linter). Generating a prompt from scratch instead: the [free AI prompt generator](https://wantprompt.com/ai-prompt-generator.html).
+Moving a prompt between providers? Convert the envelope here, then check the cost difference in the [token & cost calculator](https://wantprompt.com/utilities.html?utm_source=md_mirror#tokens) and lint the system prompt with the [system prompt linter](https://wantprompt.com/utilities.html?utm_source=md_mirror#linter). Generating a prompt from scratch instead: the [free AI prompt generator](https://wantprompt.com/ai-prompt-generator.html?utm_source=md_mirror).
 
 ## FAQ
 
@@ -37,4 +37,4 @@ Take the system message out of the array (Claude takes it as a separate `system`
 
 No. Parsing and rendering are plain JavaScript in this page. Turn on airplane mode and it still works — which matters when the prompt holds proprietary instructions or customer data.
 
-**This tool is free and stays free** — no signup, no email gate. If you want the prompt library as a download: the [Pro Pack Bundle ($5)](https://payhip.com/b/PrO5t) is today's 118 prompts. [Lifetime Access ($29)](https://payhip.com/b/3dnPT) is the same pack today *plus future Pro Pack updates delivered by email to your purchase address while WantPrompt operates* at no extra charge. That delivery depends on that email staying reachable; contact us if it changes.
+**This tool is free and stays free** — no signup, no email gate. If you want the prompt library as a download: the [Pro Pack Bundle ($5)](https://payhip.com/b/PrO5t) is today's 119 prompts. [Lifetime Access ($29)](https://payhip.com/b/3dnPT) is the same pack today *plus future Pro Pack updates delivered by email to your purchase address while WantPrompt operates* at no extra charge. That delivery depends on that email staying reachable; contact us if it changes.

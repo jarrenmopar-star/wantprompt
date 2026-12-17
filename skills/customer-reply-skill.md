@@ -34,5 +34,5 @@ Input: "Order #123 arrived broken, second time!!" → Output: apology naming the
 - Do not continue past a stop condition.
 
 ---
-Free skill from WantPrompt (118 tested prompts + MCP for agents): https://wantprompt.com/skills.html
+Free skill from WantPrompt (119 tested prompts + MCP for agents): https://wantprompt.com/skills.html
 Curated by Dustin Boyd. Commercial use OK, no attribution required.

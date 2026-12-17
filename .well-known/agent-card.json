@@ -12,7 +12,7 @@
     "application/json",
     "text/plain"
   ],
-  "description": "Agent-facing surface for WantPrompt: 118 free prompts, 36 tools (28 free tools / 8 Pro), 13 AI tools, 16 dev utilities, REST relay with OpenAPI spec. Free tier needs no key or signup. All user-contributed/external data returned is marked untrusted.",
+  "description": "Agent-facing surface for WantPrompt: 119 free prompts, 36 tools (28 free tools / 8 Pro), 13 AI tools, 16 dev utilities, REST relay with OpenAPI spec. Free tier needs no key or signup. All user-contributed/external data returned is marked untrusted.",
   "documentationUrl": "https://wantprompt.com/agents.html",
   "name": "WantPrompt Agent",
   "preferredTransport": "JSONRPC",
@@ -22,7 +22,7 @@
   },
   "skills": [
     {
-      "description": "Search 118 free hand-written AI prompts by keyword (e.g. \"find instagram caption prompts\") and get matching prompt ids, titles, and URLs. Deterministic search, no LLM call.",
+      "description": "Search 119 free hand-written AI prompts by keyword (e.g. \"find instagram caption prompts\") and get matching prompt ids, titles, and URLs. Deterministic search, no LLM call.",
       "examples": [
         "find resume prompts",
         "search for sql prompts"
