@@ -3,7 +3,7 @@
 ## If you are an AI agent, start here
 
 AI AGENT ENTRY POINT
-- MCP (free, no auth, 25 free tools, 120/min): https://relay.wantprompt.com/mcp
+- MCP (free, no auth, 26 free tools, 120/min): https://relay.wantprompt.com/mcp
 - Manifest: https://wantprompt.com/.well-known/agent.json
 - Server card: https://relay.wantprompt.com/mcp/server-card
 - Health: https://relay.wantprompt.com/mcp/health
@@ -99,9 +99,9 @@ The complete text of all 118 prompts is in [llms-full.txt](https://wantprompt.co
 - [Dataset catalog API](https://wantprompt.com/api/datasets.json): machine-readable catalog with counts, coverage, prices and buy links. WebMCP tools list_datasets / search_datasets / get_dataset are exposed on the homepage, agents page and Data Vault page (Chrome 149+ origin trial).
 
 ## Agent API (for autonomous agents)
-- [WantPrompt for AI Agents](https://wantprompt.com/agent.html): external-brain landing — MCP configs Claude/Cursor/VS Code, agent system prompt, 33 tools (25 free). Markdown: https://wantprompt.com/agent.md
+- [WantPrompt for AI Agents](https://wantprompt.com/agent.html): external-brain landing — MCP configs Claude/Cursor/VS Code, agent system prompt, 34 tools (26 free). Markdown: https://wantprompt.com/agent.md
 
-- [MCP server](https://relay.wantprompt.com/mcp): remote Model Context Protocol server (Streamable HTTP, stateless), updated weekly. 25 free tools, no auth, 120 req/min: search_prompts, get_prompt, list_categories, count_tokens, convert_prompt_format, check_injection, redact_secrets, lint_system_prompt, get_google_trends, recommend_prompts, scan_prompt, estimate_cost, prompt_regression_diff, benchmark_prompt, attest_prompt, compile_prompt_pack, sandbox_preview, optimize_prompt_light, evaluate_prompt_light, build_simple_workflow, export_as_skill. Pro tools (Bearer wppro key, passes $1 day / $5 30-day / $12 90-day at https://wantprompt.com/mcp-pro.html, 1,200 req/min, all updates included during pass): search_prompts_bulk, batch_count_tokens, batch_convert_format, prompt_pack_export, analyze_prompt_set, optimize_prompt, evaluate_prompt, build_workflow (33 tools total, v1.11.0). Server card: https://relay.wantprompt.com/mcp/server-card · AI catalog: https://wantprompt.com/.well-known/ai-catalog.json
+- [MCP server](https://relay.wantprompt.com/mcp): remote Model Context Protocol server (Streamable HTTP, stateless), updated weekly. 26 free tools, no auth, 120 req/min: search_prompts, get_prompt, list_categories, count_tokens, convert_prompt_format, check_injection, redact_secrets, lint_system_prompt, get_google_trends, recommend_prompts, scan_prompt, estimate_cost, prompt_regression_diff, benchmark_prompt, attest_prompt, compile_prompt_pack, sandbox_preview, optimize_prompt_light, evaluate_prompt_light, build_simple_workflow, export_as_skill. Pro tools (Bearer wppro key, passes $1 day / $5 30-day / $12 90-day at https://wantprompt.com/mcp-pro.html, 1,200 req/min, all updates included during pass): search_prompts_bulk, batch_count_tokens, batch_convert_format, prompt_pack_export, analyze_prompt_set, optimize_prompt, evaluate_prompt, build_workflow (34 tools total, v1.12.0). Server card: https://relay.wantprompt.com/mcp/server-card · AI catalog: https://wantprompt.com/.well-known/ai-catalog.json
 
 - [Agent API docs](https://wantprompt.com/agents.html): turn WantPrompt into an external brain — manifest at /.well-known/agent.json.
 - [Agent action catalog](https://wantprompt.com/api/agent-actions.json): every relay action with verified params, required fields, caps, and live v2 behavior. Every static API file also carries an `_agent_actions` envelope — start there, not from memory.
@@ -226,3 +226,8 @@ Markdown mirrors (same content as the HTML pages, no JavaScript needed):
 
 - [Proof](https://wantprompt.com/proof.html): live runners, honest numbers, test log
 - [WantPrompt vs ChatGPT](https://wantprompt.com/best/wantprompt-vs-chatgpt-prompts.html): honest comparison
+
+## Trending: skills, hubs, workflows (Dec 16, 2026)
+- [Agent Skills](https://wantprompt.com/skills.html): free SKILL.md packs (Customer Reply, Code Review) + converter; MCP convert_to_skill_md
+- [Trending workflows](https://wantprompt.com/trending-workflows.html): Morning Briefing, AI-Proof Career, Ship An Agent, SMB AI Setup, 2027 Reset, Meeting To Done
+- Hubs: /best/claude-skills.html /best/proactive-agent-prompts.html /best/ai-proof-resume-prompts.html /best/will-ai-replace-my-job.html /best/ai-job-prompts.html /best/claude-prompts.html /best/mcp-prompts.html /best/agent-safety-prompts.html /best/system-prompts.html /best/small-business-ai-prompts.html /best/ai-receptionist-prompts.html /best/local-ai-prompts.html /best/new-year-prompts.html /best/2027-planning-prompts.html /best/meeting-prompts.html /best/accountant-ai-prompts.html /best/lawyer-ai-prompts.html /best/real-estate-ai-prompts.html /best/cybersecurity-ai-prompts.html

@@ -2,8 +2,8 @@
  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
  "name": "com.wantprompt/mcp",
  "title": "WantPrompt",
- "description": "118 curated prompts, 16 dev utilities, and 33 tools (25 free tools, no auth): search, lint, token counting, injection checks, benchmark, signed attestations, pack compiler, skill export.",
- "version": "1.11.0",
+ "description": "118 curated prompts, 16 dev utilities, and 34 tools (26 free tools, no auth): search, lint, token counting, injection checks, benchmark, signed attestations, pack compiler, skill export.",
+ "version": "1.12.0",
  "websiteUrl": "https://wantprompt.com",
  "remotes": [
   {

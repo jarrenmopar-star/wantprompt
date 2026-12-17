@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code Review Skill — Free SKILL.md | WantPrompt</title><meta name="description" content="Review a diff like a senior engineer: correctness first, blast radius second, style last — with stop conditions for risky changes.">
+<link rel="canonical" href="https://wantprompt.com/skills/code-review-skill.html">
+<meta property="og:title" content="Code Review Skill — Free SKILL.md | WantPrompt"><meta property="og:description" content="Review a diff like a senior engineer: correctness first, blast radius second, style last — with stop conditions for risky changes.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://wantprompt.com/skills/code-review-skill.html">
+<meta property="og:image" content="https://wantprompt.com/og-image.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../styles.css"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<style>.wrap{max-width:820px;margin:0 auto;padding:28px 18px 60px;line-height:1.65}.card{border:1px solid var(--border);border-radius:12px;padding:18px;margin:16px 0}pre{white-space:pre-wrap;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px;font-size:13.5px;overflow:auto}.crumbs{color:var(--muted);font-size:14px}</style></head><body>
+<header class="site-header"><div class="header-inner"><a class="logo" href=".././">💡 Want<span>Prompt</span></a><div class="header-actions"><a class="btn ghost" href="../skills.html">🧩 Skills</a><a class="btn ghost" href="../workflows.html">⚙️ Workflows</a><a class="btn ghost" href="../agent.html">🤖 For Agents</a><a class="btn ghost" href="../packs.html">📦 Packs</a></div></div></header><main class="wrap"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Are these code review skill \u2014 free skill.md free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Template prompts on this page are free to copy, linked library prompts run free in your browser with no signup, and SKILL.md downloads are free."}}, {"@type": "Question", "name": "Do I need an account?", "acceptedAnswer": {"@type": "Answer", "text": "No signup to run prompts or download skills. Optional paid packs add downloads and batch MCP tools."}}]}</script><nav class="crumbs"><a href="../">Home</a> › <a href="../skills.html">Skills</a> › Code Review Skill</nav>
+<h1>Code Review Skill — free SKILL.md for Claude / Cursor</h1>
+<p><strong>Review a diff like a senior engineer: correctness first, blast radius second, style last — with stop conditions for risky changes.</strong> Procedure before examples, checks around every consequential step, and explicit stop conditions — the way agent skills are supposed to be written. Free download, no signup, commercial use OK.</p>
+<p><a class="btn" href="code-review-skill.md" download>⬇ Download SKILL.md</a> <a class="btn ghost" href="../skill-generator.html">Turn your own prompt into a skill</a></p>
+<h2>When to use</h2><p>A pull request, diff, or function needs review before merge, or an agent is about to approve its own change.</p>
+<h2>Procedure</h2><ol><li>Read the diff and the stated intent. Restate what the change claims to do in one sentence.</li><li>Correctness: trace the main path + one edge case (empty, null, error, concurrency). Flag any path that breaks.</li><li>Blast radius: who else calls this? What data does it write/delete? Is it reversible? Are secrets/PII touched?</li><li>Tests: does a test fail without this change and pass with it? If none, say so plainly.</li><li>Output findings ordered: Blocker / Should-fix / Nit, each with file:line and a concrete fix. End with approve / request-changes verdict.</li></ol>
+<h2>Checks</h2><ul><li>Every finding cites a line — no vibes.</li><li>No approving code you could not trace.</li><li>Security: auth, injection, secrets, and destructive ops checked explicitly.</li></ul>
+<h2>Stop conditions</h2><ul><li>STOP and request human review if: auth/permissions, payments, data deletion/migration, or crypto changes without tests.</li><li>STOP if the diff is too large to trace — ask for it split, never rubber-stamp.</li></ul>
+<h2>Example</h2><p>Input: PR adding a cache with no invalidation → Blocker: stale reads after writes, cite lines, suggest TTL + write-through invalidation + test. (Illustrative.)</p>
+<h2>Full SKILL.md (copy-ready)</h2><pre>---
+name: code-review-skill
+description: Review a diff like a senior engineer: correctness first, blast radius second, style last — with stop conditions for risky changes. Use when: A pull request, diff, or function needs review before merge, or an agent is about to approve its own change.
+---
+
+# Code Review Skill
+
+## When to use
+A pull request, diff, or function needs review before merge, or an agent is about to approve its own change.
+
+## Procedure (do these in order)
+1. Read the diff and the stated intent. Restate what the change claims to do in one sentence.
+2. Correctness: trace the main path + one edge case (empty, null, error, concurrency). Flag any path that breaks.
+3. Blast radius: who else calls this? What data does it write/delete? Is it reversible? Are secrets/PII touched?
+4. Tests: does a test fail without this change and pass with it? If none, say so plainly.
+5. Output findings ordered: Blocker / Should-fix / Nit, each with file:line and a concrete fix. End with approve / request-changes verdict.
+
+## Checks before finishing
+- [ ] Every finding cites a line — no vibes.
+- [ ] No approving code you could not trace.
+- [ ] Security: auth, injection, secrets, and destructive ops checked explicitly.
+
+## Stop conditions — do NOT proceed if
+- STOP and request human review if: auth/permissions, payments, data deletion/migration, or crypto changes without tests.
+- STOP if the diff is too large to trace — ask for it split, never rubber-stamp.
+
+## Example
+Input: PR adding a cache with no invalidation → Blocker: stale reads after writes, cite lines, suggest TTL + write-through invalidation + test. (Illustrative.)
+
+## What NOT to do
+- Do not invent facts, policies, prices, or test results.
+- Do not skip the checks to save time.
+- Do not continue past a stop condition.
+
+---
+Free skill from WantPrompt (118 tested prompts + MCP for agents): https://wantprompt.com/skills.html
+Curated by Dustin Boyd. Commercial use OK, no attribution required.
+</pre><button class="btn ghost copy-btn" style="min-height:44px">Copy SKILL.md</button>
+<p>Agents: generate this format for any prompt via MCP tool <code>convert_to_skill_md</code> at <code>https://relay.wantprompt.com/mcp</code> (free, no key). See <a href="../agent.html">For Agents</a>.</p><hr><p><img src="../images/dustin-boyd.svg" alt="Dustin Boyd, founder of WantPrompt" width="40" height="40" style="border-radius:50%;vertical-align:middle"> Curated and tested by <a href="../about.html">Dustin Boyd</a> · Last tested Dec 16, 2026 · <a href="../how-tested.html">How we test</a> · Free library: 118 prompts, commercial use, no attribution. You are interacting with AI when you run a prompt; WantPrompt does not see or store what you type.</p></main>
+<script>document.querySelectorAll('.copy-btn').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.previousElementSibling.innerText);b.textContent='Copied ✓'})</script></body></html>

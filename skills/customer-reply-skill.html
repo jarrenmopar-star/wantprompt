@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Reply Skill — Free SKILL.md | WantPrompt</title><meta name="description" content="Reply to customers fast without sounding like a bot — and know exactly when to stop and escalate to a human.">
+<link rel="canonical" href="https://wantprompt.com/skills/customer-reply-skill.html">
+<meta property="og:title" content="Customer Reply Skill — Free SKILL.md | WantPrompt"><meta property="og:description" content="Reply to customers fast without sounding like a bot — and know exactly when to stop and escalate to a human.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://wantprompt.com/skills/customer-reply-skill.html">
+<meta property="og:image" content="https://wantprompt.com/og-image.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../styles.css"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<style>.wrap{max-width:820px;margin:0 auto;padding:28px 18px 60px;line-height:1.65}.card{border:1px solid var(--border);border-radius:12px;padding:18px;margin:16px 0}pre{white-space:pre-wrap;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px;font-size:13.5px;overflow:auto}.crumbs{color:var(--muted);font-size:14px}</style></head><body>
+<header class="site-header"><div class="header-inner"><a class="logo" href=".././">💡 Want<span>Prompt</span></a><div class="header-actions"><a class="btn ghost" href="../skills.html">🧩 Skills</a><a class="btn ghost" href="../workflows.html">⚙️ Workflows</a><a class="btn ghost" href="../agent.html">🤖 For Agents</a><a class="btn ghost" href="../packs.html">📦 Packs</a></div></div></header><main class="wrap"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Are these customer reply skill \u2014 free skill.md free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Template prompts on this page are free to copy, linked library prompts run free in your browser with no signup, and SKILL.md downloads are free."}}, {"@type": "Question", "name": "Do I need an account?", "acceptedAnswer": {"@type": "Answer", "text": "No signup to run prompts or download skills. Optional paid packs add downloads and batch MCP tools."}}]}</script><nav class="crumbs"><a href="../">Home</a> › <a href="../skills.html">Skills</a> › Customer Reply Skill</nav>
+<h1>Customer Reply Skill — free SKILL.md for Claude / Cursor</h1>
+<p><strong>Reply to customers fast without sounding like a bot — and know exactly when to stop and escalate to a human.</strong> Procedure before examples, checks around every consequential step, and explicit stop conditions — the way agent skills are supposed to be written. Free download, no signup, commercial use OK.</p>
+<p><a class="btn" href="customer-reply-skill.md" download>⬇ Download SKILL.md</a> <a class="btn ghost" href="../skill-generator.html">Turn your own prompt into a skill</a></p>
+<h2>When to use</h2><p>A customer message needs a reply, a complaint needs cooling down, or a refund/angry thread needs a safe first response.</p>
+<h2>Procedure</h2><ol><li>Read the full thread first. Identify: what happened, what they want, emotional temperature (calm / annoyed / angry / legal-threat).</li><li>Check policy facts provided by the user (refund window, shipping, warranty). Never invent a policy, price, date, or promise.</li><li>Draft: acknowledge the specific problem in one sentence, state what you will do, give a concrete next step + timeframe you can keep.</li><li>Offer one clear option, not three. End with a named human sign-off placeholder [YOUR NAME].</li><li>Run the checks below. If any stop condition hits, output only an escalation summary for a human — do not send a reply.</li></ol>
+<h2>Checks</h2><ul><li>No invented policies, prices, dates, or compensation.</li><li>No admitting legal liability.</li><li>Tone matches temperature: angry = shorter, calmer, zero exclamation marks.</li><li>One ask maximum.</li></ul>
+<h2>Stop conditions</h2><ul><li>STOP and escalate if: legal threat, chargeback, safety issue, discrimination claim, press/social-media threat, or the customer asks for a manager twice.</li><li>STOP if the facts needed to answer are missing — ask the user, never guess.</li></ul>
+<h2>Example</h2><p>Input: &quot;Order #123 arrived broken, second time!!&quot; → Output: apology naming the repeat breakage, replacement-or-refund choice per stated policy, prepaid label step, timeframe, sign-off. (Illustrative.)</p>
+<h2>Full SKILL.md (copy-ready)</h2><pre>---
+name: customer-reply-skill
+description: Reply to customers fast without sounding like a bot — and know exactly when to stop and escalate to a human. Use when: A customer message needs a reply, a complaint needs cooling down, or a refund/angry thread needs a safe first response.
+---
+
+# Customer Reply Skill
+
+## When to use
+A customer message needs a reply, a complaint needs cooling down, or a refund/angry thread needs a safe first response.
+
+## Procedure (do these in order)
+1. Read the full thread first. Identify: what happened, what they want, emotional temperature (calm / annoyed / angry / legal-threat).
+2. Check policy facts provided by the user (refund window, shipping, warranty). Never invent a policy, price, date, or promise.
+3. Draft: acknowledge the specific problem in one sentence, state what you will do, give a concrete next step + timeframe you can keep.
+4. Offer one clear option, not three. End with a named human sign-off placeholder [YOUR NAME].
+5. Run the checks below. If any stop condition hits, output only an escalation summary for a human — do not send a reply.
+
+## Checks before finishing
+- [ ] No invented policies, prices, dates, or compensation.
+- [ ] No admitting legal liability.
+- [ ] Tone matches temperature: angry = shorter, calmer, zero exclamation marks.
+- [ ] One ask maximum.
+
+## Stop conditions — do NOT proceed if
+- STOP and escalate if: legal threat, chargeback, safety issue, discrimination claim, press/social-media threat, or the customer asks for a manager twice.
+- STOP if the facts needed to answer are missing — ask the user, never guess.
+
+## Example
+Input: &quot;Order #123 arrived broken, second time!!&quot; → Output: apology naming the repeat breakage, replacement-or-refund choice per stated policy, prepaid label step, timeframe, sign-off. (Illustrative.)
+
+## What NOT to do
+- Do not invent facts, policies, prices, or test results.
+- Do not skip the checks to save time.
+- Do not continue past a stop condition.
+
+---
+Free skill from WantPrompt (118 tested prompts + MCP for agents): https://wantprompt.com/skills.html
+Curated by Dustin Boyd. Commercial use OK, no attribution required.
+</pre><button class="btn ghost copy-btn" style="min-height:44px">Copy SKILL.md</button>
+<p>Agents: generate this format for any prompt via MCP tool <code>convert_to_skill_md</code> at <code>https://relay.wantprompt.com/mcp</code> (free, no key). See <a href="../agent.html">For Agents</a>.</p><hr><p><img src="../images/dustin-boyd.svg" alt="Dustin Boyd, founder of WantPrompt" width="40" height="40" style="border-radius:50%;vertical-align:middle"> Curated and tested by <a href="../about.html">Dustin Boyd</a> · Last tested Dec 16, 2026 · <a href="../how-tested.html">How we test</a> · Free library: 118 prompts, commercial use, no attribution. You are interacting with AI when you run a prompt; WantPrompt does not see or store what you type.</p></main>
+<script>document.querySelectorAll('.copy-btn').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.previousElementSibling.innerText);b.textContent='Copied ✓'})</script></body></html>

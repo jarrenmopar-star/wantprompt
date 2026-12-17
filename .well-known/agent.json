@@ -34,7 +34,7 @@
    "path": "/optimizer.html"
   }
  ],
- "description": "118 free hand-written AI prompts + 33 tools (25 free tools, no auth) for prompt search, linting, injection scanning, benchmarking, signed attestations, context-budget compilation, workflows and trends.",
+ "description": "118 free hand-written AI prompts + 34 tools (26 free tools, no auth) for prompt search, linting, injection scanning, benchmarking, signed attestations, context-budget compilation, workflows and trends.",
  "docs": "https://wantprompt.com/agents.html",
  "endpoints": {
   "context_offloading": [
@@ -321,7 +321,7 @@
   "pulse tokens_used is self-reported by the agent; the relay measures time, not tokens. Live (v1.1.1): tokens_used is NOT validated \u2014 a smaller number rewinds the budget. v1.1.2 (not deployed) enforces that it never decreases."
  ],
  "usage_example": "curl -s https://wantprompt.com/api/traps.json | python3 -c \"import sys,json; print([t['id'] for t in json.load(sys.stdin)['traps']])\"",
- "version": "1.11.0",
+ "version": "1.12.0",
  "webmcp": {
   "note": "Chrome 149-162 origin trial (expires Mar 29, 2027). Tools register on /, /agents.html and /data-vault.html via webmcp.js; inert elsewhere.",
   "status": "live",
@@ -418,7 +418,7 @@
  "content_signal": "search=yes, ai-input=yes, ai-train=no (declared in /agents.txt; static GitHub Pages hosting cannot set Content-Signal response headers \u2014 honest limit)",
  "counts": {
   "prompts": 118,
-  "tools": 33,
+  "tools": 34,
   "free_tools": 25,
   "pro_tools": 8,
   "dev_utilities": 16

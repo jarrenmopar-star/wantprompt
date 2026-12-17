@@ -4,7 +4,7 @@ Content-Signal: search=yes, ai-input=yes, ai-train=no
 Owner: Dustin Boyd (https://wantprompt.com/about.html)
 Contact: https://wantprompt.com/services.html#contact (no live hello@ mailbox)
 Terms/license: https://wantprompt.com/license.html
-MCP: https://relay.wantprompt.com/mcp (33 tools, 25 free no auth, 120/min; Pro 8 tools 1200/min, passes $1/$5/$12)
+MCP: https://relay.wantprompt.com/mcp (34 tools, 26 free no auth, 120/min; Pro 8 tools 1200/min, passes $1/$5/$12)
 Manifest: https://wantprompt.com/.well-known/agent.json
 Server card: https://wantprompt.com/.well-known/mcp/server-card.json
 llms.txt: https://wantprompt.com/llms.txt
