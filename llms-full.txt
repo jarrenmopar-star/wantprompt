@@ -1264,3 +1264,32 @@ Strict budget: under $[MAX BUDGET].
 Avoid generic suggestions like mugs, gift cards, or candles.
 For each idea, give: the exact item type, why it fits them, an estimated price, and one clever way to present or wrap it.
 ```
+
+
+## Free workflows (12 chained sequences)
+
+Hub: https://wantprompt.com/workflows.html · Chain Runner: https://wantprompt.com/chain.html · Each workflow = ordered free prompts + copy-ready chain prompt + honest time estimate.
+
+- Customer Acquisition Sprint: https://wantprompt.com/workflows.html
+- Job Hunt System: https://wantprompt.com/workflows.html
+- 30-Day Content Engine: https://wantprompt.com/workflows.html
+- Business Launch Validation: https://wantprompt.com/workflows.html
+- SEO Article Pipeline: https://wantprompt.com/workflows.html
+- Cold Outreach Machine: https://wantprompt.com/workflows.html
+- Study & Exam System: https://wantprompt.com/workflows.html
+- Product Launch Week: https://wantprompt.com/workflows.html
+- Weekly CEO Review: https://wantprompt.com/workflows.html
+- Creator Video Pipeline: https://wantprompt.com/workflows.html
+- Code Ship Pipeline: https://wantprompt.com/workflows.html
+- Inbox-to-Action System: https://wantprompt.com/workflows.html
+
+## Superior free tier (Dec 16, 2026)
+
+- Hub: https://wantprompt.com/free.html
+- Vault (tag/search/pin/run variables, JSON+Markdown export/import): https://wantprompt.com/my-vault.html
+- Scorer + structured rewrite (deterministic 0-100): https://wantprompt.com/scorer.html
+- Prompt -> skill/MCP generator: https://wantprompt.com/skill-generator.html
+- A/B sandbox: https://wantprompt.com/ab-sandbox.html
+- License (commercial, no attribution, free tier): https://wantprompt.com/license.html
+- Bookmarklet: https://wantprompt.com/bookmarklet.html · Embeds: https://wantprompt.com/embed.html · RSS: https://wantprompt.com/feed.xml
+- Free MCP light tools: optimize_prompt_light, evaluate_prompt_light, build_simple_workflow, export_as_skill (21 free / 29 total, v1.10.0)

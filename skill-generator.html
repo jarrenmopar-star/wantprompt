@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://relay.wantprompt.com https://cloudflareinsights.com; object-src 'none'; base-uri 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="X-Content-Type-Options" content="nosniff">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Prompt → Skill / MCP Tool Generator | WantPrompt</title>
+<meta name="description" content="Turn any prompt into a Claude SKILL.md, Cursor rule, or MCP tool definition. Free, in-browser, download or copy."><link rel="canonical" href="https://wantprompt.com/skill-generator.html">
+<meta property="og:title" content="Prompt → Skill / MCP Tool Generator | WantPrompt"><meta property="og:description" content="Turn any prompt into a Claude SKILL.md, Cursor rule, or MCP tool definition. Free, in-browser, download or copy."><meta property="og:type" content="website"><meta property="og:url" content="https://wantprompt.com/skill-generator.html"><meta property="og:image" content="https://wantprompt.com/og-image.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="styles.css"><link rel="alternate" type="application/rss+xml" title="WantPrompt RSS" href="feed.xml">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<style>.wrap{max-width:980px;margin:0 auto;padding:24px 18px 48px}.wrap h1{font-size:clamp(28px,5vw,42px)}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.card2{border:1px solid var(--border);border-radius:14px;padding:18px;background:var(--surface)}textarea,input,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);box-sizing:border-box}pre{white-space:pre-wrap;overflow:auto;background:var(--surface);padding:14px;border-radius:10px}.bar{height:10px;background:var(--border);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.muted{color:var(--muted)}.big{font-size:52px;font-weight:800}</style></head><body>
+<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a><div class="header-actions"><a class="btn ghost" href="free.html">Free tier</a><a class="btn ghost" href="workflows.html">Workflows</a><a class="btn ghost" href="my-vault.html">Vault</a></div></div></header>
+<main class="wrap"><h1>🧩 Prompt → Skill Generator</h1><p class="muted">Paste a prompt, name it, pick a format. Generated locally — review before installing anywhere.</p>
+<input id="name" placeholder="Skill name — e.g. cold-email-writer" style="margin-bottom:10px">
+<textarea id="p" rows="7" placeholder="Paste the prompt… Use [VARIABLES] for inputs."></textarea>
+<div class="row"><select id="fmt" style="width:auto"><option value="claude">Claude SKILL.md</option><option value="cursor">Cursor rule (.mdc)</option><option value="mcp">MCP tool definition (JSON)</option></select>
+<button class="btn primary" id="go">Generate</button><button class="btn" id="dl">⬇ Download</button><button class="btn" id="copy">📋 Copy</button></div>
+<pre id="out">Your skill file will appear here.</pre></main>
+<footer><p>WantPrompt — the free layer every AI agent and power user actually wants. <a href="license.html">Free commercial-use license</a> · <a href="feed.xml">RSS</a> · <a href="free.html">All free tools</a></p></footer>
+<script>
+const $=id=>document.getElementById(id);let last='',ext='md';
+function slug(s){return (s||'my-skill').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'my-skill';}
+function gen(){const name=slug($('name').value),t=$('p').value.trim()||'[YOUR PROMPT]';
+const vars=[...new Set([...t.matchAll(/\[([A-Z][A-Z0-9 /_-]*)\]/g)].map(m=>m[1]))];
+const fmt=$('fmt').value;
+if(fmt==='claude'){ext='md';last=`---\nname: ${name}\ndescription: Run the ${name.replace(/-/g,' ')} prompt. Use when the user asks for this task.\n---\n\n# ${name}\n\n${t}\n\n## Inputs\n${vars.length?vars.map(v=>'- ['+v+'] — ask the user if missing').join('\n'):'- None; run as written.'}\n\nGenerated free at https://wantprompt.com/skill-generator.html\n`;}
+else if(fmt==='cursor'){ext='mdc';last=`---\ndescription: ${name.replace(/-/g,' ')}\nalwaysApply: false\n---\n\n${t}\n\nInputs: ${vars.length?vars.map(v=>'['+v+']').join(', '):'none'}\n`;}
+else{ext='json';last=JSON.stringify({name,description:'Run the '+name.replace(/-/g,' ')+' prompt.',inputSchema:{type:'object',properties:Object.fromEntries(vars.map(v=>[v.toLowerCase().replace(/[^a-z0-9]+/g,'_'),{type:'string',description:v}])),required:vars.map(v=>v.toLowerCase().replace(/[^a-z0-9]+/g,'_'))},prompt_template:t,source:'https://wantprompt.com/skill-generator.html'},null,2);}
+$('out').textContent=last;}
+$('go').onclick=gen;$('fmt').onchange=gen;
+$('copy').onclick=e=>{gen();navigator.clipboard.writeText(last);e.target.textContent='✓ Copied';};
+$('dl').onclick=()=>{gen();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([last],{type:'text/plain'}));a.download=slug($('name').value)+'.'+ext;a.click();};
+</script>
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token":"061d552496974c1095cabc9e6faf04b7"}'></script></body></html>

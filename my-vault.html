@@ -42,7 +42,7 @@
   <div class="vault-hero">
     <h1>My <em>Vault</em></h1>
     <p>Every prompt you've saved from the library, plus your own — kept in this browser only. No signup, no account, nothing leaves your device.</p>
-    <p class="trust-strip">♥ a prompt anywhere on the site and it shows up here · Copy with one tap · Fill in the [variables] first if you like</p>
+    <p class="trust-strip">♥ a prompt anywhere on the site and it shows up here · Tag, pin, search, run with variables · Export JSON/Markdown · Import either</p>
   </div>
   <div class="vault-tools">
     <div class="search-wrap">
@@ -50,15 +50,15 @@
     </div>
     <button class="tool-btn filter-btn active" data-filter="all">All saved</button>
     <button class="tool-btn filter-btn" data-filter="favs">♥ Favorites</button>
-    <button class="tool-btn filter-btn" data-filter="mine">My prompts</button>
+    <button class="tool-btn filter-btn" data-filter="mine">My prompts</button><button class="tool-btn filter-btn" data-filter="pinned">📌 Pinned</button>
     <select class="tool-select" id="sortSel" title="Sort saved prompts">
       <option value="used">Sort: Most used</option>
       <option value="newest">Sort: Newest</option>
       <option value="az">Sort: A–Z</option>
     </select>
     <button class="tool-btn" id="addBtn">＋ Add a prompt</button>
-    <button class="tool-btn" id="exportBtn">⬇ Export</button>
-    <label class="tool-btn" for="importFile">⬆ Import</label><input type="file" id="importFile" accept=".json" hidden>
+    <button class="tool-btn" id="exportBtn">⬇ Export JSON</button><button class="tool-btn" id="exportMdBtn">⬇ Export Markdown</button>
+    <label class="tool-btn" for="importFile">⬆ Import</label><input type="file" id="importFile" accept=".json,.md" hidden>
   </div>
   <div class="panel" id="addPanel" hidden>
     <h3 id="addTitle">Add your own prompt</h3>
@@ -66,6 +66,7 @@
     <div class="panel-form">
       <input id="vTitle" placeholder="Title — e.g. Meeting Notes Summarizer">
       <select id="vCat"><option>Writing</option><option>Marketing</option><option>Business</option><option>Coding</option><option>Images</option><option>Productivity</option><option>Learning</option><option>Fun</option></select>
+      <input id="vTags" placeholder="Tags, comma-separated — e.g. email, client, weekly">
       <input id="vDesc" placeholder="Short description — what does it do?">
       <textarea id="vPrompt" rows="4" placeholder="The prompt itself. Use [BRACKETS] for fill-in parts, e.g. Summarize [TOPIC] for [AUDIENCE]."></textarea>
       <div><button class="btn primary" id="vSave">Save my prompt</button> <button class="btn ghost" id="vCancel">Cancel</button></div>

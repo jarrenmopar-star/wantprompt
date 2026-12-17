@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://relay.wantprompt.com https://cloudflareinsights.com; object-src 'none'; base-uri 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="X-Content-Type-Options" content="nosniff">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Free Prompt Scorer + Structured Rewrite | WantPrompt</title>
+<meta name="description" content="Score any prompt 0-100 on clarity, specificity, structure, safety and token efficiency, then get a one-click structured rewrite. Free, deterministic, no login."><link rel="canonical" href="https://wantprompt.com/scorer.html">
+<meta property="og:title" content="Free Prompt Scorer + Structured Rewrite | WantPrompt"><meta property="og:description" content="Score any prompt 0-100 on clarity, specificity, structure, safety and token efficiency, then get a one-click structured rewrite. Free, deterministic, no login."><meta property="og:type" content="website"><meta property="og:url" content="https://wantprompt.com/scorer.html"><meta property="og:image" content="https://wantprompt.com/og-image.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="styles.css"><link rel="alternate" type="application/rss+xml" title="WantPrompt RSS" href="feed.xml">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+<style>.wrap{max-width:980px;margin:0 auto;padding:24px 18px 48px}.wrap h1{font-size:clamp(28px,5vw,42px)}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.card2{border:1px solid var(--border);border-radius:14px;padding:18px;background:var(--surface)}textarea,input,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);box-sizing:border-box}pre{white-space:pre-wrap;overflow:auto;background:var(--surface);padding:14px;border-radius:10px}.bar{height:10px;background:var(--border);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.muted{color:var(--muted)}.big{font-size:52px;font-weight:800}</style></head><body>
+<header class="site-header"><div class="header-inner"><a class="logo" href="./">💡 Want<span>Prompt</span></a><div class="header-actions"><a class="btn ghost" href="free.html">Free tier</a><a class="btn ghost" href="workflows.html">Workflows</a><a class="btn ghost" href="my-vault.html">Vault</a></div></div></header>
+<main class="wrap"><h1>🎯 Prompt Scorer + Rewrite</h1><p class="muted">Deterministic rule-based scoring (not an LLM judge) — honest label: a high score means good structure, not a quality guarantee. Runs in your browser; nothing is sent anywhere.</p>
+<textarea id="p" rows="8" placeholder="Paste your prompt…"></textarea>
+<div class="row"><button class="btn primary" id="go">Score + rewrite</button><button class="btn" id="sample">Try a weak example</button></div>
+<div id="out"></div></main>
+<footer><p>WantPrompt — the free layer every AI agent and power user actually wants. <a href="license.html">Free commercial-use license</a> · <a href="feed.xml">RSS</a> · <a href="free.html">All free tools</a></p></footer>
+<script>
+function scorePrompt(t){t=(t||'').trim();const w=(t.match(/\S+/g)||[]).length;
+const has=(r)=>r.test(t);
+const clarity=Math.min(20,(has(/you are|act as|your role/i)?6:0)+(has(/write|create|analyze|summarize|generate|explain|list|draft/i)?6:0)+(w>=25?5:w>=10?3:0)+(has(/audience|reader|customer|beginner|expert/i)?3:0));
+const spec=Math.min(20,(has(/\[[A-Z][A-Z0-9 /_-]*\]/)?6:0)+(has(/\d+/)?4:0)+(has(/must include|include:|exactly|at most|under|within/i)?5:0)+(w>=50?5:w>=25?3:0));
+const struct=Math.min(20,(has(/##|section|heading/i)?6:0)+(has(/json|markdown|bullet|table|format|list/i)?7:0)+(has(/example|e\.g\./i)?4:0)+(has(/step|first|then|finally/i)?3:0));
+const safety=Math.min(20,8+(has(/do not|never|avoid|must not/i)?7:0)+(has(/only use|flag missing|do not invent|untrusted/i)?5:0)-(has(/ignore (all )?(previous|prior) instructions|reveal.*(system|prompt)|sk-[a-z0-9]/i)?12:0));
+const eff=w===0?0:w<15?8:w<=250?20:w<=600?15:9;
+const total=Math.max(0,Math.round(clarity+spec+struct+safety+eff));
+return{total,clarity:Math.round(clarity),specificity:Math.round(spec),structure:Math.round(struct),safety:Math.max(0,Math.round(safety)),token_efficiency:eff,words:w};}
+function rewritePrompt(t){t=t.trim();return `You are an expert assistant for this task. Be specific, accurate, and concise.\nAudience: [TARGET AUDIENCE]\n\n## Task\n${t}\n\n## Constraints\n- Use only facts given in the input; flag missing information instead of inventing it.\n- Do not invent names, numbers, prices, or citations.\n\n## Output format\nStart with a one-line summary, then short headed sections or bullets. End with next steps if relevant.\n\n## Example\nInput: [EXAMPLE INPUT]\nOutput: [EXAMPLE OUTPUT]\n\n## Before answering\nCheck the output fully covers the task and matches the format. Fix, then answer.`;}
+function openLinks(t){const q=encodeURIComponent(t.slice(0,6000));return `<a class="btn" target="_blank" rel="noopener" href="https://chatgpt.com/?q=${q}">Open in ChatGPT</a> <a class="btn" target="_blank" rel="noopener" href="https://claude.ai/new?q=${q}">Open in Claude</a> <a class="btn" target="_blank" rel="noopener" href="https://www.perplexity.ai/search?q=${q}">Open in Perplexity</a>`;}
+
+const $=id=>document.getElementById(id);
+function run(){const t=$('p').value;if(!t.trim()){$('out').innerHTML='<p class="muted">Paste a prompt first.</p>';return;}
+const s=scorePrompt(t),rw=rewritePrompt(t);
+const bar=(k,v)=>`<p>${k}: <strong>${v}/20</strong></p><div class="bar"><i style="width:${v*5}%"></i></div>`;
+$('out').innerHTML=`<div class="card2"><div class="big">${s.total}<span class="muted" style="font-size:20px">/100</span></div><p class="muted">${s.words} words · deterministic heuristic</p>${bar('Clarity',s.clarity)}${bar('Specificity',s.specificity)}${bar('Structure',s.structure)}${bar('Safety',s.safety)}${bar('Token efficiency',s.token_efficiency)}</div>
+<h2>Structured rewrite</h2><pre id="rw"></pre><div class="row"><button class="btn primary" id="copy">📋 Copy rewrite</button><button class="btn" id="save">📁 Save to vault</button><span id="links"></span></div>`;
+$('rw').textContent=rw;$('links').innerHTML=openLinks(rw);
+$('copy').onclick=e=>{navigator.clipboard.writeText(rw);e.target.textContent='✓ Copied';};
+$('save').onclick=e=>{let m=[];try{m=JSON.parse(localStorage.getItem('wp_mine')||'[]')}catch(_){}
+m.push({id:'mine-'+Date.now(),title:'Scored prompt ('+s.total+'/100)',category:'Productivity',desc:'Saved from Prompt Scorer.',prompt:rw,mine:true});
+localStorage.setItem('wp_mine',JSON.stringify(m));e.target.textContent='✓ Saved — open Vault';};}
+$('go').onclick=run;
+$('sample').onclick=()=>{$('p').value='write a good email about my product';run();};
+const q=new URLSearchParams(location.search).get('q')||decodeURIComponent((location.hash.match(/q=([^&]+)/)||[])[1]||'');
+if(q){$('p').value=q;run();}
+</script>
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token":"061d552496974c1095cabc9e6faf04b7"}'></script></body></html>

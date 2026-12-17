@@ -2,7 +2,7 @@
    use counts live in wp_uses. Everything stays in this browser. */
 const $ = id => document.getElementById(id);
 const grid = $("grid"), catsEl = $("cats");
-const state = { prompts: [], mine: [], favs: new Set(), uses: {}, q: "", cat: "All", filter: "all", sort: "used", editingId: null };
+const state = { prompts: [], mine: [], favs: new Set(), uses: {}, pins: new Set(), tags: {}, q: "", cat: "All", filter: "all", sort: "used", editingId: null };
 const CATS = ["Writing", "Marketing", "Business", "Coding", "Images", "Productivity", "Learning", "Fun"];
 
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
@@ -10,9 +10,14 @@ function loadAll() {
   try { state.favs = new Set(JSON.parse(localStorage.getItem("wp_favs") || "[]")); } catch (e) { state.favs = new Set(); }
   try { state.mine = JSON.parse(localStorage.getItem("wp_mine") || "[]"); } catch (e) { state.mine = []; }
   try { state.uses = JSON.parse(localStorage.getItem("wp_uses") || "{}"); } catch (e) { state.uses = {}; }
+  try { state.pins = new Set(JSON.parse(localStorage.getItem("wp_pins") || "[]")); } catch (e) { state.pins = new Set(); }
+  try { state.tags = JSON.parse(localStorage.getItem("wp_tags") || "{}"); } catch (e) { state.tags = {}; }
 }
 function saveFavs() { try { localStorage.setItem("wp_favs", JSON.stringify([...state.favs])); return true; } catch (e) { return false; } }
 function saveMine() { try { localStorage.setItem("wp_mine", JSON.stringify(state.mine)); return true; } catch (e) { return false; } }
+function savePins(){try{localStorage.setItem("wp_pins",JSON.stringify([...state.pins]));}catch(e){}}
+function saveTags(){try{localStorage.setItem("wp_tags",JSON.stringify(state.tags));}catch(e){}}
+function tagsOf(p){return [...(p.tags||[]),...(state.tags[p.id]||[])];}
 function saveUses() { try { localStorage.setItem("wp_uses", JSON.stringify(state.uses)); return true; } catch (e) { return false; } }
 function savedList() {
   const lib = state.prompts.filter(p => state.favs.has(p.id));
@@ -63,8 +68,9 @@ function filtered() {
   let list = savedList().filter(p => {
     if (state.filter === "favs" && p.mine) return false;
     if (state.filter === "mine" && !p.mine) return false;
+    if (state.filter === "pinned" && !state.pins.has(p.id)) return false;
     if (state.cat !== "All" && p.category !== state.cat) return false;
-    if (q && !(p.title + " " + p.desc + " " + p.prompt).toLowerCase().includes(q)) return false;
+    if (q && !(p.title + " " + p.desc + " " + p.prompt + " " + tagsOf(p).join(" ")).toLowerCase().includes(q)) return false;
     return true;
   });
   if (state.sort === "az") list = [...list].sort((a, b) => a.title.localeCompare(b.title));
@@ -74,7 +80,7 @@ function filtered() {
     return tb - ta;
   });
   else list = [...list].sort((a, b) => (state.uses[b.id] || 0) - (state.uses[a.id] || 0) || a.title.localeCompare(b.title));
-  return list;
+  return [...list].sort((a,b)=>(state.pins.has(b.id)?1:0)-(state.pins.has(a.id)?1:0));
 }
 function render() {
   renderCats();
@@ -96,10 +102,13 @@ function render() {
       '<div class="card-top"><span class="badge">' + esc(p.mine ? "My prompt · " + p.category : p.category) + '</span><span>' +
       (p.mine ? '<button class="del-mine" aria-label="Delete my prompt">✕</button>' : "") +
       '<button class="fav active" aria-label="Remove from vault">♥</button></span></div>' +
-      "<h3>" + esc(p.title) + "</h3><p>" + esc(p.desc) + "</p>" +
+      "<h3>" + (state.pins.has(p.id) ? "📌 " : "") + esc(p.title) + "</h3><p>" + esc(p.desc) + "</p>" +
+      (tagsOf(p).length ? '<p class="used-tag">' + tagsOf(p).map(t => "#" + esc(t)).join(" ") + "</p>" : "") +
       '<div class="card-foot"><span class="used-tag">' + (uses ? "Used " + uses + "×" : "") + '</span>' +
       '<span class="card-foot-right">' +
       (vars.length ? '<button class="mini-try fill-btn">✎ Fill in &amp; copy</button>' : "") +
+      '<button class="mini-copy pin-btn">' + (state.pins.has(p.id) ? "📌 Unpin" : "📌 Pin") + '</button>' +
+      '<button class="mini-copy tag-btn">🏷 Tags</button>' +
       '<button class="mini-copy share-url">🔗 Share URL</button>' +
       '<button class="mini-copy">📋 Copy</button></span></div>' +
       (p.mine ? '<div class="card-foot"><span></span><span class="card-foot-right"><button class="mini-copy edit-btn">✎ Edit</button></span></div>' : "") +
@@ -119,6 +128,8 @@ function render() {
       copyText(location.origin + "/my-vault.html#p=" + enc, e.target);
     };
     card.querySelector(".mini-copy:not(.share-url)").onclick = e => { e.stopPropagation(); bumpUse(p.id); copyText(fillVars(p, {}), e.target); render(); };
+    card.querySelector(".pin-btn").onclick = e => { e.stopPropagation(); state.pins.has(p.id) ? state.pins.delete(p.id) : state.pins.add(p.id); savePins(); render(); };
+    card.querySelector(".tag-btn").onclick = e => { e.stopPropagation(); const cur = tagsOf(p).join(", "); const v = prompt("Tags, comma-separated:", cur); if (v === null) return; state.tags[p.id] = v.split(",").map(s=>s.trim().toLowerCase()).filter(Boolean); saveTags(); render(); };
     const editBtn = card.querySelector(".edit-btn");
     if (editBtn) editBtn.onclick = e => { e.stopPropagation(); startEdit(p); };
     const fillBtn = card.querySelector(".fill-btn");
@@ -130,7 +141,8 @@ function toggleFill(card, p) {
   const box = card.querySelector(".fill-box");
   if (!box.hidden) { box.hidden = true; box.innerHTML = ""; return; }
   box.hidden = false;
-  box.innerHTML = '<div class="vars"></div><pre class="prompt-preview"></pre><div class="var-actions"><button class="btn primary copy-filled">📋 Copy filled prompt</button></div>';
+  box.innerHTML = '<div class="vars"></div><pre class="prompt-preview"></pre><div class="var-actions"><button class="btn primary copy-filled">📋 Copy filled prompt</button> <span class="open-in"></span></div>';
+  const renderOpen = vals => { const q = encodeURIComponent(fillVars(p, vals).slice(0,6000)); box.querySelector(".open-in").innerHTML = '<a class="btn" target="_blank" rel="noopener" href="https://chatgpt.com/?q='+q+'">▶ Run in ChatGPT</a> <a class="btn" target="_blank" rel="noopener" href="https://claude.ai/new?q='+q+'">▶ Claude</a>'; };
   const varsBox = box.querySelector(".vars");
   const preview = box.querySelector(".prompt-preview");
   const values = {};
@@ -140,10 +152,10 @@ function toggleFill(card, p) {
     wrap.innerHTML = "<label>[" + esc(v) + "]</label>";
     const inp = document.createElement("input");
     inp.placeholder = "Type to customize…";
-    inp.oninput = () => { values[v] = inp.value; preview.textContent = fillVars(p, values); };
+    inp.oninput = () => { values[v] = inp.value; preview.textContent = fillVars(p, values); renderOpen(values); };
     wrap.appendChild(inp); varsBox.appendChild(wrap);
   });
-  preview.textContent = p.prompt;
+  preview.textContent = p.prompt; renderOpen(values);
   box.querySelector(".copy-filled").onclick = e => { bumpUse(p.id); copyText(fillVars(p, values), e.target); render(); };
 }
 
@@ -152,7 +164,7 @@ function resetForm() {
   state.editingId = null;
   $("addTitle").textContent = "Add your own prompt";
   $("vSave").textContent = "Save my prompt";
-  ["vTitle", "vDesc", "vPrompt"].forEach(i => $(i).value = "");
+  ["vTitle", "vDesc", "vPrompt", "vTags"].forEach(i => $(i).value = "");
   $("vStatus").textContent = "";
 }
 function startEdit(p) {
@@ -161,7 +173,7 @@ function startEdit(p) {
   $("vSave").textContent = "Save changes";
   $("vTitle").value = p.title;
   $("vCat").value = p.category;
-  $("vDesc").value = p.desc;
+  $("vDesc").value = p.desc; $("vTags").value = tagsOf(p).join(", ");
   $("vPrompt").value = p.prompt;
   $("addPanel").hidden = false;
   $("addPanel").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -178,10 +190,10 @@ $("vSave").onclick = () => {
   if (!title || !prompt) { st.textContent = "Title and prompt text are required."; st.className = "panel-status err"; return; }
   if (state.editingId) {
     const p = state.mine.find(x => x.id === state.editingId);
-    if (p) { p.title = title; p.category = $("vCat").value; p.desc = $("vDesc").value.trim() || "Your custom prompt."; p.prompt = prompt; }
+    if (p) { p.title = title; p.category = $("vCat").value; p.desc = $("vDesc").value.trim() || "Your custom prompt."; p.prompt = prompt; p.tags = $("vTags").value.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean); }
     st.textContent = "Saved changes.";
   } else {
-    state.mine.push({ id: "mine-" + Date.now(), title, category: $("vCat").value, desc: $("vDesc").value.trim() || "Your custom prompt.", prompt, mine: true });
+    state.mine.push({ id: "mine-" + Date.now(), title, category: $("vCat").value, desc: $("vDesc").value.trim() || "Your custom prompt.", prompt, mine: true, tags: $("vTags").value.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean) });
     st.textContent = "Saved — it's now in your vault and the library.";
   }
   if (!saveMine()) { st.textContent = "Couldn't save — browser storage is full. Export a backup, then delete old prompts."; st.className = "panel-status err"; return; }
@@ -204,16 +216,27 @@ document.querySelectorAll(".filter-btn").forEach(b => {
 });
 $("sortSel").onchange = e => { state.sort = e.target.value; render(); };
 $("exportBtn").onclick = () => {
-  const blob = new Blob([JSON.stringify({ favs: [...state.favs], mine: state.mine }, null, 2)], { type: "application/json" });
+  const blob = new Blob([JSON.stringify({ favs: [...state.favs], mine: state.mine, pins: [...state.pins], tags: state.tags, uses: state.uses }, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob); a.download = "wantprompt-backup.json"; a.click();
   URL.revokeObjectURL(a.href);
+};
+$("exportMdBtn").onclick = () => {
+  const md = "# WantPrompt Vault\n\n" + savedList().map(p => "## " + p.title + "\n\n" + (p.desc||"") + (tagsOf(p).length ? "\n\nTags: " + tagsOf(p).join(", ") : "") + "\n\n```\n" + p.prompt + "\n```\n").join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([md], {type:"text/markdown"})); a.download = "wantprompt-vault.md"; a.click(); URL.revokeObjectURL(a.href);
 };
 $("importFile").onchange = e => {
   const f = e.target.files[0]; if (!f) return;
   const r = new FileReader();
   r.onload = () => {
     try {
+      if (/\.md$/i.test(f.name) || String(r.result).trim().startsWith("#")) {
+        const blocks = String(r.result).split(/^## /m).slice(1);
+        blocks.forEach(b => { const title = (b.split("\n")[0]||"Imported prompt").trim();
+          const m = b.match(/```[\s\S]*?\n([\s\S]*?)```/); const prompt = m ? m[1].trim() : b.split("\n").slice(1).join("\n").trim();
+          const tm = b.match(/Tags:\s*(.+)/); if (prompt) state.mine.push({id:"mine-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),title,category:"Productivity",desc:"Imported from Markdown.",prompt,mine:true,tags:tm?tm[1].split(",").map(s=>s.trim().toLowerCase()).filter(Boolean):[]}); });
+        saveMine(); render(); return;
+      }
       const data = JSON.parse(r.result);
       if (Array.isArray(data.favs)) data.favs.forEach(id => state.favs.add(id));
       if (Array.isArray(data.mine)) {
@@ -223,7 +246,7 @@ $("importFile").onchange = e => {
       if (data.uses && typeof data.uses === "object") {
         Object.keys(data.uses).forEach(k => { state.uses[k] = Math.max(state.uses[k] || 0, data.uses[k] || 0); });
       }
-      saveFavs(); saveMine(); saveUses(); render();
+      if (Array.isArray(data.pins)) data.pins.forEach(id=>state.pins.add(id)); if (data.tags) Object.assign(state.tags, data.tags); saveFavs(); saveMine(); saveUses(); savePins(); saveTags(); render();
     } catch (err) { /* ignore bad file */ }
   };
   r.readAsText(f);
