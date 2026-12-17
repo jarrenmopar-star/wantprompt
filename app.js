@@ -536,6 +536,7 @@ function filtered() {
     }
     return true;
   });
+  if (!state.sort || state.sort === "default") list = [...list].sort((a,b)=>((a.category==="Fun")-(b.category==="Fun"))); /* Fun prompts de-emphasized: work prompts first, fun at bottom */
   if (state.sort === "az") list = [...list].sort((a, b) => a.title.localeCompare(b.title));
   if (state.sort === "votes") list = [...list].sort((a, b) => (state.votes[b.id] || 0) - (state.votes[a.id] || 0));
   if (window.WPStack && state.sort === "used") { const pf = WPStack.perf(); list = [...list].sort((a,b)=>((pf[b.id]||{}).used||0)-((pf[a.id]||{}).used||0)); }

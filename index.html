@@ -47,7 +47,30 @@
 </header>
   <div class="hero">
 <p style="margin:0 0 6px;text-transform:uppercase;letter-spacing:.08em;font-size:13px;color:var(--muted)">118 hand-picked prompts · no signup · no API key</p>
-<h1>Find the right prompt. Fill the blanks. <em>Run it right here, free.</em></h1><p style="display:flex;align-items:center;gap:12px"><img src="/images/dustin-boyd-120.svg" alt="Dustin Boyd, founder of WantPrompt, outdoors in a field" width="120" height="120" style="border-radius:50%;object-fit:cover"><span><strong>Built and curated by Dustin Boyd</strong> — 118 prompts hand-picked and tested. <a href="about.html">About Dustin →</a></span></p>
+<h1>Find the right prompt. Fill the blanks. <em>Run it right here, free.</em></h1><details class="demo-box" id="demoBox" open><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700">▶ Type → Run → Wow: Resume Bullet Rewriter (pre-filled, 60-second win)</summary>
+      <p class="demo-prompt">Your duty: <strong id="demoIdeaEcho">helped customers and handled complaints</strong> → achievement bullets with numbers, ATS keywords, no fluff.</p>
+      <p class="ai-disclosure" style="font-size:14px"><strong>You are interacting with AI.</strong> This runs on free AI in your browser. WantPrompt does not see or store what you type. AI output can be wrong — check it.</p><div class="demo-row">
+        <input id="demoInput" value="helped customers and handled complaints" maxlength="120" aria-label="Your business idea">
+        <button class="btn primary" id="demoRun" aria-label="Run demo prompt">Run it</button>
+        <button class="btn ghost" id="demoCopy" hidden aria-label="Copy result">📋 Copy result</button>
+      </div>
+      <p class="demo-status" id="demoStatus" hidden></p>
+      <pre class="demo-output" id="demoOutput" hidden></pre>
+      <div class="ai-error" id="demoError" hidden></div>
+      <p class="demo-foot" id="demoFoot">This runs on the free built-in AI, right here — no signup. Your text goes straight from your browser to a free AI service (Pollinations); WantPrompt doesn&rsquo;t receive or store it. Every prompt below works the same way.</p>
+    <p style="font-size:14px;margin:10px 0 0"><strong>Free AI busy/slow?</strong> Don't wait: <a id="demoOpenGPT" href="https://chatgpt.com/" target="_blank" rel="noopener">Open in ChatGPT</a> · <a id="demoOpenClaude" href="https://claude.ai/new" target="_blank" rel="noopener">Open in Claude</a> · <a href="workspace.html">Add your own key — instant (BYOK)</a>. Common runs are cached in your browser, so repeats are instant.</p>
+<div id="afterRun" hidden style="border:1px solid var(--border);border-radius:10px;padding:14px;margin-top:12px">
+<p style="margin:0 0 8px"><strong>Did this work?</strong> <button class="btn ghost" id="proofUp" type="button">👍 Yes</button> <button class="btn ghost" id="proofDown" type="button">👎 No</button> <span id="proofCounts" style="color:var(--muted);font-size:13px"></span></p>
+<p style="margin:0 0 8px"><strong>📬 Get one prompt like this a day — free.</strong> 1 prompt, 1 use case, 1 link to run it. No spam.</p>
+<form id="afterRunForm" method="POST" action="https://formsubmit.co/jarrenmopar@gmail.com" style="display:flex;gap:8px;flex-wrap:wrap">
+<input type="hidden" name="_captcha" value="false"><input type="hidden" name="_subject" value="WantPrompt daily prompt signup (after run)"><input type="hidden" name="daily_prompt" value="yes">
+<input type="email" name="email" required placeholder="Your email" aria-label="Email for daily prompt" style="flex:1;min-width:200px;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px">
+<button class="btn primary" type="submit">Email me a prompt a day</button></form>
+<p id="afterRunThanks" hidden style="margin:8px 0 0">✅ You're in — first prompt lands tomorrow. Pro unlocks unlimited runs + Vault + SKILL.md export: <a href="pricing.html">see pricing</a>.</p>
+</div></details><section aria-label="Who WantPrompt is for" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0;text-align:left">
+<div style="border:1px solid var(--border);border-radius:12px;padding:16px"><h2 style="margin:0 0 6px;font-size:18px">💼 Job seekers: get hired</h2><p style="margin:0 0 8px">Resume bullets, cover letters, interview prep, ATS keywords — run free, no signup.</p><a href="best/resume-prompts.html">Resume prompts →</a> · <a href="best/ai-proof-resume-prompts.html">AI-proof your resume →</a></div>
+<div style="border:1px solid var(--border);border-radius:12px;padding:16px"><h2 style="margin:0 0 6px;font-size:18px">🏪 Small business: get customers</h2><p style="margin:0 0 8px">AI receptionist scripts, customer replies, listings, review replies — done in minutes.</p><a href="best/small-business-ai-prompts.html">Small-business prompts →</a> · <a href="best/ai-receptionist-prompts.html">AI receptionist →</a></div>
+</section><p style="display:flex;align-items:center;gap:12px"><img src="/images/dustin-boyd-120.svg" alt="Dustin Boyd, founder of WantPrompt, outdoors in a field" width="120" height="120" style="border-radius:50%;object-fit:cover"><span><strong>Built and curated by Dustin Boyd</strong> — 118 prompts hand-picked and tested. <a href="about.html">About Dustin →</a></span></p>
 <p><strong>Why not just ask ChatGPT?</strong> Because a blank box makes you do the prompt engineering. WantPrompt gives you a curated, tested prompt with <code>[variables]</code> to fill, a runner in the page, and a <strong>3-step polish</strong> (draft → check weak spots → rewrite) — so the first answer is the good one.</p>
 <form id="searchForm" toolname="search_prompts" tooldescription="Search the WantPrompt library of 118 free AI prompts by keyword. Returns matching prompt titles, categories, and links." toolautosubmit action="/">
       <div class="search-wrap">
@@ -56,18 +79,7 @@
       </div>
       <p class="search-status" id="searchStatus" aria-live="polite" hidden></p>
     </form>
-    <details class="demo-box" id="demoBox" open><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700">▶ Try the hard one — Resume Bullet Rewriter + 3-step polish</summary>
-      <p class="demo-prompt">Your duty: <strong id="demoIdeaEcho">helped customers and handled complaints at a retail store</strong> → achievement bullets with numbers, ATS keywords, no fluff.</p>
-      <p class="ai-disclosure" style="font-size:14px"><strong>You are interacting with AI.</strong> This runs on free AI in your browser. WantPrompt does not see or store what you type. AI output can be wrong — check it.</p><div class="demo-row">
-        <input id="demoInput" value="helped customers and handled complaints at a retail store" maxlength="120" aria-label="Your business idea">
-        <button class="btn primary" id="demoRun" aria-label="Run demo prompt">Run it</button>
-        <button class="btn ghost" id="demoCopy" hidden aria-label="Copy result">📋 Copy result</button>
-      </div>
-      <p class="demo-status" id="demoStatus" hidden></p>
-      <pre class="demo-output" id="demoOutput" hidden></pre>
-      <div class="ai-error" id="demoError" hidden></div>
-      <p class="demo-foot" id="demoFoot">This runs on the free built-in AI, right here — no signup. Your text goes straight from your browser to a free AI service (Pollinations); WantPrompt doesn&rsquo;t receive or store it. Every prompt below works the same way.</p>
-    </details>
+    
 <section aria-label="3-step polish before and after" style="text-align:left;border:1px solid var(--border);border-radius:12px;padding:16px;margin:16px 0"><h2 style="margin:0 0 8px;font-size:18px">3-step polish: before → after <span style="font-size:13px;color:var(--muted)">(illustrative example)</span></h2><p style="margin:0 0 6px"><strong>Draft:</strong> “Responsible for helping customers and dealing with complaints.”</p><p style="margin:0 0 6px"><strong>Check:</strong> weak verb, no result, no numbers, no keywords.</p><p style="margin:0"><strong>Polished:</strong> “Resolved [X]+ customer issues weekly, de-escalating complaints and protecting repeat sales; recognized for calm, solution-first service.”</p><p style="color:var(--muted);font-size:14px;margin:10px 0 0">Runner transparency: free runs go browser → Pollinations (model <code>openai</code>), WantPrompt stores nothing. Measured Dec 16, 2026: first reply in seconds, then Pollinations free limit is about 1 reply / 45s per network — no SLA. If it’s busy, every prompt has <strong>Open in ChatGPT / Claude / Perplexity</strong>, copy, and bring-your-own-key in the <a href="workspace.html">Workspace</a>. Your filled prompt is never lost.</p></section>
     <div class="trends-box" id="trendsBox" hidden>
       <p class="trends-head">🔥 Prompt today's trends — tap one, get the full backstory</p>
@@ -156,6 +168,13 @@
     </div>
   </div>
 
+<section id="referralWidget" style="border:1px solid var(--border);border-radius:12px;padding:20px;margin:24px 0;text-align:left">
+<h2 style="margin:0 0 6px;font-size:20px">🎁 Refer friends: 3 = Pro free · 10 = Lifetime free</h2>
+<p style="margin:0 0 10px">Your link below carries your code. Friends who sign up for the free pack and name your code count toward your reward — <strong>3 = $5 Pro Pack free, 10 = $29 Lifetime free</strong> (manual verification, ≤2 business days; no fake leaderboard).</p>
+<p style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px"><input id="refLink" readonly aria-label="Your referral link" style="flex:1;min-width:220px;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:14px"><button class="btn primary" id="refCopy" type="button">Copy my link</button></p>
+<p style="margin:0;color:var(--muted);font-size:14px"><span id="refProgress">0/3 to Pro</span> — progress shown here is tracked in this browser (self-reported signups you log); rewards are verified against named signups before fulfillment. <button class="btn ghost" id="refLog" type="button">Log a friend signup</button> <a href="referral.html">Claim a reward →</a></p>
+</section>
+<script>(function(){var code=localStorage.getItem('wp_ref_code');if(!code){code='wp-'+Math.random().toString(36).slice(2,8);localStorage.setItem('wp_ref_code',code);}var link='https://wantprompt.com/?ref='+code;document.getElementById('refLink').value=link;function prog(){var n=parseInt(localStorage.getItem('wp_ref_count')||'0',10);document.getElementById('refProgress').textContent=n<3?n+'/3 to Pro':n<10?n+'/10 to Lifetime (Pro earned — claim it)':n+'/10 — Lifetime earned, claim it';}prog();document.getElementById('refCopy').addEventListener('click',function(){navigator.clipboard&&navigator.clipboard.writeText(link);this.textContent='Copied ✓';});document.getElementById('refLog').addEventListener('click',function(){var n=parseInt(localStorage.getItem('wp_ref_count')||'0',10)+1;localStorage.setItem('wp_ref_count',String(n));prog();});var q=new URLSearchParams(location.search).get('ref');if(q){var f=document.querySelector('input[name=referred_by]');if(f)f.value=q;}})();</script>
 <div class="free-pack" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin:24px 0">
 <div id="freePackFormView">
 <p style="margin:0 0 6px"><strong>📬 Ran one? Get the free Workflow Pack</strong> — 10 prompts that chain together into real workflows.</p>
@@ -168,7 +187,7 @@
 </form>
 <label style="display:block;margin:8px 0 2px;font-size:14px"><input type="checkbox" name="daily_prompt" value="yes" form="freePackForm"> Also email me one prompt a day</label>
 <input name="referred_by" placeholder="Who sent you? (optional)" aria-label="Who sent you" form="freePackForm" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px;margin-top:6px">
-<p class="tip" style="margin:8px 0 0">One email with the pack, plus a daily prompt if you tick the box. No spam, ever. <a href="referral.html">Get a free Pro pack for referring friends →</a></p>
+<p class="tip" style="margin:8px 0 0">One email with the pack, plus a daily prompt if you tick the box. No spam, ever. <a href="referral.html">Refer 3 friends = Pro free, 10 = Lifetime free →</a></p>
 <div class="sample-preview" style="border:1px dashed var(--border);border-radius:10px;padding:14px 16px;margin-top:14px">
 <p style="margin:0 0 4px"><strong>👀 Sample — what a daily prompt email looks like</strong></p>
 <p class="tip" style="margin:0 0 10px">One prompt, what it does, and a link to run it free. For example:</p>
@@ -332,19 +351,31 @@ attest_prompt → Ed25519-signed safety attestation</pre></details></section><p 
       copy=document.getElementById('demoCopy');
   input.addEventListener('input',function(){echo.textContent=input.value.trim()||'your idea';});
   input.addEventListener('keydown',function(e){if(e.key==='Enter')run.click();});
-  copy.addEventListener('click',function(){copyText(stripMarkdown(out.textContent),copy);});
+  copy.addEventListener('click',function(){copyText(stripMarkdown(out.textContent),copy);showAfter();});
+  function proof(){try{return JSON.parse(localStorage.getItem('wp_proof_demo')||'{"up":0,"down":0,"runs":0}')}catch(e){return{up:0,down:0,runs:0}}}
+  function showProof(){var p=proof(),t=p.up+p.down;document.getElementById('proofCounts').textContent='This browser: ran '+p.runs+'×'+(t?', '+Math.round(100*p.up/t)+'% thumbs up ('+t+' votes)':'')+' — local counts only, no fake global numbers.';}
+  function showAfter(){document.getElementById('afterRun').hidden=false;showProof();}
+  document.getElementById('proofUp').addEventListener('click',function(){var p=proof();p.up++;localStorage.setItem('wp_proof_demo',JSON.stringify(p));showProof();});
+  document.getElementById('proofDown').addEventListener('click',function(){var p=proof();p.down++;localStorage.setItem('wp_proof_demo',JSON.stringify(p));showProof();});
+  document.getElementById('afterRunForm').addEventListener('submit',function(ev){ev.preventDefault();var f=this;fetch('https://formsubmit.co/ajax/jarrenmopar@gmail.com',{method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)}).then(function(){f.hidden=true;document.getElementById('afterRunThanks').hidden=false;}).catch(function(){f.submit();});});
   run.addEventListener('click',async function(){
-    var idea=input.value.trim()||'helped customers and handled complaints at a retail store';
+    var idea=input.value.trim()||'helped customers and handled complaints';
     var filled='Rewrite this job duty as 3 resume achievement bullets: '+idea+'. Each bullet: strong action verb, what you did, measurable result (use [X] where a number belongs), ATS keywords. No first person, no fluff.';
     err.hidden=true;out.hidden=true;copy.hidden=true;
-    status.hidden=false;status.textContent='Thinking…';run.disabled=true;
+    var p0=proof();p0.runs++;localStorage.setItem('wp_proof_demo',JSON.stringify(p0));
+    document.getElementById('demoOpenGPT').href='https://chatgpt.com/?q='+encodeURIComponent(filled);
+    document.getElementById('demoOpenClaude').href='https://claude.ai/new?q='+encodeURIComponent(filled);
+    var cacheKey='wp_demo_cache_'+idea.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,80);
+    var cached=null;try{cached=localStorage.getItem(cacheKey)}catch(e){}
+    if(cached){out.innerHTML=renderMarkdown(cached);out.hidden=false;copy.hidden=false;status.hidden=false;status.textContent='⚡ Instant — cached from your earlier run in this browser (same structure, your words). Edit the duty to run fresh.';showAfter();return;}
+    status.hidden=false;status.textContent='Thinking… free AI can take a few seconds; fallback links below work instantly.';run.disabled=true;
     try{
       var res=await aiChat([
         {role:'system',content:'You are a helpful AI assistant. Follow the user\'s instructions exactly and completely.'},
         {role:'user',content:filled}],
         function(t){status.hidden=false;status.textContent=t;},
         function(partial){out.innerHTML=renderMarkdown(partial);out.hidden=false;status.hidden=true;});
-      out.innerHTML=renderMarkdown(res);out.hidden=false;copy.hidden=false;
+      out.innerHTML=renderMarkdown(res);out.hidden=false;copy.hidden=false;try{localStorage.setItem(cacheKey,res)}catch(e){} showAfter();
       document.getElementById('demoFoot').textContent='That ran on the free built-in AI, right here. Your text went straight from your browser to a free AI service (Pollinations); WantPrompt doesn\'t receive or store it. Every prompt below works the same way.';
     }catch(e){err.innerHTML=aiErrorHTML(filled);err.hidden=false;}
     status.hidden=true;run.disabled=false;

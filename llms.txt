@@ -231,3 +231,9 @@ Markdown mirrors (same content as the HTML pages, no JavaScript needed):
 - [Agent Skills](https://wantprompt.com/skills.html): free SKILL.md packs (Customer Reply, Code Review) + converter; MCP convert_to_skill_md
 - [Trending workflows](https://wantprompt.com/trending-workflows.html): Morning Briefing, AI-Proof Career, Ship An Agent, SMB AI Setup, 2027 Reset, Meeting To Done
 - Hubs: /best/claude-skills.html /best/proactive-agent-prompts.html /best/ai-proof-resume-prompts.html /best/will-ai-replace-my-job.html /best/ai-job-prompts.html /best/claude-prompts.html /best/mcp-prompts.html /best/agent-safety-prompts.html /best/system-prompts.html /best/small-business-ai-prompts.html /best/ai-receptionist-prompts.html /best/local-ai-prompts.html /best/new-year-prompts.html /best/2027-planning-prompts.html /best/meeting-prompts.html /best/accountant-ai-prompts.html /best/lawyer-ai-prompts.html /best/real-estate-ai-prompts.html /best/cybersecurity-ai-prompts.html
+
+- [WantPrompt vs PromptHero](https://wantprompt.com/vs/prompthero/)
+- [WantPrompt vs ChatGPT prompt generators](https://wantprompt.com/vs/chatgpt-prompt-generator/)
+- [Best free prompt library](https://wantprompt.com/best/free-prompt-library.html)
+- [Best resume prompts](https://wantprompt.com/best/resume-prompts.html)
+- [Data Vault](https://wantprompt.com/data-vault/)
