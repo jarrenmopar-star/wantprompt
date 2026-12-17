@@ -218,3 +218,7 @@ Markdown mirrors (same content as the HTML pages, no JavaScript needed):
 - [Dev Kit](https://wantprompt.com/dev-kit.html): lint/improve/export md/system/MCP/API/Cursor
 - [Pricing](https://wantprompt.com/pricing.html): what unlocks where
 - MCP run_workflow: workflow_id + inputs once -> filled steps + output-pack template (agent executes)
+
+## Generated index (auto, prompts.json)
+- 118 prompts, 12 use-case sets (36 pages), 12 comparisons: /use-case/, /compare/
+- Sitemaps: /sitemap.xml (index), /sitemap-prompts.xml, /sitemap-pages.xml

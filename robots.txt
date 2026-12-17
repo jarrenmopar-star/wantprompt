@@ -67,3 +67,5 @@ Allow: /bridge.html
 Allow: /openapi.json
 Allow: /api/
 Sitemap: https://wantprompt.com/sitemap-agents.xml
+Sitemap: https://wantprompt.com/sitemap-pages.xml
+Sitemap: https://wantprompt.com/sitemap-prompts.xml
