@@ -23,7 +23,7 @@
 <ul>
 <li><strong>Share the link:</strong> send a friend to <a href="https://wantprompt.com">wantprompt.com</a>.</li>
 <li><strong>They sign up</strong> for the free Workflow Pack on the homepage and put your name in "Who sent you?"</li>
-<li><strong>3 friends = free Pro Pack; 10 friends = free Lifetime.</strong> We verify signups that name you, then email your reward (manual, ≤2 business days).</li>
+<li><strong>3 friends = free Pro Pack; 10 friends = free Library Pass.</strong> We verify signups that name you, then email your reward (manual, ≤2 business days).</li>
 </ul>
 <h2>Claim your free pack</h2>
 <p>Hit 3 or 10? Tell us who you are and which reward you are claiming:</p>
@@ -41,7 +41,7 @@
 (function(){var f=document.getElementById('refBtnForm');if(!f)return;var b=document.getElementById('refBtn'),s=document.getElementById('refStatus'),l=b.textContent;f.addEventListener('submit',function(ev){ev.preventDefault();if(b.disabled)return;b.disabled=true;b.textContent='Sending…';fetch('https://formsubmit.co/ajax/jarrenmopar@gmail.com',{method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)}).then(function(r){return r.json().catch(function(){return {}}).then(function(d){return {ok:r.ok,d:d}})}).then(function(o){if(o.ok&&o.d&&o.d.success==='true'){s.textContent='Got it — thanks!';f.reset();b.disabled=false;b.textContent=l;}else{b.disabled=false;b.textContent=l;s.textContent='Couldn’t send that — please try again in a moment.';}}).catch(function(){b.disabled=false;b.textContent=l;s.textContent='Couldn’t send that — please try again in a moment.';});});})();
 </script>
 </main>
-<footer><p>WantPrompt.com — free library &amp; tools, optional paid packs separate. Made for people who talk to AI.</p><p style="margin-top:8px"><a href="utilities.html">🧰 Free dev utilities — token counter, cost calculator, JSON fixer</a></p><p style="margin-top:8px"><a href="packs.html">📦 Prompt Packs — outcome systems from $9</a></p></footer>
+<footer><p>WantPrompt.com — free library &amp; tools, optional paid packs separate. Made for people who talk to AI.</p><p style="margin-top:8px"><a href="utilities.html">🧰 Free dev utilities — token counter, cost calculator, JSON fixer</a></p><p style="margin-top:8px"><a href="packs.html">📦 Prompt Packs — outcome systems from $9</a></p><p style="margin-top:8px">Built by Dustin Boyd · <a href="https://github.com/jarrenmopar-star" target="_blank" rel="noopener">GitHub @jarrenmopar-star</a> · <a href="https://github.com/jarrenmopar-star/wantprompt-mcp" target="_blank" rel="noopener">wantprompt-mcp repo</a></p></footer>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "061d552496974c1095cabc9e6faf04b7"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

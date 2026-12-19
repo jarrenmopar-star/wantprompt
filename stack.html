@@ -16,7 +16,7 @@
 <section class="panel"><h2 style="margin-top:0">Local profile</h2>
 <p class="fine">Optional. It personalizes this browser and records which plan you bought so pricing pages stop nagging you. It is self-declared and not verified — paid files/keys still arrive via Payhip/MCP claim.</p>
 <div class="row"><label>Name <input id="pName" placeholder="Your name" style="min-height:44px"></label>
-<label>Plan <select id="pPlan" style="min-height:44px"><option value="free">Free</option><option value="pro">Pro Pack $5</option><option value="lifetime">Lifetime $29</option><option value="mcp">MCP Pass</option></select></label>
+<label>Plan <select id="pPlan" style="min-height:44px"><option value="free">Free</option><option value="pro">Pro Pack $5</option><option value="library">Library Pass $29</option><option value="mcp">MCP Pass</option></select></label>
 <button class="btn primary" id="pSave">Save profile</button><span id="pStatus" role="status"></span></div>
 <p id="pSummary"></p></section>
 <section class="panel"><h2 style="margin-top:0">Move your stack</h2>
@@ -35,7 +35,7 @@
 <ul><li>Run a prompt → thumbs/used counts feed <a href="leaderboard.html">your leaderboard</a> and library sorting.</li>
 <li>Run a <a href="workflows.html">workflow</a> → the whole output pack lands in history above.</li>
 <li>Improve a prompt in the <a href="dev-kit.html">Dev Kit</a> → export it as Markdown, system prompt, MCP tool, API call or Cursor rule.</li>
-<li>Buy once → <a href="pricing.html">what unlocks where</a>, in one table, no credit confusion.</li></ul></section></main><footer><p>WantPrompt.com — <a href="./">119 free prompts</a> · <a href="stack.html">Your Stack</a> · <a href="leaderboard.html">Leaderboard (this browser)</a> · <a href="gallery.html">Output gallery</a> · <a href="dev-kit.html">Dev Kit</a> · <a href="pricing.html">Pricing</a></p></footer>
+<li>Buy once → <a href="pricing.html">what unlocks where</a>, in one table, no credit confusion.</li></ul></section></main><footer><p>WantPrompt.com — <a href="./">119 free prompts</a> · <a href="stack.html">Your Stack</a> · <a href="leaderboard.html">Leaderboard (this browser)</a> · <a href="gallery.html">Output gallery</a> · <a href="dev-kit.html">Dev Kit</a> · <a href="pricing.html">Pricing</a></p><p style="margin-top:8px">Built by Dustin Boyd · <a href="https://github.com/jarrenmopar-star" target="_blank" rel="noopener">GitHub @jarrenmopar-star</a> · <a href="https://github.com/jarrenmopar-star/wantprompt-mcp" target="_blank" rel="noopener">wantprompt-mcp repo</a></p></footer>
 <script src="stack.js" defer></script><script>
 (function(){var S=window.WPStack,$=function(id){return document.getElementById(id)};
 function render(){var p=S.profile();$("pName").value=p.name||"";$("pPlan").value=p.plan||"free";

@@ -15,7 +15,7 @@
 </main>
 <dialog id="picker"><h2 id="pkTitle">Make Prompt</h2><div class="row" id="pkBtns"></div><textarea id="pkOut" readonly></textarea>
 <div class="row"><button class="tab" id="pkCopy">Copy prompt</button><a class="tab" id="pkChat" target="_blank" rel="noopener">Open in ChatGPT</a><a class="tab" id="pkClaude" target="_blank" rel="noopener">Open in Claude</a><button class="tab" onclick="picker.close()">Close</button></div></dialog>
-<footer><p>WantPrompt Trends · <a href="proof.html">Proof</a> · <a href="agent.html">MCP for agents</a></p></footer>
+<footer><p>WantPrompt Trends · <a href="proof.html">Proof</a> · <a href="agent.html">MCP for agents</a></p><p style="margin-top:8px">Built by Dustin Boyd · <a href="https://github.com/jarrenmopar-star" target="_blank" rel="noopener">GitHub @jarrenmopar-star</a> · <a href="https://github.com/jarrenmopar-star/wantprompt-mcp" target="_blank" rel="noopener">wantprompt-mcp repo</a></p></footer>
 <script>
 const SOURCES=[['all','All'],['google','Google'],['reddit','Reddit'],['hackernews','Hacker News'],['github','GitHub'],['wikipedia','Wikipedia'],['news','News'],['jobs','Jobs'],['crypto','Crypto'],['npm','npm'],['youtube','YouTube'],['shopping','Shopping'],['producthunt','Product Hunt']];
 let DATA={trends:[],sources:{},errors:{}},tab='all',curTrend='';

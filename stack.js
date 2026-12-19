@@ -8,7 +8,7 @@ function set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catc
 var KEYS=["wp_profile","wp_perf","wp_history","wp_favs","wp_mine","wp_recent","wp_shared_vars","wp_vault_items","wp_byok_meta"];
 function profile(){return get("wp_profile",{name:"",plan:"free",created:null})}
 function saveProfile(p){p=p||{};var cur=profile();cur.name=String(p.name||cur.name||"").slice(0,60);
- if(["free","pro","lifetime","mcp"].indexOf(p.plan)>-1)cur.plan=p.plan;
+ if(["free","pro","library","mcp"].indexOf(p.plan)>-1)cur.plan=p.plan;
  if(!cur.created)cur.created=new Date().toISOString();set("wp_profile",cur);return cur}
 function perf(){return get("wp_perf",{})}
 function recordUsed(id){if(!id)return;var p=perf();var r=p[id]||{used:0,up:0,down:0};r.used++;r.last=new Date().toISOString();p[id]=r;set("wp_perf",p);return r}
