@@ -1306,7 +1306,7 @@ Hub: https://wantprompt.com/workflows.html · Chain Runner: https://wantprompt.c
 - A/B sandbox: https://wantprompt.com/ab-sandbox.html
 - License (commercial, no attribution, free tier): https://wantprompt.com/license.html
 - Bookmarklet: https://wantprompt.com/bookmarklet.html · Embeds: https://wantprompt.com/embed.html · RSS: https://wantprompt.com/feed.xml
-- Free MCP light tools: optimize_prompt_light, evaluate_prompt_light, build_simple_workflow, export_as_skill (44 free tools / 44 total, v1.16.0)
+- Free MCP light tools: optimize_prompt_light, evaluate_prompt_light, build_simple_workflow, export_as_skill (44 free tools / 44 total, v1.17.0)
 
 ## Stack (local workspace)
 - [Your Stack](https://wantprompt.com/stack.html): local profile/favorites/variables/history, export/import JSON (no account sync)

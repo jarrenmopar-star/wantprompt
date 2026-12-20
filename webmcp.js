@@ -4,13 +4,30 @@
    inert: no errors, no behavior change. Docs: https://wantprompt.com/kernel.html
    Spec: https://developer.chrome.com/docs/ai/webmcp/imperative-api */
 (function () {
+  /* Declarative annotations (always on, inert): stable agent-readable
+     names for buttons/forms so accessibility-tree agents can act without
+     guessing. WebMCP declarative attrs: toolname/tooldescription on forms. */
+  try {
+    document.querySelectorAll("button").forEach(function (b) {
+      var label = (b.getAttribute("aria-label") || b.textContent || "").trim().replace(/\s+/g, " ").slice(0, 80);
+      if (label && !b.getAttribute("aria-label")) b.setAttribute("aria-label", label);
+      if (!b.hasAttribute("data-webmcp-action")) {
+        var slug = (b.id || label).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+        if (slug) b.setAttribute("data-webmcp-action", slug);
+      }
+    });
+    document.querySelectorAll("form").forEach(function (f, i) {
+      if (!f.hasAttribute("toolname")) f.setAttribute("toolname", f.id || ("form_" + i));
+      if (!f.hasAttribute("tooldescription")) f.setAttribute("tooldescription", "WantPrompt form: " + (f.id || "submit"));
+    });
+  } catch (e) {}
   try {
     if (!("modelContext" in document) || !document.modelContext || typeof document.modelContext.registerTool !== "function") return;
 
     var cache = null;
     function loadPrompts() {
       if (cache) return cache;
-      cache = fetch("prompts.json?v=2").then(function (r) { return r.json(); }).catch(function () { return []; });
+      cache = fetch("/prompts.json?v=2").then(function (r) { return r.json(); }).catch(function () { return []; });
       return cache;
     }
     function match(list, q) {
@@ -20,7 +37,7 @@
         return (p.title + " " + p.desc + " " + p.prompt).toLowerCase().indexOf(q) !== -1;
       });
     }
-    function short(p) { return { id: p.id, title: p.title, category: p.category, url: "https://wantprompt.com/#p=" + p.id }; }
+    function short(p) { return { id: p.id, title: p.title, category: p.category, url: "https://wantprompt.com/prompt/" + p.id + ".html" }; }
 
     var dsCache = null;
     function loadDatasets() {
@@ -43,7 +60,7 @@
     var tools = [
       {
         name: "search_prompts",
-        description: "Search the WantPrompt library of 100 free AI prompts by keyword. Returns the match count plus up to 8 matching prompts with ids, titles, categories, and links.",
+        description: "Search the WantPrompt library of 119 free AI prompts by keyword. Returns the match count plus up to 8 matching prompts with ids, titles, categories, and links.",
         inputSchema: { type: "object", properties: { query: { type: "string", description: "Keywords to search for, e.g. email, logo, resume." } }, required: ["query"] },
         outputSchema: { type: "object", properties: { count: { type: "number" }, results: { type: "array", items: { type: "object", properties: { id: { type: "string" }, title: { type: "string" }, category: { type: "string" }, url: { type: "string" } } } } }, required: ["count", "results"] },
         annotations: { readOnlyHint: true, untrustedContentHint: false, consequentialHint: false },
@@ -63,7 +80,7 @@
           var list = await loadPrompts();
           var p = list.filter(function (x) { return x.id === input.id; })[0];
           if (!p) return JSON.stringify({ error: "No prompt with id " + input.id + ". Search first with search_prompts." });
-          return JSON.stringify({ id: p.id, title: p.title, category: p.category, desc: p.desc, prompt: p.prompt, url: "https://wantprompt.com/#p=" + p.id });
+          return JSON.stringify({ id: p.id, title: p.title, category: p.category, desc: p.desc, prompt: p.prompt, url: "https://wantprompt.com/prompt/" + p.id + ".html" });
         }
       },
       {
