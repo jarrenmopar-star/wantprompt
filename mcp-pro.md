@@ -4,7 +4,7 @@
 
 # MCP Pro — rent the heavy tools, from $1
 
-The WantPrompt MCP server is free: 26 of 36 tools, no signup, no key. Pro is a cheap unlock for batch work — less than a coffee, no subscription to cancel, and every pass includes all updates shipped during your pass period. We update the server weekly and it's built to be the cheapest MCP pro tier we know of.
+The WantPrompt MCP server is free: 44 of 52 tools, no signup, no key. Pro is a cheap unlock for batch work — less than a coffee, no subscription to cancel, and every pass includes all updates shipped during your pass period. We update the server weekly and it's built to be the cheapest MCP pro tier we know of.
 
 By Dustin Boyd · Updated Dec 13, 2026
 
@@ -117,7 +117,7 @@ Replace `wppro_YOUR_KEY` with your key.
 
 Free tools work with the env block removed. npm: [wantprompt-mcp](https://www.npmjs.com/package/wantprompt-mcp).
 
-**No key yet?** Skip the header — the 39 free tools work without one. Add the header later when you buy a pass; nothing else changes.
+**No key yet?** Skip the header — the 44 free tools work without one. Add the header later when you buy a pass; nothing else changes.
 
 **Lost your key?** Claim again with the same receipt below — you get a fresh key instantly (the old one stops working).
 
