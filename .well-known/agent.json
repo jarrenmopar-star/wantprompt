@@ -321,7 +321,7 @@
   "pulse tokens_used is self-reported by the agent; the relay measures time, not tokens. Live (v1.1.1): tokens_used is NOT validated \u2014 a smaller number rewinds the budget. v1.1.2 (not deployed) enforces that it never decreases."
  ],
  "usage_example": "curl -s https://wantprompt.com/api/traps.json | python3 -c \"import sys,json; print([t['id'] for t in json.load(sys.stdin)['traps']])\"",
- "version": "1.17.0",
+ "version": "1.17.1",
  "webmcp": {
   "note": "Chrome 149-162 origin trial (expires Mar 29, 2027). Tools register on /, /agents.html and /data-vault.html via webmcp.js; inert elsewhere.",
   "status": "live",
