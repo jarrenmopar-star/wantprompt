@@ -2,8 +2,8 @@
  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
  "name": "com.wantprompt/mcp",
  "title": "WantPrompt",
- "description": "119 free AI prompts + 47 tools (39 free tools, no auth): search, benchmark, signed attestations, pack compiler, sandbox, lint, injection scan, trends.",
- "version": "1.15.0",
+ "description": "119 free AI prompts + 52 tools (44 free tools, no auth): search, benchmark, signed attestations, pack compiler, sandbox, lint, injection scan, trends.",
+ "version": "1.16.0",
  "websiteUrl": "https://wantprompt.com",
  "remotes": [
   {
@@ -11,7 +11,7 @@
    "url": "https://relay.wantprompt.com/mcp"
   }
  ],
- "tools_total": 47,
+ "tools_total": 52,
  "free_tools": [
   "search_prompts",
   "get_prompt",
