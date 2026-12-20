@@ -117,7 +117,7 @@ Replace `wppro_YOUR_KEY` with your key.
 
 Free tools work with the env block removed. npm: [wantprompt-mcp](https://www.npmjs.com/package/wantprompt-mcp).
 
-**No key yet?** Skip the header — the 36 free tools work without one. Add the header later when you buy a pass; nothing else changes.
+**No key yet?** Skip the header — the 39 free tools work without one. Add the header later when you buy a pass; nothing else changes.
 
 **Lost your key?** Claim again with the same receipt below — you get a fresh key instantly (the old one stops working).
 

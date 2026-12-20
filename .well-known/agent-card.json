@@ -12,7 +12,7 @@
     "application/json",
     "text/plain"
   ],
-  "description": "Agent-facing surface for WantPrompt: 119 free prompts, 44 tools (36 free tools / 8 Pro), 13 AI tools, 16 dev utilities, REST relay with OpenAPI spec. Free tier needs no key or signup. All user-contributed/external data returned is marked untrusted.",
+  "description": "Agent-facing surface for WantPrompt: 119 free prompts, 47 tools (39 free tools / 8 Pro), 13 AI tools, 16 dev utilities, REST relay with OpenAPI spec. Free tier needs no key or signup. All user-contributed/external data returned is marked untrusted.",
   "documentationUrl": "https://wantprompt.com/agents.html",
   "name": "WantPrompt Agent",
   "preferredTransport": "JSONRPC",
@@ -175,5 +175,5 @@
     }
   ],
   "url": "https://relay.wantprompt.com/mcp/a2a",
-  "version": "1.14.0"
+  "version": "1.15.0"
 }
