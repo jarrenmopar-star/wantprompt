@@ -4,7 +4,7 @@
 
 # MCP Pro — rent the heavy tools, from $1
 
-The WantPrompt MCP server is free: 44 of 52 tools, no signup, no key. Pro is a cheap unlock for batch work — less than a coffee, no subscription to cancel, and every pass includes all updates shipped during your pass period. We update the server weekly and it's built to be the cheapest MCP pro tier we know of.
+The WantPrompt MCP server is free: 44 of 53 tools, no signup, no key. Pro is a cheap unlock for batch work — less than a coffee, no subscription to cancel, and every pass includes all updates shipped during your pass period. We update the server weekly and it's built to be the cheapest MCP pro tier we know of.
 
 By Dustin Boyd · Updated Dec 13, 2026
 
@@ -50,7 +50,7 @@ Passes simply expire — there's nothing to cancel and no auto-renewal. All upda
 | --- | --- | --- |
 | Core tools: search_prompts, get_prompt, list_categories, count_tokens, convert_prompt_format, check_injection, redact_secrets, lint_system_prompt | ✅ | ✅ |
 | Prompt Intelligence free tools: get_google_trends, recommend_prompts, scan_prompt, estimate_cost, prompt_regression_diff (single pair free; batch of 2-20 Pro) | ✅ | ✅ |
-| optimize_prompt, evaluate_prompt, build_workflow | — | ✅ |
+| optimize_prompt, evaluate_prompt, build_workflow, batch_model_cost_forecast | — | ✅ |
 | search_prompts_bulk — 20 searches/call, full text | — | ✅ |
 | batch_count_tokens — 50 texts/call | — | ✅ |
 | batch_convert_format — 20 conversions/call | — | ✅ |

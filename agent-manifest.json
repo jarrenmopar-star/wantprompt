@@ -1,9 +1,9 @@
 {
  "prompts": 119,
- "tools": 52,
+ "tools": 53,
  "free_tools": 44,
  "pro_tools": 8,
- "version": "1.17.1",
+ "version": "1.18.0",
  "mcp": "https://relay.wantprompt.com/mcp",
  "updated": "2026-12-16",
  "backend": {

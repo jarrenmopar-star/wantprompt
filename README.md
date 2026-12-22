@@ -10,7 +10,7 @@ Free AI prompt library — static site, deployed via GitHub Pages.
 
 ## Guides — 8 SEO guides (small business, marketing, teachers, creators, job seekers, real estate agents, students) plus FAQ, llms.txt and RSS feed.
 
-## WantPrompt — 119 free prompts, 52 MCP tools (44 free)
+## WantPrompt — 119 free prompts, 53 MCP tools (44 free)
 - Library: https://wantprompt.com · Search: https://wantprompt.com/search.html
 - Hubs: /category-business.html /category-coding.html /category-writing.html /category-marketing.html /category-learning.html /category-productivity.html /category-images.html /category-fun.html
 - Agents: https://wantprompt.com/llms.txt · https://wantprompt.com/llms-full.txt · MCP https://relay.wantprompt.com/mcp
