@@ -80,7 +80,7 @@ function applyPrefs() {
   document.body.classList.toggle("list", layout === "list");
   document.body.classList.toggle("text-s", text === "s");
   document.body.classList.toggle("text-l", text === "l");
-  $("themeBtn").textContent = theme === "light" ? "🌙 Dark" : "☀️ Light"; $("themeBtn").setAttribute("aria-pressed", theme === "light" ? "true" : "false"); $("layoutBtn").setAttribute("aria-pressed", layout === "list" ? "true" : "false"); $("layoutBtn").setAttribute("aria-label","Toggle grid or list layout"); $("textBtn").setAttribute("aria-label","Change text size, current "+text);
+  $("themeBtn").textContent = theme === "light" ? "🌙 Dark" : "☀️ Light"; $("themeBtn").setAttribute("aria-pressed", theme === "light" ? "true" : "false"); $("layoutBtn").setAttribute("aria-pressed", layout === "list" ? "true" : "false"); $("layoutBtn").setAttribute("aria-label",(layout==="list"?"▦ Grid":"☰ List")+" — toggle grid or list layout"); $("textBtn").setAttribute("aria-label",(text==="s"?"A·":text==="l"?"A·A·A":"A·A")+" — change text size, current "+text);
   $("layoutBtn").textContent = layout === "list" ? "▦ Grid" : "☰ List";
   $("textBtn").textContent = text === "s" ? "A·" : text === "l" ? "A·A·A" : "A·A";
 }
@@ -459,7 +459,7 @@ function renderCats() {
   cats.forEach(c => {
     const b = document.createElement("button");
     const n = c === "My prompts" ? state.mine.length : c === "All" ? 0 : allPrompts().filter(p => p.category === c).length;
-    b.className = "cat" + (state.cat === c ? " active" : ""); b.setAttribute("aria-pressed", state.cat === c ? "true" : "false"); b.setAttribute("aria-label","Filter by "+c);
+    b.className = "cat" + (state.cat === c ? " active" : ""); b.setAttribute("aria-pressed", state.cat === c ? "true" : "false"); b.setAttribute("aria-label",c+(c==="All"?"":" · "+n)+" — filter");
     b.textContent = c + (c === "All" ? "" : " · " + n);
     b.onclick = () => { state.cat = c; state.favsOnly = false; state.goal = null; state.q = ""; $("search").value = ""; render(); window.scrollTo(0, 0); };
     catsEl.appendChild(b);
@@ -626,16 +626,16 @@ function render() {
     const v = state.votes[p.id] || 0;
     card.innerHTML =
       '<div class="card-top"><span class="badge">' + esc(p.mine ? "My prompt · " + p.category : p.category) + '</span><span>' +
-      (p.mine ? '<button class="del-mine" aria-label="Delete my prompt">✕</button>' : "") +
-      '<button class="fav' + (state.favs.has(p.id) ? " active" : "") + '" aria-pressed="' + (state.favs.has(p.id) ? "true" : "false") + '" aria-label="Save ' + p.title.replace(/"/g,"") + ' to favorites">' +
+      (p.mine ? '<button class="del-mine" aria-label="✕ Delete my prompt">✕</button>' : "") +
+      '<button class="fav' + (state.favs.has(p.id) ? " active" : "") + '" aria-pressed="' + (state.favs.has(p.id) ? "true" : "false") + '" aria-label="' + (state.favs.has(p.id) ? "♥" : "♡") + ' Save ' + p.title.replace(/"/g,"") + ' to favorites">' +
       (state.favs.has(p.id) ? "♥" : "♡") + "</button></span></div>" +
       "<h3>" + esc(p.title) + "</h3><p>" + esc(p.desc) + "</p>" +
       '<div class="card-foot"><span>' +
-      (window.WPStack ? '<button class="thumb-up" aria-label="Thumbs up (this browser)" title="Works for me (saved in this browser)">👍' + (((WPStack.perf()[p.id]||{}).up)||"") + '</button><button class="thumb-down" aria-label="Thumbs down (this browser)" title="Did not work (saved in this browser)">👎</button>' +
+      (window.WPStack ? '<button class="thumb-up" aria-label="👍 Thumbs up (this browser)" title="Works for me (saved in this browser)">👍' + (((WPStack.perf()[p.id]||{}).up)||"") + '</button><button class="thumb-down" aria-label="👎 Thumbs down (this browser)" title="Did not work (saved in this browser)">👎</button>' +
       '<span class="fine" title="Deterministic lint heuristic"> lint ' + WPStack.lint(p.prompt).score + '</span>' +
       (((WPStack.perf()[p.id]||{}).used) ? '<span class="fine"> · used ' + WPStack.perf()[p.id].used + '×</span>' : '') : '') +
       '</span>' +
-      '<span class="card-foot-right"><button class="mini-try" aria-label="Try ' + p.title.replace(/"/g,"") + '">▶ Try</button><button class="mini-copy" aria-label="Copy ' + p.title.replace(/"/g,"") + ' prompt">📋 Copy</button></span></div>';
+      '<span class="card-foot-right"><button class="mini-try" aria-label="▶ Try ' + p.title.replace(/"/g,"") + '">▶ Try</button><button class="mini-copy" aria-label="📋 Copy ' + p.title.replace(/"/g,"") + ' prompt">📋 Copy</button></span></div>';
     card.querySelector(".fav").onclick = e => { e.stopPropagation(); toggleFav(p.id); };
     const tu = card.querySelector(".thumb-up"), td = card.querySelector(".thumb-down");
     if (tu) tu.onclick = e => { e.stopPropagation(); WPStack.rate(p.id, 1); render(); };
@@ -912,7 +912,7 @@ function showPotd() {
   if (!state.prompts.length) return;
   const day = Math.floor(Date.now() / 86400000);
   const p = state.prompts[day % state.prompts.length];
-  $("potdLink").textContent = p.title + " →";
+  $("potdLink").textContent = p.title + " →"; $("potdLink").setAttribute("aria-label", p.title + " → prompt of the day");
   $("potdLink").onclick = () => openModal(p.id, "prompt");
   $("potd").dataset.ready = "1";
   $("potd").hidden = !!(state.q.trim() || state.goal);

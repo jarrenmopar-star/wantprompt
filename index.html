@@ -43,13 +43,13 @@
     <a class="nav-tab" href="agent.html">🤖 For Agents</a>
   </div></nav><span class="nav-more" aria-hidden="true">›</span></div>
 </header>
-  <div class="hero">
+  <section class="hero" aria-label="Introduction">
 <p style="margin:0 0 6px;text-transform:uppercase;letter-spacing:.08em;font-size:13px;color:var(--muted)">Prompt infrastructure · 119 tested prompts · 53 MCP tools · no signup</p>
 <h1>Better AI results. Ready-to-run prompts for people. Powerful prompt tools for AI agents.</h1><p style="font-size:18px">119 tested prompts, free in the browser — plus <strong>53 MCP tools (44 free) that lint, scan, version, and evaluate prompts before they ship</strong>.</p><p style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn primary" href="#library">Use Free AI Prompts</a><a class="btn" href="agent.html">Connect Your AI Agent</a></p><p style="font-size:15px;font-weight:700">1. Find a prompt &nbsp;·&nbsp; 2. Run it free &nbsp;·&nbsp; 3. Connect your AI agent</p><p style="font-size:14px;color:var(--muted)">No account required. <a href="scorecard.html">We graded our own library in public →</a> · <a href="pricing.html">What is free vs paid →</a></p><details class="demo-box" id="demoBox" open><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700">▶ Type → Run → Wow: Resume Bullet Rewriter (pre-filled, 60-second win)</summary>
       <p class="demo-prompt">Your duty: <strong id="demoIdeaEcho">helped customers and handled complaints</strong> → achievement bullets with numbers, ATS keywords, no fluff.</p>
       <p class="ai-disclosure" style="font-size:14px"><strong>You are interacting with AI.</strong> This runs on free AI in your browser. WantPrompt does not see or store what you type. AI output can be wrong — check it.</p><div class="demo-row">
         <input id="demoInput" value="helped customers and handled complaints" maxlength="120" aria-label="Your business idea">
-        <button class="btn primary" id="demoRun" aria-label="Run demo prompt">Run it</button>
+        <button class="btn primary" id="demoRun" aria-label="Run it — run the demo prompt">Run it</button>
         <button class="btn ghost" id="demoCopy" hidden aria-label="Copy result">📋 Copy result</button>
       </div>
       <p class="demo-status" id="demoStatus" role="status" aria-live="polite" hidden></p>
@@ -78,7 +78,7 @@
       <p class="search-status" id="searchStatus" aria-live="polite" hidden></p>
     </form>
     
-<details aria-label="3-step polish before and after" style="text-align:left;border:1px solid var(--border);border-radius:12px;padding:16px;margin:16px 0"><summary style="cursor:pointer;font-weight:700;min-height:44px">3-step polish: before → after <span style="font-size:13px;color:var(--muted)">(illustrative example)</span></h2><p style="margin:0 0 6px"><strong>Draft:</strong> “Responsible for helping customers and dealing with complaints.”</p><p style="margin:0 0 6px"><strong>Check:</strong> weak verb, no result, no numbers, no keywords.</p><p style="margin:0"><strong>Polished:</strong> “Resolved [X]+ customer issues weekly, de-escalating complaints and protecting repeat sales; recognized for calm, solution-first service.”</p><p style="color:var(--muted);font-size:14px;margin:10px 0 0">Runner transparency: free runs go browser → Pollinations (model <code>openai</code>), WantPrompt stores nothing. Measured Dec 16, 2026: first reply in seconds, then Pollinations free limit is about 1 reply / 45s per network — no SLA. If it’s busy, every prompt has <strong>Open in ChatGPT / Claude / Perplexity</strong>, copy, and bring-your-own-key in the <a href="workspace.html">Workspace</a>. Your filled prompt is never lost.</p></details>
+<details aria-label="3-step polish before and after" style="text-align:left;border:1px solid var(--border);border-radius:12px;padding:16px;margin:16px 0"><summary style="cursor:pointer;font-weight:700;min-height:44px">3-step polish: before → after <span style="font-size:13px;color:var(--muted)">(illustrative example)</span></summary><p style="margin:0 0 6px"><strong>Draft:</strong> “Responsible for helping customers and dealing with complaints.”</p><p style="margin:0 0 6px"><strong>Check:</strong> weak verb, no result, no numbers, no keywords.</p><p style="margin:0"><strong>Polished:</strong> “Resolved [X]+ customer issues weekly, de-escalating complaints and protecting repeat sales; recognized for calm, solution-first service.”</p><p style="color:var(--muted);font-size:14px;margin:10px 0 0">Runner transparency: free runs go browser → Pollinations (model <code>openai</code>), WantPrompt stores nothing. Measured Dec 16, 2026: first reply in seconds, then Pollinations free limit is about 1 reply / 45s per network — no SLA. If it’s busy, every prompt has <strong>Open in ChatGPT / Claude / Perplexity</strong>, copy, and bring-your-own-key in the <a href="workspace.html">Workspace</a>. Your filled prompt is never lost.</p></details>
     <div class="trends-box" id="trendsBox" hidden>
       <p class="trends-head">🔥 Prompt today's trends — tap one, get the full backstory</p>
       <div class="trends-chips" id="trendsChips"></div>
@@ -136,9 +136,9 @@
     </div>
     <div class="potd" id="potd" hidden>
       <span class="potd-label">✨ Prompt of the day</span>
-      <button class="potd-link" id="potdLink" aria-label="Open the prompt of the day"></button>
+      <button class="potd-link" id="potdLink"></button>
     </div>
-  </div>
+  </section>
   <nav class="cats" id="cats" aria-label="Categories"></nav>
 <nav id="catBrowse" aria-label="Prompt categories" style="text-align:center;padding:0 20px 8px;font-size:14px;color:var(--muted)">Browse by category: <a href="category-writing.html">Writing prompts</a> · <a href="category-marketing.html">Marketing prompts</a> · <a href="category-business.html">Business prompts</a> · <a href="category-coding.html">Coding prompts</a> · <a href="category-images.html">Images prompts</a> · <a href="category-learning.html">Learning prompts</a> · <a href="category-productivity.html">Productivity prompts</a> · <a href="category-fun.html">Fun prompts</a></nav>
 
@@ -290,7 +290,7 @@ attest_prompt → Ed25519-signed safety attestation</pre></details></section><p 
         <button class="btn primary" id="modalCopy" aria-label="Copy prompt">📋 Copy prompt</button>
         <button class="btn" id="modalShare">🔗 Share link</button>
         <button class="btn" id="modalShareApp">📱 Share as app</button>
-        <span class="ai-links share-links" style="display:inline-flex;gap:6px;align-items:center">Share: <a id="modalShareX" href="#" target="_blank" rel="noopener" aria-label="Share on X">X</a> · <a id="modalShareReddit" href="#" target="_blank" rel="noopener" aria-label="Share on Reddit">Reddit</a> · <a id="modalShareLinkedIn" href="#" target="_blank" rel="noopener" aria-label="Share on LinkedIn">LinkedIn</a></span>
+        <span class="ai-links share-links" style="display:inline-flex;gap:6px;align-items:center">Share: <a id="modalShareX" href="#" target="_blank" rel="noopener" aria-label="X — share this prompt on X">X</a> · <a id="modalShareReddit" href="#" target="_blank" rel="noopener" aria-label="Reddit — share this prompt on Reddit">Reddit</a> · <a id="modalShareLinkedIn" href="#" target="_blank" rel="noopener" aria-label="LinkedIn — share this prompt on LinkedIn">LinkedIn</a></span>
       </div>
       <div class="copied-tip" id="copiedTip" role="status" aria-live="polite" hidden>Copied! Paste it into ChatGPT, Claude, Gemini…</div>
       <div class="ai-links" id="modalAiLinks"></div>
