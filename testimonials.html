@@ -30,9 +30,9 @@
 <input type="hidden" name="_captcha" value="false">
 <input type="hidden" name="_subject" value="WantPrompt testimonial">
 <input type="hidden" name="_template" value="table">
-<input name="name" required maxlength="100" placeholder="Your name" aria-label="Your name" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px;margin:0 0 10px">
+<input name="name" required maxlength="100" placeholder="Your name" aria-label="Your name (required)" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px;margin:0 0 10px" autocomplete="name">
 <label for="used" style="display:block;font-size:14px;color:var(--muted);margin:0 0 4px">What did you use?</label>
-<select name="used" id="used" required style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px;margin:0 0 10px">
+<select name="used" id="used" required style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px;margin:0 0 10px" aria-label="used (required)">
 <option value="" selected>Choose one…</option>
 <option value="Free prompt library">Free prompt library</option>
 <option value="Prompt pack">Prompt pack</option>
@@ -41,8 +41,8 @@
 <option value="Custom prompt set">Custom prompt set</option>
 <option value="Other">Other</option>
 </select>
-<textarea name="testimonial" required maxlength="2000" rows="4" placeholder="What did it do for you? Your words, as you'd say them." aria-label="Your testimonial" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px;margin:0 0 10px"></textarea>
-<input name="email" type="email" maxlength="254" placeholder="Your email (optional — only if you want us to tell you when it is published)" aria-label="Your email (optional)" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px;margin:0 0 10px">
+<textarea name="testimonial" required maxlength="2000" rows="4" placeholder="What did it do for you? Your words, as you'd say them." aria-label="Your testimonial (required)" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px;margin:0 0 10px"></textarea>
+<input name="email" type="email" maxlength="254" placeholder="Your email (optional — only if you want us to tell you when it is published)" aria-label="Your email (optional)" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px;margin:0 0 10px" autocomplete="email">
 <button class="btn primary" type="submit" id="testimonialBtn">Send my testimonial</button>
 </form>
 <p id="testimonialStatus"></p>

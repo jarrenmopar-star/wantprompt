@@ -36,7 +36,7 @@
 <pre class="prompt-box" id="previewText" style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace"></pre>
 <div id="gate" style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;text-align:center">
 <p style="margin:0 0 10px"><strong>That's the first part. Enter your email to unlock the full prompt</strong> — and get one new prompt a day if you want it.</p>
-<form id="gateForm"><input id="gateEmail" type="email" required placeholder="you@example.com" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px" aria-label="you@example.com"><label style="display:block;margin-top:8px;font-size:14px"><input type="checkbox" name="daily_prompt" value="yes" checked> Also email me one prompt a day</label><p><button class="btn primary" type="submit" style="margin-top:10px">Unlock the full prompt →</button></p></form>
+<form id="gateForm"><input id="gateEmail" type="email" required placeholder="you@example.com" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px" aria-label="you@example.com (required)" autocomplete="email"><label style="display:block;margin-top:8px;font-size:14px"><input type="checkbox" name="daily_prompt" value="yes" checked> Also email me one prompt a day</label><p><button class="btn primary" type="submit" style="margin-top:10px">Unlock the full prompt →</button></p></form>
 <p id="gateMsg" style="display:none;color:var(--accent)">✓ Unlocked. Your full prompt is below.</p>
 </div>
 <div id="full" style="display:none">

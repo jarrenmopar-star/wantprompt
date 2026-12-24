@@ -31,9 +31,9 @@
 <h2>Book a slot</h2>
 <form action="https://formsubmit.co/ajax/jarrenmopar@gmail.com" method="POST" id="sponsorForm">
 <input type="hidden" name="_subject" value="WantPrompt sponsorship inquiry">
-<div class="field"><label for="s-name">Your name</label><input id="s-name" name="name" required></div>
-<div class="field"><label for="s-email">Email</label><input id="s-email" name="email" type="email" required></div>
-<div class="field"><label for="s-site">Your site / product URL</label><input id="s-site" name="site_url" type="url" required></div>
+<div class="field"><label for="s-name">Your name</label><input id="s-name" name="name" required autocomplete="name" aria-label="name (required)"></div>
+<div class="field"><label for="s-email">Email</label><input id="s-email" name="email" type="email" required autocomplete="email" aria-label="email (required)"></div>
+<div class="field"><label for="s-site">Your site / product URL</label><input id="s-site" name="site_url" type="url" required autocomplete="url" aria-label="site_url (required)"></div>
 <div class="field"><label for="s-msg">What should the banner say? (one line)</label><textarea id="s-msg" name="message" rows="3"></textarea></div>
 <button class="btn primary" type="submit">Send inquiry →</button>
 <p class="fine-print" id="sponsorNote"></p>

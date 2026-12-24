@@ -1,6 +1,6 @@
 :root{
-  --bg:#0e1116; --surface:#171c24; --surface2:#1f2631; --border:#2a3340;
-  --text:#e8edf3; --muted:#9aa7b8; --accent:#6ee7a0; --accent-dim:#2f8f5b;
+  --bg:#0e1116; --surface:#171c24; --surface2:#1f2631; --border:#5b6b7f;
+  --text:#e8edf3; --muted:#9aa7b8; --accent:#6ee7a0; --accent-dim:#35a86b;
   --amber:#ffce54; --radius:14px;
 }
 *{box-sizing:border-box}
@@ -81,7 +81,7 @@ a{color:var(--accent)}
 /* grid */
 main{max-width:1100px;margin:0 auto;padding:10px 20px 60px}
 .result-meta{color:var(--muted);font-size:13px;margin:10px 2px 14px;display:flex;gap:10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:16px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:transform .12s,border-color .12s}
 .card:hover{transform:translateY(-2px);border-color:var(--accent-dim)}
 .card-top{display:flex;justify-content:space-between;align-items:center}
@@ -203,7 +203,7 @@ footer .fine{font-size:12.5px;margin-top:6px}
 .trust-strip{margin:14px 0 4px;font-size:14px;color:var(--muted)}
 
 /* ---- customize: light theme, list layout, text sizes ---- */
-body.light{--bg:#f5f7fa;--surface:#ffffff;--surface2:#eef1f5;--border:#dde3ea;--text:#16191f;--muted:#5c6675;--accent:#1f9d5c;--accent-dim:#2f8f5b;--amber:#9a6a00}
+body.light{--bg:#f5f7fa;--surface:#ffffff;--surface2:#eef1f5;--border:#6b7a8d;--text:#16191f;--muted:#5c6675;--accent:#147a3d;--accent-dim:#147a3d;--amber:#7a5200}
 body.light .site-header{background:linear-gradient(180deg,#ffffff,#f5f7fa)}
 body.list .grid{grid-template-columns:1fr}
 body.list .card p{flex:0}
@@ -305,3 +305,17 @@ body.text-l .card h3{font-size:18px}body.text-l .card p{font-size:15px}body.text
 
 :focus-visible{outline:3px solid var(--accent,#6ee7a0);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* ---- a11y round 2 (Dec 23): contrast/target/reflow ---- */
+body.light .btn.primary,body.light .cat.active{color:#fff}
+.cat,.tool-btn,.tool-select,.mini-copy,.mini-try,.vote-btn,.mic-btn,.suggest-chip{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.fav,.del-mine{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.nav-tab{min-height:44px;display:flex;align-items:center}
+summary{min-height:44px}
+input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select{min-height:44px}
+img,video,iframe{max-width:100%}
+pre,table{display:block;max-width:100%;overflow-x:auto}
+a,code{overflow-wrap:anywhere}
+.guardrails label{min-height:44px}
+.guardrails input[type=checkbox]{width:20px;height:20px;flex:none}
+@media (max-width:400px){main,.hero,.cats,.toolbar{padding-left:12px;padding-right:12px}.modal-backdrop{padding:2vh 8px}.header-actions{flex-wrap:wrap}}
