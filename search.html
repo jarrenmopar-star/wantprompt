@@ -5,7 +5,7 @@ function run(){const v=box.value.trim().toLowerCase();const hits=v?P.filter(p=>(
 document.title=v?`"${box.value}" prompts — WantPrompt`:'Search 119 Free Prompts — WantPrompt';
 let m=document.querySelector('meta[name=robots]');if(!m){m=document.createElement('meta');m.name='robots';document.head.appendChild(m)}
 m.content=hits.length?'index, follow':'noindex, follow';
-document.getElementById('r').innerHTML=hits.length?hits.map(p=>`<p><a href="/prompt/${p.id}.html"><b>${p.title}</b></a> — ${p.desc}</p>`).join(''):`<p>No exact match yet. <a href="/submit.html">Request this prompt</a> or browse <a href="/best-of.html">best-of</a>.</p>`;
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));document.getElementById('r').innerHTML=hits.length?hits.map(p=>`<p><a href="/prompt/${p.id}.html"><b>${esc(p.title)}</b></a> — ${esc(p.desc)}</p>`).join(''):`<p>No exact match yet. <a href="/submit.html">Request this prompt</a> or browse <a href="/best/">best-of</a>.</p>`;
 try{let l=JSON.parse(localStorage.getItem('wp-search-log')||'[]');if(v.length>2&&l[l.length-1]!==v){l.push(v);localStorage.setItem('wp-search-log',JSON.stringify(l.slice(-100)))}}catch(e){}}
 box.addEventListener('input',run);
 </script></body></html>
