@@ -80,7 +80,7 @@ function applyPrefs() {
   document.body.classList.toggle("list", layout === "list");
   document.body.classList.toggle("text-s", text === "s");
   document.body.classList.toggle("text-l", text === "l");
-  $("themeBtn").textContent = theme === "light" ? "🌙 Dark" : "☀️ Light";
+  $("themeBtn").textContent = theme === "light" ? "🌙 Dark" : "☀️ Light"; $("themeBtn").setAttribute("aria-pressed", theme === "light" ? "true" : "false"); $("layoutBtn").setAttribute("aria-pressed", layout === "list" ? "true" : "false"); $("layoutBtn").setAttribute("aria-label","Toggle grid or list layout"); $("textBtn").setAttribute("aria-label","Change text size, current "+text);
   $("layoutBtn").textContent = layout === "list" ? "▦ Grid" : "☰ List";
   $("textBtn").textContent = text === "s" ? "A·" : text === "l" ? "A·A·A" : "A·A";
 }
@@ -459,7 +459,7 @@ function renderCats() {
   cats.forEach(c => {
     const b = document.createElement("button");
     const n = c === "My prompts" ? state.mine.length : c === "All" ? 0 : allPrompts().filter(p => p.category === c).length;
-    b.className = "cat" + (state.cat === c ? " active" : "");
+    b.className = "cat" + (state.cat === c ? " active" : ""); b.setAttribute("aria-pressed", state.cat === c ? "true" : "false"); b.setAttribute("aria-label","Filter by "+c);
     b.textContent = c + (c === "All" ? "" : " · " + n);
     b.onclick = () => { state.cat = c; state.favsOnly = false; state.goal = null; state.q = ""; $("search").value = ""; render(); window.scrollTo(0, 0); };
     catsEl.appendChild(b);
@@ -619,7 +619,7 @@ function render() {
   }
   const et = $("emptyText");
   if (et && !list.length) et.textContent = q ? "😶 No prompts match “" + q + "” yet." : "😶 No prompts match that search.";
-  $("activeFilter").textContent = state.favsOnly ? "· ♥ favorites" : (state.cat !== "All" ? "· " + state.cat : "");
+  $("favsBtn").setAttribute("aria-pressed", state.favsOnly ? "true" : "false"); $("activeFilter").textContent = state.favsOnly ? "· ♥ favorites" : (state.cat !== "All" ? "· " + state.cat : "");
   list.forEach(p => {
     const card = document.createElement("div");
     card.className = "card";
@@ -627,7 +627,7 @@ function render() {
     card.innerHTML =
       '<div class="card-top"><span class="badge">' + esc(p.mine ? "My prompt · " + p.category : p.category) + '</span><span>' +
       (p.mine ? '<button class="del-mine" aria-label="Delete my prompt">✕</button>' : "") +
-      '<button class="fav' + (state.favs.has(p.id) ? " active" : "") + '" aria-label="Save">' +
+      '<button class="fav' + (state.favs.has(p.id) ? " active" : "") + '" aria-pressed="' + (state.favs.has(p.id) ? "true" : "false") + '" aria-label="Save ' + p.title.replace(/"/g,"") + ' to favorites">' +
       (state.favs.has(p.id) ? "♥" : "♡") + "</button></span></div>" +
       "<h3>" + esc(p.title) + "</h3><p>" + esc(p.desc) + "</p>" +
       '<div class="card-foot"><span>' +
@@ -635,7 +635,7 @@ function render() {
       '<span class="fine" title="Deterministic lint heuristic"> lint ' + WPStack.lint(p.prompt).score + '</span>' +
       (((WPStack.perf()[p.id]||{}).used) ? '<span class="fine"> · used ' + WPStack.perf()[p.id].used + '×</span>' : '') : '') +
       '</span>' +
-      '<span class="card-foot-right"><button class="mini-try">▶ Try</button><button class="mini-copy">📋 Copy</button></span></div>';
+      '<span class="card-foot-right"><button class="mini-try" aria-label="Try ' + p.title.replace(/"/g,"") + '">▶ Try</button><button class="mini-copy" aria-label="Copy ' + p.title.replace(/"/g,"") + ' prompt">📋 Copy</button></span></div>';
     card.querySelector(".fav").onclick = e => { e.stopPropagation(); toggleFav(p.id); };
     const tu = card.querySelector(".thumb-up"), td = card.querySelector(".thumb-down");
     if (tu) tu.onclick = e => { e.stopPropagation(); WPStack.rate(p.id, 1); render(); };
@@ -660,7 +660,7 @@ function setTab(name) {
   document.querySelectorAll(".tab").forEach(t => {
     const on = t.dataset.tab === name;
     t.classList.toggle("active", on);
-    t.setAttribute("aria-selected", on ? "true" : "false");
+    t.setAttribute("aria-selected", on ? "true" : "false"); t.tabIndex = on ? 0 : -1;
   });
   ["prompt", "run", "agent"].forEach(n => { $("pane-" + n).hidden = n !== name; });
   if (name === "run" && state.openId) {
@@ -680,7 +680,8 @@ document.querySelector(".tabs").addEventListener("click", e => {
   if (t) setTab(t.dataset.tab);
 });
 
-function openModal(id, tab, focusFirst) {
+let modalReturnFocus=null;
+function openModal(id, tab, focusFirst) { modalReturnFocus=document.activeElement;
   const p = allPrompts().find(x => x.id === id);
   if (!p) return;
   if (state.openId && state.openId !== id) saveVarCache(getPrompt());
@@ -730,7 +731,7 @@ function openModal(id, tab, focusFirst) {
   setTab(tab || "prompt");
   $("modalBackdrop").hidden = false;
   document.body.style.overflow = "hidden";
-  if (focusFirst) { const first = varsBox.querySelector("input"); if (first && window.matchMedia && matchMedia("(hover: hover)").matches) first.focus({ preventScroll: true }); }
+  if (focusFirst) { const first = varsBox.querySelector("input"); const tgt=(first && window.matchMedia && matchMedia("(hover: hover)").matches)?first:$("modalClose"); if(tgt) tgt.focus({preventScroll:true}); }
   try { history.replaceState(null, "", "#p=" + id); } catch (e) {}
 }
 const exampleCache = {};
@@ -775,7 +776,7 @@ function syncModalFav() {
   const b = $("modalFav"), on = state.favs.has(state.openId);
   b.classList.toggle("active", on); b.textContent = on ? "♥" : "♡";
 }
-function closeModal() { saveVarCache(getPrompt()); $("modalBackdrop").hidden = true; document.body.style.overflow = ""; state.openId = null; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
+function closeModal() { const rf=modalReturnFocus; modalReturnFocus=null; if(rf&&rf.focus) setTimeout(()=>rf.focus({preventScroll:true}),0); saveVarCache(getPrompt()); $("modalBackdrop").hidden = true; document.body.style.overflow = ""; state.openId = null; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
 
 async function copyText(text, btn) {
   try { await navigator.clipboard.writeText(text); }
@@ -1000,6 +1001,8 @@ $("modalClose").onclick = closeModal;
 $("modalBackdrop").onclick = e => { if (e.target === $("modalBackdrop")) closeModal(); };
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && !$("modalBackdrop").hidden) closeModal();
+  if (e.key === "Tab" && !$("modalBackdrop").hidden) { const els=[...$("modalBackdrop").querySelectorAll('button:not([disabled]),a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetParent!==null||el===document.activeElement); if(els.length){const first=els[0],last=els[els.length-1]; if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();} else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}} }
+  if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && document.activeElement && document.activeElement.classList.contains("tab")) { const tabs=[...document.querySelectorAll(".tab")]; let i=tabs.indexOf(document.activeElement); i=(i+(e.key==="ArrowRight"?1:-1)+tabs.length)%tabs.length; tabs[i].focus(); tabs[i].click(); }
   if (e.key === "/" && document.activeElement !== $("search") && $("modalBackdrop").hidden) { e.preventDefault(); $("search").focus(); }
 });
 $("modalFav").onclick = () => toggleFav(state.openId);

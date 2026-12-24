@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FrancoBase — Free Self-Hosted Supabase Alternative (Postgres, Auth, Storage, Realtime, Vector Search)</title>
 <meta name="description" content="FrancoBase is a lean, self-hosted backend-as-a-service: PostgreSQL + PostgREST REST API, GoTrue-style auth with MFA, S3-style storage with signed URLs, realtime WebSockets, and pgvector semantic search. Runs on free tiers — no card, no idle pausing.">
@@ -16,7 +18,7 @@
 <meta name="twitter:title" content="FrancoBase — Free Self-Hosted Supabase Alternative">
 <meta name="twitter:description" content="Postgres + PostgREST + auth + storage + realtime + pgvector semantic search. Self-hosted, $0, no card.">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"FrancoBase","applicationCategory":"DeveloperApplication","operatingSystem":"Linux, Docker","url":"https://wantprompt.com/francobase.html","description":"Lean self-hosted backend-as-a-service: PostgreSQL, PostgREST REST API, auth with MFA, storage with signed URLs, realtime WebSockets, and pgvector semantic search.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"FrancoBase","applicationCategory":"DeveloperApplication","operatingSystem":"Linux, Docker","url":"https://wantprompt.com/francobase.html","description":"Lean self-hosted backend-as-a-service: PostgreSQL, PostgREST REST API, auth with MFA, storage with signed URLs, realtime WebSockets, and pgvector semantic search.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock"}}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -83,10 +85,10 @@ footer{border-top:1px solid #22306b;margin-top:56px;padding-top:18px;font-size:.
 <tr><td>Vector search</td><td>pgvector + auto-embeddings built in</td><td>pgvector, embeddings DIY</td></tr>
 <tr><td>Cost to start</td><td>$0 (Neon + Render free tiers, or your own box)</td><td>$0 with limits, then per-project fees</td></tr>
 </table>
-<p>Now with Google + GitHub OAuth, passkeys, Edge Functions, GraphQL, S3/TUS/image-transform storage, app templates, an AI-native layer (MCP server for AI agents, RAG chat-with-your-data BYOK, auto-embedding triggers), and a v1.7.0 utility pack: capabilities/OpenAPI discovery, doctor diagnostics, CSV import/export, and a CORS allowlist. Self-host in 60 seconds with <code>npx francobase</code>.</p>
+<p>Now with Google + GitHub OAuth, passkeys, Edge Functions, GraphQL, S3/TUS/image-transform storage, app templates, and an AI-native layer: MCP server for AI agents, RAG chat-with-your-data (BYOK), and auto-embedding triggers. Self-host in 60 seconds with <code>npx francobase</code>.</p>
 <h2>Test semantic search live</h2>
 <p>pgvector + auto-embeddings, right here. Try "dog playing outside":</p>
-<p><input id="pg-q" value="dog playing outside" style="width:60%;padding:8px"> <button id="pg-go" class="cta">Search</button></p>
+<p><input id="pg-q" value="dog playing outside" style="width:60%;padding:8px" aria-label="Pg q"> <button id="pg-go" class="cta">Search</button></p>
 <div id="pg-out"></div>
 <script>
 document.getElementById("pg-go").onclick=async()=>{
@@ -124,12 +126,12 @@ curl -X POST https://francobase-render.onrender.com/market/search \
 <li><a href="francobase-tools.html">Free FrancoBase tools</a> — semantic notes, live polls, file drop, guestbook, JSON bin, each proving a feature live.</li>
 <li><a href="vaultmarket.html">VaultMarket</a> — an API-first marketplace where AI builders sell datasets, prompt packs, and skill files, with semantic search and metered downloads.</li>
 <li><a href="adforge.html">AdForge</a> — AI video ads, delivered through FrancoBase-backed key minting.</li>
-<li><a href="index.html">WantPrompt</a> — 118 hand-crafted AI prompts with a built-in free AI.</li>
+<li><a href="index.html">WantPrompt</a> — 119 hand-crafted AI prompts with a built-in free AI.</li>
 </ul>
 
 <h2>Independent audit: an honest 4/10</h2>
 <p>On December 16, 2026, Perplexity Computer tested FrancoBase against the live instance, public repo, npm package, demo tools, and docs. Its overall score was <strong>4/10 versus Supabase for production readiness</strong> — with <strong>8/10 for client compatibility</strong>, <strong>9/10 for ownership value</strong>, and only <strong>2/10 for production readiness</strong>.</p>
-<p>It verified the official <code>@supabase/supabase-js</code> client, real pgvector semantic search, Google/GitHub OAuth redirects, JWT signature rejection, GraphQL, Edge Functions, MCP, passkeys, and all five demo tools. It also caught version drift across health, npm, and the installer; health, repo, and installer are now aligned at <strong>1.7.0</strong> (installer pinned to the <code>v1.7.0</code> tag; npm publish of 1.7.0 pending a fresh token, npm still serves 1.6.1).</p>
+<p>It verified the official <code>@supabase/supabase-js</code> client, real pgvector semantic search, Google/GitHub OAuth redirects, JWT signature rejection, GraphQL, Edge Functions, MCP, passkeys, and all five demo tools. It also caught version drift across health, npm, and the installer; those are now aligned at <strong>1.6.1</strong>, with the installer pinned to the <code>v1.6.1</code> tag.</p>
 <p>FrancoBase is not a production-ready Supabase replacement yet: no managed PITR/backups, read replicas, compliance certifications, support desk, or SLA. The audit named six things between 4 and 10; the first two fixes are shipped and an independent retest is pending. If ownership and $0 self-hosting matter more than managed reliability, that is the trade. <a href="https://github.com/jarrenmopar-star/francobase/blob/main/VERDICT.md">Read the corrected verdict, scores, fixes, and remaining gaps</a>.</p>
 
 <h2>FAQ</h2>

@@ -22,7 +22,7 @@
 
 <h2>Token &amp; cost estimator</h2>
 <p>Paste any prompt. Counts use a BPE-style word-piece estimate (short words ≈1 token, long words split, numbers ≈3 digits/token) — closer than chars÷4, still roughly ±10%. Exact counts need the model's own tokenizer.</p>
-<textarea id="tokText" rows="5" placeholder="Paste your prompt here…"></textarea>
+<textarea id="tokText" rows="5" placeholder="Paste your prompt here…" aria-label="Paste your prompt here…"></textarea>
 <p><select id="tokModel" aria-label="Model for cost estimate">
   <option value="gpt">GPT-5 — ~$1.25 / 1M input tokens</option>
   <option value="claude">Claude Sonnet — ~$3.00 / 1M input tokens</option>
@@ -33,7 +33,7 @@
 
 <h2>Prompt compressor</h2>
 <p>Strips filler words and phrases — "please", "very", "I was wondering if you could", "in order to" — and tidies whitespace. It never touches your instructions, roles, or constraints. Runs entirely in your browser; nothing is sent anywhere.</p>
-<textarea id="cmpText" rows="5" placeholder="Paste a bloated prompt here…"></textarea>
+<textarea id="cmpText" rows="5" placeholder="Paste a bloated prompt here…" aria-label="Paste a bloated prompt here…"></textarea>
 <p><button class="btn primary" id="cmpBtn" type="button">✂️ Shrink Prompt</button></p>
 <p class="opt-status" id="cmpOut" hidden></p>
 <pre class="prompt-text" id="cmpResult" hidden></pre>

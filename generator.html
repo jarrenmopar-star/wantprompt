@@ -21,13 +21,13 @@
 <h1>Free prompt generator</h1>
 <p class="dek">Pick a category, tell it your goal, and get a prompt built from our library — customized for you. Enter your email once to unlock the full prompt.</p>
 <label style="display:block;margin:12px 0 4px"><strong>Category</strong></label>
-<select id="cat" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px">
+<select id="cat" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px" aria-label="Cat">
 <option value="Writing">Writing</option><option value="Marketing">Marketing</option><option value="Business">Business</option><option value="Coding">Coding</option><option value="Productivity">Productivity</option><option value="Learning">Learning</option><option value="Images">Images</option><option value="Fun">Fun</option>
 </select>
 <label style="display:block;margin:12px 0 4px"><strong>Your goal</strong></label>
-<input id="goal" type="text" placeholder="e.g. write a launch email for my bakery" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px">
+<input id="goal" type="text" placeholder="e.g. write a launch email for my bakery" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px" aria-label="e.g. write a launch email for my bakery">
 <label style="display:block;margin:12px 0 4px"><strong>Tone</strong></label>
-<select id="tone" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px">
+<select id="tone" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px" aria-label="Tone">
 <option>Professional</option><option>Friendly</option><option>Direct and short</option><option>Playful</option><option>Persuasive</option>
 </select>
 <p><button class="btn primary" id="genBtn" style="margin-top:14px">Generate my prompt →</button></p>
@@ -36,7 +36,7 @@
 <pre class="prompt-box" id="previewText" style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace"></pre>
 <div id="gate" style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;text-align:center">
 <p style="margin:0 0 10px"><strong>That's the first part. Enter your email to unlock the full prompt</strong> — and get one new prompt a day if you want it.</p>
-<form id="gateForm"><input id="gateEmail" type="email" required placeholder="you@example.com" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px"><label style="display:block;margin-top:8px;font-size:14px"><input type="checkbox" name="daily_prompt" value="yes" checked> Also email me one prompt a day</label><p><button class="btn primary" type="submit" style="margin-top:10px">Unlock the full prompt →</button></p></form>
+<form id="gateForm"><input id="gateEmail" type="email" required placeholder="you@example.com" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px" aria-label="you@example.com"><label style="display:block;margin-top:8px;font-size:14px"><input type="checkbox" name="daily_prompt" value="yes" checked> Also email me one prompt a day</label><p><button class="btn primary" type="submit" style="margin-top:10px">Unlock the full prompt →</button></p></form>
 <p id="gateMsg" style="display:none;color:var(--accent)">✓ Unlocked. Your full prompt is below.</p>
 </div>
 <div id="full" style="display:none">

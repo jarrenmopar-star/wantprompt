@@ -21,28 +21,28 @@
 <p class="dek">Type any topic and get a full two-host debate podcast script — intro hook, positions, rebuttal rounds, a money angle, and an outro with a subscribe call — then listen to it read aloud right here in your browser. Free, no signup, nothing to install.</p>
 <div class="builder">
   <label>Topic — what should the episode be about? *</label>
-  <input id="pTopic" placeholder="e.g. AI side hustles, electric bikes, meal prepping">
+  <input id="pTopic" placeholder="e.g. AI side hustles, electric bikes, meal prepping" aria-label="e.g. AI side hustles, electric bikes, meal prepping">
   <label>Format</label>
-  <select id="pFormat">
+  <select id="pFormat" aria-label="P Format">
     <option value="debate" selected>Debate — two hosts argue it out</option>
     <option value="solo">Solo host — one host argues both sides</option>
     <option value="interview">Interview Q&amp;A — host questions, guest answers</option>
   </select>
   <p class="hint" id="pFormatHint" style="margin:0">Marcus is the calm optimist, Maya is the sharp skeptic — they argue, they push back, and the listener decides.</p>
   <label>Tone</label>
-  <select id="pTone">
+  <select id="pTone" aria-label="P Tone">
     <option value="default" selected>Calm optimist vs sharp skeptic</option>
     <option value="friendly">Friendly and curious</option>
     <option value="heated">Heated and competitive</option>
     <option value="playful">Playful and witty</option>
   </select>
   <div class="row">
-    <div><label id="pHostALabel">Host 1 (optimist)</label><input id="pHostA" value="Marcus"></div>
-    <div id="pHostBWrap"><label>Host 2 (skeptic)</label><input id="pHostB" value="Maya"></div>
-    <div id="pGuestWrap" hidden><label>Guest name</label><input id="pGuest" value="Guest"></div>
+    <div><label id="pHostALabel">Host 1 (optimist)</label><input id="pHostA" value="Marcus" aria-label="P Host A"></div>
+    <div id="pHostBWrap"><label>Host 2 (skeptic)</label><input id="pHostB" value="Maya" aria-label="P Host B"></div>
+    <div id="pGuestWrap" hidden><label>Guest name</label><input id="pGuest" value="Guest" aria-label="P Guest"></div>
   </div>
   <label>Length</label>
-  <select id="pLength">
+  <select id="pLength" aria-label="P Length">
     <option value="short">Short — ~3 minutes</option>
     <option value="medium" selected>Medium — ~6 minutes</option>
     <option value="long">Long — ~10 minutes</option>

@@ -51,7 +51,7 @@
     <button class="tool-btn filter-btn active" data-filter="all">All saved</button>
     <button class="tool-btn filter-btn" data-filter="favs">♥ Favorites</button>
     <button class="tool-btn filter-btn" data-filter="mine">My prompts</button><button class="tool-btn filter-btn" data-filter="pinned">📌 Pinned</button>
-    <select class="tool-select" id="sortSel" title="Sort saved prompts">
+    <select class="tool-select" id="sortSel" title="Sort saved prompts" aria-label="Sort saved prompts">
       <option value="used">Sort: Most used</option>
       <option value="newest">Sort: Newest</option>
       <option value="az">Sort: A–Z</option>
@@ -64,11 +64,11 @@
     <h3 id="addTitle">Add your own prompt</h3>
     <p class="pane-hint">Saved in this browser only — no account needed. It shows up in your vault and in the library.</p>
     <div class="panel-form">
-      <input id="vTitle" placeholder="Title — e.g. Meeting Notes Summarizer">
-      <select id="vCat"><option>Writing</option><option>Marketing</option><option>Business</option><option>Coding</option><option>Images</option><option>Productivity</option><option>Learning</option><option>Fun</option></select>
-      <input id="vTags" placeholder="Tags, comma-separated — e.g. email, client, weekly">
-      <input id="vDesc" placeholder="Short description — what does it do?">
-      <textarea id="vPrompt" rows="4" placeholder="The prompt itself. Use [BRACKETS] for fill-in parts, e.g. Summarize [TOPIC] for [AUDIENCE]."></textarea>
+      <input id="vTitle" placeholder="Title — e.g. Meeting Notes Summarizer" aria-label="Title">
+      <select id="vCat" aria-label="V Cat"><option>Writing</option><option>Marketing</option><option>Business</option><option>Coding</option><option>Images</option><option>Productivity</option><option>Learning</option><option>Fun</option></select>
+      <input id="vTags" placeholder="Tags, comma-separated — e.g. email, client, weekly" aria-label="Tags, comma-separated">
+      <input id="vDesc" placeholder="Short description — what does it do?" aria-label="Short description">
+      <textarea id="vPrompt" rows="4" placeholder="The prompt itself. Use [BRACKETS] for fill-in parts, e.g. Summarize [TOPIC] for [AUDIENCE]." aria-label="The prompt itself. Use [BRACKETS] for fill-in parts, e.g. Summarize [TOPIC] for [AUDIENCE]"></textarea>
       <div><button class="btn primary" id="vSave">Save my prompt</button> <button class="btn ghost" id="vCancel">Cancel</button></div>
       <span class="panel-status" id="vStatus"></span>
     </div>

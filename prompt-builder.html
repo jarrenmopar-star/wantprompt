@@ -21,7 +21,7 @@
 <p class="dek">Build a proper prompt in 30 seconds. Fill in the blanks — the builder assembles it using the formula every good prompt follows: role + task + constraints + format.</p>
 <div class="builder">
   <label>What do you want the AI to do?</label>
-  <select id="bGoal">
+  <select id="bGoal" aria-label="B Goal">
     <option value="Write">Write something</option>
     <option value="Plan">Plan something</option>
     <option value="Explain">Explain something</option>
@@ -32,15 +32,15 @@
     <option value="Give feedback on">Give feedback</option>
   </select>
   <label>Topic — what is it about?</label>
-  <div style="display:flex;gap:8px"><input id="bTopic" style="flex:1" placeholder="e.g. a product launch email, my small bakery, the French Revolution"><button class="btn" id="bTopicMic" type="button" title="Dictate">🎤</button></div>
+  <div style="display:flex;gap:8px"><input id="bTopic" style="flex:1" placeholder="e.g. a product launch email, my small bakery, the French Revolution" aria-label="e.g. a product launch email, my small bakery, the French Revolution"><button class="btn" id="bTopicMic" type="button" title="Dictate" aria-label="Dictate">🎤</button></div>
   <label>Audience — who is it for?</label>
-  <input id="bAudience" placeholder="e.g. busy parents, first-time buyers, my team">
+  <input id="bAudience" placeholder="e.g. busy parents, first-time buyers, my team" aria-label="e.g. busy parents, first-time buyers, my team">
   <label>Tone</label>
-  <select id="bTone"><option>Professional</option><option>Friendly</option><option>Persuasive</option><option>Playful</option><option>Concise</option><option>Formal</option></select>
+  <select id="bTone" aria-label="B Tone"><option>Professional</option><option>Friendly</option><option>Persuasive</option><option>Playful</option><option>Concise</option><option>Formal</option></select>
   <label>Format — how should the answer look?</label>
-  <select id="bFormat"><option value="a structured outline with headings and bullet points">Structured outline</option><option value="a numbered step-by-step list">Numbered steps</option><option value="a table">Table</option><option value="short paragraphs">Short paragraphs</option><option value="a script with speaker cues">Script</option><option value="a draft I can edit, with 3 alternative versions">Draft + 3 alternatives</option></select>
+  <select id="bFormat" aria-label="B Format"><option value="a structured outline with headings and bullet points">Structured outline</option><option value="a numbered step-by-step list">Numbered steps</option><option value="a table">Table</option><option value="short paragraphs">Short paragraphs</option><option value="a script with speaker cues">Script</option><option value="a draft I can edit, with 3 alternative versions">Draft + 3 alternatives</option></select>
   <label>Length</label>
-  <select id="bLength"><option value="Keep it under 200 words.">Short (under 200 words)</option><option value="Aim for around 500 words.">Medium (around 500 words)</option><option value="Be thorough — cover the topic in full.">Long (thorough)</option></select>
+  <select id="bLength" aria-label="B Length"><option value="Keep it under 200 words.">Short (under 200 words)</option><option value="Aim for around 500 words.">Medium (around 500 words)</option><option value="Be thorough — cover the topic in full.">Long (thorough)</option></select>
   <button class="btn primary" id="bBuild">Build my prompt →</button>
 </div>
 <h2>Your prompt</h2>

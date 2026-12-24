@@ -1650,7 +1650,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = U;
   var mcpList = $('mcpList');
   U.MCP_SERVERS.forEach(function (s) {
     var l = document.createElement('label');
-    l.innerHTML = '<input type="checkbox" value="' + s.id + '"><span><strong>' + esc(s.name) + '</strong><span class="cdesc">' + esc(s.desc) + '</span></span>';
+    l.innerHTML = '<input type="checkbox" value="' + s.id + '" aria-label="Field"><span><strong>' + esc(s.name) + '</strong><span class="cdesc">' + esc(s.desc) + '</span></span>';
     mcpList.appendChild(l);
   });
   var mcpTarget = 'claude';
@@ -1679,7 +1679,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = U;
   var agWrap = $('agToggles');
   U.AGENT_TOGGLES.forEach(function (t) {
     var l = document.createElement('label');
-    l.innerHTML = '<input type="checkbox" value="' + t.id + '"' + (['tests', 'no-force-push', 'no-secrets', 'verify'].indexOf(t.id) !== -1 ? ' checked' : '') + '><span><strong>' + esc(t.label) + '</strong><span class="cdesc">' + esc(t.desc) + '</span></span>';
+    l.innerHTML = '<input type="checkbox" value="' + t.id + '"' + (['tests', 'no-force-push', 'no-secrets', 'verify'].indexOf(t.id) !== -1 ? ' checked' : '') + ' aria-label="Field"><span><strong>' + esc(t.label) + '</strong><span class="cdesc">' + esc(t.desc) + '</span></span>';
     agWrap.appendChild(l);
   });
   function renderAgents() {

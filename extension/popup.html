@@ -37,17 +37,17 @@
 <body>
 <h1>💡 Want<span>Prompt</span></h1>
 <div id="sel" hidden>
-  <button id="selClear" title="Clear selected text">✕</button>
+  <button id="selClear" title="Clear selected text" aria-label="Clear selected text">✕</button>
   <b>📌 Selected text from this page:</b>
   <span id="selText"></span>
   <div style="margin-top:6px;color:#9aa4b2">Pick a prompt below — it runs on this text.</div>
 </div>
-<input id="q" type="search" placeholder="Search 119 free prompts…" autocomplete="off">
+<input id="q" type="search" placeholder="Search 119 free prompts…" autocomplete="off" aria-label="Search 119 free prompts…">
 <div id="count"></div>
 <div id="list"></div>
 <div id="runview" hidden>
   <h2 id="runTitle"></h2>
-  <textarea id="filled"></textarea>
+  <textarea id="filled" aria-label="Filled"></textarea>
   <button class="btn primary" id="runBtn">▶ Run with free AI</button>
   <button class="btn" id="copyFilledBtn">⧉ Copy filled prompt</button>
   <button class="btn" id="backBtn">← Back</button>

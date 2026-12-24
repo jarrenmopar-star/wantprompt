@@ -22,11 +22,11 @@
 <p>Write two versions of a prompt, give them the same test input, and run both. Lines that appear in only one answer are highlighted, so the differences jump out. Use it to compare, not to judge from a single run — AI answers vary every time.</p>
 <p class="tip">💡 Both prompts run on the same free model built into this site, one after the other. The free tier needs ~15 seconds between calls, so a full test takes about a minute.</p>
 <h2>Prompt A</h2>
-<textarea id="promptA" rows="4" placeholder="e.g. Write a product description for [product]. Keep it under 80 words."></textarea>
+<textarea id="promptA" rows="4" placeholder="e.g. Write a product description for [product]. Keep it under 80 words." aria-label="e.g. Write a product description for [product]. Keep it under 80 words."></textarea>
 <h2>Prompt B</h2>
-<textarea id="promptB" rows="4" placeholder="e.g. You are a copywriter. Write a product description for [product]: one hook, three benefits, one call to action, under 80 words, no hype."></textarea>
+<textarea id="promptB" rows="4" placeholder="e.g. You are a copywriter. Write a product description for [product]: one hook, three benefits, one call to action, under 80 words, no hype." aria-label="e.g. You are a copywriter. Write a product description for [product]: one hook, three bene"></textarea>
 <h2>Test input (goes to both)</h2>
-<textarea id="testInput" rows="2" placeholder="e.g. a handmade leather wallet, $45, made in Oklahoma"></textarea>
+<textarea id="testInput" rows="2" placeholder="e.g. a handmade leather wallet, $45, made in Oklahoma" aria-label="e.g. a handmade leather wallet, $45, made in Oklahoma"></textarea>
 <p><button class="btn primary" id="sbRun" type="button">▶ Run both</button></p>
 <p class="opt-status" id="sbStatus" hidden></p>
 <div class="sb-grid" id="sbGrid" hidden>

@@ -31,7 +31,7 @@
     <a class="logo" href="#" id="homeLink">💡 Want<span>Prompt</span></a>
     <div class="header-actions">
       <button id="randomBtn" class="btn ghost" title="Open a random prompt" aria-label="Open a random prompt">🎲 <span class="btn-label">Random</span></button>
-      <button id="favsBtn" class="btn ghost" title="Show only prompts you saved with the heart" aria-label="Show saved prompts">♥ <span class="btn-label">Saved</span> <span id="favCount" hidden>0</span></button>
+      <button id="favsBtn" aria-pressed="false" class="btn ghost" title="Show only prompts you saved with the heart" aria-label="Show saved prompts">♥ <span class="btn-label">Saved</span> <span id="favCount" hidden>0</span></button>
       <a class="btn ghost" href="my-vault.html" title="Your vault: saved prompts plus prompts you wrote" aria-label="Open my vault">📁 <span class="btn-label">Vault</span> <span id="vaultCount" hidden>0</span></a>
     </div>
   </div>
@@ -52,9 +52,9 @@
         <button class="btn primary" id="demoRun" aria-label="Run demo prompt">Run it</button>
         <button class="btn ghost" id="demoCopy" hidden aria-label="Copy result">📋 Copy result</button>
       </div>
-      <p class="demo-status" id="demoStatus" hidden></p>
-      <pre class="demo-output" id="demoOutput" hidden></pre>
-      <div class="ai-error" id="demoError" hidden></div>
+      <p class="demo-status" id="demoStatus" role="status" aria-live="polite" hidden></p>
+      <pre class="demo-output" id="demoOutput" aria-live="polite" hidden></pre>
+      <div class="ai-error" id="demoError" role="alert" hidden></div>
       <p class="demo-foot" id="demoFoot">This runs on the free built-in AI, right here — no signup. Your text goes straight from your browser to a free AI service (Pollinations); WantPrompt doesn&rsquo;t receive or store it. Every prompt below works the same way.</p>
     <p style="font-size:14px;margin:10px 0 0"><strong>Free AI busy/slow?</strong> Don't wait: <a id="demoOpenGPT" href="https://chatgpt.com/" target="_blank" rel="noopener">Open in ChatGPT</a> · <a id="demoOpenClaude" href="https://claude.ai/new" target="_blank" rel="noopener">Open in Claude</a> · <a href="workspace.html">Add your own key — instant (BYOK)</a>. Common runs are cached in your browser, so repeats are instant.</p>
 <div id="afterRun" hidden style="border:1px solid var(--border);border-radius:10px;padding:14px;margin-top:12px">
@@ -85,10 +85,10 @@
       <p class="trends-foot">Data source: <a href="https://trends.google.com" target="_blank" rel="noopener">Google Trends</a> · runs the free Catch Me Up prompt</p>
     </div>
     <div class="toolbar">
-      <button class="tool-btn" id="themeBtn" title="Toggle light / dark mode">☀️ Light</button>
+      <button class="tool-btn" id="themeBtn" title="Toggle light / dark mode" aria-label="Toggle light or dark mode" aria-pressed="false">☀️ Light</button>
       <button class="tool-btn" id="layoutBtn" title="Toggle grid / list layout">☰ List</button>
       <button class="tool-btn" id="textBtn" title="Text size">A·A</button>
-      <select class="tool-select" id="sortSel" title="Sort prompts">
+      <select class="tool-select" id="sortSel" title="Sort prompts" aria-label="Sort prompts">
         <option value="default">Sort: Featured</option>
         <option value="az">Sort: A–Z</option>
         <option value="votes">Sort: Most upvoted</option><option value="used">Sort: Most run (this browser)</option><option value="rated">Sort: Highest rated (this browser)</option>
@@ -143,7 +143,7 @@
 <nav id="catBrowse" aria-label="Prompt categories" style="text-align:center;padding:0 20px 8px;font-size:14px;color:var(--muted)">Browse by category: <a href="category-writing.html">Writing prompts</a> · <a href="category-marketing.html">Marketing prompts</a> · <a href="category-business.html">Business prompts</a> · <a href="category-coding.html">Coding prompts</a> · <a href="category-images.html">Images prompts</a> · <a href="category-learning.html">Learning prompts</a> · <a href="category-productivity.html">Productivity prompts</a> · <a href="category-fun.html">Fun prompts</a></nav>
 
 <main id="library">
-  <div class="result-meta"><span id="resultCount"></span><span id="activeFilter"></span></div>
+  <div class="result-meta"><span id="resultCount" aria-live="polite"></span><span id="activeFilter"></span></div>
   <section id="new-this-week" style="margin:28px 0">
 <h2 style="font-size:20px;margin:0 0 4px">🆕 New this week</h2>
 <p style="color:var(--muted);margin:0 0 12px">Updated December 23, 2026: 119 prompts and 53 MCP tools (44 free), one-click agent install, prompt CRUD/versioning/evaluation and CI gates. Vault and SKILL.md export are free.</p><ul id="wp-fresh"><li><a href="prompt/b16.html">Video Upload Checkout Audit</a> <span>(2026-12-15)</span></li><li><a href="prompt/m15.html">Competitor Mystery Shopper</a> <span>(2026-12-15)</span></li><li><a href="prompt/p15.html">Mortgage Rate Reality Check</a> <span>(2026-12-15)</span></li></ul>
@@ -170,7 +170,7 @@
 <h2 style="margin:0 0 6px;font-size:20px">🎁 Refer friends: 3 = Pro free · 10 = Library Pass free</h2>
 <p style="margin:0 0 10px">Your link below carries your code. Friends who sign up for the free pack and name your code count toward your reward — <strong>3 = $5 Pro Pack free, 10 = $29 Library Pass free</strong> (manual verification, ≤2 business days; no fake leaderboard).</p>
 <p style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px"><input id="refLink" readonly aria-label="Your referral link" style="flex:1;min-width:220px;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:14px"><button class="btn primary" id="refCopy" type="button">Copy my link</button></p>
-<p style="margin:0;color:var(--muted);font-size:14px"><span id="refProgress">0/3 to Pro</span> — progress shown here is tracked in this browser (self-reported signups you log); rewards are verified against named signups before fulfillment. <button class="btn ghost" id="refLog" type="button">Log a friend signup</button> <a href="referral.html">Claim a reward →</a></p>
+<p style="margin:0;color:var(--muted);font-size:14px"><span id="refProgress" aria-live="polite">0/3 to Pro</span> — progress shown here is tracked in this browser (self-reported signups you log); rewards are verified against named signups before fulfillment. <button class="btn ghost" id="refLog" type="button">Log a friend signup</button> <a href="referral.html">Claim a reward →</a></p>
 </section></details>
 <script>(function(){var code=localStorage.getItem('wp_ref_code');if(!code){code='wp-'+Math.random().toString(36).slice(2,8);localStorage.setItem('wp_ref_code',code);}var link='https://wantprompt.com/?ref='+code;document.getElementById('refLink').value=link;function prog(){var n=parseInt(localStorage.getItem('wp_ref_count')||'0',10);document.getElementById('refProgress').textContent=n<3?n+'/3 to Pro':n<10?n+'/10 to Library Pass (Pro earned — claim it)':n+'/10 — Library Pass earned, claim it';}prog();document.getElementById('refCopy').addEventListener('click',function(){navigator.clipboard&&navigator.clipboard.writeText(link);this.textContent='Copied ✓';});document.getElementById('refLog').addEventListener('click',function(){var n=parseInt(localStorage.getItem('wp_ref_count')||'0',10)+1;localStorage.setItem('wp_ref_count',String(n));prog();});var q=new URLSearchParams(location.search).get('ref');if(q){var f=document.querySelector('input[name=referred_by]');if(f)f.value=q;}})();</script>
 <div class="free-pack" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin:24px 0">
@@ -262,13 +262,13 @@ attest_prompt → Ed25519-signed safety attestation</pre></details></section><p 
       <button class="icon-btn" id="modalClose" aria-label="Close">✕</button>
     </div>
 
-    <div class="tabs">
-      <button type="button" class="tab active" data-tab="prompt" aria-selected="true">📋 Prompt</button>
-      <button type="button" class="tab" data-tab="run" aria-selected="false">▶ <span class="tab-full">Try with AI</span><span class="tab-short">Try AI</span></button>
-      <button type="button" class="tab" data-tab="agent" aria-selected="false">✨ <span class="tab-full">Polish it (3 steps)</span><span class="tab-short">Polish</span></button>
+    <div class="tabs" role="tablist" aria-label="Prompt actions">
+      <button type="button" class="tab active" data-tab="prompt" role="tab" id="tab-prompt" aria-controls="pane-prompt" aria-selected="true">📋 Prompt</button>
+      <button type="button" class="tab" data-tab="run" role="tab" id="tab-run" aria-controls="pane-run" aria-selected="false" tabindex="-1">▶ <span class="tab-full">Try with AI</span><span class="tab-short">Try AI</span></button>
+      <button type="button" class="tab" data-tab="agent" role="tab" id="tab-agent" aria-controls="pane-agent" aria-selected="false" tabindex="-1">✨ <span class="tab-full">Polish it (3 steps)</span><span class="tab-short">Polish</span></button>
     </div>
 
-    <div class="tabpane" id="pane-prompt">
+    <div class="tabpane" id="pane-prompt" role="tabpanel" aria-labelledby="tab-prompt">
       <p class="pane-hint" id="varsHint" hidden>Fill in the blanks below — the grey text is just an example. Leave any blank and the prompt keeps its [BRACKET] for later. Your role, company, and name carry over between prompts during this visit.</p>
       <div class="vars" id="modalVars"></div>
       <div class="modal-example" id="modalExample" hidden>
@@ -296,7 +296,7 @@ attest_prompt → Ed25519-signed safety attestation</pre></details></section><p 
       <div class="ai-links" id="modalAiLinks"></div>
     </div>
 
-    <div class="tabpane" id="pane-run" hidden>
+    <div class="tabpane" id="pane-run" role="tabpanel" aria-labelledby="tab-run" hidden>
       <div id="byokMount"></div>
       <p class="pane-hint">Your customized prompt runs on free built-in AI. No signup, no key.</p>
       <div class="run-warn" id="runWarn" hidden><span id="runWarnText"></span> <button type="button" class="btn ghost" id="runFillExamples">Fill with examples</button></div>
@@ -309,9 +309,9 @@ attest_prompt → Ed25519-signed safety attestation</pre></details></section><p 
         <button class="btn ghost listen-btn" id="runListen" hidden>🔊 Listen</button>
       </div>
       <p class="fine run-privacy">Privacy: your text goes straight from your browser to a free AI service (Pollinations) to generate the answer. WantPrompt doesn&rsquo;t receive or store it &mdash; so leave out anything private.</p>
-      <div class="ai-status" id="runStatus" hidden><span class="spinner"></span><span id="runStatusText">Thinking…</span></div>
-      <pre class="ai-output" id="runOutput" hidden></pre>
-      <div class="ai-error" id="runError" hidden></div>
+      <div class="ai-status" id="runStatus" role="status" aria-live="polite" hidden><span class="spinner"></span><span id="runStatusText">Thinking…</span></div>
+      <pre class="ai-output" id="runOutput" aria-live="polite" hidden></pre>
+      <div class="ai-error" id="runError" role="alert" hidden></div>
       <div id="imgGen" hidden>
         <p class="pane-hint">Or render it as an image with free image AI:</p>
         <input id="imgStartUrl" aria-label="Start from an image: paste an image URL" class="img-url-input" placeholder="Start from an image — paste an image URL (optional)">
@@ -319,12 +319,12 @@ attest_prompt → Ed25519-signed safety attestation</pre></details></section><p 
           <button class="btn primary" id="imgGenBtn">🎨 Generate image</button>
           <button class="btn ghost" id="imgNew" hidden>↻ New variation</button>
         </div>
-        <div class="ai-status" id="imgStatus" hidden></div>
+        <div class="ai-status" id="imgStatus" role="status" aria-live="polite" hidden></div>
         <img loading="lazy" decoding="async" id="imgOut" hidden alt="AI-generated image">
       </div>
     </div>
 
-    <div class="tabpane" id="pane-agent" hidden>
+    <div class="tabpane" id="pane-agent" role="tabpanel" aria-labelledby="tab-agent" hidden>
       <p class="pane-hint">Want a better result than one quick try? This runs your prompt 3 times: <strong>1) first draft → 2) the AI checks it for weak spots → 3) polished final version</strong>. It takes longer than “Try with AI”, but the result is usually stronger.</p>
       <div class="run-controls">
         <button class="btn primary" id="agentBtn">✨ Draft, check &amp; polish</button>
@@ -332,8 +332,8 @@ attest_prompt → Ed25519-signed safety attestation</pre></details></section><p 
         <button class="btn ghost listen-btn" id="agentListen" hidden>🔊 Listen</button>
       </div>
       <p class="fine run-privacy">Privacy: your text goes straight from your browser to a free AI service (Pollinations) to generate the answer. WantPrompt doesn&rsquo;t receive or store it &mdash; so leave out anything private.</p>
-      <div class="agent-steps" id="agentSteps"></div>
-      <div class="ai-error" id="agentError" hidden></div>
+      <div class="agent-steps" id="agentSteps" aria-live="polite"></div>
+      <div class="ai-error" id="agentError" role="alert" hidden></div>
     </div>
 
   </div>

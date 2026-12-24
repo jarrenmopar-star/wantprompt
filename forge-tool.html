@@ -20,9 +20,9 @@
 <p class="dek">You need a tool you don't have — a decoder, a parser, a converter. Describe it, paste a sample of the data, and get back a dependency-free Python function plus an OpenAI/Anthropic JSON tool schema, ready to execute.</p>
 <p class="tip">Generated, not sandbox-verified: the function is written by the free AI, not executed here. Test it on your sample before you trust it. The server-side version (with a real sandbox test before return) arrives with the relay — see the <a href="agents.html">Agent API</a>.</p>
 <h2>What should the tool do?</h2>
-<textarea id="desc" rows="3" placeholder="e.g. Decode this proprietary binary format into a dict of named fields."></textarea>
+<textarea id="desc" rows="3" placeholder="e.g. Decode this proprietary binary format into a dict of named fields." aria-label="e.g. Decode this proprietary binary format into a dict of named fields."></textarea>
 <h2>Data sample</h2>
-<textarea id="sample" rows="5" placeholder="Paste a short sample of the data — hex, JSON, a log line, a CSV row…"></textarea>
+<textarea id="sample" rows="5" placeholder="Paste a short sample of the data — hex, JSON, a log line, a CSV row…" aria-label="Paste a short sample of the data"></textarea>
 <p><button class="btn primary" id="forgeBtn" type="button">🔨 Forge tool</button></p>
 <p class="ft-status" id="ftStatus" hidden></p>
 <div id="ftOut" hidden>

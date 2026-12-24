@@ -45,14 +45,14 @@ pre.out{white-space:pre-wrap;background:var(--surface);border:1px solid var(--bo
 <section class="panel" id="step-generate">
 <h2>1 · Generate</h2>
 <p>Describe the job. Get a structured prompt with [variables] you can reuse.</p>
-<textarea id="genGoal" rows="3" placeholder="e.g. Turn messy meeting notes into decisions, owners and deadlines for my team"></textarea>
+<textarea id="genGoal" rows="3" placeholder="e.g. Turn messy meeting notes into decisions, owners and deadlines for my team" aria-label="e.g. Turn messy meeting notes into decisions, owners and deadlines for my team"></textarea>
 <div class="row"><button class="btn primary" id="genBtn">✨ Generate prompt</button><span id="genStatus" role="status"></span></div>
 <p class="fine">Or skip ahead: paste an existing prompt in step 2.</p>
 </section>
 
 <section class="panel" id="step-optimize" hidden>
 <h2>2 · Optimize / Lint</h2>
-<textarea id="promptText" rows="10" placeholder="Your prompt lives here — every step below uses this text."></textarea>
+<textarea id="promptText" rows="10" placeholder="Your prompt lives here — every step below uses this text." aria-label="Your prompt lives here"></textarea>
 <div class="row"><button class="btn primary" id="optBtn">✨ Optimize with AI</button><button class="btn" id="lintBtn">🧹 Lint (instant, local)</button><span id="optStatus" role="status"></span></div>
 <div id="lintOut"></div>
 </section>

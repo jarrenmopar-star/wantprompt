@@ -44,9 +44,9 @@
 <input type="hidden" name="_subject" value="API Pass — key claim (verify Payhip sale)">
 <input type="hidden" name="_template" value="table">
 <label style="display:block;font-size:14px;margin:0 0 4px">Payhip order email</label>
-<input type="email" name="email" id="mintEmail" required placeholder="you@example.com" autocomplete="email" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px;margin-bottom:10px">
+<input type="email" name="email" id="mintEmail" required placeholder="you@example.com" autocomplete="email" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px;margin-bottom:10px" aria-label="you@example.com">
 <label style="display:block;font-size:14px;margin:0 0 4px">Payhip order ID</label>
-<input type="text" name="payhip_order_id" id="mintOrderId" required maxlength="100" placeholder="From your Payhip receipt" autocomplete="off" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px;margin-bottom:12px">
+<input type="text" name="payhip_order_id" id="mintOrderId" required maxlength="100" placeholder="From your Payhip receipt" autocomplete="off" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:15px;margin-bottom:12px" aria-label="From your Payhip receipt">
 <button class="btn primary" type="submit" id="mintBtn" style="width:100%">Mint my key</button>
 </form>
 <noscript><p style="margin:10px 0 0;font-size:14px">Minting a key needs JavaScript (it solves a small proof-of-work in your browser). With JavaScript off, send your receipt via the contact form on services.html with the subject "API Pass — key please" and your key will come back by email.</p></noscript>
