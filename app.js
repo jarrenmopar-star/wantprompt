@@ -492,7 +492,13 @@ const SEARCH_TOKEN_SYNONYMS = {
   "tiktok": ["social caption", "social media"],
   "facebook": ["social caption", "social media"],
   "reels": ["social caption", "social media"],
-  "caption": ["caption"]
+  "caption": ["caption"],
+  "angry": ["customer review reply","complaint"], "mad": ["customer review reply"], "upset": ["customer review reply"],
+  "complaint": ["customer review reply","complaints"], "late": ["customer review reply","delivery"],
+  "refund": ["customer review reply"], "review": ["customer review reply","review"], "reviews": ["customer review reply"],
+  "shop": ["small business","customer"], "store": ["small business","customer"], "customer": ["customer"],
+  "google": ["google or yelp review"], "yelp": ["google or yelp review"], "apology": ["customer review reply"],
+  "sorry": ["customer review reply"], "robotic": ["sound like the owner"], "human": ["sound like the owner"]
 };
 function stemWord(w) {
   if (w.length > 4 && w.endsWith("ies")) return w.slice(0, -3) + "y";
@@ -536,7 +542,15 @@ function filtered() {
     }
     return true;
   });
-  if (!state.sort || state.sort === "default") list = [...list].sort((a,b)=>((a.category==="Fun")-(b.category==="Fun"))); /* Fun prompts de-emphasized: work prompts first, fun at bottom */
+  if (q && !list.length) { /* messy phrase: never dead-end — best partial matches */
+    const toks = searchTokens(q).filter(t => !GOAL_STOP.has(t));
+    list = allPrompts().map(p => { const t=p.title.toLowerCase(),d=p.desc.toLowerCase(),h=searchHay(p);
+      let s=0; toks.forEach(tok=>{ if(t.includes(tok)||t.includes(stemWord(tok)))s+=5; else if(d.includes(tok))s+=3; else if(tokenMatches(h,tok))s+=1; });
+      return {p,s}; }).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,6).map(x=>x.p);
+  }
+  if (q && list.length) { const toks=searchTokens(q);
+    list=[...list].sort((a,b)=>{ const sc=p=>toks.reduce((n,tok)=>n+(p.title.toLowerCase().includes(tok)?5:p.desc.toLowerCase().includes(tok)?3:1),0); return sc(b)-sc(a); });
+  } else if (!state.sort || state.sort === "default") list = [...list].sort((a,b)=>((a.category==="Fun")-(b.category==="Fun"))); /* Fun prompts de-emphasized: work prompts first, fun at bottom */
   if (state.sort === "az") list = [...list].sort((a, b) => a.title.localeCompare(b.title));
   if (state.sort === "votes") list = [...list].sort((a, b) => (state.votes[b.id] || 0) - (state.votes[a.id] || 0));
   if (window.WPStack && state.sort === "used") { const pf = WPStack.perf(); list = [...list].sort((a,b)=>((pf[b.id]||{}).used||0)-((pf[a.id]||{}).used||0)); }
@@ -606,7 +620,7 @@ function render() {
     else if (!list.length) {
       ss.hidden = false;
       ss.innerHTML = "No prompts match <strong>“" + esc(q) + "”</strong> yet — try " +
-        ["social", "email", "logo"].map(w =>
+        ["review reply", "email", "resume"].map(w =>
           '<button type="button" class="suggest-chip" data-try-search="' + w + '">' + w + "</button>").join(" ") +
         ' or <a href="requests.html">request it</a>.';
     } else if ((SEARCH_SYNONYMS[q.toLowerCase()] || usedForgiving(q)) && !exactSearchCount(q.toLowerCase())) {
@@ -635,7 +649,7 @@ function render() {
       '<span class="fine" title="Deterministic lint heuristic"> lint ' + WPStack.lint(p.prompt).score + '</span>' +
       (((WPStack.perf()[p.id]||{}).used) ? '<span class="fine"> · used ' + WPStack.perf()[p.id].used + '×</span>' : '') : '') +
       '</span>' +
-      '<span class="card-foot-right"><button class="mini-try" aria-label="▶ Try ' + p.title.replace(/"/g,"") + '">▶ Try</button><button class="mini-copy" aria-label="📋 Copy ' + p.title.replace(/"/g,"") + ' prompt">📋 Copy</button></span></div>';
+      '<span class="card-foot-right"><button class="mini-try" aria-label="▶ Try ' + p.title.replace(/"/g,"") + '">▶ Run free</button><button class="mini-copy" aria-label="📋 Copy ' + p.title.replace(/"/g,"") + ' prompt">📋 Copy</button></span></div>';
     card.querySelector(".fav").onclick = e => { e.stopPropagation(); toggleFav(p.id); };
     const tu = card.querySelector(".thumb-up"), td = card.querySelector(".thumb-down");
     if (tu) tu.onclick = e => { e.stopPropagation(); WPStack.rate(p.id, 1); render(); };
@@ -643,7 +657,7 @@ function render() {
     const del = card.querySelector(".del-mine");
     if (del) del.onclick = e => { e.stopPropagation(); deleteMine(p.id); };
     card.querySelector(".mini-copy").onclick = e => { e.stopPropagation(); if (window.WPStack) WPStack.recordUsed(p.id); copyText(fillVars(p, {}), e.target); };
-    card.querySelector(".mini-try").onclick = e => { e.stopPropagation(); openModal(p.id, "prompt", true); };
+    card.querySelector(".mini-try").onclick = e => { e.stopPropagation(); openModal(p.id, "run", true); };
     card.onclick = () => openModal(p.id, "prompt");
     grid.appendChild(card);
   });
@@ -1062,6 +1076,8 @@ $("searchForm").addEventListener("submit", e => {
       : "No prompts match \"" + state.q.trim() + "\". Try broader keywords like email, resume, logo, or marketing."));
   }
 });
+const qt=$("quickTask"); if(qt) qt.addEventListener("submit",e=>{e.preventDefault();const v=$("quickInput").value.trim();if(!v){$("quickInput").focus();return;}$("search").value=v;state.q=v;state.cat="All";state.goal=null;render();const first=filtered()[0];if(first)openModal(first.id,"run",true);});
+document.addEventListener("click",e=>{const o=e.target.closest&&e.target.closest("[data-open-prompt]");if(o){openModal(o.dataset.openPrompt,"run",true);return;}const s=e.target.closest&&e.target.closest("[data-quick-search]");if(s){$("search").value=s.dataset.quickSearch;state.q=s.dataset.quickSearch;state.cat="All";state.goal=null;render();const f=filtered()[0];if(f)openModal(f.id,"run",true);}});
 $("clearSearch").onclick = () => { $("search").value = ""; state.q = ""; state.goal = null; render(); $("search").focus(); };
 /* Delegated so suggestion chips rendered later (zero-results status)
    work the same as the static empty-state buttons. */
