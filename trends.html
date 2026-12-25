@@ -9,7 +9,7 @@
 <p class="muted">Turn it into a prompt in one click. Google · News · Jobs · Crypto · npm · Reddit · HN · GitHub · Wikipedia — relay-cached 15 minutes, free, no signup. Trend titles are external data; verify facts before publishing.</p>
 <section class="card"><label for="mainPrompt"><strong>Your prompt</strong></label><textarea id="mainPrompt" placeholder="Pick a trend below — Use This Prompt fills this box" aria-label="Main prompt box"></textarea><div class="row"><button class="tab" id="mpCopy">Copy prompt</button><a class="tab" id="mpChat" target="_blank" rel="noopener">Open in ChatGPT</a><span id="toast" role="status" aria-live="polite"></span></div></section>
 <nav class="pillnav" aria-label="Trend types" role="tablist">
-<button class="tab tt" data-tt="search" role="tab">Search</button><button class="tab tt" data-tt="shopping" role="tab">Shopping</button><button class="tab tt" data-tt="youtube" role="tab">YouTube</button><button class="tab tt" data-tt="jobs" role="tab">Jobs</button></nav>
+<button class="tab tt" data-tt="search" role="tab">Search</button><button class="tab tt" data-tt="tiktok" role="tab">TikTok</button><button class="tab tt" data-tt="shopping" role="tab">Shopping</button><button class="tab tt" data-tt="youtube" role="tab">YouTube</button><button class="tab tt" data-tt="jobs" role="tab">Jobs</button></nav>
 <div id="panel-search" class="ttpanel"><h2>Search Trends Today</h2><p class="muted">Live Google, news, jobs, crypto and more, relay-cached 15 minutes. Turn any trend into a ready prompt in one click.</p>
 <div class="row"><label>Region (Google) <select id="geo"><option>US</option><option>GB</option><option>CA</option><option>AU</option><option>WORLD</option></select></label>
 <label>Category <select id="cat"><option value="">All</option><option>business</option><option>tech</option><option>money</option><option>sports</option><option>entertainment</option><option>health</option></select></label>
@@ -18,6 +18,14 @@
 <section><h2>Trend → Prompt templates</h2><p class="muted">Blog post · Social captions · Explain simply · Business idea — deterministic templates, trend auto-filled, no retyping. MCP: <code>get_trends</code> + <code>trend_to_prompt</code> (53 tools, 44 free).</p></section>
 
 </div>
+<section id="panel-tiktok" class="ttpanel" hidden><h2>TikTok Trends Today</h2><p class="muted">Trending TikTok hooks, sounds, and TikTok Shop products with copy-paste prompts. Format and sound cards are curated examples — view/use counts show example scale only, not verified live TikTok stats.</p>
+<h3>What people are searching about TikTok right now</h3><p class="muted">Google Trends search interest about TikTok topics — a demand proxy, not live TikTok data.</p>
+<div class="row chips" data-chips="tiktok"></div><form class="row kwform" data-kw="tiktok"><label>Custom keyword <input name="q" aria-label="TikTok keyword" required></label><button class="tab">Search</button></form>
+<div class="embed" data-embed="tiktok"><p class="muted">Embed loads when this tab opens.</p></div>
+<h3>Trending Formats</h3><div class="row" data-ttfilters><button class="tab" data-tf="All">All</button><button class="tab" data-tf="Hook">Hook</button><button class="tab" data-tf="Shop">Shop</button><button class="tab" data-tf="Storytime">Storytime</button><button class="tab" data-tf="Tutorial">Tutorial</button></div>
+<div class="grid" data-cards="tiktok"></div><div data-affiliate-slot="tiktok" aria-hidden="true"></div>
+<h3>Trending Sounds</h3><div class="grid" data-sounds="tiktok"></div>
+<p class="muted">Updated weekly. <a href="https://ads.tiktok.com/business/creativecenter/inspiration/popular/hashtag/pc/en" target="_blank" rel="noopener">Check TikTok Creative Center for live sounds ↗</a></p></section>
 <section id="panel-shopping" class="ttpanel" hidden><h2>Shopping Trends Today</h2><p class="muted">See what shoppers are searching for with Google Shopping Trends, then turn demand into product listings, ads, and flip ideas. Curated angles below are starting points — the live embed shows current interest.</p>
 <div class="row chips" data-chips="shopping"></div><form class="row kwform" data-kw="shopping"><label>Custom keyword <input name="q" aria-label="Shopping keyword" required></label><button class="tab">Search</button></form>
 <div class="embed" data-embed="shopping"><p class="muted">Embed loads when this tab opens.</p></div><div class="grid" data-cards="shopping"></div><div data-affiliate-slot="shopping" aria-hidden="true"></div></section>
@@ -29,8 +37,8 @@
 <section id="panel-jobs" class="ttpanel" hidden><h2>Jobs Trends Today</h2><p class="muted">See what roles and skills employers and job seekers are searching for, then build resume, cover letter, and interview prompts matched to real demand. Pay ranges are typical only — verify local listings.</p>
 <div class="row chips" data-chips="jobs"></div><form class="row kwform" data-kw="jobs"><label>Custom keyword <input name="q" aria-label="Jobs keyword" required></label><button class="tab">Search</button></form>
 <div class="embed" data-embed="jobs"><p class="muted">Embed loads when this tab opens.</p></div><div class="grid" data-cards="jobs"></div><div data-affiliate-slot="jobs" aria-hidden="true"></div></section>
-<section><h2>Trend tabs FAQ</h2><h3>How do Shopping Trends work?</h3><p>Google Trends shopping data for your keyword, plus curated product angles with one-click prompts.</p><h3>How do YouTube Trends work?</h3><p>Google Trends YouTube search interest, plus curated video angles for titles and hooks.</p><h3>How do Jobs Trends work?</h3><p>Google Trends jobs interest, plus in-demand roles with resume, cover letter, and interview prompts.</p></section>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do Shopping Trends work?","acceptedAnswer":{"@type":"Answer","text":"Google Trends shopping data plus curated product angles with one-click prompts."}},{"@type":"Question","name":"How do YouTube Trends work?","acceptedAnswer":{"@type":"Answer","text":"Google Trends YouTube search interest plus curated video angles."}},{"@type":"Question","name":"How do Jobs Trends work?","acceptedAnswer":{"@type":"Answer","text":"Google Trends jobs interest plus roles with resume and interview prompts."}}]}</script>
+<section><h2>Trend tabs FAQ</h2><h3>How do TikTok Trends work?</h3><p>Google search interest about TikTok topics plus curated format and sound prompts. Counts are curated examples, not verified live TikTok stats.</p><h3>How do Shopping Trends work?</h3><p>Google Trends shopping data for your keyword, plus curated product angles with one-click prompts.</p><h3>How do YouTube Trends work?</h3><p>Google Trends YouTube search interest, plus curated video angles for titles and hooks.</p><h3>How do Jobs Trends work?</h3><p>Google Trends jobs interest, plus in-demand roles with resume, cover letter, and interview prompts.</p></section>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do TikTok Trends work?","acceptedAnswer":{"@type":"Answer","text":"Google search interest about TikTok topics plus curated format and sound prompts. Counts are curated examples, not verified live TikTok stats."}},{"@type":"Question","name":"How do Shopping Trends work?","acceptedAnswer":{"@type":"Answer","text":"Google Trends shopping data plus curated product angles with one-click prompts."}},{"@type":"Question","name":"How do YouTube Trends work?","acceptedAnswer":{"@type":"Answer","text":"Google Trends YouTube search interest plus curated video angles."}},{"@type":"Question","name":"How do Jobs Trends work?","acceptedAnswer":{"@type":"Answer","text":"Google Trends jobs interest plus roles with resume and interview prompts."}}]}</script>
 </main>
 <dialog id="picker"><h2 id="pkTitle">Make Prompt</h2><div class="row" id="pkBtns"></div><textarea id="pkOut" readonly aria-label="Pk Out"></textarea>
 <div class="row"><button class="tab" id="pkCopy">Copy prompt</button><a class="tab" id="pkChat" target="_blank" rel="noopener">Open in ChatGPT</a><a class="tab" id="pkClaude" target="_blank" rel="noopener">Open in Claude</a><button class="tab" onclick="picker.close()">Close</button></div></dialog>
@@ -74,14 +82,14 @@ async function load(){grid.innerHTML='<p>Loading trends…</p>';
  renderTabs();render();}
 geo.onchange=load;cat.onchange=render;refresh.onclick=load;load();
 // Trend tabs v1: lazy Google Trends embeds, hash routing, curated JSON cards
-const TT={shopping:{property:'shopping',chips:['viral tiktok product','stanley cup','air fryer','skincare','pokemon cards','lego set','christmas gift','walmart clearance']},
+const TT={tiktok:{property:'',time:'today 1-m',chips:['tiktok made me buy it','tiktok shop','viral tiktok','tiktok dance','tiktok recipe','tiktok hack','storytime tiktok','tiktok live']},shopping:{property:'shopping',chips:['viral tiktok product','stanley cup','air fryer','skincare','pokemon cards','lego set','christmas gift','walmart clearance']},
 youtube:{property:'youtube',chips:['mrbeast','ai tools','true crime','nfl highlights','asmr','minecraft','finance tips','shorts']},
 jobs:{property:'',category:958,chips:['remote jobs','work from home','cdl driver','nurse','warehouse jobs','ai jobs','part time jobs','hiring near me']}};
 const loaded={};
 function track(n,d){(window.dataLayer=window.dataLayer||[]).push({event:n,...d});}
 function usePrompt(text,tabName,term){const b=document.getElementById('mainPrompt');b.value=text;b.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('mpChat').href='https://chatgpt.com/?q='+encodeURIComponent(text);b.scrollIntoView({behavior:'smooth',block:'center'});b.focus();document.getElementById('toast').textContent='Prompt loaded ✓';track('use_prompt_click',{tab:tabName,term});}
 document.getElementById('mpCopy').onclick=()=>{navigator.clipboard.writeText(document.getElementById('mainPrompt').value);document.getElementById('toast').textContent='Copied ✓';};
-function embedUrl(kind,kw){const c=TT[kind];const req={comparisonItem:[{keyword:kw,geo:'US',time:'today 3-m'}],category:c.category||0,property:c.property};
+function embedUrl(kind,kw){const c=TT[kind];const req={comparisonItem:[{keyword:kw,geo:'US',time:c.time||'today 3-m'}],category:c.category||0,property:c.property};
  return 'https://trends.google.com/trends/embed/explore/TIMESERIES?req='+encodeURIComponent(JSON.stringify(req))+'&tz=360';}
 function loadEmbed(kind,kw){const box=document.querySelector('[data-embed="'+kind+'"]');box.innerHTML='<p class="muted">Loading Google Trends…</p>';
  const f=document.createElement('iframe');f.title=kind+' trends for '+kw;f.loading='lazy';f.style.cssText='width:100%;height:420px;border:0;max-width:100%';f.src=embedUrl(kind,kw);box.replaceChildren(f);}
@@ -89,25 +97,28 @@ async function loadCards(kind){if(loaded[kind])return;loaded[kind]=1;
  const chipBox=document.querySelector('[data-chips="'+kind+'"]');
  chipBox.innerHTML=TT[kind].chips.map(c=>'<button class="tab" data-chip="'+esc(c)+'">'+esc(c)+'</button>').join('');
  chipBox.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{track('chip_click',{tab:kind,keyword:b.dataset.chip});loadEmbed(kind,b.dataset.chip);});
- try{const items=await (await fetch('data/'+kind+'-trends.json')).json();
+ try{const raw=await (await fetch('data/'+kind+'-trends.json')).json();const items=kind==='tiktok'?raw.formats:raw;
   const grid=document.querySelector('[data-cards="'+kind+'"]');
-  const draw=list=>{grid.innerHTML=list.map(it=>{const name=it.term||it.role;const meta=it.category||it.format||it.pay||'';
+  const draw=list=>{grid.innerHTML=list.map(it=>{const name=it.term||it.role||it.format;const meta=kind==='tiktok'?it.category+' · example scale '+it.viewsExample+' views (curated, not verified live)':(it.category||it.format||it.pay||'');
    const btns=kind==='jobs'?['Resume Prompt','Cover Letter','Interview Prep'].map(t=>'<button class="tab" data-use="'+esc(t)+'">'+t+'</button>').join(' ')
     :'<button class="tab" data-use="Use This Prompt">Use This Prompt</button>';
    return '<article class="card" data-format="'+esc(it.format||'')+'"><div class="src">'+esc(meta)+'</div><h3>'+esc(name)+'</h3><p class="muted">'+esc(it.note||'')+'</p>'+btns+'</article>';}).join('');
-   grid.querySelectorAll('article').forEach((card,i)=>{card.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{const it=list[i];const name=it.term||it.role;
+   grid.querySelectorAll('article').forEach((card,i)=>{card.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{const it=list[i];const name=it.term||it.role||it.format;if(kind==='tiktok')track('tiktok_use_prompt',{format:it.format});
     let text=it.prompt;if(kind==='jobs'){text=b.dataset.use==='Resume Prompt'?'Rewrite my resume bullets for a '+name+' role, ATS-friendly, using only my real experience — ask for it, never invent metrics.':b.dataset.use==='Cover Letter'?'Write a cover letter for a '+name+' role using only my real experience — ask for it first.':'Give me interview prep for a '+name+' role: likely questions, strong answer structure, questions to ask them.';}
     usePrompt(text,kind,name);});});};
   draw(items);
+  if(kind==='tiktok'){document.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>draw(b.dataset.tf==='All'?items:items.filter(x=>x.category===b.dataset.tf)));
+   const sg=document.querySelector('[data-sounds="tiktok"]');sg.innerHTML=raw.sounds.map(s=>'<article class="card"><div class="src">example scale '+esc(s.usesExample)+' (curated, not verified live)</div><h3>'+esc(s.name)+'</h3><button class="tab">Use This Prompt</button></article>').join('');
+   sg.querySelectorAll('article').forEach((card,i)=>card.querySelector('button').onclick=()=>{track('tiktok_use_prompt',{format:raw.sounds[i].name});usePrompt(raw.sounds[i].prompt,'tiktok',raw.sounds[i].name);});}
   if(kind==='youtube')document.querySelectorAll('[data-yf]').forEach(b=>b.onclick=()=>draw(b.dataset.yf==='All'?items:items.filter(x=>x.format===b.dataset.yf)));
  }catch(e){document.querySelector('[data-cards="'+kind+'"]').innerHTML='<p>Cards unavailable right now.</p>';}
  loadEmbed(kind,TT[kind].chips[0]);}
-document.querySelectorAll('.kwform').forEach(f=>f.onsubmit=e=>{e.preventDefault();const q=f.q.value.trim();if(q)loadEmbed(f.dataset.kw,q);});
-function openTT(name,push=true){if(!['search','shopping','youtube','jobs'].includes(name))name='search';
+document.querySelectorAll('.kwform').forEach(f=>f.onsubmit=e=>{e.preventDefault();let q=f.q.value.trim();if(f.dataset.kw==='tiktok'&&q&&!/tiktok/i.test(q))q='tiktok '+q;if(q)loadEmbed(f.dataset.kw,q);});
+function openTT(name,push=true){if(!['search','tiktok','shopping','youtube','jobs'].includes(name))name='search';
  document.querySelectorAll('.ttpanel').forEach(p=>p.hidden=p.id!=='panel-'+name);
  document.querySelectorAll('.tt').forEach(b=>{const on=b.dataset.tt===name;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});
  if(push&&location.hash!=='#trends/'+name)history.pushState(null,'','#trends/'+name);
- track('tab_click',{tab:name});if(name!=='search')loadCards(name);}
+ track('tab_click',{tab:name});if(name==='tiktok')track('tiktok_tab_click',{});if(name!=='search')loadCards(name);}
 document.querySelectorAll('.tt').forEach(b=>b.onclick=()=>openTT(b.dataset.tt));
 addEventListener('hashchange',()=>openTT((location.hash.match(/^#trends\/(\w+)/)||[])[1]||'search',false));
 addEventListener('popstate',()=>openTT((location.hash.match(/^#trends\/(\w+)/)||[])[1]||'search',false));

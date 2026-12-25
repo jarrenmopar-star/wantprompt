@@ -1,0 +1,121 @@
+{
+ "note": "Curated examples \u2014 view/use counts are illustrative example scale, not verified live TikTok stats. Check TikTok Creative Center for live data.",
+ "formats": [
+  {
+   "format": "POV Hook",
+   "example": "POV: you finally stop overpaying for this",
+   "viewsExample": "48M",
+   "category": "Hook",
+   "prompt": "Write 10 TikTok POV hooks for [insert product or niche]. Under 7 words each. Curiosity based. No cringe."
+  },
+  {
+   "format": "Stop Doing This",
+   "example": "Stop doing this if you want clear skin",
+   "viewsExample": "39M",
+   "category": "Hook",
+   "prompt": "Give me 15 Stop doing ___ hooks for [insert niche]. Make people feel called out in first 2 seconds."
+  },
+  {
+   "format": "Storytime Part 1",
+   "example": "I was not supposed to tell this story",
+   "viewsExample": "32M",
+   "category": "Storytime",
+   "prompt": "Write a 45 second storytime script about [insert topic]. Start mid drama. End with a cliffhanger for Part 2."
+  },
+  {
+   "format": "TikTok Shop Demo",
+   "example": "Watch what happens when I pour water on it",
+   "viewsExample": "61M",
+   "category": "Shop",
+   "prompt": "Write a TikTok Shop demo script for [insert product]. 0-3s visual hook, 3-15s problem, 15-30s demo, last 5s call to action."
+  },
+  {
+   "format": "Before / After",
+   "example": "Day 1 vs Day 30, I did not expect this",
+   "viewsExample": "54M",
+   "category": "Shop",
+   "prompt": "Write a before and after script for [insert transformation]. Show ugly before first. Make payoff feel real, not fake."
+  },
+  {
+   "format": "3 Mistakes Tutorial",
+   "example": "3 mistakes killing your progress",
+   "viewsExample": "27M",
+   "category": "Tutorial",
+   "prompt": "Give me a 30 second tutorial script: 3 mistakes beginners make in [insert niche] and how to fix each in one line."
+  },
+  {
+   "format": "Green Screen Rant",
+   "example": "Nobody is talking about this price increase",
+   "viewsExample": "22M",
+   "category": "Hook",
+   "prompt": "Write a green screen rant script reacting to [insert headline or screenshot]. Angry but funny. End with a question for comments."
+  },
+  {
+   "format": "Comment Bait",
+   "example": "Am I wrong for charging this much?",
+   "viewsExample": "44M",
+   "category": "Storytime",
+   "prompt": "Give me 10 comment bait endings for [insert niche] that start arguments but do not get me banned."
+  },
+  {
+   "format": "Live Selling Hook",
+   "example": "I am only doing this price on live",
+   "viewsExample": "18M",
+   "category": "Shop",
+   "prompt": "Write a 60 second live selling script for [insert product]. Urgency, demo, answer objections, call to tap the cart."
+  },
+  {
+   "format": "Recipe Hack",
+   "example": "You have been making this wrong your whole life",
+   "viewsExample": "71M",
+   "category": "Tutorial",
+   "prompt": "Write a viral recipe hack script for [insert food]. Hook in 2 seconds, 3 steps max, payoff bite at end."
+  },
+  {
+   "format": "Duet Bait",
+   "example": "Duet this if you can beat my time",
+   "viewsExample": "25M",
+   "category": "Hook",
+   "prompt": "Give me 10 duet bait ideas for [insert niche] that other creators will want to respond to."
+  },
+  {
+   "format": "Day In My Life",
+   "example": "Day in my life working warehouse nights",
+   "viewsExample": "36M",
+   "category": "Storytime",
+   "prompt": "Write a day in my life TikTok outline for [insert job or lifestyle]. Real moments, not aesthetic fake stuff. Add voiceover lines."
+  }
+ ],
+ "sounds": [
+  {
+   "name": "Trending original sound - beat drop",
+   "usesExample": "1.2M videos",
+   "prompt": "Give me 5 video ideas using a beat drop sound where I point at text on beat. Niche: [insert niche]"
+  },
+  {
+   "name": "Oh no no no remix",
+   "usesExample": "890K videos",
+   "prompt": "Write a funny fail to win TikTok script using a trending comedy sound. Topic: [insert topic]"
+  },
+  {
+   "name": "Calm piano storytime audio",
+   "usesExample": "640K videos",
+   "prompt": "Write a calm storytime script that fits soft piano audio. Topic: [insert topic]. Make it emotional."
+  },
+  {
+   "name": "Fast phonk edit audio",
+   "usesExample": "2.1M videos",
+   "prompt": "Give me a fast edit TikTok plan using phonk audio for [insert product]. Shot list second by second."
+  },
+  {
+   "name": "Girl boss motivational audio",
+   "usesExample": "510K videos",
+   "prompt": "Write a motivational TikTok script for women in [insert niche] that does not sound cheesy."
+  },
+  {
+   "name": "News clip reaction audio",
+   "usesExample": "430K videos",
+   "prompt": "Write a reaction script to a trending news clip about [insert topic]. Hot take first, facts second."
+  }
+ ]
+}
