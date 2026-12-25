@@ -1,74 +1,86 @@
 [
  {
-  "term": "I tried AI tools for 30 days",
+  "term": "I tried AI for 30 days",
+  "viewsExample": "2.4M",
   "format": "Long Form",
-  "note": "Curated angle \u2014 check live embed for current demand",
-  "prompt": "Give me 10 YouTube titles, a thumbnail text idea, and a 60-second hook script for: I tried AI tools for 30 days. Format: Long Form. No invented view counts or claims."
+  "note": "Views are a curated example, not verified live — check the live embed for current demand.",
+  "prompt": "Give me 10 YouTube titles and a 60 second hook script for: I tried AI for 30 days to [insert goal]. Make titles curious, not clickbait lies."
  },
  {
-  "term": "$1 vs $1000 challenge",
+  "term": "$1 vs $1000 hotel",
+  "viewsExample": "5.1M",
   "format": "Challenge",
-  "note": "Curated angle \u2014 check live embed for current demand",
-  "prompt": "Give me 10 YouTube titles, a thumbnail text idea, and a 60-second hook script for: $1 vs $1000 challenge. Format: Challenge. No invented view counts or claims."
+  "note": "Views are a curated example, not verified live — check the live embed for current demand.",
+  "prompt": "Write a full outline for a $1 vs $1000 hotel challenge. Retention hook every 90 seconds. Funny moments to film."
  },
  {
-  "term": "true crime case explained",
+  "term": "I survived 24 hours in",
+  "viewsExample": "4.7M",
+  "format": "Challenge",
+  "note": "Views are a curated example, not verified live — check the live embed for current demand.",
+  "prompt": "Give me 10 I survived 24 hours in ___ ideas I can actually film cheap. For each: title, thumbnail text, first 30 seconds script."
+ },
+ {
+  "term": "true crime storytime",
+  "viewsExample": "3.2M",
   "format": "Long Form",
-  "note": "Curated angle \u2014 check live embed for current demand",
-  "prompt": "Give me 10 YouTube titles, a thumbnail text idea, and a 60-second hook script for: true crime case explained. Format: Long Form. No invented view counts or claims."
+  "note": "Views are a curated example, not verified live — check the live embed for current demand.",
+  "prompt": "Write a true crime YouTube outline about [insert case]. Hook, timeline, twists, ending question. Do not be graphic."
  },
  {
-  "term": "60-second finance tip",
-  "format": "Shorts",
-  "note": "Curated angle \u2014 check live embed for current demand",
-  "prompt": "Give me 10 YouTube titles, a thumbnail text idea, and a 60-second hook script for: 60-second finance tip. Format: Shorts. No invented view counts or claims."
- },
- {
-  "term": "minecraft build tutorial",
+  "term": "how to make money with AI",
+  "viewsExample": "2.9M",
   "format": "Tutorial",
-  "note": "Curated angle \u2014 check live embed for current demand",
-  "prompt": "Give me 10 YouTube titles, a thumbnail text idea, and a 60-second hook script for: minecraft build tutorial. Format: Tutorial. No invented view counts or claims."
+  "note": "Views are a curated example, not verified live — check the live embed for current demand.",
+  "prompt": "Write a YouTube tutorial script: 5 real ways beginners make money with AI. No guru crap. Show steps and realistic money."
  },
  {
-  "term": "asmr sleep sounds",
+  "term": "mrbeast style giveaway",
+  "viewsExample": "6.3M",
+  "format": "Challenge",
+  "note": "Views are a curated example, not verified live — check the live embed for current demand.",
+  "prompt": "Give me a MrBeast style challenge I can film with $100 budget. Title, thumbnail, rules, and how to make it feel big."
+ },
+ {
+  "term": "asmr no talking",
+  "viewsExample": "1.8M",
+  "format": "Shorts",
+  "note": "Views are a curated example, not verified live — check the live embed for current demand.",
+  "prompt": "Give me 20 ASMR Shorts ideas with no talking. What sounds, what to film close up, title for each."
+ },
+ {
+  "term": "minecraft 100 days",
+  "viewsExample": "3.9M",
   "format": "Long Form",
-  "note": "Curated angle \u2014 check live embed for current demand",
-  "prompt": "Give me 10 YouTube titles, a thumbnail text idea, and a 60-second hook script for: asmr sleep sounds. Format: Long Form. No invented view counts or claims."
+  "note": "Views are a curated example, not verified live — check the live embed for current demand.",
+  "prompt": "Write an outline for Minecraft 100 Days Hardcore. Day 1 hook, goals by day 25, 50, 75, final boss ending."
  },
  {
-  "term": "nfl highlights reaction",
-  "format": "Shorts",
-  "note": "Curated angle \u2014 check live embed for current demand",
-  "prompt": "Give me 10 YouTube titles, a thumbnail text idea, and a 60-second hook script for: nfl highlights reaction. Format: Shorts. No invented view counts or claims."
- },
- {
-  "term": "mrbeast-style challenge breakdown",
-  "format": "Challenge",
-  "note": "Curated angle \u2014 check live embed for current demand",
-  "prompt": "Give me 10 YouTube titles, a thumbnail text idea, and a 60-second hook script for: mrbeast-style challenge breakdown. Format: Challenge. No invented view counts or claims."
- },
- {
-  "term": "ai tools tutorial for beginners",
+  "term": "finance tips for beginners",
+  "viewsExample": "1.5M",
   "format": "Tutorial",
-  "note": "Curated angle \u2014 check live embed for current demand",
-  "prompt": "Give me 10 YouTube titles, a thumbnail text idea, and a 60-second hook script for: ai tools tutorial for beginners. Format: Tutorial. No invented view counts or claims."
+  "note": "Views are a curated example, not verified live — check the live embed for current demand.",
+  "prompt": "Write a YouTube script: 7 money mistakes people in their 20s and 30s make. Simple language, real examples, no financial advice disclaimer needed in script."
  },
  {
-  "term": "shorts hook examples",
+  "term": "NFL highlights reaction",
+  "viewsExample": "2.2M",
   "format": "Shorts",
-  "note": "Curated angle \u2014 check live embed for current demand",
-  "prompt": "Give me 10 YouTube titles, a thumbnail text idea, and a 60-second hook script for: shorts hook examples. Format: Shorts. No invented view counts or claims."
+  "note": "Views are a curated example, not verified live — check the live embed for current demand.",
+  "prompt": "Give me 15 YouTube Shorts reaction hooks for NFL highlights. First line must stop the scroll. No copyrighted footage advice."
  },
  {
-  "term": "budget travel challenge",
+  "term": "I built a secret room",
+  "viewsExample": "4.1M",
   "format": "Challenge",
-  "note": "Curated angle \u2014 check live embed for current demand",
-  "prompt": "Give me 10 YouTube titles, a thumbnail text idea, and a 60-second hook script for: budget travel challenge. Format: Challenge. No invented view counts or claims."
+  "note": "Views are a curated example, not verified live — check the live embed for current demand.",
+  "prompt": "Write a secret room build video outline. Cheap version for a house or apartment. Title options and thumbnail ideas."
  },
  {
-  "term": "learn a skill in 7 days",
+  "term": "rating viral tiktok products",
+  "viewsExample": "2.7M",
   "format": "Tutorial",
-  "note": "Curated angle \u2014 check live embed for current demand",
-  "prompt": "Give me 10 YouTube titles, a thumbnail text idea, and a 60-second hook script for: learn a skill in 7 days. Format: Tutorial. No invented view counts or claims."
+  "note": "Views are a curated example, not verified live — check the live embed for current demand.",
+  "prompt": "Write a script rating 5 viral TikTok products. Funny honest reviews, score out of 10, which one is a scam."
  }
 ]

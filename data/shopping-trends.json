@@ -1,74 +1,86 @@
 [
  {
   "term": "mini projector",
+  "growthExample": "+340%",
   "category": "Tech",
-  "note": "Curated angle \u2014 check live embed for current demand",
-  "prompt": "Write a product listing and short social hook for mini projector. Include who it's for, 3 benefits, honest limitations, and a call to action. Do not invent specs, prices, or sales numbers."
+  "note": "Growth is a curated example, not verified live — check the live embed for current demand.",
+  "prompt": "Write a viral TikTok Shop listing for a mini projector for small apartments. Hook, 3 benefits, call to action. Make it sound real, not salesy."
  },
  {
   "term": "heated blanket",
+  "growthExample": "+210%",
   "category": "Home",
-  "note": "Curated angle \u2014 check live embed for current demand",
-  "prompt": "Write a product listing and short social hook for heated blanket. Include who it's for, 3 benefits, honest limitations, and a call to action. Do not invent specs, prices, or sales numbers."
+  "note": "Growth is a curated example, not verified live — check the live embed for current demand.",
+  "prompt": "Write an Amazon title and 5 bullet points for a heated blanket for people who are always cold. Focus on sleep and electric bill savings."
  },
  {
-  "term": "stanley cup",
-  "category": "Drinkware",
-  "note": "Curated angle \u2014 check live embed for current demand",
-  "prompt": "Write a product listing and short social hook for stanley cup. Include who it's for, 3 benefits, honest limitations, and a call to action. Do not invent specs, prices, or sales numbers."
- },
- {
-  "term": "air fryer",
-  "category": "Kitchen",
-  "note": "Curated angle \u2014 check live embed for current demand",
-  "prompt": "Write a product listing and short social hook for air fryer. Include who it's for, 3 benefits, honest limitations, and a call to action. Do not invent specs, prices, or sales numbers."
- },
- {
-  "term": "pokemon cards",
+  "term": "Pokemon cards",
+  "growthExample": "+285%",
   "category": "Collectibles",
-  "note": "Curated angle \u2014 check live embed for current demand",
-  "prompt": "Write a product listing and short social hook for pokemon cards. Include who it's for, 3 benefits, honest limitations, and a call to action. Do not invent specs, prices, or sales numbers."
+  "note": "Growth is a curated example, not verified live — check the live embed for current demand.",
+  "prompt": "Act as a reseller. Tell me which Pokemon card packs to look for at Walmart right now, what to check, and what they sell for on eBay."
  },
  {
-  "term": "lego set",
-  "category": "Toys",
-  "note": "Curated angle \u2014 check live embed for current demand",
-  "prompt": "Write a product listing and short social hook for lego set. Include who it's for, 3 benefits, honest limitations, and a call to action. Do not invent specs, prices, or sales numbers."
+  "term": "stanley cup accessories",
+  "growthExample": "+190%",
+  "category": "Trending",
+  "note": "Growth is a curated example, not verified live — check the live embed for current demand.",
+  "prompt": "Give me 10 Stanley cup accessory ideas to sell on TikTok Shop. For each: hook video idea and price to charge."
  },
  {
-  "term": "skincare routine",
-  "category": "Beauty",
-  "note": "Curated angle \u2014 check live embed for current demand",
-  "prompt": "Write a product listing and short social hook for skincare routine. Include who it's for, 3 benefits, honest limitations, and a call to action. Do not invent specs, prices, or sales numbers."
- },
- {
-  "term": "walmart clearance finds",
-  "category": "Deals",
-  "note": "Curated angle \u2014 check live embed for current demand",
-  "prompt": "Write a product listing and short social hook for walmart clearance finds. Include who it's for, 3 benefits, honest limitations, and a call to action. Do not invent specs, prices, or sales numbers."
- },
- {
-  "term": "viral tiktok product",
-  "category": "Social commerce",
-  "note": "Curated angle \u2014 check live embed for current demand",
-  "prompt": "Write a product listing and short social hook for viral tiktok product. Include who it's for, 3 benefits, honest limitations, and a call to action. Do not invent specs, prices, or sales numbers."
- },
- {
-  "term": "christmas gift ideas",
-  "category": "Gifts",
-  "note": "Curated angle \u2014 check live embed for current demand",
-  "prompt": "Write a product listing and short social hook for christmas gift ideas. Include who it's for, 3 benefits, honest limitations, and a call to action. Do not invent specs, prices, or sales numbers."
- },
- {
-  "term": "portable blender",
+  "term": "air fryer liners",
+  "growthExample": "+165%",
   "category": "Kitchen",
-  "note": "Curated angle \u2014 check live embed for current demand",
-  "prompt": "Write a product listing and short social hook for portable blender. Include who it's for, 3 benefits, honest limitations, and a call to action. Do not invent specs, prices, or sales numbers."
+  "note": "Growth is a curated example, not verified live — check the live embed for current demand.",
+  "prompt": "Write a 30 second demo script for air fryer liners. Show the messy cleanup problem first, then the fix."
  },
  {
-  "term": "led strip lights",
+  "term": "skincare fridge",
+  "growthExample": "+150%",
+  "category": "Beauty",
+  "note": "Growth is a curated example, not verified live — check the live embed for current demand.",
+  "prompt": "Write a TikTok Shop script for a skincare fridge. Target girls who do GRWM videos. Hook in first 2 seconds."
+ },
+ {
+  "term": "Lego set clearance",
+  "growthExample": "+230%",
+  "category": "Collectibles",
+  "note": "Growth is a curated example, not verified live — check the live embed for current demand.",
+  "prompt": "Give me a checklist for finding Lego sets on clearance at Walmart that flip well on eBay. What discount, what themes, what to avoid."
+ },
+ {
+  "term": "portable neck fan",
+  "growthExample": "+175%",
+  "category": "Tech",
+  "note": "Growth is a curated example, not verified live — check the live embed for current demand.",
+  "prompt": "Write 10 hooks for a portable neck fan for warehouse workers and people who work outside in heat."
+ },
+ {
+  "term": "electric cleaning brush",
+  "growthExample": "+310%",
   "category": "Home",
-  "note": "Curated angle \u2014 check live embed for current demand",
-  "prompt": "Write a product listing and short social hook for led strip lights. Include who it's for, 3 benefits, honest limitations, and a call to action. Do not invent specs, prices, or sales numbers."
+  "note": "Growth is a curated example, not verified live — check the live embed for current demand.",
+  "prompt": "Write a before and after demo script for an electric cleaning brush for shower grout. Make the before look disgusting."
+ },
+ {
+  "term": "christmas gift for dad",
+  "growthExample": "+420%",
+  "category": "Gifts",
+  "note": "Growth is a curated example, not verified live — check the live embed for current demand.",
+  "prompt": "Give me 15 Christmas gift ideas for dads who say they want nothing. Under $50, not socks, not a mug. Add why he will actually use it."
+ },
+ {
+  "term": "Walmart clearance toys",
+  "growthExample": "+260%",
+  "category": "Flip",
+  "note": "Growth is a curated example, not verified live — check the live embed for current demand.",
+  "prompt": "Act as a flipper. What toy brands on Walmart clearance sell best on eBay and Vinted? How to spot a mispriced item fast?"
+ },
+ {
+  "term": "weighted vest",
+  "growthExample": "+195%",
+  "category": "Fitness",
+  "note": "Growth is a curated example, not verified live — check the live embed for current demand.",
+  "prompt": "Write a TikTok script for a weighted vest for walking to lose weight. Target busy moms and guys over 30. No gym bro talk."
  }
 ]
