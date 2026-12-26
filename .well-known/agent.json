@@ -87,7 +87,7 @@
     "status": "live"
    },
    {
-    "description": "Data Vault catalog: 18 structured, source-cited datasets (806 records) with counts, coverage, prices, buy links and a free 18-row sample at /data-vault-sample.jsonl.",
+    "description": "Data Vault catalog: 18 structured, source-cited datasets (1,008 records) with counts, coverage, prices, buy links and a free 18-row sample at /data-vault-sample.jsonl.",
     "method": "GET",
     "path": "/api/datasets.json",
     "status": "live"
