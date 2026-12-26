@@ -60,7 +60,7 @@
     var tools = [
       {
         name: "search_prompts",
-        description: "Search the WantPrompt library of 119 free AI prompts by keyword. Returns the match count plus up to 8 matching prompts with ids, titles, categories, and links.",
+        description: "Search the WantPrompt library of 120 free AI prompts by keyword. Returns the match count plus up to 8 matching prompts with ids, titles, categories, and links.",
         inputSchema: { type: "object", properties: { query: { type: "string", description: "Keywords to search for, e.g. email, logo, resume." } }, required: ["query"] },
         outputSchema: { type: "object", properties: { count: { type: "number" }, results: { type: "array", items: { type: "object", properties: { id: { type: "string" }, title: { type: "string" }, category: { type: "string" }, url: { type: "string" } } } } }, required: ["count", "results"] },
         annotations: { readOnlyHint: true, untrustedContentHint: false, consequentialHint: false },
