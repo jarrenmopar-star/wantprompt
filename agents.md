@@ -36,7 +36,7 @@ Machine-readable manifest: `/.well-known/agent.json` — every endpoint, schema,
 
 The homepage, this page, and the Data Vault page expose native browser tools. In Chrome 149–162 (origin trial, token registered Dec 1, 2026, expires Mar 29, 2027) a browser agent can call it directly instead of scraping the page:
 
-- `search_prompts` — keyword search over the 119-prompt library, returns matches with ids and links (read-only).
+- `search_prompts` — keyword search over the 120-prompt library, returns matches with ids and links (read-only).
 - `get_prompt` — full text of one prompt by id (read-only).
 - `open_prompt` — open a prompt's detail card on the page.
 - `list_datasets` — full Data Vault catalog: 18 datasets, 806 records, prices, buy links, free sample (read-only).
@@ -112,4 +112,4 @@ x402: **not enabled** — no receiving wallet is configured, so no 402 challenge
 
 ## MCP primitives, toolsets, identity, errors (v1.18.0)
 
-**Prompts primitive:** all 119 prompts via `prompts/list` + `prompts/get` (arguments = [VARIABLES]; omitted stay bracketed, missing[] reported). **Resources:** `resources/list`/`read` + templates `wantprompt://prompts/{id}`, `wantprompt://categories/{category}`, `wantprompt://toolsets/{name}`. **Toolsets (load fewer definitions):** virtual endpoints `https://relay.wantprompt.com/mcp/toolsets/core` (11), `/marketing` (12), `/dev` (23), `/ops` (20) — or `?toolset=core` / header `X-WantPrompt-Toolset`; full 52 at `/mcp`. **Identity:** send `X-WantPrompt-Client-Id` header (or `params._meta.client_id`); echoed in `_meta.identity`/`_identity` + response header — propagation, not auth, on free tier. **Errors:** structured `{error_code,retryable,retry_strategy,retry_after_seconds?,downgrade_hint?,report_to_user,fix}` — branch on retry_strategy; write tools accept `idempotency_key` and carry readOnly/destructive/idempotent/openWorld annotations.
+**Prompts primitive:** all 120 prompts via `prompts/list` + `prompts/get` (arguments = [VARIABLES]; omitted stay bracketed, missing[] reported). **Resources:** `resources/list`/`read` + templates `wantprompt://prompts/{id}`, `wantprompt://categories/{category}`, `wantprompt://toolsets/{name}`. **Toolsets (load fewer definitions):** virtual endpoints `https://relay.wantprompt.com/mcp/toolsets/core` (11), `/marketing` (12), `/dev` (23), `/ops` (20) — or `?toolset=core` / header `X-WantPrompt-Toolset`; full 52 at `/mcp`. **Identity:** send `X-WantPrompt-Client-Id` header (or `params._meta.client_id`); echoed in `_meta.identity`/`_identity` + response header — propagation, not auth, on free tier. **Errors:** structured `{error_code,retryable,retry_strategy,retry_after_seconds?,downgrade_hint?,report_to_user,fix}` — branch on retry_strategy; write tools accept `idempotency_key` and carry readOnly/destructive/idempotent/openWorld annotations.

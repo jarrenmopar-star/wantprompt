@@ -2,7 +2,7 @@
  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
  "name": "com.wantprompt/mcp",
  "title": "WantPrompt",
- "description": "119 free AI prompts + 53 tools (44 free tools, no auth): search, benchmark, signed attestations, pack compiler, sandbox, lint, injection scan, trends.",
+ "description": "120 free AI prompts + 53 tools (44 free tools, no auth): search, benchmark, signed attestations, pack compiler, sandbox, lint, injection scan, trends.",
  "version": "1.18.0",
  "websiteUrl": "https://wantprompt.com",
  "remotes": [

@@ -9,5 +9,5 @@ Manifest: https://wantprompt.com/.well-known/agent.json
 Server card: https://wantprompt.com/.well-known/mcp/server-card.json
 llms.txt: https://wantprompt.com/llms.txt
 AGENTS.md: https://wantprompt.com/AGENTS.md
-Markdown mirrors: https://wantprompt.com/prompt/<id>.md (all 119)
+Markdown mirrors: https://wantprompt.com/prompt/<id>.md (all 120)
 Data policy: deterministic tools don't store inputs; telemetry counts tool names only.

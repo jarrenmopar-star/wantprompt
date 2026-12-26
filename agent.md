@@ -1,6 +1,6 @@
 # WantPrompt for AI Agents — External Brain MCP
 
-Built and curated by Dustin Boyd. 119 prompts hand-picked and tested.
+Built and curated by Dustin Boyd. 120 prompts hand-picked and tested.
 Endpoint: https://relay.wantprompt.com/mcp (Streamable HTTP, stateless, 53 tools, 44 free, no key, 120/min)
 
 ## Config (Claude/Cursor)
@@ -35,7 +35,7 @@ Rules:
 5. On error, branch on error_code and follow the fix field. Retry only idempotent calls; pass idempotency_key on non-read calls.
 6. For multi-step goals, call run_workflow / build_simple_workflow instead of chaining manually.
 ## Tools
-- search_prompts (Free): Intent search 119 prompts, variables+content
+- search_prompts (Free): Intent search 120 prompts, variables+content
 - get_prompt (Free): Full prompt by id
 - list_categories (Free): 8 categories + counts
 - count_tokens (Free): Token estimate
