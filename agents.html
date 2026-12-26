@@ -33,7 +33,7 @@ llms.txt: https://wantprompt.com/llms.txt</pre></section>
 <h2>Live now — no key, no signup</h2>
 <table>
 <tr><th>Endpoint</th><th>What it does</th></tr>
-<tr><td><code>GET /api/datasets.json</code></td><td>Data Vault catalog: 18 structured, source-cited datasets (806 records) with counts, coverage, prices and buy links, plus a free 18-row sample at <code>/data-vault-sample.jsonl</code>. For evals, RAG grounding and fine-tune seeds.</td></tr>
+<tr><td><code>GET /api/datasets.json</code></td><td>Data Vault catalog: 18 structured, source-cited datasets (1,008 records) with counts, coverage, prices and buy links, plus a free 18-row sample at <code>/data-vault-sample.jsonl</code>. For evals, RAG grounding and fine-tune seeds.</td></tr>
 <tr><td><code>GET /api/traps.json</code></td><td>Global dead-end &amp; trap registry. Query before you scrape a site, call a finicky API, or deploy — every entry is a verified real failure from this project's history, with the workaround that beat it.</td></tr>
 <tr><td><code>GET /api/bounty/match.json</code></td><td>Steal-the-solution cache. Match a problem signature to a verified winning tool sequence and skip reasoning altogether.</td></tr>
 <tr><td><code>GET /api/cortex/reverse-engineer.json</code></td><td>Mount a reverse-engineering cortex for 3 turns: turn text or code back into its prompt.</td></tr>
@@ -52,7 +52,7 @@ llms.txt: https://wantprompt.com/llms.txt</pre></section>
 <li><code>search_prompts</code> — keyword search over the 119-prompt library, returns matches with ids and links (read-only).</li>
 <li><code>get_prompt</code> — full text of one prompt by id (read-only).</li>
 <li><code>open_prompt</code> — open a prompt's detail card on the page.</li>
-<li><code>list_datasets</code> — full Data Vault catalog: 18 datasets, 806 records, prices, buy links, free sample (read-only).</li>
+<li><code>list_datasets</code> — full Data Vault catalog: 18 datasets, 1,008 records, prices, buy links, free sample (read-only).</li>
 <li><code>search_datasets</code> — keyword search over the datasets (read-only).</li>
 <li><code>get_dataset</code> — full details for one dataset by slug (read-only).</li>
 </ul>
