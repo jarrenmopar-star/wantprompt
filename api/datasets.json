@@ -1,9 +1,9 @@
 {
  "envelope_version": 2,
- "version": "1.0.0",
- "updated": "2026-12-06",
+ "version": "1.1.0",
+ "updated": "2026-12-26",
  "name": "WantPrompt Data Vault catalog",
- "description": "Machine-readable catalog of the WantPrompt Data Vault: 18 structured, source-cited datasets (806 records) for LLM evals, RAG grounding, fine-tune seeds and trend benchmarks. Public sources only, no personal data.",
+ "description": "Machine-readable catalog of the WantPrompt Data Vault: 18 structured, source-cited datasets (1008 records) for LLM evals, RAG grounding, fine-tune seeds and trend benchmarks. Public sources only, no personal data.",
  "page": "https://wantprompt.com/data-vault.html",
  "free_sample": {
   "url": "https://wantprompt.com/data-vault-sample.jsonl",
@@ -13,7 +13,7 @@
  "bundle": {
   "name": "WantPrompt Data Vault \u2014 All Access",
   "datasets": 18,
-  "records": 806,
+  "records": 1008,
   "price_usd": 49,
   "buy_url": "https://payhip.com/b/QnjlP",
   "note": "All 18 datasets in one ZIP. Buying the 16 singles separately costs $194."
@@ -22,15 +22,29 @@
   "name": "Fresh Drops subscription",
   "price_usd_per_month": 19,
   "subscribe_url": "https://ko-fi.com/dustinboyd/tiers",
-  "note": "New bi-weekly harvests delivered as they land. First drop Dec 4, 2026: 107 records, 9 datasets."
+  "note": "New bi-weekly harvests as free members-only Ko-fi Shop downloads. Drop #1 Dec 4, 2026 (107 records) and drop #2 Dec 17, 2026 (110 records) live; drop #3 due Dec 31, 2026.",
+  "drops_live": [
+   {
+    "drop": 1,
+    "date": "2026-12-04",
+    "records": 107,
+    "url": "https://ko-fi.com/s/6e71fd17ea"
+   },
+   {
+    "drop": 2,
+    "date": "2026-12-17",
+    "records": 110,
+    "url": "https://ko-fi.com/s/d10bafa193"
+   }
+  ]
  },
  "license": "Commercial training, fine-tuning, evals and RAG allowed. Reselling or redistributing the raw files is not. As-is, no warranty.",
  "datasets": [
   {
    "slug": "fda-510k-clearances",
    "name": "FDA 510(k) clearances",
-   "records": 232,
-   "coverage": "Oct 26 \u2013 Nov 22, 2026",
+   "records": 434,
+   "coverage": "Oct 26 \u2013 Dec 13, 2026",
    "best_for": "Med-device intel, regulatory evals, healthcare RAG",
    "format": [
     "JSON",
