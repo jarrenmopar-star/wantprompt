@@ -7,7 +7,7 @@
   "background": {
     "service_worker": "background.js"
   },
-  "description": "119 free AI prompts in your browser toolbar. Search, copy, and run them \u2014 no signup, no key. Right-click selected text to run a prompt on it.",
+  "description": "120 free AI prompts in your browser toolbar. Search, copy, and run them \u2014 no signup, no key. Right-click selected text to run a prompt on it.",
   "host_permissions": [
     "https://text.pollinations.ai/*"
   ],
