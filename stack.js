@@ -1,6 +1,4 @@
-/* WantPrompt Stack: one local identity/workspace layer shared by library,
-   workflows, Dev Kit, gallery and pricing. LOCAL ONLY: no account, no server
-   sync. Export/import JSON is how it moves between devices. */
+
 (function(){
 "use strict";
 function get(k,d){try{var v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}}
@@ -14,13 +12,12 @@ function perf(){return get("wp_perf",{})}
 function recordUsed(id){if(!id)return;var p=perf();var r=p[id]||{used:0,up:0,down:0};r.used++;r.last=new Date().toISOString();p[id]=r;set("wp_perf",p);return r}
 function rate(id,dir){var p=perf();var r=p[id]||{used:0,up:0,down:0};
  var mine=get("wp_my_ratings",{});var prev=mine[id]||0;
- if(prev===dir){ /* toggle off */ if(dir>0)r.up=Math.max(0,r.up-1);else r.down=Math.max(0,r.down-1);delete mine[id];}
+ if(prev===dir){  if(dir>0)r.up=Math.max(0,r.up-1);else r.down=Math.max(0,r.down-1);delete mine[id];}
  else{if(prev>0)r.up=Math.max(0,r.up-1);if(prev<0)r.down=Math.max(0,r.down-1);
   if(dir>0)r.up++;else r.down++;mine[id]=dir;}
  p[id]=r;set("wp_perf",p);set("wp_my_ratings",mine);return r}
 function myRating(id){return get("wp_my_ratings",{})[id]||0}
 function ratingScore(r){if(!r)return 0;var n=(r.up||0)+(r.down||0);if(!n)return 0;
- /* Wilson-ish shrink so 1 thumbs-up doesn't beat 40/45 */
  return ((r.up||0)+2)/ (n+4)}
 function history(){return get("wp_history",[])}
 function saveOutput(o){var h=history();h.unshift({ts:new Date().toISOString(),
@@ -35,12 +32,11 @@ function exportAll(){var out={wantprompt_stack:1,exported:new Date().toISOString
  return out}
 function importAll(obj){if(!obj||obj.wantprompt_stack!==1||!obj.data)throw new Error("Not a WantPrompt stack export");
  var n=0;Object.keys(obj.data).forEach(function(k){if(k.indexOf("wp_")!==0)return;
-  if(k==="wp_byok")return; /* never import keys */
+  if(k==="wp_byok")return; 
   set(k,obj.data[k]);n++});return n}
 function download(name,text,type){var a=document.createElement("a");
  a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain"}));a.download=name;a.click();
  setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}
-/* Deterministic lint score 0-100 (heuristic, labeled everywhere it shows) */
 function lint(text){text=String(text||"");var checks=[],score=0;
  function add(ok,pts,label,fix){checks.push({ok:!!ok,points:ok?pts:0,max:pts,label:label,fix:fix});if(ok)score+=pts}
  add(/\byou are\b|\bact as\b|\brole\b/i.test(text),15,"Role defined","Add 'You are a …' with a specific role.");

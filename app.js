@@ -1,9 +1,7 @@
-/* WantPrompt — prompt library + built-in free AI + agent mode */
+
 const state = { prompts: [], mine: [], cat: "All", q: "", favsOnly: false, favs: new Set(), openId: null, tab: "prompt", sort: "default", votes: {}, voted: new Set(), goal: null, varCache: {}, sharedVars: {} };
 const $ = id => document.getElementById(id);
 const grid = $("grid"), catsEl = $("cats");
-
-/* ---------- backend API (Cloudflare Worker; blank = offline mode) ---------- */
 const API_BASE = ""; // filled with the deployed Worker URL, e.g. https://wantprompt-api.<account>.workers.dev
 async function apiGet(path) {
   if (!API_BASE) return null;
@@ -37,14 +35,10 @@ async function vote(id, btn) {
   try { localStorage.setItem("wp_voted", JSON.stringify([...state.voted])); } catch (e) {}
   render();
 }
-
-/* ---------- favorites ---------- */
 function loadFavs() { try { state.favs = new Set(JSON.parse(localStorage.getItem("wp_favs") || "[]")); } catch (e) {} }
 function saveFavs() { try { localStorage.setItem("wp_favs", JSON.stringify([...state.favs])); return true; } catch (e) { return false; } }
 function updateFavCount() { const fc = $("favCount"); fc.textContent = state.favs.size; fc.hidden = state.favs.size === 0; const vc = $("vaultCount"); if (vc) { const n = state.favs.size + state.mine.length; vc.textContent = n; vc.hidden = n === 0; } }
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-
-/* ---------- markdown-lite: render AI output cleanly, copy clean text ---------- */
 function stripMarkdown(s) {
   return String(s == null ? "" : s)
     .replace(/```[a-zA-Z]*\n?/g, "")
@@ -65,13 +59,9 @@ function renderMarkdown(s) {
     .replace(/`([^`]+)`/g, "<code>$1</code>")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
 }
-
-/* ---------- my prompts (saved in this browser) ---------- */
 function loadMine() { try { state.mine = JSON.parse(localStorage.getItem("wp_mine") || "[]"); } catch (e) { state.mine = []; } }
 function saveMine() { try { localStorage.setItem("wp_mine", JSON.stringify(state.mine)); return true; } catch (e) { return false; } }
 function deleteMine(id) { state.mine = state.mine.filter(p => p.id !== id); saveMine(); render(); }
-
-/* ---------- display prefs: theme, layout, text size ---------- */
 function applyPrefs() {
   const theme = localStorage.getItem("wp_theme") || "dark";
   const layout = localStorage.getItem("wp_layout") || "grid";
@@ -84,15 +74,12 @@ function applyPrefs() {
   $("layoutBtn").textContent = layout === "list" ? "▦ Grid" : "☰ List";
   $("textBtn").textContent = text === "s" ? "A·" : text === "l" ? "A·A·A" : "A·A";
 }
-
-/* ---------- free AI backend ---------- */
 // Pollinations' anonymous tier allows roughly 1 request per 15s per IP.
 // A 402/429 means the shared free quota is tapped out right now —
 // so we throttle client-side and retry with backoff instead of failing fast.
 const AI_MIN_GAP = 15000;                    // ms between AI calls
 const AI_RETRY_DELAYS = [12000, 20000, 30000]; // backoff between retries
 let lastAiAt = 0;
-
 function aiWait(ms, onStatus, label) {
   return new Promise(resolve => {
     let left = Math.ceil(ms / 1000);
@@ -104,7 +91,6 @@ function aiWait(ms, onStatus, label) {
     }, 1000);
   });
 }
-
 async function aiChatStream(messages, onToken) {
   const res = await fetch("https://text.pollinations.ai/openai", {
     method: "POST",
@@ -133,13 +119,12 @@ async function aiChatStream(messages, onToken) {
           const j = JSON.parse(payload);
           const c = j && j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
           if (c) { out += c; if (onToken) onToken(out); }
-        } catch (e) { /* ignore partial SSE lines */ }
+        } catch (e) {  }
       }
     }
   }
   return out.trim();
 }
-
 async function aiChatOnce(messages, onToken) {
   try {
     const out = await aiChatStream(messages, onToken);
@@ -160,7 +145,6 @@ async function aiChatOnce(messages, onToken) {
   const c = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
   return c ? c.trim() : "";
 }
-
 async function aiChat(messages, onStatus, onToken) {
   // BYOK / Chrome built-in AI bypass the free tier entirely (wp-ai.js).
   if (window.WPAI) { const b = WPAI.getBYOK(); if (b.enabled && (b.key || b.provider === "windowai")) {
@@ -197,8 +181,6 @@ function aiErrorHTML(filled) {
   return "⚠️ The free AI stayed busy after several tries. " +
     "Wait a minute and tap Run again — or run it in your own AI instead." + links;
 }
-
-/* ---------- run it in your own AI (deep links, pre-filled) ---------- */
 function aiLinksHTML(text) {
   const l = window.WPAI ? WPAI.openInLinks(text)
     : { chatgpt: "https://chatgpt.com/?q=" + encodeURIComponent(text), claude: "https://claude.ai/new?q=" + encodeURIComponent(text), perplexity: "https://www.perplexity.ai/search?q=" + encodeURIComponent(text), truncated: false };
@@ -211,8 +193,6 @@ function syncAiLinks() {
   const p = getPrompt(); if (!p) return;
   $("modalAiLinks").innerHTML = aiLinksHTML(guardedText(p));
 }
-
-/* ---------- free image generation (Images prompts) ---------- */
 function imgGenURL(text, startUrl) {
   let url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(text) +
     "?width=1024&height=1024&model=flux&nologo=true&seed=" + Math.floor(Math.random() * 1000000);
@@ -231,8 +211,6 @@ function generateImage() {
   img.onerror = () => { st.textContent = "⚠️ Image generation failed — check the image URL and try again in a moment."; st.className = "ai-error"; st.hidden = false; };
   img.src = url;
 }
-
-/* ---------- listen (text-to-speech, browser built-in, free) ---------- */
 let speaking = false;
 function speakText(text, btn) {
   if (!("speechSynthesis" in window)) {
@@ -245,8 +223,6 @@ function speakText(text, btn) {
   speaking = true; if (btn) btn.textContent = "⏹ Stop";
   speechSynthesis.speak(u);
 }
-
-/* ---------- dictate (speech-to-text, browser built-in, free) ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 function dictateInto(input, btn) {
   if (!SR) {
@@ -268,15 +244,11 @@ function micButton(input) {
   b.onclick = () => dictateInto(input, b);
   return b;
 }
-
-/* ---------- variables ---------- */
 function varsIn(text) {
   const out = []; const re = /\[([^\[\]\n]{1,80})\]/g; let m;
   while ((m = re.exec(text))) if (!out.includes(m[1])) out.push(m[1]);
   return out;
 }
-/* Example placeholder per fill-in blank, so a first-timer sees what kind of
-   answer belongs there (e.g. [CHARACTER LIMIT] -> "e.g. 280"). */
 const VAR_EXAMPLES = {
   "AUDIENCE": "e.g. busy parents", "TARGET AUDIENCE": "e.g. first-time home buyers",
   "TARGET CUSTOMER": "e.g. local bakery owners", "CUSTOMER": "e.g. a first-time buyer",
@@ -362,10 +334,6 @@ const VAR_EXAMPLES = {
   "WHAT DIDN'T WORK": "e.g. posting every day", "HOW WE MET / KEY MOMENT": "e.g. met at a county fair",
   "EXAMPLE OF HOW YOU TEXT": "e.g. hey!! sounds good lol", "FUNNY FACTS, QUIRKS, STORIES": "e.g. once locked himself out twice in a day"
 };
-
-/* Per-prompt overrides where the generic example would mislead: a cover
-   letter's [TONE] is not "friendly and funny", an argument's [POSITION]
-   is a stance (not a job), an inbox's [TYPES] are email types (not wood). */
 const VAR_EXAMPLES_BY_PROMPT = {
   "w1": { "TONE": "e.g. friendly and clear" },
   "w2": { "TONE": "e.g. clear and professional" },
@@ -417,10 +385,6 @@ function fillWithExamples() {
   if (state.tab === "run") { $("runPromptPreview").textContent = guardedText(p); syncRunWarning(); }
 }
 function saveVarCache(p) { if (p) state.varCache[p.id] = currentValues(p); }
-/* Shared details carry across prompts within a visit (session only, never
-   stored): type your role/company/name once — cover letter, interview prep
-   and resume prompts reuse it instead of asking again. Whitelist only:
-   identical blank names like [TOPIC] mean different things per prompt. */
 const SHARED_VAR_KEYS = { "ROLE": "role", "TARGET JOB": "role", "COMPANY": "company", "YOUR NAME": "name" };
 function sharedKeyFor(v) { return SHARED_VAR_KEYS[String(v).trim().toUpperCase()] || null; }
 function syncRunWarning() {
@@ -437,7 +401,6 @@ function fillVars(p, values) {
   });
   return t;
 }
-/* ---------- guardrail toggles: append battle-tested rules to the prompt ---------- */
 function guardrailSuffix() {
   const rules = [];
   if ($("grFluff").checked) rules.push("No fluff or introduction. Get straight to the answer.");
@@ -448,10 +411,7 @@ function guardrailSuffix() {
 }
 function guardedText(p) { return fillVars(p, currentValues(p)) + guardrailSuffix(); }
 function b64url(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
-
 function getPrompt() { return allPrompts().find(x => x.id === state.openId); }
-
-/* ---------- categories / grid ---------- */
 function renderCats() {
   const cats = ["All", ...new Set(allPrompts().map(p => p.category))];
   if (state.mine.length) cats.push("My prompts");
@@ -465,9 +425,6 @@ function renderCats() {
     catsEl.appendChild(b);
   });
 }
-/* Plain-word searches that have no exact prompt yet map to the closest
-   real prompts, so e.g. a food-truck owner typing "menu" lands on social
-   captions / content calendar / food photos instead of a dead end. */
 const SEARCH_SYNONYMS = {
   "menu": ["social caption", "content calendar", "food photography", "product description", "ad copy"],
   "restaurant": ["social caption", "content calendar", "food photography", "ad copy", "discount offer"],
@@ -479,10 +436,6 @@ function searchHay(p) { return (p.title + " " + p.desc + " " + p.prompt).toLower
 function exactSearchCount(q) {
   return allPrompts().filter(p => searchHay(p).includes(q)).length;
 }
-/* Forgiving search: plurals stem down ("captions" -> "caption",
-   "stories" -> "story") and platform/shop names map to the prompts
-   that actually serve them, so "Instagram captions" and "Etsy" land
-   on real prompts instead of zero. */
 const SEARCH_TOKEN_SYNONYMS = {
   "etsy": ["product description", "social caption"],
   "shopify": ["product description", "social caption"],
@@ -542,7 +495,7 @@ function filtered() {
     }
     return true;
   });
-  if (q && !list.length) { /* messy phrase: never dead-end — best partial matches */
+  if (q && !list.length) { 
     const toks = searchTokens(q).filter(t => !GOAL_STOP.has(t));
     list = allPrompts().map(p => { const t=p.title.toLowerCase(),d=p.desc.toLowerCase(),h=searchHay(p);
       let s=0; toks.forEach(tok=>{ if(t.includes(tok)||t.includes(stemWord(tok)))s+=5; else if(d.includes(tok))s+=3; else if(tokenMatches(h,tok))s+=1; });
@@ -550,22 +503,16 @@ function filtered() {
   }
   if (q && list.length) { const toks=searchTokens(q);
     list=[...list].sort((a,b)=>{ const sc=p=>toks.reduce((n,tok)=>n+(p.title.toLowerCase().includes(tok)?5:p.desc.toLowerCase().includes(tok)?3:1),0); return sc(b)-sc(a); });
-  } else if (!state.sort || state.sort === "default") list = [...list].sort((a,b)=>((a.category==="Fun")-(b.category==="Fun"))); /* Fun prompts de-emphasized: work prompts first, fun at bottom */
+  } else if (!state.sort || state.sort === "default") list = [...list].sort((a,b)=>((a.category==="Fun")-(b.category==="Fun"))); 
   if (state.sort === "az") list = [...list].sort((a, b) => a.title.localeCompare(b.title));
   if (state.sort === "votes") list = [...list].sort((a, b) => (state.votes[b.id] || 0) - (state.votes[a.id] || 0));
   if (window.WPStack && state.sort === "used") { const pf = WPStack.perf(); list = [...list].sort((a,b)=>((pf[b.id]||{}).used||0)-((pf[a.id]||{}).used||0)); }
   if (window.WPStack && state.sort === "rated") { const pf = WPStack.perf(); list = [...list].sort((a,b)=>WPStack.ratingScore(pf[b.id])-WPStack.ratingScore(pf[a.id])); }
   return list;
 }
-
-/* ---------- goal matcher: "I want an AI to..." ---------- */
 const GOAL_CATS = { write: ["Writing"], code: ["Coding"], design: ["Images"], analyze: ["Business"], brainstorm: ["Marketing"] };
 const GOAL_STOP = new Set(["a", "an", "the", "to", "for", "me", "my", "and", "of", "with", "in", "on", "i", "want", "please", "help", "can", "you", "it", "is"]);
 function runGoal(text) {
-  /* Unified search: the old "I want an AI to..." bar is gone. A goal-style
-     query typed into the one search box ("write a cold email to a bakery
-     owner") lands here when plain keyword matching finds nothing, and gets
-     the top-3 matcher + first-blank prefill the goal bar used to give. */
   const raw = String(text || "").trim();
   const words = raw.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2 && !GOAL_STOP.has(w));
   const verb = words.find(w => GOAL_CATS[w]) || "";
@@ -583,28 +530,20 @@ function runGoal(text) {
   render();
 }
 function clearGoal() { state.goal = null; render(); }
-
 function render() {
   renderCats();
   const list = filtered();
   grid.innerHTML = "";
   $("empty").hidden = list.length > 0;
   $("resultCount").textContent = list.length + " prompt" + (list.length === 1 ? "" : "s");
-  /* Search feedback where the visitor is actually looking: live count
-     right under the search box (results sit screens below the email /
-     testimonial blocks), and "New this week" steps aside while searching. */
   const q = state.q.trim();
   const ntw = $("new-this-week");
   if (ntw) ntw.hidden = !!q || !!state.goal;
-  /* While a search is active, Prompt of the Day and both category rows
-     step aside so results are not buried under them. */
   const searching = !!q || !!state.goal;
   const potd = $("potd"); if (potd && searching) potd.hidden = true;
   else if (potd && potd.dataset.ready) potd.hidden = false;
   if (catsEl) catsEl.hidden = searching;
   const catBrowse = $("catBrowse"); if (catBrowse) catBrowse.hidden = searching;
-  /* Demo box + control row step aside too, so the result is the next
-     thing under the search box instead of buried below them. */
   const demoBox = $("demoBox"); if (demoBox) demoBox.hidden = searching;
   const trendsBox = $("trendsBox"); if (trendsBox && trendsBox.dataset.ready) trendsBox.hidden = searching;
   const toolbar = document.querySelector(".toolbar"); if (toolbar) toolbar.hidden = searching;
@@ -667,8 +606,6 @@ function toggleFav(id) {
   saveFavs(); updateFavCount(); render();
   if (state.openId === id) syncModalFav();
 }
-
-/* ---------- modal + tabs ---------- */
 function setTab(name) {
   state.tab = name;
   document.querySelectorAll(".tab").forEach(t => {
@@ -681,19 +618,13 @@ function setTab(name) {
     const p = getPrompt();
     if (p) { $("runPromptPreview").textContent = guardedText(p); syncRunWarning(); }
   }
-  /* On a phone the visitor may be scrolled deep in the Prompt pane;
-     switching panes shrinks the modal and the change happens off-screen,
-     which reads as "the tab does nothing". Bring the tabs back into view. */
   const bd = $("modalBackdrop");
   if (bd && !bd.hidden) bd.scrollTop = 0;
 }
-/* Delegated on the container so taps on the label spans inside a tab
-   button always land, even if the buttons are ever re-rendered. */
 document.querySelector(".tabs").addEventListener("click", e => {
   const t = e.target.closest(".tab");
   if (t) setTab(t.dataset.tab);
 });
-
 let modalReturnFocus=null;
 function openModal(id, tab, focusFirst) { modalReturnFocus=document.activeElement;
   const p = allPrompts().find(x => x.id === id);
@@ -776,7 +707,7 @@ async function loadModalExample(p) {
     $("modalExampleText").innerHTML = renderMarkdown(ex.text);
     $("modalExampleLink").href = "prompt/" + p.id + ".html";
     box.hidden = false;
-  } catch (e) { /* example is proof, not a blocker: stay hidden on failure */ }
+  } catch (e) {  }
 }
 function syncModalShare() {
   const p = getPrompt(); if (!p) return;
@@ -791,7 +722,6 @@ function syncModalFav() {
   b.classList.toggle("active", on); b.textContent = on ? "♥" : "♡";
 }
 function closeModal() { const rf=modalReturnFocus; modalReturnFocus=null; if(rf&&rf.focus) setTimeout(()=>rf.focus({preventScroll:true}),0); saveVarCache(getPrompt()); $("modalBackdrop").hidden = true; document.body.style.overflow = ""; state.openId = null; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
-
 async function copyText(text, btn) {
   try { await navigator.clipboard.writeText(text); }
   catch (e) {
@@ -806,8 +736,6 @@ async function copyText(text, btn) {
     btn._copyTimer = setTimeout(() => { btn.textContent = btn.dataset.origLabel; delete btn.dataset.origLabel; }, 3500);
   }
 }
-
-/* ---------- Try with AI ---------- */
 function resetRunPane() {
   $("runStatus").hidden = true; $("runOutput").hidden = true;
   $("runError").hidden = true; $("runRegen").hidden = true; $("runCopyResp").hidden = true; $("runListen").hidden = true;
@@ -846,8 +774,6 @@ async function runPrompt() {
   $("runStatus").hidden = true; $("runBtn").disabled = false;
   regen.disabled = false; regen.textContent = "↻ Regenerate";
 }
-
-/* ---------- Agent mode ---------- */
 let agentFinal = "";
 function resetAgentPane() {
   $("agentSteps").innerHTML = ""; $("agentError").hidden = true;
@@ -897,14 +823,12 @@ async function runAgent() {
       { role: "user", content: filled }
     ], agentStatus, agentToken);
     setStepState(s1, "done", draft);
-
     agentStepLabel = "2/3 Critiquing…"; setStepState(s2, "working");
     const critique = await aiChat([
       { role: "system", content: "You are a ruthless but constructive critic. Find real weaknesses: inaccuracies, vagueness, missing pieces, weak structure. Be specific." },
       { role: "user", content: "Critique this AI-generated output. List the top 3-5 specific weaknesses as bullets. No praise, no fluff:\n\n" + draft }
     ], agentStatus, agentToken);
     setStepState(s2, "done", critique);
-
     agentStepLabel = "3/3 Polishing…"; setStepState(s3, "working");
     const final = await aiChat([
       { role: "system", content: "You are an expert editor. Rewrite and improve. Output ONLY the improved version — no commentary, no headers about what you changed." },
@@ -920,8 +844,6 @@ async function runAgent() {
   }
   $("agentBtn").disabled = false;
 }
-
-/* ---------- prompt of the day ---------- */
 function showPotd() {
   if (!state.prompts.length) return;
   const day = Math.floor(Date.now() / 86400000);
@@ -931,8 +853,6 @@ function showPotd() {
   $("potd").dataset.ready = "1";
   $("potd").hidden = !!(state.q.trim() || state.goal);
 }
-
-/* ---------- toolbar: theme / layout / text / sort / panels ---------- */
 function togglePanel(id) {
   ["minePanel", "submitPanel", "contactPanel"].forEach(p => { if (p !== id) $(p).hidden = true; });
   $(id).hidden = !$(id).hidden;
@@ -1005,12 +925,10 @@ $("importFile").onchange = e => {
         data.mine.forEach(p => { if (p && p.id && p.title && p.prompt && !have.has(p.id)) state.mine.push(p); });
       }
       saveFavs(); saveMine(); updateFavCount(); render();
-    } catch (err) { /* ignore bad file */ }
+    } catch (err) {  }
   };
   r.readAsText(f);
 };
-
-/* ---------- wiring ---------- */
 $("modalClose").onclick = closeModal;
 $("modalBackdrop").onclick = e => { if (e.target === $("modalBackdrop")) closeModal(); };
 document.addEventListener("keydown", e => {
@@ -1051,20 +969,12 @@ $("mineMic").onclick = e => dictateInto($("minePrompt"), e.target);
 $("runCopyResp").onclick = e => copyText(stripMarkdown($("runOutput").textContent), e.target);
 $("agentBtn").onclick = runAgent;
 let _searchT;$("search").oninput = e => { state.q = e.target.value; state.favsOnly = false; state.goal = null; clearTimeout(_searchT); _searchT=setTimeout(render,120); };
-
-/* WebMCP declarative search tool: the search form carries toolname /
-   tooldescription attributes (see index.html). Human behavior is unchanged
-   (submit never navigates); when an agent invokes it, the browser pre-fills
-   the query and we answer with the match list via respondWith(). */
 $("searchForm").addEventListener("submit", e => {
   e.preventDefault();
   state.q = $("search").value; state.cat = "All"; state.favsOnly = false; state.goal = null; render();
-  /* Goal-style phrase with no keyword hits -> top-3 goal matcher. */
   const meaningful = state.q.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2 && !GOAL_STOP.has(w));
   if (state.q.trim() && !filtered().length && meaningful.length >= 3) runGoal(state.q);
   if (!e.agentInvoked && state.q.trim()) {
-    /* Take the visitor to the results on submit instead of leaving them
-       staring at the search box (email/testimonial forms sit below results). */
     const target = filtered().length ? document.querySelector(".result-meta") : $("empty");
     if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -1079,8 +989,6 @@ $("searchForm").addEventListener("submit", e => {
 const qt=$("quickTask"); if(qt) qt.addEventListener("submit",e=>{e.preventDefault();const v=$("quickInput").value.trim();if(!v){$("quickInput").focus();return;}$("search").value=v;state.q=v;state.cat="All";state.goal=null;render();const first=filtered()[0];if(first)openModal(first.id,"run",true);});
 document.addEventListener("click",e=>{const o=e.target.closest&&e.target.closest("[data-open-prompt]");if(o){openModal(o.dataset.openPrompt,"run",true);return;}const s=e.target.closest&&e.target.closest("[data-quick-search]");if(s){$("search").value=s.dataset.quickSearch;state.q=s.dataset.quickSearch;state.cat="All";state.goal=null;render();const f=filtered()[0];if(f)openModal(f.id,"run",true);}});
 $("clearSearch").onclick = () => { $("search").value = ""; state.q = ""; state.goal = null; render(); $("search").focus(); };
-/* Delegated so suggestion chips rendered later (zero-results status)
-   work the same as the static empty-state buttons. */
 document.addEventListener("click", e => {
   const b = e.target.closest ? e.target.closest("[data-try-search]") : null;
   if (!b) return;
@@ -1095,7 +1003,6 @@ $("randomBtn").onclick = () => {
   const list = filtered();
   if (list.length) openModal(list[Math.floor(Math.random() * list.length)].id, "prompt");
 };
-
 fetch("prompts.json?v=3")
   .then(r => r.json())
   .then(data => {
@@ -1115,9 +1022,6 @@ fetch("prompts.json?v=3")
     else if (m) openModal(m[1], "prompt");
   })
   .catch(() => { grid.innerHTML = "<p style='color:var(--muted)'>Couldn't load the prompt library. Try refreshing.</p>"; });
-
-/* Top nav scroll hint: fade the right edge only while more tabs are hidden
-   off-screen, so phone visitors can tell the nav scrolls sideways. */
 (function () {
   const nav = document.querySelector(".main-nav");
   if (!nav) return;
@@ -1130,15 +1034,11 @@ fetch("prompts.json?v=3")
   window.addEventListener("resize", update);
   update();
 })();
-
-/* ---------- PWA: installable + offline shell ---------- */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   });
 }
-
-/* ---------- Prompt today's trends (Google Trends via relay) ---------- */
 (function () {
   const box = $("trendsBox"), chips = $("trendsChips");
   if (!box || !chips) return;
@@ -1172,8 +1072,6 @@ if ("serviceWorker" in navigator) {
     })
     .catch(() => {}); // silent: section never shows on failure
 })();
-
-/* ---------- BYOK mount + shareable prompt URL ---------- */
 if (window.WPAI && document.getElementById("byokMount")) WPAI.mountBYOK(document.getElementById("byokMount"));
 (function(){
   const foot = document.querySelector(".modal-foot"); if (!foot || !window.WPAI) return;
@@ -1189,6 +1087,5 @@ if (window.WPAI && document.getElementById("byokMount")) WPAI.mountBYOK(document
   };
   foot.appendChild(b);
 })();
-
 // local-only search log (never sent)
 document.addEventListener('input',e=>{if(e.target&&/search/i.test(e.target.id+' '+e.target.placeholder)){try{let l=JSON.parse(localStorage.getItem('wp-search-log')||'[]');let v=e.target.value.trim();if(v.length>2&&l[l.length-1]!==v){l.push(v);localStorage.setItem('wp-search-log',JSON.stringify(l.slice(-100)))}}catch(_){}}});

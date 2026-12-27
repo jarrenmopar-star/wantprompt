@@ -1,5 +1,4 @@
-/* WantPrompt shared AI layer: free Pollinations, BYOK (localStorage only), Chrome window.ai.
-   Keys are stored ONLY in this browser's localStorage and sent ONLY to the provider chosen. */
+
 (function(){
 "use strict";
 var LS="wp_byok";
@@ -13,7 +12,6 @@ var PROVIDERS={
  openrouter:{label:"OpenRouter",model:"openai/gpt-4o-mini",url:"https://openrouter.ai/api/v1/chat/completions"},
  groq:{label:"Groq",model:"llama-3.3-70b-versatile",url:"https://api.groq.com/openai/v1/chat/completions"}
 };
-/* Model picker tiers: Fast / Smart / Cheap per provider (custom model overrides) */
 var TIERS={
  openai:{fast:"gpt-4o-mini",smart:"gpt-4o",cheap:"gpt-4o-mini"},
  anthropic:{fast:"claude-3-5-haiku-latest",smart:"claude-sonnet-4-5",cheap:"claude-3-5-haiku-latest"},
@@ -72,7 +70,6 @@ async function freeChat(messages,onStatus){
   }
  }
 }
-/* chat(messages,onStatus) -> string. BYOK if configured+enabled, else free. */
 async function chat(messages,onStatus){
  var b=getBYOK();
  if(b.enabled&&b.provider&&b.key&&PROVIDERS[b.provider]){
@@ -85,7 +82,6 @@ async function chat(messages,onStatus){
  }
  return freeChat(messages,onStatus);
 }
-/* chatMeta: same as chat + provider/model/latency/est tokens for output footers */
 async function chatMeta(messages,onStatus){
  var b=getBYOK(),t0=Date.now(),provider="Pollinations (free)",model="openai";
  if(b.enabled&&b.provider&&PROVIDERS[b.provider]){provider=PROVIDERS[b.provider].label+" (your key)";model=tierModel(b)||PROVIDERS[b.provider].model}
@@ -97,9 +93,6 @@ async function chatMeta(messages,onStatus){
   note:"Token counts are estimates."};
 }
 function metaLine(m){return m.provider+" · "+m.model+" · "+(m.latency_ms/1000).toFixed(1)+"s · ~"+m.est_output_tokens+" output tokens (est.)"}
-/* Improved BPE-style token estimate (not exact — labeled as estimate everywhere).
-   Word-piece heuristics: common short words ~1 token, long words split ~4 chars,
-   numbers ~3 digits/token, punctuation/emoji counted, code symbols denser. */
 function estimateTokens(text){
  if(!text)return 0;text=String(text);
  var total=0;
@@ -124,7 +117,6 @@ function openInLinks(text){
   claude:"https://claude.ai/new?q="+q,
   perplexity:"https://www.perplexity.ai/search?q="+q};
 }
-/* Shareable hash: #p=<base64url(deflate(JSON))> with plain base64url fallback prefix b. */
 function b64urlEncode(bytes){var s="";bytes.forEach(function(b){s+=String.fromCharCode(b)});return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
 function b64urlDecode(str){str=str.replace(/-/g,"+").replace(/_/g,"/");while(str.length%4)str+="=";var s=atob(str);var bytes=new Uint8Array(s.length);for(var i=0;i<s.length;i++)bytes[i]=s.charCodeAt(i);return bytes;}
 async function encodeShare(obj){
@@ -149,7 +141,6 @@ async function decodeShare(str){
  // legacy plain base64url JSON
  try{return JSON.parse(new TextDecoder().decode(b64urlDecode(str)));}catch(e){return null;}
 }
-/* BYOK settings UI injector: mountBYOK(el) */
 function mountBYOK(el){
  if(!el)return;var b=getBYOK();
  el.innerHTML=

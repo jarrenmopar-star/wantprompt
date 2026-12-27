@@ -53,7 +53,6 @@ if(fine&&!ls("wp_exit_seen",0)){
   });
  });
 }
-
 // sticky prompt CTA: relevant pack, after scroll or copy, dismissible 7d
 if(isPrompt){
  var packs={m:["AI Customer Acquisition System",19,"flUF7"],b:["AI Business Kit",19,"xBahJ"],c:["Make Money With AI",29,"9zBOj"],w:["30-Day Creator Growth System",9,"3xhn4"],i:["30-Day Creator Growth System",9,"3xhn4"],f:["30-Day Creator Growth System",9,"3xhn4"],p:["Land More Interviews Toolkit",9,"vkSK3"],l:["Study System",19,"8Zmsh"]};

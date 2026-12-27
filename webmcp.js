@@ -1,12 +1,5 @@
-/* WantPrompt WebMCP imperative tools — progressive enhancement.
-   Activates only in browsers with WebMCP (Chrome 149+ origin trial, or the
-   chrome://flags/#enable-webmcp-testing flag). Everywhere else this file is
-   inert: no errors, no behavior change. Docs: https://wantprompt.com/kernel.html
-   Spec: https://developer.chrome.com/docs/ai/webmcp/imperative-api */
+
 (function () {
-  /* Declarative annotations (always on, inert): stable agent-readable
-     names for buttons/forms so accessibility-tree agents can act without
-     guessing. WebMCP declarative attrs: toolname/tooldescription on forms. */
   try {
     document.querySelectorAll("button").forEach(function (b) {
       var label = (b.getAttribute("aria-label") || b.textContent || "").trim().replace(/\s+/g, " ").slice(0, 80);
@@ -23,7 +16,6 @@
   } catch (e) {}
   try {
     if (!("modelContext" in document) || !document.modelContext || typeof document.modelContext.registerTool !== "function") return;
-
     var cache = null;
     function loadPrompts() {
       if (cache) return cache;
@@ -38,7 +30,6 @@
       });
     }
     function short(p) { return { id: p.id, title: p.title, category: p.category, url: "https://wantprompt.com/prompt/" + p.id + ".html" }; }
-
     var dsCache = null;
     function loadDatasets() {
       if (dsCache) return dsCache;
@@ -56,7 +47,6 @@
         return (d.slug + " " + d.name + " " + d.best_for + " " + d.coverage).toLowerCase().indexOf(q) !== -1;
       });
     }
-
     var tools = [
       {
         name: "search_prompts",
@@ -139,10 +129,9 @@
         }
       }
     ];
-
     var registered = Promise.allSettled(tools.map(function (t) { return document.modelContext.registerTool(t); }));
     if (typeof document.modelContext.waitForToolsUntil === "function") {
       try { document.modelContext.waitForToolsUntil(registered); } catch (e) {}
     }
-  } catch (e) { /* WebMCP unavailable or changed shape: stay inert. */ }
+  } catch (e) {  }
 })();

@@ -6,8 +6,6 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
 a{color:var(--accent)}
-
-/* header */
 .site-header{background:linear-gradient(180deg,#131a24,#0e1116);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
 .header-inner{max-width:1100px;margin:0 auto;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
 .logo{font-size:22px;font-weight:800;text-decoration:none;color:var(--text)}
@@ -21,8 +19,6 @@ a{color:var(--accent)}
 .icon-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:10px;width:44px;height:44px;font-size:16px;cursor:pointer}
 .icon-btn:hover{border-color:var(--accent)}
 .icon-btn.active{color:#ff6b81;border-color:#ff6b81}
-
-/* main nav tabs */
 .main-nav{border-top:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
 .main-nav::-webkit-scrollbar{display:none}
 .main-nav-inner{max-width:1100px;margin:0 auto;padding:0 20px;display:flex;gap:2px}
@@ -30,16 +26,12 @@ a{color:var(--accent)}
 .nav-tab:hover{color:var(--text)}
 .nav-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
 @media (max-width:560px){.main-nav-inner{padding:0 10px}.nav-tab{padding:10px 10px;font-size:13px}}
-
-/* for-sale strip */
 .sale-strip{display:block;text-align:center;padding:10px 16px;font-size:14px;color:var(--text);text-decoration:none;background:rgba(110,231,160,.09);border-bottom:1px solid var(--accent-dim)}
 .sale-strip:hover{background:rgba(110,231,160,.15)}
 .sale-strip strong{color:var(--accent)}
 .sale-strip .sale-price{font-weight:800;color:var(--accent)}
 @media (max-width:560px){.sale-strip{font-size:13px;padding:9px 12px}}
 .badges{margin:14px 0 4px}
-
-/* hero */
 .hero{max-width:1100px;margin:0 auto;padding:26px 20px 18px;text-align:center}
 .hero h1{font-size:clamp(28px,5vw,44px);margin:0 0 8px;font-weight:800;letter-spacing:-.5px}
 .hero h1 em{color:var(--accent);font-style:normal}
@@ -70,15 +62,11 @@ a{color:var(--accent)}
 .guardrails .gr-label{font-weight:700;color:var(--text)}
 .guardrails label{display:flex;gap:5px;align-items:center;cursor:pointer}
 .guardrails input{accent-color:var(--accent)}
-
-/* categories */
 .cats[hidden],#catBrowse[hidden]{display:none}
 .cats{max-width:1100px;margin:0 auto;padding:4px 20px 16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .cat{padding:8px 16px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:13.5px;font-weight:600;cursor:pointer}
 .cat:hover{color:var(--text);border-color:var(--muted)}
 .cat.active{background:var(--accent);color:#0a0f0a;border-color:var(--accent)}
-
-/* grid */
 main{max-width:1100px;margin:0 auto;padding:10px 20px 60px}
 .result-meta{color:var(--muted);font-size:13px;margin:10px 2px 14px;display:flex;gap:10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:16px}
@@ -106,8 +94,6 @@ main{max-width:1100px;margin:0 auto;padding:10px 20px 60px}
 .img-url-input:focus{border-color:var(--accent);outline:none}
 #imgGen{margin-top:18px}
 #imgOut{max-width:100%;border-radius:12px;border:1px solid var(--border);margin-top:12px;display:block}
-
-/* modal */
 .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:flex-start;justify-content:center;padding:5vh 16px;z-index:100;overflow-y:auto}
 .modal-backdrop[hidden]{display:none}
 .modal{background:var(--surface);border:1px solid var(--border);border-radius:18px;max-width:680px;width:100%;padding:24px;position:relative}
@@ -122,10 +108,8 @@ main{max-width:1100px;margin:0 auto;padding:10px 20px 60px}
 .prompt-text{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;max-height:40vh;overflow-y:auto;margin:0}
 .modal-foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
 .copied-tip{margin-top:12px;text-align:center;color:var(--accent);font-weight:600;font-size:14px}
-
 footer{border-top:1px solid var(--border);text-align:center;padding:26px 20px;color:var(--muted);font-size:13.5px}
 footer .fine{font-size:12.5px;margin-top:6px}
-
 @media(max-width:560px){
   .vars{grid-template-columns:1fr}
   .header-inner{padding:12px 14px}
@@ -144,28 +128,19 @@ footer .fine{font-size:12.5px;margin-top:6px}
   .tabs .tab-full{display:none}
   .potd{flex-wrap:wrap;text-align:center}
   .panel{padding:16px}
-  /* 16px inputs stop iOS Safari auto-zooming on focus */
   input,select,textarea{font-size:16px}
   .builder input,.builder select,.builder textarea{font-size:16px}
 }
-
-/* "/ to search" is a keyboard shortcut — hide it where there is no keyboard */
 @media (hover: none), (pointer: coarse){
   .search-hint{display:none}
 }
-
-/* prompt of the day */
 .potd{margin:18px auto 0;max-width:560px;background:rgba(255,206,84,.07);border:1px solid rgba(255,206,84,.35);border-radius:12px;padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:center;font-size:14px}
 .potd[hidden]{display:none}
 .potd-label{color:var(--amber);font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.5px}
 .potd-link{background:none;border:none;color:var(--text);font-size:14.5px;font-weight:600;cursor:pointer;text-decoration:underline;text-decoration-color:var(--amber);text-underline-offset:3px}
-
-/* card buttons */
 .card-foot{display:flex;justify-content:flex-end;gap:8px}
 .mini-try{background:rgba(110,231,160,.12);border:1px solid var(--accent-dim);color:var(--accent);border-radius:8px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer}
 .mini-try:hover{background:rgba(110,231,160,.22)}
-
-/* tabs */
 .tabs{display:flex;gap:6px;margin:14px 0 4px;border-bottom:1px solid var(--border);padding-bottom:0}
 .tab{background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font-size:14px;font-weight:700;padding:10px 14px;cursor:pointer}
 .tab-short{display:none}
@@ -173,8 +148,6 @@ footer .fine{font-size:12.5px;margin-top:6px}
 .tab.active{color:var(--accent);border-bottom-color:var(--accent)}
 .tabpane{padding-top:14px}
 .pane-hint{color:var(--muted);font-size:13.5px;margin:0 0 14px}
-
-/* run with AI */
 .run-controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .ai-status{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;margin:6px 0 14px}
 .ai-status[hidden]{display:none}
@@ -184,8 +157,6 @@ footer .fine{font-size:12.5px;margin-top:6px}
 .ai-output[hidden]{display:none}
 .ai-error{background:rgba(255,107,129,.08);border:1px solid rgba(255,107,129,.4);color:#ffb3c0;border-radius:12px;padding:14px 16px;font-size:13.5px;margin-top:12px}
 .ai-error[hidden]{display:none}
-
-/* agent mode */
 .agent-steps{display:flex;flex-direction:column;gap:12px;margin-top:4px}
 .agent-step{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
 .agent-step.working{border-color:var(--amber)}
@@ -199,18 +170,13 @@ footer .fine{font-size:12.5px;margin-top:6px}
 .btn:disabled{opacity:.55;cursor:default}
 .pane-label{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:12px 0 4px}
 .prompt-preview{white-space:pre-wrap;word-break:break-word;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:13px;max-height:140px;overflow:auto}
-
 .trust-strip{margin:14px 0 4px;font-size:14px;color:var(--muted)}
-
-/* ---- customize: light theme, list layout, text sizes ---- */
 body.light{--bg:#f5f7fa;--surface:#ffffff;--surface2:#eef1f5;--border:#6b7a8d;--text:#16191f;--muted:#5c6675;--accent:#147a3d;--on-accent:#ffffff;--accent-dim:#147a3d;--amber:#7a5200}
 body.light .site-header{background:linear-gradient(180deg,#ffffff,#f5f7fa)}
 body.list .grid{grid-template-columns:1fr}
 body.list .card p{flex:0}
 body.text-s .card h3{font-size:15px}body.text-s .card p{font-size:12.5px}body.text-s .prompt-text{font-size:13px}
 body.text-l .card h3{font-size:18px}body.text-l .card p{font-size:15px}body.text-l .prompt-text{font-size:15.5px}
-
-/* ---- toolbar + panels ---- */
 .toolbar{max-width:1100px;margin:14px auto 0;padding:0 20px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .tool-btn{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer}
 .tool-btn:hover{border-color:var(--accent)}
@@ -224,8 +190,6 @@ body.text-l .card h3{font-size:18px}body.text-l .card p{font-size:15px}body.text
 .panel-status{font-size:13.5px;color:var(--muted)}
 .panel-status.ok{color:var(--accent)}
 .panel-status.err{color:#ff6b81}
-
-/* ---- votes + my-prompt delete ---- */
 .card-foot{display:flex;justify-content:space-between;align-items:center}
 .card-foot-right{display:flex;gap:8px}
 .vote-btn{background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:7px 11px;font-size:13px;font-weight:700;cursor:pointer}
@@ -233,8 +197,6 @@ body.text-l .card h3{font-size:18px}body.text-l .card p{font-size:15px}body.text
 .vote-btn.voted{color:var(--accent);border-color:var(--accent-dim)}
 .del-mine{background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:2px 6px}
 .del-mine:hover{color:#ff6b81}
-
-/* homepage live demo */
 .demo-box{max-width:720px;margin:18px auto 6px;padding:16px 18px;border:2px solid var(--accent,#f5c518);border-radius:14px;text-align:left;background:var(--card,rgba(127,127,127,.06))}
 .demo-head{font-weight:700;margin:0 0 6px}
 .demo-prompt{margin:0 0 10px;opacity:.9}
@@ -243,19 +205,12 @@ body.text-l .card h3{font-size:18px}body.text-l .card p{font-size:15px}body.text
 .demo-status{margin:10px 0 0;opacity:.8}
 .demo-output{white-space:pre-wrap;margin:12px 0 0;padding:12px;border-radius:10px;background:rgba(127,127,127,.12);font:inherit}
 .demo-foot{margin:10px 0 0;font-size:.9em;opacity:.75}
-
-/* modal example output (real-person test fix T1) */
 .modal-example{margin-top:18px;border-top:1px dashed var(--border);padding-top:14px}
 .modal-example h3{margin:0 0 6px;font-size:16px}
 .modal-example-inputs{margin:0 0 8px;color:var(--muted);font-size:13px}
 .modal-example-text{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.6;white-space:pre-wrap;max-height:38vh;overflow-y:auto}
 .modal-example-note{margin:8px 0 0;color:var(--muted);font-size:13px}
-
-/* ---- T3 mobile/jargon cleanup (Dec 7) ---- */
-/* Nav scroll hint: right-edge fade while more tabs sit off-screen (JS toggles .can-scroll) */
 .main-nav.can-scroll{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
-/* Modal tabs: guaranteed tappable — own stacking layer, 44px touch target,
-   nothing decorative may sit over them (real-person test: tab clicks blocked) */
 .tabs{position:relative;z-index:5;background:var(--surface)}
 .tab{position:relative;z-index:5;pointer-events:auto;touch-action:manipulation;min-height:44px}
 .modal-head{position:relative;z-index:1}
@@ -265,18 +220,12 @@ body.text-l .card h3{font-size:18px}body.text-l .card p{font-size:15px}body.text
   .tabs{display:flex}
   .tab{flex:1;padding:10px 4px}
 }
-
-/* T4: unfilled-blank warning in Try AI pane */
 .run-warn{background:rgba(245,197,24,.1);border:1px solid rgba(245,197,24,.45);border-radius:12px;padding:12px 14px;font-size:13.5px;margin:0 0 12px}
 .run-warn[hidden]{display:none}
 .run-warn .btn{margin-top:8px}
 .tab span{pointer-events:none}
-
-/* ---- T6 trust/clutter pass (Dec 7) ---- */
-/* Header buttons keep their word labels on phones; counts hide at zero (JS) */
 .header-actions .btn{white-space:nowrap;text-decoration:none}
 #favCount[hidden],#vaultCount[hidden]{display:none}
-/* Nav scroll hint: fade (T3) + a visible arrow while more tabs are off-screen */
 .nav-wrap{position:relative}
 .nav-more{display:none;position:absolute;right:0;top:0;bottom:0;width:34px;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:var(--accent);pointer-events:none;background:linear-gradient(90deg,transparent,var(--bg) 55%)}
 .nav-wrap.can-scroll .nav-more{display:flex}
@@ -287,13 +236,8 @@ body.text-l .card h3{font-size:18px}body.text-l .card p{font-size:15px}body.text
   .search-hint{display:none}
   #search{padding-right:18px}
 }
-
-/* ---- T8 modal flow fixes (Dec 7) ---- */
-/* Tabs stay reachable while scrolling a long modal */
 .tabs{position:sticky;top:0;padding-top:6px;box-shadow:0 8px 14px -10px rgba(0,0,0,.45)}
-/* Example output now sits right after the fill-ins, before extras/share */
 .modal-example{margin:2px 0 16px}
-
 .trends-box{margin:18px auto 0;max-width:760px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;text-align:center}
 .trends-box[hidden]{display:none}
 .trends-head{margin:0 0 10px;font-weight:700;font-size:15px}
@@ -302,11 +246,8 @@ body.text-l .card h3{font-size:18px}body.text-l .card p{font-size:15px}body.text
 .trends-chip:active{transform:scale(.97)}
 .trends-chip .t-traffic{color:var(--muted);font-weight:400;font-size:12.5px;margin-left:6px}
 .trends-foot{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
-
 :focus-visible{outline:3px solid var(--accent,#6ee7a0);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-
-/* ---- a11y round 2 (Dec 23): contrast/target/reflow ---- */
 body.light .btn.primary,body.light .cat.active{color:#fff}
 .cat,.tool-btn,.tool-select,.mini-copy,.mini-try,.vote-btn,.mic-btn,.suggest-chip{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
 .fav,.del-mine{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
@@ -319,7 +260,5 @@ a,code{overflow-wrap:anywhere}
 .guardrails label{min-height:44px}
 .guardrails input[type=checkbox]{width:20px;height:20px;flex:none}
 @media (max-width:400px){main,.hero,.cats,.toolbar{padding-left:12px;padding-right:12px}.modal-backdrop{padding:2vh 8px}.header-actions{flex-wrap:wrap}}
-
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-
 @media(max-width:600px){.hero{padding-top:12px}.hero h1{font-size:28px;line-height:1.15;margin:6px 0}.hero>p:first-child{display:none}#quickInput{font-size:16px}}
