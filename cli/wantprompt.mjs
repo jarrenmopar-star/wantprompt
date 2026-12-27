@@ -78,6 +78,14 @@ try{
   const re=/(gpt-[0-9][\w.-]*|claude-[\w.-]+|gemini-[\w.-]+|llama-[\w.-]+|mistral-[\w.-]+)/gi;let found=0;
   for(const f of files){const m=read(f).match(re);if(m){found+=m.length;console.log(f,[...new Set(m)].join(', '))}}
   console.log(`pin inventory: ${found} model references in ${files.length} files. Check EOL: https://wantprompt.com/radar.html`)}
+ else if(cmd==='diff-cassette'||cmd==='replay'){const[a,b]=rest.map(f=>JSON.parse(read(f)));
+  const cases=a.cases||a, cand=b.cases||b;let verdict='SAFE';
+  for(const c of cases){const n=cand.find(x=>x.id===c.id);if(!n){console.log('BREAKING',c.id,'missing in candidate');verdict='BREAKING';continue}
+   const findings=[];
+   for(const k of Object.keys(c.expect||{})){if(JSON.stringify(n.output?.[k])!==JSON.stringify(c.expect[k]))findings.push(k+': expected '+JSON.stringify(c.expect[k])+' got '+JSON.stringify(n.output?.[k]))}
+   for(const k of c.must_not_present||[]){if(n.output?.[k]!=null)findings.push('invented '+k+': '+JSON.stringify(n.output[k]))}
+   if(findings.length){console.log('BREAKING',c.id,findings.join(' · '));verdict='BREAKING'}else console.log('SAFE',c.id)}
+  console.log('verdict:',verdict);if(verdict==='BREAKING')process.exit(2)}
  else console.log(`WantPrompt CLI — prompt CI toolkit, no key
   search <q> | get <id> | lint <text|file> | tools | health | bench
   doctor [dir]        diagnose MCP/editor config + remote health
@@ -88,6 +96,7 @@ try{
   diff <a> <b>        prompt version diff
   convert <file> skill|cursor   prompt -> SKILL.md / Cursor rule
   test <spec.json>    prompt assertions for CI
+  replay <old.json> <new.json>  cassette semantic diff SAFE/BREAKING exit 2
   gate [dir]          CI gate: secrets/injection fail (exit 2), token budget warn; reads wantprompt.yaml
   pack <query>        download matching prompts as .md files`);
 }catch(e){console.error('Error:',e.message);process.exit(1)}
