@@ -3,9 +3,10 @@
 // npx wantprompt-mcp / wantprompt <command>
 import fs from 'node:fs'; import path from 'node:path';
 const URL_=process.env.WANTPROMPT_MCP_URL||'https://relay.wantprompt.com/mcp';
-async function rpc(method,params={}){const h={'content-type':'application/json','accept':'application/json'};if(process.env.WANTPROMPT_PRO_KEY)h.authorization='Bearer '+process.env.WANTPROMPT_PRO_KEY;
+const CACHE=new Map();
+async function rpc(method,params={}){const ck=method+JSON.stringify(params);const hit=CACHE.get(ck);if(hit&&Date.now()-hit[0]<60000)return hit[1];const h={'content-type':'application/json','accept':'application/json'};if(process.env.WANTPROMPT_PRO_KEY)h.authorization='Bearer '+process.env.WANTPROMPT_PRO_KEY;
  const r=await fetch(URL_,{method:'POST',headers:h,body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});const j=await r.json();
- if(j.error)throw new Error(j.error.message||JSON.stringify(j.error));return j.result}
+ if(j.error)throw new Error(j.error.message||JSON.stringify(j.error));if(method==='tools/list')CACHE.set(ck,[Date.now(),j.result]);return j.result}
 async function call(name,args={}){const r=await rpc('tools/call',{name,arguments:args});const c=r?.content?.[0]?.text;try{return JSON.parse(c)}catch{return c}}
 const [cmd,...rest]=process.argv.slice(2);const arg=rest.join(' ');
 const read=f=>fs.readFileSync(f,'utf8');
@@ -20,7 +21,7 @@ try{
  else if(cmd==='get'){const d=await call('get_prompt',{id:arg});console.log(d.prompt||d.content||JSON.stringify(d,null,2))}
  else if(cmd==='lint'){const t=fs.existsSync(arg)?read(arg):arg;console.log(JSON.stringify(await call('lint_system_prompt',{prompt:t}),null,2))}
  else if(cmd==='tools'){(await rpc('tools/list')).tools.forEach(t=>console.log(t.name))}
- else if(cmd==='health'||cmd==='bench'){const n=cmd==='bench'?5:1,ts=[];for(let i=0;i<n;i++){const a=Date.now();await rpc('tools/list');ts.push(Date.now()-a)}
+ else if(cmd==='health'||cmd==='bench'){const n=cmd==='bench'?5:1,ts=[];for(let i=0;i<n;i++){const a=Date.now();await rpc('tools/list',{_bench:Date.now()+Math.random()});ts.push(Date.now()-a)}
   ts.sort((a,b)=>a-b);console.log(`endpoint ${URL_}\ntools/list ms: ${ts.join(', ')} median ${ts[Math.floor(ts.length/2)]}`)}
  else if(cmd==='doctor'){const dir=arg||'.';console.log('node',process.version);
   const files=['.cursor/mcp.json','.vscode/mcp.json','.mcp.json','claude_desktop_config.json','AGENTS.md','CLAUDE.md','.cursorrules'];
