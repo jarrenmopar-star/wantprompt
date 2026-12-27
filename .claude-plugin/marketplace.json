@@ -1,0 +1,13 @@
+{
+  "name": "wantprompt",
+  "owner": {
+    "name": "Dustin Boyd"
+  },
+  "plugins": [
+    {
+      "name": "wantprompt",
+      "source": "./plugins/wantprompt",
+      "description": "120 prompts + 53 MCP tools (44 free): search, lint, injection scan, context assembly."
+    }
+  ]
+}

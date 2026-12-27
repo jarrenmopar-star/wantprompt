@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "wantprompt": {
+      "type": "http",
+      "url": "https://relay.wantprompt.com/mcp"
+    }
+  }
+}

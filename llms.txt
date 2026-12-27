@@ -166,3 +166,6 @@ Markdown mirrors (same content as the HTML pages, no JavaScript needed):
 - [Full text dump](https://wantprompt.com/llms-full.txt): every prompt and long-form detail, for agents with token budget to spare.
 - [Agent docs](https://wantprompt.com/agents.html): REST/SSE/edge/stdio, toolsets, identity and error semantics.
 - [One-click install](https://wantprompt.com/mcp-setup.html): Cursor, VS Code, LM Studio and Claude Code setup.
+- Honest competitor comparison: https://wantprompt.com/vs-competitors.html
+- CLI (search/get/lint/tools, no key): https://wantprompt.com/cli/wantprompt.mjs
+- Claude Code plugin: /plugin marketplace add jarrenmopar-star/wantprompt

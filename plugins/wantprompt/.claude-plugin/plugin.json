@@ -1,0 +1,9 @@
+{
+  "name": "wantprompt",
+  "description": "WantPrompt MCP: 120 prompts, 53 tools (44 free, no key) \u2014 lint, scan, context.",
+  "version": "1.19.0",
+  "author": {
+    "name": "Dustin Boyd"
+  },
+  "homepage": "https://wantprompt.com"
+}
