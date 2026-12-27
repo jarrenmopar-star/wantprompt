@@ -1,0 +1,12 @@
+name: WantPrompt Lint
+description: Lint AGENTS.md / CLAUDE.md / prompts on every PR — score, injection, secrets. Free, no key.
+inputs:
+  threshold: {description: Minimum lint score 0-100, default: "80"}
+  files: {description: Space-separated files (default AGENTS.md CLAUDE.md .cursorrules prompts/*.md), default: ""}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with: {node-version: "22"}
+    - shell: bash
+      run: node "${{ github.action_path }}/lint.mjs" --threshold "${{ inputs.threshold }}" ${{ inputs.files }}

@@ -169,3 +169,11 @@ Markdown mirrors (same content as the HTML pages, no JavaScript needed):
 - Honest competitor comparison: https://wantprompt.com/vs-competitors.html
 - CLI (search/get/lint/tools, no key): https://wantprompt.com/cli/wantprompt.mjs
 - Claude Code plugin: /plugin marketplace add jarrenmopar-star/wantprompt
+
+## 10x layer (Dec 26, 2026)
+- Dev hub: https://wantprompt.com/dev.html
+- 15 mini-tools: https://wantprompt.com/tools/index.html (resume-bullet-rewriter, google-review-reply, cold-email-writer, cover-letter-writer, email-polisher, product-description-writer, seo-meta-writer, social-caption-writer, job-interview-prep, ats-resume-optimizer, real-estate-listing-writer, lesson-plan-generator, excel-formula-writer, bug-report-writer, customer-complaint-reply)
+- Lint Action+CLI: https://wantprompt.com/lint-action/README.md · https://wantprompt.com/cli/wantprompt-lint.mjs · badge https://wantprompt.com/badge.html
+- Remix/fork: https://wantprompt.com/remix.html?id=<prompt_id>
+- SKILL hub (12 packs): https://wantprompt.com/skills.html
+Counts: 120 prompts, 53 MCP tools, 44 free.
