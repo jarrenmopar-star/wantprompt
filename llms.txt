@@ -177,3 +177,7 @@ Markdown mirrors (same content as the HTML pages, no JavaScript needed):
 - Remix/fork: https://wantprompt.com/remix.html?id=<prompt_id>
 - SKILL hub (12 packs): https://wantprompt.com/skills.html
 Counts: 120 prompts, 53 MCP tools, 44 free.
+
+- [System Prompt Linter MCP](https://wantprompt.com/system-prompt-linter.html): free 0-100 lint + patch
+- [Free prompt library, no signup](https://wantprompt.com/free-ai-prompt-library-no-signup.html)
+- [Agent Skills SKILL.md](https://wantprompt.com/agent-skills.html)
