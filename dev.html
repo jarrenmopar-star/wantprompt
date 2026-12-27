@@ -22,4 +22,11 @@ fetch('https://relay.wantprompt.com/health').then(r=>r.json()).then(d=>{document
 document.getElementById('go').onclick=async()=>{const o=document.getElementById('out');o.hidden=false;o.textContent='Calling…';
 const t0=performance.now();try{const r=await fetch('https://relay.wantprompt.com/mcp',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'search_prompts',arguments:{query:document.getElementById('q').value,limit:5}}})});
 const j=await r.json();o.textContent=Math.round(performance.now()-t0)+'ms\n'+(j.result?.content?.[0]?.text||JSON.stringify(j,null,2))}catch(e){o.textContent='Live call failed — relay unreachable. Try status.html or retry.'}};
-</script><hr><p>Powered by <a href="index.html">WantPrompt</a> — see all 120 prompts. Free, no signup. You are interacting with AI when you run a tool; inputs go to the free AI provider (Pollinations) or your own BYOK key, not stored by WantPrompt.</p></main></body></html>
+</script><hr><p>Powered by <a href="index.html">WantPrompt</a> — see all 120 prompts. Free, no signup. You are interacting with AI when you run a tool; inputs go to the free AI provider (Pollinations) or your own BYOK key, not stored by WantPrompt.</p><section><h2>SDKs — JS + Python, zero deps, no key</h2>
+<pre>import {WantPrompt} from 'https://wantprompt.com/sdk/wantprompt.mjs';
+const wp=new WantPrompt();
+await wp.searchPrompts({query:'resume',limit:5});</pre>
+<pre># Python: download https://wantprompt.com/sdk/wantprompt.py
+from wantprompt import WantPrompt
+WantPrompt().search_prompts(query='resume',limit=5)</pre>
+<p>OpenAPI: <a href="/openapi.json">openapi.json</a> · REST: <code>relay.wantprompt.com/mcp/api/v1/prompts?q=resume</code></p></section></main></body></html>
