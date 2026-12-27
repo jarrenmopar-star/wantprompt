@@ -1,0 +1,1 @@
+(function(){var s=document.currentScript,id=(s&&s.dataset.prompt)||'b3';var f=document.createElement('iframe');f.src='https://wantprompt.com/embed-prompt.html?id='+encodeURIComponent(id);f.width='100%';f.height='320';f.loading='lazy';f.title='WantPrompt prompt';f.style.border='0';s.parentNode.insertBefore(f,s.nextSibling);})();
