@@ -3,9 +3,9 @@
 (function(){
 "use strict";
 var LS="wp_byok";
-function getBYOK(){try{return JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){return{}}}
-function setBYOK(o){try{localStorage.setItem(LS,JSON.stringify(o));return true}catch(e){return false}}
-function clearBYOK(){try{localStorage.removeItem(LS)}catch(e){}}
+function getBYOK(){try{return JSON.parse(sessionStorage.getItem(LS)||localStorage.getItem(LS)||"{}")}catch(e){return{}}}
+function setBYOK(o){try{if(o.remember){localStorage.setItem(LS,JSON.stringify(o));sessionStorage.removeItem(LS)}else{sessionStorage.setItem(LS,JSON.stringify(o));localStorage.removeItem(LS)}return true}catch(e){return false}}
+function clearBYOK(){try{localStorage.removeItem(LS);sessionStorage.removeItem(LS)}catch(e){}}
 var PROVIDERS={
  openai:{label:"OpenAI",model:"gpt-4o-mini",url:"https://api.openai.com/v1/chat/completions"},
  anthropic:{label:"Anthropic",model:"claude-3-5-haiku-latest",url:"https://api.anthropic.com/v1/messages"},
@@ -155,7 +155,7 @@ function mountBYOK(el){
  el.innerHTML=
  '<details class="byok-box" style="border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:12px 0">'+
  '<summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">🔑 Use my own API key (optional)</summary>'+
- '<p class="fine">Free AI is the default. Your key is stored <strong>only in this browser</strong> (localStorage), sent <strong>only to the provider you pick</strong>, never to WantPrompt. Anyone with access to this browser profile could read it — use a limited/spend-capped key, and clear it on shared devices.</p>'+
+ '<p class="fine">Free AI is the default. ⚠️ Your key is stored <strong>only in this browser</strong> — session-only by default (cleared when this tab closes). If you tick Remember, it is kept in <strong>plaintext localStorage</strong>. It is sent <strong>only to the provider you pick</strong>, never to WantPrompt. Anyone with access to this browser profile could read it — use a limited/spend-capped key, and clear it on shared devices.</p>'+
  '<label style="display:block;margin:8px 0">Provider <select id="byokProvider" style="min-height:44px">'+
  '<option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="gemini">Gemini</option><option value="openrouter">OpenRouter</option><option value="groq">Groq</option>'+
  (windowAIAvailable()?'<option value="windowai">Chrome built-in AI (no key, on-device)</option>':"")+
@@ -163,7 +163,7 @@ function mountBYOK(el){
  '<label style="display:block;margin:8px 0">API key <input id="byokKey" type="password" autocomplete="off" placeholder="Paste key (stays in this browser)" style="min-height:44px;width:min(420px,100%)"></label>'+
  '<label style="display:block;margin:8px 0">Model picker <select id="byokTier" style="min-height:44px"><option value="fast">Fast</option><option value="smart">Smart</option><option value="cheap">Cheap</option></select></label>'+
  '<label style="display:block;margin:8px 0">Custom model (optional, overrides picker) <input id="byokModel" placeholder="default" style="min-height:44px;width:min(280px,100%)"></label>'+
- '<label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="byokEnabled"> Use my key instead of free AI</label>'+
+  '<label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="byokEnabled"> Use my key instead of free AI</label>'+ '<label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="byokRemember"> Remember on this device (plaintext localStorage — not recommended on shared devices)</label>'+
  '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="byokSave" style="min-height:44px">Save in this browser</button>'+
  '<button type="button" class="btn ghost" id="byokClear" style="min-height:44px">Clear key</button><span id="byokStatus" class="fine" role="status"></span></div>'+
  (windowAIAvailable()?'<p class="fine">✅ Chrome built-in AI (window.ai) detected — it also auto-fallbacks if free AI stays busy.</p>':'<p class="fine">Chrome built-in AI (window.ai) not detected in this browser.</p>')+
@@ -173,10 +173,10 @@ function mountBYOK(el){
  if(b.key)q("byokKey").value=b.key;
  if(b.model)q("byokModel").value=b.model;
  if(b.tier)q("byokTier").value=b.tier;
- q("byokEnabled").checked=!!b.enabled;
+ q("byokEnabled").checked=!!b.enabled;q("byokRemember").checked=!!b.remember;
  q("byokSave").onclick=function(){
-  var ok=setBYOK({provider:q("byokProvider").value,key:q("byokKey").value.trim(),model:q("byokModel").value.trim(),tier:q("byokTier").value,enabled:q("byokEnabled").checked});
-  q("byokStatus").textContent=ok?"Saved locally ✓":"Could not save (storage blocked).";
+  var ok=setBYOK({provider:q("byokProvider").value,key:q("byokKey").value.trim(),model:q("byokModel").value.trim(),tier:q("byokTier").value,enabled:q("byokEnabled").checked,remember:q("byokRemember").checked});
+  q("byokStatus").textContent=ok?(q("byokRemember").checked?"Saved on this device ✓":"Saved for this session only ✓"):"Could not save (storage blocked).";
  };
  q("byokClear").onclick=function(){clearBYOK();q("byokKey").value="";q("byokEnabled").checked=false;q("byokStatus").textContent="Cleared ✓";};
 }
