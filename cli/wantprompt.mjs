@@ -74,6 +74,10 @@ try{
    else if(tk>cfg.fail_on.tokens){console.log('WARN',f,tk,'tokens >',cfg.fail_on.tokens);warn++}
    else console.log('PASS',f,tk,'tokens')}
   console.log(`gate: ${files.length} files, ${fail} fail, ${warn} warn`);if(fail)process.exit(2)}
+ else if(cmd==='pins'||cmd==='succession-scan'){const files=walk(arg||'.').filter(f=>/\.(js|ts|py|json|ya?ml|md|toml)$/i.test(f));
+  const re=/(gpt-[0-9][\w.-]*|claude-[\w.-]+|gemini-[\w.-]+|llama-[\w.-]+|mistral-[\w.-]+)/gi;let found=0;
+  for(const f of files){const m=read(f).match(re);if(m){found+=m.length;console.log(f,[...new Set(m)].join(', '))}}
+  console.log(`pin inventory: ${found} model references in ${files.length} files. Check EOL: https://wantprompt.com/radar.html`)}
  else console.log(`WantPrompt CLI — prompt CI toolkit, no key
   search <q> | get <id> | lint <text|file> | tools | health | bench
   doctor [dir]        diagnose MCP/editor config + remote health
