@@ -1,0 +1,608 @@
+{
+ "date": "2026-12-27",
+ "count": 120,
+ "merkle_root": "8b6c59fa303e4eecebabd1f13d17178aa8a7f17b4eb95a0d0ade18576a615b61",
+ "entries": [
+  {
+   "id": "w1",
+   "title": "Blog Post Outliner",
+   "sha256": "618a815270c56cbd9e19b454990396aff414b54fb4e35363f3e1c460ccf6671a"
+  },
+  {
+   "id": "w2",
+   "title": "Rewrite It Better",
+   "sha256": "183e2f68710b3ecc9b3188678cfc6abad824171b027ab8e94cee257d5c88ad0a"
+  },
+  {
+   "id": "w3",
+   "title": "Story Starter",
+   "sha256": "cb3e3a7208134831f60f345abb356b9432782e07124b2f80ded8e80a6477033d"
+  },
+  {
+   "id": "w4",
+   "title": "Email Polisher",
+   "sha256": "d0c622f03507db387b0ad5134708cfa394fb094e280e747fd0d01646a17cf46b"
+  },
+  {
+   "id": "w5",
+   "title": "Social Caption Writer",
+   "sha256": "3848e23c99de6b328eeef38034623c7ebe9069bc80064285ae0f6f9e80131db3"
+  },
+  {
+   "id": "w6",
+   "title": "Book Summarizer",
+   "sha256": "3d11a05df7f4eb59911703eb65304880e2ae35a6bb8e8d008369fd81fa7a7188"
+  },
+  {
+   "id": "w7",
+   "title": "Persuasive Argument Builder",
+   "sha256": "f2fcac97536449196fde8386b9018fcd4b2d94bb88efd3f7adc41a0bf252b4dc"
+  },
+  {
+   "id": "w8",
+   "title": "Newsletter Writer",
+   "sha256": "9806bdecc61702a1b0042d85baec016e7c61456f0dfc82687ae0057a7afc04be"
+  },
+  {
+   "id": "w9",
+   "title": "Dialogue Doctor",
+   "sha256": "86a6589681f0c70f7d0ccee43485c51f87d4e70498bdfa9b4fb081b0f89a6bee"
+  },
+  {
+   "id": "m1",
+   "title": "Product Description Pro",
+   "sha256": "f3a2feed5547014e113c652c74bb9438620220948fdd3a7f5e4aeb9c4e9c25fb"
+  },
+  {
+   "id": "m2",
+   "title": "Ad Angle Generator",
+   "sha256": "157956fb053095fbfbd0a6037d940e726856ccd0bb6ede555ad14870bb3e2d80"
+  },
+  {
+   "id": "m3",
+   "title": "Cold Email That Gets Replies",
+   "sha256": "6b04a99ae561e65f25ee2844ed28eec568ebf98f53a722017e2736059b418ff0"
+  },
+  {
+   "id": "m4",
+   "title": "Landing Page Copy",
+   "sha256": "9826ae7d0951808a8722dce8968e5c194ae4dd2775142f4796580f2e37eed51a"
+  },
+  {
+   "id": "m5",
+   "title": "Content Calendar",
+   "sha256": "b03c33abefb9fa39e9c4e2cfcc30a333bb09e801250bdef382eca60a92dff00c"
+  },
+  {
+   "id": "m6",
+   "title": "Brand Voice Definer",
+   "sha256": "6248b8e1ec6e190ad6672fc8c2c400f85c6b150ec5f853e7353fc4d3b9612a66"
+  },
+  {
+   "id": "m7",
+   "title": "Testimonial Request",
+   "sha256": "4e8716ae99b4fd3501e6cdb3883e0c667edbdc89b37ecedf89f3e24eabeda793"
+  },
+  {
+   "id": "m8",
+   "title": "Viral Hook Pack",
+   "sha256": "0f0c776f84c0bc0a6d435cfb413bbf6f9a401e20860e152e312cdfa4f70be071"
+  },
+  {
+   "id": "m9",
+   "title": "SEO Meta Writer",
+   "sha256": "7f9302b0eee1b06254f670c9c6e301ecca9f2f7fc0b2dffceab517cb46a1cb3a"
+  },
+  {
+   "id": "b1",
+   "title": "Business Idea Validator",
+   "sha256": "b3727b9ad376473877bb423830f3f811ab6f4116d01ae0a72a777589315dadac"
+  },
+  {
+   "id": "b2",
+   "title": "Meeting Agenda Maker",
+   "sha256": "ae41f33940a9f99cf3eab9f3b38b48bae261833f35a16553defeb5656e5522c6"
+  },
+  {
+   "id": "b3",
+   "title": "Resume Bullet Rewriter",
+   "sha256": "c311d1d5e3e6daefc6a3f61e7720ad503f0cc79cc042b4258600cc0c4ca7c686"
+  },
+  {
+   "id": "b4",
+   "title": "Negotiation Prep",
+   "sha256": "1b7d06891e8e0248dcd1f132b5b4861b789f92f88d20e65eec720cc1cbcaf8c6"
+  },
+  {
+   "id": "b5",
+   "title": "SOP Writer",
+   "sha256": "e0eade121ef7596a7b6b989d37673558a8908cd2fa049a1c2854ba05e521fe6c"
+  },
+  {
+   "id": "b6",
+   "title": "Investor One-Pager",
+   "sha256": "68a8d4e9b53d0ef0c4d74373746405a3b47db82d09aec80f9a24ba541c65c935"
+  },
+  {
+   "id": "b7",
+   "title": "Customer Complaint Cooler",
+   "sha256": "24d2ce19d3aa4a49ff7c0dce5383f06a5207481a2be56c07f3953c501eb229c4"
+  },
+  {
+   "id": "b8",
+   "title": "Pricing Strategy Sanity Check",
+   "sha256": "50887259de1845628d2c8eb1d97a761d375c4c19d8b9eaae4f7f312594a52a47"
+  },
+  {
+   "id": "b9",
+   "title": "Job Interview Prep",
+   "sha256": "fb28b1694eda6f226f6d579bb68bc4b2b2274434e097d580d994986aea2c9de2"
+  },
+  {
+   "id": "c1",
+   "title": "Code Explainer",
+   "sha256": "f9acb134633a920095c1b336aae9984bdaa2f1c1fb02daa5477487bc5b11e215"
+  },
+  {
+   "id": "c2",
+   "title": "Bug Hunter",
+   "sha256": "c27c106530bfdc6e86e9fb933057debb5c94a8b0e5933d10b9901210420b9c1c"
+  },
+  {
+   "id": "c3",
+   "title": "Regex Wizard",
+   "sha256": "51942cc41ebb947747ad4751e43b46cb0205515f809c10662e714502db7bfea9"
+  },
+  {
+   "id": "c4",
+   "title": "SQL Query Builder",
+   "sha256": "93f35347f4e56db2750cf7ccf22c4be8509a8474fa041e84919c4c52b359c955"
+  },
+  {
+   "id": "c5",
+   "title": "Code Reviewer",
+   "sha256": "ff5e0d3815d568796a752339b4de891dfd226ff4eda245e5298722293985f198"
+  },
+  {
+   "id": "c6",
+   "title": "API Doc Writer",
+   "sha256": "3dc36692c1c546c729d11ca9f698631d2b010f558b839cfdbb7b2bcb49df1449"
+  },
+  {
+   "id": "c7",
+   "title": "Function Generator",
+   "sha256": "c2f411d805f8fd258201d8ed7c0766482fe7cfdf5ec7b42c37cbd672fab29223"
+  },
+  {
+   "id": "c8",
+   "title": "Git Commit Message",
+   "sha256": "4c79608e11cfa3d93deb215c8548badcda0546223711443cb2d59444f6d9d484"
+  },
+  {
+   "id": "c9",
+   "title": "Tech Translator",
+   "sha256": "bbfa56758eb2ffbd7544f6cc1abeddef4b2e692b783e5ae997612332da0b9701"
+  },
+  {
+   "id": "i1",
+   "title": "Logo Design Brief",
+   "sha256": "a48b0bb8515811f2f321142a568a2d811f90442240893cffca62d751072556da"
+  },
+  {
+   "id": "i2",
+   "title": "Photorealistic Scene Builder",
+   "sha256": "0bff927b2f1971069cdd073f2b931b250ed2d92c9f024beced09a69fe8f64a70"
+  },
+  {
+   "id": "i3",
+   "title": "Character Sheet Creator",
+   "sha256": "15f47996d89a6f3dd975a69836ca8cc8692f9a88a5b87257a7602113b794f383"
+  },
+  {
+   "id": "i4",
+   "title": "Product Mockup Prompt",
+   "sha256": "4f4870753c489b9d09a8109821dde5fc3a489941e3ce5057f8655678853edb33"
+  },
+  {
+   "id": "i5",
+   "title": "Art Style Explorer",
+   "sha256": "5de08590de9c8c4a41720a017d97d64cc3233b01564279dc02330cc688090b68"
+  },
+  {
+   "id": "i6",
+   "title": "Thumbnail That Gets Clicks",
+   "sha256": "03faeb40cf3fc1abf6bfbfe1a3f674636f8262213c3ba353c8ffdb14f7b3d127"
+  },
+  {
+   "id": "i7",
+   "title": "Wallpaper Generator",
+   "sha256": "56146dc11227a81b94864c8212593e5c53f7cda214c045cbcef94aa2310ebf07"
+  },
+  {
+   "id": "i8",
+   "title": "Before/After Transformer",
+   "sha256": "d7b22ee1b4fc7674a1d4371d54bf97de2c4273413dac96585d804ebf3e7285ec"
+  },
+  {
+   "id": "i9",
+   "title": "Icon Set Designer",
+   "sha256": "dffe390f788831f64f55174a9477ec071270df9786aba310b16c2df84d6edb71"
+  },
+  {
+   "id": "p1",
+   "title": "Day Planner",
+   "sha256": "88f050179aa9b810e315d28c07717eab294b68b44270dd16f9353a4c9017ae08"
+  },
+  {
+   "id": "p2",
+   "title": "Decision Matrix",
+   "sha256": "4b2eac209d2d136243f407e6585ce14a5567f9cb50423ba89de934f23201b87e"
+  },
+  {
+   "id": "p3",
+   "title": "Inbox Triage Rules",
+   "sha256": "d7c43e0c9e4ddf605a25b4e7ad785825435e972445b46f17fa2b0a9e59903b7d"
+  },
+  {
+   "id": "p4",
+   "title": "Goal Breaker-Downer",
+   "sha256": "5b4a1dd732d7e80de3c7d7e99db6875e5af73a1c2e68a2e37657523bfab9ca91"
+  },
+  {
+   "id": "p5",
+   "title": "Meeting Notes to Actions",
+   "sha256": "d7048abd48604b2fddd390768ed003fb59d303699be8c8e8c2d24cab4166abd2"
+  },
+  {
+   "id": "p6",
+   "title": "Habit Stack Builder",
+   "sha256": "456b42b998257791d70675ffd4e002bf3022ad19c52c3b580c8be31d762d827c"
+  },
+  {
+   "id": "p7",
+   "title": "Weekly Review",
+   "sha256": "242950463c35484be750062ebbddd7c846f52b1135a8235d4599580a8900bb2d"
+  },
+  {
+   "id": "p8",
+   "title": "Procrastination Buster",
+   "sha256": "5496fefecda8f05b401d4ed5d430ebd329aa6420a3405266c22f2bdf126806eb"
+  },
+  {
+   "id": "p9",
+   "title": "Travel Itinerary",
+   "sha256": "8c62dbe45239a9d4a580bfb7b89336293f2d8f982b89c46effeb23a99fe4bb6d"
+  },
+  {
+   "id": "l1",
+   "title": "Explain Like I'm Smart But New",
+   "sha256": "fdebb1503e7980f0e6a66548905c029d081e6f77dd6668caf8cfe69e87ae8f57"
+  },
+  {
+   "id": "l2",
+   "title": "Socratic Tutor",
+   "sha256": "e8b5af550063be22172030bef007c89bc921b592f443b1f699bdbb6f74c36123"
+  },
+  {
+   "id": "l3",
+   "title": "Study Plan Generator",
+   "sha256": "04a025b2c657c8a2fd0c519f5fdc130131298f1aa62c1d2d6155c2009f5bb2ad"
+  },
+  {
+   "id": "l4",
+   "title": "Paper Decoder",
+   "sha256": "1bbd341be7faa716af3a48cfed95348f49cc57e0f97ad3499a82f8abbf72a986"
+  },
+  {
+   "id": "l5",
+   "title": "Language Conversation Partner",
+   "sha256": "242089f50554ff338a0425060668505c8005a7a9bce5df0433bda6c6c667eaba"
+  },
+  {
+   "id": "l6",
+   "title": "Mental Model Library",
+   "sha256": "1b530c990aa59cef840445fd0a16453a39261adfb967cf165a253bf3a4227ba5"
+  },
+  {
+   "id": "l7",
+   "title": "History Storyteller",
+   "sha256": "69860611cbdf1b3f1e0f1c62c8a9d6884e58e96adaf7f1272967aa38198a6d3b"
+  },
+  {
+   "id": "l8",
+   "title": "Math Problem Solver",
+   "sha256": "15f4e3dc15038ae1e71fb056ad36ae7e4942699d56d1ddcc58e34644b8ed3a0b"
+  },
+  {
+   "id": "l9",
+   "title": "Debate Partner",
+   "sha256": "c0b3fa7736186749bd460d9fa4e18e92ae84db9910402ecf577273dc999811e4"
+  },
+  {
+   "id": "f1",
+   "title": "Gift Idea Finder",
+   "sha256": "8959e987c3665770d036a632c4be545166bb887d8019a5db2dc3a1b742ade576"
+  },
+  {
+   "id": "f2",
+   "title": "Date Night Planner",
+   "sha256": "1ae851d85938903e5fd7bee8ea0d0034d5009405b988456c3180bbc646259e94"
+  },
+  {
+   "id": "f3",
+   "title": "Roast Me (Lightly)",
+   "sha256": "ad8dc39cfed91c6e19d0945a489810284cbcfdea19f917645ec83d7eebdd2198"
+  },
+  {
+   "id": "f4",
+   "title": "Trivia Night Host",
+   "sha256": "1830a57e777cebbe755db0c642e4bf9533378a6f69bdc04b4bd4635b01f7dd07"
+  },
+  {
+   "id": "f5",
+   "title": "Workout Generator",
+   "sha256": "98fd1d6ef91b6653cc0a98fa4f2157d0ab4b7e21c96ccfc3cd09357a28c008b5"
+  },
+  {
+   "id": "f6",
+   "title": "Recipe From My Fridge",
+   "sha256": "aa8a43c940e4e51225d582728a978040a0dc552c25d14d2b1b5c0bdd0a4dde12"
+  },
+  {
+   "id": "f7",
+   "title": "Texting Wingman",
+   "sha256": "784d195a9a04d00c8a1e2b5ae75e9e1e5fa169c74e746f55f344f0fbfea851a3"
+  },
+  {
+   "id": "f8",
+   "title": "Dream Interpreter",
+   "sha256": "fe4e347f2135c66086ff3b0300966b2a2e804b5c27bb0b9d41414c07299f649c"
+  },
+  {
+   "id": "f9",
+   "title": "Party Game Inventor",
+   "sha256": "a88d114f7c22a0db6278d8c00b25cb642728552680d0f8a4b7f5ba887413fab4"
+  },
+  {
+   "id": "w10",
+   "title": "Cover Letter Writer",
+   "sha256": "5de365d471af36467dc790c6bea6b8fe9fc339038c27aec300b7a719bad3b0f7"
+  },
+  {
+   "id": "w11",
+   "title": "Story Plot Twister",
+   "sha256": "49ea5477d1ee6f1eb14be8f8f14b81d93788bb2c2a2eda7d4ebe9224a000d04f"
+  },
+  {
+   "id": "w12",
+   "title": "Speech Writer",
+   "sha256": "861468f82ad61717851fdacb7b858e5c01bc7befe623a8bd3a67aedf13073e71"
+  },
+  {
+   "id": "w13",
+   "title": "Headline Tester",
+   "sha256": "b6c6fc3f343db9b7d94e3761bebbc414f2ab9a2ad0ed1712171d53dec5182fc2"
+  },
+  {
+   "id": "m10",
+   "title": "Ad Copy Variations",
+   "sha256": "dbb5abb173d6a708113d9e87900f275b36de19c76363fcb156704c9619c13830"
+  },
+  {
+   "id": "m11",
+   "title": "Product Launch Teaser",
+   "sha256": "3fa4592e561d84311db4669ff1b3f6f4d5ffcd7c78c677d83675c941e6732078"
+  },
+  {
+   "id": "m12",
+   "title": "Influencer Outreach Pitch",
+   "sha256": "c15f6bc4cbc53bb0eaaf2c03e6b8ea33067d72983d929cd554ec5eb89e42652f"
+  },
+  {
+   "id": "m13",
+   "title": "Discount Offer Copy",
+   "sha256": "bb964eea491a5e995304c973874246610f9ac90d59592299e2dad4eab8c1aef7"
+  },
+  {
+   "id": "b10",
+   "title": "Performance Review Writer",
+   "sha256": "217b70db4206535aa71b83020dc6459e78edda8e2ccca01aa9406460afd08631"
+  },
+  {
+   "id": "b11",
+   "title": "Partnership Pitch",
+   "sha256": "3cd30cc7464892c507858547fda3e9c32dd7181f9a788540a64fe34864071cea"
+  },
+  {
+   "id": "b12",
+   "title": "SWOT Analyst",
+   "sha256": "54cf583f1790c5d837b6e22d371b3afd07c5886f150ab4fe6c875b9199f79bb6"
+  },
+  {
+   "id": "c10",
+   "title": "Test Case Generator",
+   "sha256": "17767130a2cee3c86328cc1851d1f5140e5f3848c2b30b0d80f74aa1113f5a89"
+  },
+  {
+   "id": "c11",
+   "title": "Database Schema Designer",
+   "sha256": "98931456bf69d02a7e8ae4e24fd32ca0b6c993e90f14b03590cc95fece75bdfb"
+  },
+  {
+   "id": "c12",
+   "title": "Error Message Decoder",
+   "sha256": "9a9fbf6b19e0477b2180bfc447f2e0b423f98d4a461930d1dfd0ba93eb2fc106"
+  },
+  {
+   "id": "i10",
+   "title": "Book Cover Designer",
+   "sha256": "d424775234e5517937c889b35e9161c8508ee34111db469d72abf6185c70f51b"
+  },
+  {
+   "id": "i11",
+   "title": "Interior Design Visualizer",
+   "sha256": "23bbda99d6ed046df6532d3be5cc917e84e56f89cd89a32834ccf72a412982e0"
+  },
+  {
+   "id": "i12",
+   "title": "Food Photography Prompt",
+   "sha256": "735684d15bec51d7e68d828d14dda8f8f5fd41db7fe82b838f5baec1fab03a62"
+  },
+  {
+   "id": "i13",
+   "title": "Album Cover Art",
+   "sha256": "ff27abab0ccb64bcd2d952c16873fdd1ad12eaa0939db3ab3f4af6526fe7e826"
+  },
+  {
+   "id": "p10",
+   "title": "Email Declutter Plan",
+   "sha256": "dc261515ad703c6a1a3645aadf778c74c09fe88d2c58164df4afee3d05a5bf8d"
+  },
+  {
+   "id": "p11",
+   "title": "Morning Routine Builder",
+   "sha256": "988a5f256c86da52ca284ed9c8c48035b8f74df62ab25fc57918b7c23662b91d"
+  },
+  {
+   "id": "p12",
+   "title": "Priority Reset",
+   "sha256": "176c51a4dec929750071d83a3bc332dc91b76de0dd45b67dc02466ea62ea2863"
+  },
+  {
+   "id": "l10",
+   "title": "History Timeline Explainer",
+   "sha256": "1210fab0de09fe510a39f49591bc0a0fe5c8fa8cc47c2cc117f8267a8319c156"
+  },
+  {
+   "id": "l11",
+   "title": "Science Concept Simplifier",
+   "sha256": "e7c1c3d1ff2ef2e7b90df668ab7db5b7c84762031eceedd9ebf2b1b05c5b594d"
+  },
+  {
+   "id": "l12",
+   "title": "Exam Quiz Generator",
+   "sha256": "83761651c00111834d8eefb47223ac8c94aa8f26d65efa396ed3b721c1cc2333"
+  },
+  {
+   "id": "l13",
+   "title": "Flashcard Maker",
+   "sha256": "f9e0fb6fd9b55291e9b4d39295628e0e5d1aac3774da3b0198a6e974d679c0e7"
+  },
+  {
+   "id": "f10",
+   "title": "Bucket List Builder",
+   "sha256": "7e9078f96d7ee741d4e6661fd7ca4e173b50dcbc2830e0b2da065c6bbb51866b"
+  },
+  {
+   "id": "f11",
+   "title": "Compliment Generator",
+   "sha256": "306b092f992039d0813c177fa21c41410ef05e12241946993b9eaf67ef782a33"
+  },
+  {
+   "id": "f12",
+   "title": "Would You Rather Game",
+   "sha256": "b407461d6147f2bd85593cedb3ef6a7e458f77645bbcb867496c2e10a04f738b"
+  },
+  {
+   "id": "b13",
+   "title": "Client Onboarding Checklist",
+   "sha256": "740b0d388b2a6d0ed416914433b74eb61c741261eb2f1a0b8280cc56984fbb01"
+  },
+  {
+   "id": "c13",
+   "title": "Bug Report to Fix",
+   "sha256": "7f108d19b89eef346171eee24107130c920f1338724ba90fe5d8184dfcb93b1f"
+  },
+  {
+   "id": "m14",
+   "title": "Launch Announcement Kit",
+   "sha256": "82579bc2b9aff6ba7c074854d4a4da0bb06828f22832b3c36087b15a49cb2f1d"
+  },
+  {
+   "id": "w14",
+   "title": "Rewrite in My Voice",
+   "sha256": "2d0a76f9c0bbd517dd759a106af0a0685075a3ced68d150bb7a744ce9ca43b9c"
+  },
+  {
+   "id": "p13",
+   "title": "Weekly Review in 15 Minutes",
+   "sha256": "c989bc88122853aa7b6bc2e389ebb1589e33f1251e7e515621d137fc798e2bb8"
+  },
+  {
+   "id": "f13",
+   "title": "Wedding Vow Writer",
+   "sha256": "a27041757d49b5ed378c8c39b6c461452e44a7b50724ff0f4a56c6d5d5ec86a6"
+  },
+  {
+   "id": "b14",
+   "title": "Real Estate Listing Writer",
+   "sha256": "827a9562265ad9cceeb76b7d2b0962f04c6a154f9f7b3df343193d79a7ad886f"
+  },
+  {
+   "id": "c14",
+   "title": "Excel Formula Writer",
+   "sha256": "7cdecd39cdbd7cf2fe24b3ea6f56e7bb5ba758d88e00053a52aa02e918a725f2"
+  },
+  {
+   "id": "i14",
+   "title": "Tattoo Design Prompt",
+   "sha256": "4799fad2db5e46d3ba03a5e06389f8cc2af5e046194cf89f764f1c53ad224951"
+  },
+  {
+   "id": "l14",
+   "title": "Lesson Plan Generator",
+   "sha256": "e81417ec8e5c5b9100f408642a929e5d53c10772b502c1332b89648a9bb4530e"
+  },
+  {
+   "id": "f14",
+   "title": "2026 AI Year-End Recap",
+   "sha256": "ebfdf72b192ff2cdae8c80ec836f12da925895a7f552cfd1fc73d27ff5d857c8"
+  },
+  {
+   "id": "l15",
+   "title": "Catch Me Up (Trend & News Brief)",
+   "sha256": "04b6c000ab09425cb30b56a990e8e4c28696123d4bbd412c377d5e3f9737c4b4"
+  },
+  {
+   "id": "f15",
+   "title": "Holiday Gift Finder Under Budget",
+   "sha256": "689dcae8093cafe25621669e04e85b7c2d853815d29adc0b985fed486389676b"
+  },
+  {
+   "id": "p14",
+   "title": "Last-Minute Ingredient Swap",
+   "sha256": "19a4c46e821182e0843da029adad18a7372bb052f127c5189a52a3fcede3848f"
+  },
+  {
+   "id": "b15",
+   "title": "ATS Resume Keyword Optimizer",
+   "sha256": "ad0846e0885fc8063b14d24c817f712071139c9800551bf8a4520224882be0f7"
+  },
+  {
+   "id": "b16",
+   "title": "Video Upload Checkout Audit",
+   "sha256": "688801df5b192f8e1a8021098e05c36552cf8c9e4ab76440b6aa1fd239bfb2df"
+  },
+  {
+   "id": "b17",
+   "title": "Customer Review Reply",
+   "sha256": "8c578e96d219694af88346ff0722832e622f0f4d9360d645b35207942ba05cec"
+  },
+  {
+   "id": "m15",
+   "title": "Competitor Mystery Shopper",
+   "sha256": "4d55db2ce76405227fdfcd800702a4dd0d2591d5c1086fea0f2df9c5ede03be1"
+  },
+  {
+   "id": "p15",
+   "title": "Mortgage Rate Reality Check",
+   "sha256": "444564b4d7371eb8ff8a041358bdd7ba0d7e97aa80e64c534d6392c23cf2e3a3"
+  },
+  {
+   "id": "l16",
+   "title": "Repair a Survey Question After Peer Observation",
+   "sha256": "ddf85bbc31ea89cc0b4174d7c8a1971f1a2a0ecf5364ec27766dbebbb0b8d564"
+  }
+ ],
+ "note": "Content-addressed corpus. Hash = sha256(prompt text). Recompute to verify."
+}

@@ -65,6 +65,15 @@ try{
   fs.mkdirSync('wantprompt-pack',{recursive:true});
   for(const p of rows){const g=await call('get_prompt',{id:p.id});fs.writeFileSync(`wantprompt-pack/${p.id}.md`,`# ${p.title}\n\n${g.prompt||g.content||''}\n`)}
   console.log(`saved ${rows.length} prompts to wantprompt-pack/`)}
+ else if(cmd==='gate'||cmd==='check'){const dir=arg||'.';let cfg={fail_on:{injection:'warn',tokens:4000},paths:['prompts']};
+  if(fs.existsSync('wantprompt.yaml')){const y=read('wantprompt.yaml');const m=y.match(/tokens:\s*(\d+)/);if(m)cfg.fail_on.tokens=+m[1]}
+  const files=walk(dir).filter(f=>/\.(md|txt|prompt)$/i.test(f)&&!f.includes('node_modules'));let fail=0,warn=0;
+  for(const f of files){const t=read(f),hits=scanText(t),tk=tokens(t);
+   const inj=hits.some(h=>h.type==='injection'),sec=hits.some(h=>h.type==='secret');
+   if(sec||inj){console.log('FAIL',f,sec?'secret':'injection');fail++}
+   else if(tk>cfg.fail_on.tokens){console.log('WARN',f,tk,'tokens >',cfg.fail_on.tokens);warn++}
+   else console.log('PASS',f,tk,'tokens')}
+  console.log(`gate: ${files.length} files, ${fail} fail, ${warn} warn`);if(fail)process.exit(2)}
  else console.log(`WantPrompt CLI — prompt CI toolkit, no key
   search <q> | get <id> | lint <text|file> | tools | health | bench
   doctor [dir]        diagnose MCP/editor config + remote health
@@ -75,5 +84,6 @@ try{
   diff <a> <b>        prompt version diff
   convert <file> skill|cursor   prompt -> SKILL.md / Cursor rule
   test <spec.json>    prompt assertions for CI
+  gate [dir]          CI gate: secrets/injection fail (exit 2), token budget warn; reads wantprompt.yaml
   pack <query>        download matching prompts as .md files`);
 }catch(e){console.error('Error:',e.message);process.exit(1)}
