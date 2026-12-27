@@ -181,3 +181,9 @@ Counts: 120 prompts, 53 MCP tools, 44 free.
 - [System Prompt Linter MCP](https://wantprompt.com/system-prompt-linter.html): free 0-100 lint + patch
 - [Free prompt library, no signup](https://wantprompt.com/free-ai-prompt-library-no-signup.html)
 - [Agent Skills SKILL.md](https://wantprompt.com/agent-skills.html)
+
+- [Free prompt injection checker](https://wantprompt.com/free-prompt-injection-checker.html): 0-100 risk + safe delimited version
+- [Convert prompt to SKILL.md](https://wantprompt.com/convert-prompt-to-skill-md.html)
+- [Google review reply generator, no signup](https://wantprompt.com/google-review-reply-generator-no-signup.html)
+- [ATS resume bullet rewriter, free](https://wantprompt.com/ats-resume-bullet-rewriter-free.html)
+- [We graded 120 prompts with our own linter](https://wantprompt.com/graded-120-prompts-linter.html): mean 89.9/100, 3 under 80 named
