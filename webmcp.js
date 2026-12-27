@@ -27,7 +27,7 @@
     var cache = null;
     function loadPrompts() {
       if (cache) return cache;
-      cache = fetch("/prompts.json?v=2").then(function (r) { return r.json(); }).catch(function () { return []; });
+      cache = fetch("/prompts.json?v=3").then(function (r) { return r.json(); }).catch(function () { return []; });
       return cache;
     }
     function match(list, q) {

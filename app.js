@@ -1050,7 +1050,7 @@ $("imgNew").onclick = generateImage;
 $("mineMic").onclick = e => dictateInto($("minePrompt"), e.target);
 $("runCopyResp").onclick = e => copyText(stripMarkdown($("runOutput").textContent), e.target);
 $("agentBtn").onclick = runAgent;
-$("search").oninput = e => { state.q = e.target.value; state.favsOnly = false; state.goal = null; render(); };
+let _searchT;$("search").oninput = e => { state.q = e.target.value; state.favsOnly = false; state.goal = null; clearTimeout(_searchT); _searchT=setTimeout(render,120); };
 
 /* WebMCP declarative search tool: the search form carries toolname /
    tooldescription attributes (see index.html). Human behavior is unchanged
