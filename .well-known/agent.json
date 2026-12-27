@@ -2,7 +2,7 @@
  "agent_actions": {
   "catalog": "https://wantprompt.com/api/agent-actions.json",
   "envelope": "Every static API JSON file carries a top-level _agent_actions envelope (envelope_version 2) listing the valid next actions with verified params. Schema: https://wantprompt.com/api/agent-actions.schema.json",
-  "transport": "POST the JSON body as text/plain to the relay base URL (https://relay.wantprompt.com/functions/relay) and read the result straight from the response body \u2014 no redirect."
+  "transport": "POST the JSON body as application/json (edge CORS, transport v3.1) or text/plain to the relay base URL (https://relay.wantprompt.com/functions/relay) and read the result straight from the response body \u2014 no redirect."
  },
  "auth": {
   "read_endpoints": "none \u2014 no key, no signup",
