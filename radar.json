@@ -1,4 +1,77 @@
 {
- "note": "Model retirement radar. Dates only from provider deprecation pages; empty means unverified, never guessed.",
- "models": []
+  "note": "Model retirement radar. Dates only from provider deprecation pages; empty means unverified, never guessed.",
+  "models": [
+    {
+      "model": "Command-R-03-2024",
+      "eol": "March 08, 2025",
+      "source": "https://docs.cohere.com/docs/deprecations",
+      "fetched": "2026-12-28T00:05:54.036Z"
+    },
+    {
+      "model": "gpt-4-32k-0314",
+      "eol": "June 6, 2024",
+      "source": "https://platform.openai.com/docs/deprecations",
+      "fetched": "2026-12-28T00:05:55.013Z"
+    },
+    {
+      "model": "gpt-4-0314",
+      "eol": "June 13, 2024",
+      "source": "https://platform.openai.com/docs/deprecations",
+      "fetched": "2026-12-28T00:05:55.013Z"
+    },
+    {
+      "model": "claude-mythos-preview",
+      "eol": "June 9, 2026",
+      "source": "https://docs.anthropic.com/en/docs/about-claude/model-deprecations",
+      "fetched": "2026-12-28T00:05:55.504Z"
+    },
+    {
+      "model": "claude-opus-4-5-20251101",
+      "eol": "November 23, 2026",
+      "source": "https://docs.anthropic.com/en/docs/about-claude/model-deprecations",
+      "fetched": "2026-12-28T00:05:55.504Z"
+    },
+    {
+      "model": "claude-opus-4-1-20250805",
+      "eol": "June 5, 2026",
+      "source": "https://docs.anthropic.com/en/docs/about-claude/model-deprecations",
+      "fetched": "2026-12-28T00:05:55.504Z"
+    },
+    {
+      "model": "claude-opus-4-20250514",
+      "eol": "April 14, 2026",
+      "source": "https://docs.anthropic.com/en/docs/about-claude/model-deprecations",
+      "fetched": "2026-12-28T00:05:55.504Z"
+    },
+    {
+      "model": "claude-sonnet-4-5-20250929",
+      "eol": "September 30, 2026",
+      "source": "https://docs.anthropic.com/en/docs/about-claude/model-deprecations",
+      "fetched": "2026-12-28T00:05:55.504Z"
+    },
+    {
+      "model": "claude-sonnet-4-20250514",
+      "eol": "April 14, 2026",
+      "source": "https://docs.anthropic.com/en/docs/about-claude/model-deprecations",
+      "fetched": "2026-12-28T00:05:55.504Z"
+    },
+    {
+      "model": "claude-3-7-sonnet-20250219",
+      "eol": "October 28, 2025",
+      "source": "https://docs.anthropic.com/en/docs/about-claude/model-deprecations",
+      "fetched": "2026-12-28T00:05:55.504Z"
+    },
+    {
+      "model": "claude-3-5-haiku-20241022",
+      "eol": "December 19, 2025",
+      "source": "https://docs.anthropic.com/en/docs/about-claude/model-deprecations",
+      "fetched": "2026-12-28T00:05:55.504Z"
+    },
+    {
+      "model": "claude-3-haiku-20240307",
+      "eol": "February 19, 2026",
+      "source": "https://docs.anthropic.com/en/docs/about-claude/model-deprecations",
+      "fetched": "2026-12-28T00:05:55.504Z"
+    }
+  ]
 }
