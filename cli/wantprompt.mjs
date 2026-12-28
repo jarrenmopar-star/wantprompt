@@ -2,6 +2,7 @@
 // WantPrompt CLI — prompt CI toolkit. No key for free tools.
 // npx wantprompt-mcp / wantprompt <command>
 import fs from 'node:fs'; import path from 'node:path';
+import crypto from 'node:crypto';
 const URL_=process.env.WANTPROMPT_MCP_URL||'https://relay.wantprompt.com/mcp';
 const CACHE=new Map();
 async function rpc(method,params={}){const ck=method+JSON.stringify(params);const hit=CACHE.get(ck);if(hit&&Date.now()-hit[0]<60000)return hit[1];const h={'content-type':'application/json','accept':'application/json'};if(process.env.WANTPROMPT_PRO_KEY)h.authorization='Bearer '+process.env.WANTPROMPT_PRO_KEY;
@@ -16,6 +17,16 @@ const INJECT=[/ignore (all )?(previous|prior|above) instructions/gi,/reveal (you
 function scanText(t){let s=[];for(const r of SECRET){const m=t.match(r);if(m)s.push({type:'secret',count:m.length})}for(const r of INJECT){const m=t.match(r);if(m)s.push({type:'injection',count:m.length,pattern:String(r)})}return s}
 function walk(p,out=[]){if(!fs.existsSync(p))return out;const st=fs.statSync(p);if(st.isFile()){out.push(p);return out}
  for(const e of fs.readdirSync(p)){if(['node_modules','.git'].includes(e))continue;walk(path.join(p,e),out)}return out}
+function replayDiff(a,b,log=true){
+ const cases=a.cases||a,cand=b.cases||b;let verdict='SAFE';
+ for(const c of cases){const n=cand.find(x=>x.id===c.id);if(!n){if(log)console.log('BREAKING',c.id,'missing in candidate');verdict='BREAKING';continue}
+  const findings=[];
+  for(const k of Object.keys(c.expect||{})){if(JSON.stringify(n.output?.[k])!==JSON.stringify(c.expect[k]))findings.push(k+': expected '+JSON.stringify(c.expect[k])+' got '+JSON.stringify(n.output?.[k]))}
+  for(const k of c.must_not_present||[]){if(n.output?.[k]!=null)findings.push('invented '+k+': '+JSON.stringify(n.output[k]))}
+  if(findings.length){if(log)console.log('BREAKING',c.id,findings.join(' · '));verdict='BREAKING'}else if(log)console.log('SAFE',c.id)
+ }
+ if(log)console.log('verdict:',verdict);return {verdict,cases:cases.length}
+}
 try{
  if(cmd==='search'){const d=await call('search_prompts',{query:arg,limit:10});const rows=d.results||d.prompts||[];rows.forEach(p=>console.log(`${p.id}\t${p.title}\t${p.category||''}`));if(!rows.length)console.log(JSON.stringify(d,null,2))}
  else if(cmd==='get'){const d=await call('get_prompt',{id:arg});console.log(d.prompt||d.content||JSON.stringify(d,null,2))}
@@ -79,13 +90,11 @@ try{
   for(const f of files){const m=read(f).match(re);if(m){found+=m.length;console.log(f,[...new Set(m)].join(', '))}}
   console.log(`pin inventory: ${found} model references in ${files.length} files. Check EOL: https://wantprompt.com/radar.html`)}
  else if(cmd==='diff-cassette'||cmd==='replay'){const[a,b]=rest.map(f=>JSON.parse(read(f)));
-  const cases=a.cases||a, cand=b.cases||b;let verdict='SAFE';
-  for(const c of cases){const n=cand.find(x=>x.id===c.id);if(!n){console.log('BREAKING',c.id,'missing in candidate');verdict='BREAKING';continue}
-   const findings=[];
-   for(const k of Object.keys(c.expect||{})){if(JSON.stringify(n.output?.[k])!==JSON.stringify(c.expect[k]))findings.push(k+': expected '+JSON.stringify(c.expect[k])+' got '+JSON.stringify(n.output?.[k]))}
-   for(const k of c.must_not_present||[]){if(n.output?.[k]!=null)findings.push('invented '+k+': '+JSON.stringify(n.output[k]))}
-   if(findings.length){console.log('BREAKING',c.id,findings.join(' · '));verdict='BREAKING'}else console.log('SAFE',c.id)}
-  console.log('verdict:',verdict);if(verdict==='BREAKING')process.exit(2)}
+  const {verdict}=replayDiff(a,b);if(verdict==='BREAKING')process.exit(2)}
+ else if(cmd==='migrate'){if(rest.length<4)throw new Error('usage: migrate <old.json> <new.json> <from> <to>');
+  const [oldFile,newFile,from,to]=rest;const oldRaw=read(oldFile),newRaw=read(newFile),a=JSON.parse(oldRaw),b=JSON.parse(newRaw);
+  const result=replayDiff(a,b);const record={from,to,date:new Date().toISOString(),verdict:result.verdict,cases:result.cases,sha256:{old:crypto.createHash('sha256').update(oldRaw).digest('hex'),new:crypto.createHash('sha256').update(newRaw).digest('hex')}};
+  fs.writeFileSync('migration-record.json',JSON.stringify(record,null,2)+'\n');console.log('wrote migration-record.json');if(result.verdict==='BREAKING')process.exit(2)}
  else console.log(`WantPrompt CLI — prompt CI toolkit, no key
   search <q> | get <id> | lint <text|file> | tools | health | bench
   doctor [dir]        diagnose MCP/editor config + remote health
@@ -97,6 +106,7 @@ try{
   convert <file> skill|cursor   prompt -> SKILL.md / Cursor rule
   test <spec.json>    prompt assertions for CI
   replay <old.json> <new.json>  cassette semantic diff SAFE/BREAKING exit 2
+  migrate <old.json> <new.json> <from> <to>  replay + migration-record.json
   gate [dir]          CI gate: secrets/injection fail (exit 2), token budget warn; reads wantprompt.yaml
   pack <query>        download matching prompts as .md files`);
 }catch(e){console.error('Error:',e.message);process.exit(1)}
