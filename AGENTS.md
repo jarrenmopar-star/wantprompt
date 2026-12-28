@@ -36,3 +36,10 @@ Before shipping system prompts or RAG pipelines, run lint_system_prompt, check_i
 ```
 
 - Primitives v1.19.0: prompts/list+get (120), resources/templates, toolsets /mcp/toolsets/core|marketing|dev|ops, identity header X-WantPrompt-Client-Id, errors branch on retry_strategy.
+
+## Repo conventions (Codex tasks)
+- One task per branch codex/<slug>. Run node test/run.js before/after, green both.
+- No reformatting untouched lines. Never edit /prompt/ or /packs/ unless task says so.
+- Never change prices/Payhip URLs. Site tokens only, no hardcoded hex, no --host-*.
+- Reuse styles.css classes. Controls 44px, real labels, aria-label, focus ring.
+- No new npm deps without justification. When unsure stop and ask.

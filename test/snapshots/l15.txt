@@ -1,0 +1,10 @@
+Catch me up on [TOPIC OR TRENDING EVENT] as if I missed everything leading up to today.
+Give me:
+1. The 2-sentence TL;DR of what happened.
+2. The 5 key moments or turning points in chronological order.
+3. Who the main people or organizations involved are and what each wants.
+4. What people are arguing about or getting wrong.
+5. What to watch for next.
+Keep my background in mind: [YOUR ROLE OR INTEREST LEVEL].
+
+Output format: headed sections with a table or numbered steps, ending with a quick self-check. Example of the bar: explain with one everyday analogy, then the precise definition, then a 1-question check. Bounds: do not invent facts, names, numbers, or prices not given; if a key input is missing, ask one short question instead of guessing. Avoid filler and generic advice. Success check: before answering, verify every input was used, the format matches, and each claim is specific enough to act on; fix anything vague.

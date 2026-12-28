@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
+const updateSnapshots = process.argv.includes('--update');
 const htmlFiles = [];
 const jsonFiles = [];
 
@@ -44,12 +45,50 @@ function targetExists(sourceFile, rawTarget) {
   }
 }
 
+function decodeHtmlEntities(text) {
+  const named = { amp: '&', apos: "'", gt: '>', lt: '<', nbsp: '\u00a0', quot: '"' };
+  return text.replace(/&(#(?:x[\da-f]+|\d+)|[a-z]+);/gi, (entity, value) => {
+    if (value[0] !== '#') return named[value.toLowerCase()] ?? entity;
+    const hex = value[1]?.toLowerCase() === 'x';
+    const codePoint = Number.parseInt(value.slice(hex ? 2 : 1), hex ? 16 : 10);
+    return Number.isFinite(codePoint) && codePoint <= 0x10ffff
+      ? String.fromCodePoint(codePoint)
+      : entity;
+  });
+}
+
+function promptText(file) {
+  const source = fs.readFileSync(file, 'utf8');
+  const match = source.match(/<pre\b(?=[^>]*\bclass\s*=\s*["'][^"']*\bprompt-box\b[^"']*["'])[^>]*>([\s\S]*?)<\/pre\s*>/i);
+  if (!match) return null;
+  return `${decodeHtmlEntities(match[1]).trim()}\n`;
+}
+
+function showSnapshotDiff(file, expected, actual) {
+  const expectedLines = expected.split('\n');
+  const actualLines = actual.split('\n');
+  let start = 0;
+  while (start < expectedLines.length && start < actualLines.length && expectedLines[start] === actualLines[start]) start++;
+  let expectedEnd = expectedLines.length - 1;
+  let actualEnd = actualLines.length - 1;
+  while (expectedEnd >= start && actualEnd >= start && expectedLines[expectedEnd] === actualLines[actualEnd]) {
+    expectedEnd--;
+    actualEnd--;
+  }
+
+  console.error(`Snapshot changed: ${display(file)}`);
+  console.error(`@@ line ${start + 1} @@`);
+  for (const line of expectedLines.slice(start, expectedEnd + 1)) console.error(`- ${line}`);
+  for (const line of actualLines.slice(start, actualEnd + 1)) console.error(`+ ${line}`);
+}
+
 walk(root);
 htmlFiles.sort();
 jsonFiles.sort();
 
 let brokenLinks = 0;
 let failures = 0;
+let snapshotFailures = 0;
 
 for (const file of htmlFiles) {
   const source = fs.readFileSync(file, 'utf8');
@@ -93,8 +132,28 @@ for (const file of promptPages) {
     console.error(`${display(file)}: missing mirror ${display(mirror)}`);
     failures++;
   }
+
+  const snapshot = promptText(file);
+  const snapshotFile = path.join(root, 'test', 'snapshots', `${path.basename(file, '.html')}.txt`);
+  if (snapshot === null) {
+    console.error(`${display(file)}: missing .prompt-box text`);
+    snapshotFailures++;
+  } else if (updateSnapshots) {
+    fs.mkdirSync(path.dirname(snapshotFile), { recursive: true });
+    fs.writeFileSync(snapshotFile, snapshot);
+  } else if (!fs.existsSync(snapshotFile)) {
+    console.error(`${display(snapshotFile)}: missing snapshot`);
+    snapshotFailures++;
+  } else {
+    const expected = fs.readFileSync(snapshotFile, 'utf8');
+    if (expected !== snapshot) {
+      showSnapshotDiff(snapshotFile, expected, snapshot);
+      snapshotFailures++;
+    }
+  }
 }
 
 console.log(`Snapshot: ${htmlFiles.length} HTML files, ${promptPages.length} prompt pages, ${brokenLinks} broken links`);
 if (failures > 0) console.log(`JSON/mirror failures: ${failures}`);
-if (brokenLinks > 0 || failures > 0) process.exitCode = 1;
+if (snapshotFailures > 0) console.log(`Prompt snapshot failures: ${snapshotFailures}`);
+if (brokenLinks > 0 || failures > 0 || snapshotFailures > 0) process.exitCode = 1;
