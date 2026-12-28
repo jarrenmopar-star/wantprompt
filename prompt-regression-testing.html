@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Behavior diff</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body><main style='max-width:860px;margin:0 auto;padding:28px 18px;line-height:1.65'>
+<h1>Prompt Regression Testing</h1>
+<p>Compare prompt versions and model outputs against a behavior contract. SAFE, DEGRADED, or BREAKING — with the exact assertion violated, never a similarity score.</p>
+<h2>Working example</h2>
+<pre>wantprompt replay old.json new.json
+BREAKING inv-0442 severity: expected "high" got "med" · invented invoice: "INV-0000"</pre>
+<p><a href="/behavior-diff.html">Run Behavior Diff in your browser</a> · <a href="/dev.html">Developer tools</a> · <a href="/system-prompt-linter.html">Prompt linter</a> · <a href="/free-prompt-injection-checker.html">Injection checker</a></p>
+<h2>Free MCP server</h2>
+<pre>{"mcpServers":{"wantprompt":{"url":"https://relay.wantprompt.com/mcp"}}}</pre>
+<p>120 prompts, 53 tools, 44 free, no key. <a href="/mcp-setup.html">Install in Claude / Cursor</a></p>
+</main></body></html>
