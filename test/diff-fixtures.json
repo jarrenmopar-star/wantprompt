@@ -1,0 +1,67 @@
+{
+  "cases": [
+    {
+      "name": "unchanged output is safe",
+      "expectedExitCode": 0,
+      "old": { "cases": [{ "id": "hello", "expect": { "message": "hello" } }] },
+      "candidate": { "cases": [{ "id": "hello", "output": { "message": "hello" } }] }
+    },
+    {
+      "name": "added candidate case is safe",
+      "expectedExitCode": 0,
+      "old": { "cases": [{ "id": "hello", "expect": { "message": "hello" } }] },
+      "candidate": { "cases": [
+        { "id": "hello", "output": { "message": "hello" } },
+        { "id": "new-case", "output": { "message": "new" } }
+      ] }
+    },
+    {
+      "name": "missing case is breaking",
+      "expectedExitCode": 2,
+      "old": { "cases": [{ "id": "hello", "expect": { "message": "hello" } }] },
+      "candidate": { "cases": [] }
+    },
+    {
+      "name": "invented forbidden field is breaking",
+      "expectedExitCode": 2,
+      "old": { "cases": [{ "id": "answer", "expect": { "answer": 42 }, "must_not_present": ["debug"] }] },
+      "candidate": { "cases": [{ "id": "answer", "output": { "answer": 42, "debug": true } }] }
+    },
+    {
+      "name": "changed severity is breaking",
+      "expectedExitCode": 2,
+      "old": { "cases": [{ "id": "alert", "expect": { "severity": "high" } }] },
+      "candidate": { "cases": [{ "id": "alert", "output": { "severity": "low" } }] }
+    },
+    {
+      "name": "changed amount is breaking",
+      "expectedExitCode": 2,
+      "old": { "cases": [{ "id": "charge", "expect": { "amount": 1250 } }] },
+      "candidate": { "cases": [{ "id": "charge", "output": { "amount": 1200 } }] }
+    },
+    {
+      "name": "null changed to value is breaking",
+      "expectedExitCode": 2,
+      "old": { "cases": [{ "id": "optional", "expect": { "value": null } }] },
+      "candidate": { "cases": [{ "id": "optional", "output": { "value": "present" } }] }
+    },
+    {
+      "name": "value changed to null is breaking",
+      "expectedExitCode": 2,
+      "old": { "cases": [{ "id": "optional", "expect": { "value": "present" } }] },
+      "candidate": { "cases": [{ "id": "optional", "output": { "value": null } }] }
+    },
+    {
+      "name": "unchanged null is safe",
+      "expectedExitCode": 0,
+      "old": { "cases": [{ "id": "optional", "expect": { "value": null } }] },
+      "candidate": { "cases": [{ "id": "optional", "output": { "value": null } }] }
+    },
+    {
+      "name": "unconstrained additional output is safe",
+      "expectedExitCode": 0,
+      "old": { "cases": [{ "id": "status", "expect": { "ok": true } }] },
+      "candidate": { "cases": [{ "id": "status", "output": { "ok": true, "duration_ms": 8 } }] }
+    }
+  ]
+}
