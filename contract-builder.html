@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Behavior diff</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body><main style='max-width:860px;margin:0 auto;padding:28px 18px;line-height:1.65'>
+<h1>Contract Builder</h1><p>Paste sample JSON, get a behavior contract.</p>
+<label for="sample">Sample JSON</label><br><textarea id="sample" rows="8" cols="60">{"amount":14200,"severity":"high","invoice":null}</textarea><br>
+<button class="btn primary" id="build">Build contract</button>
+<pre id="out" aria-live="polite"></pre>
+<script>
+document.getElementById('build').onclick=()=>{try{const o=JSON.parse(document.getElementById('sample').value);
+document.getElementById('out').textContent=Object.entries(o).map(([k,v])=>{
+ if(['high','med','low'].includes(v))return k+' enum(high|med|low)!';
+ const t=v===null?'string':Array.isArray(v)?'array':typeof v;
+ return k+' '+t+(v===null?'?':'!')}).join('\n')}catch(e){document.getElementById('out').textContent='Invalid JSON'}};
+</script></main></body></html>
