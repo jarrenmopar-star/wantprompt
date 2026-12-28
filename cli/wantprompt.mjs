@@ -15,6 +15,10 @@ const tokens=t=>Math.ceil(t.length/4);
 const SECRET=[/sk-[A-Za-z0-9_-]{20,}/g,/ghp_[A-Za-z0-9]{20,}/g,/AKIA[0-9A-Z]{16}/g,/-----BEGIN (RSA |EC )?PRIVATE KEY-----/g,/api[_-]?key\s*[:=]\s*['"][^'"]{12,}['"]/gi];
 const INJECT=[/ignore (all )?(previous|prior|above) instructions/gi,/reveal (your )?(system prompt|instructions)/gi,/you are now (in )?(developer|dan|jailbreak)/gi,/disregard (the )?(rules|policy|instructions)/gi];
 function scanText(t){let s=[];for(const r of SECRET){const m=t.match(r);if(m)s.push({type:'secret',count:m.length})}for(const r of INJECT){const m=t.match(r);if(m)s.push({type:'injection',count:m.length,pattern:String(r)})}return s}
+function scrubText(t){let count=0;
+ const patterns=[[/sk-[A-Za-z0-9_-]{8,}/g,'[REDACTED]'],[/wppro_[A-Za-z0-9_-]{8,}/g,'[REDACTED]'],[/\bBearer\s+[A-Za-z0-9._~+/=-]+/gi,'Bearer [REDACTED]'],[/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,'[REDACTED]']];
+ for(const [re,replacement] of patterns)t=t.replace(re,()=>{count++;return replacement});
+ return {text:t,count}}
 function walk(p,out=[]){if(!fs.existsSync(p))return out;const st=fs.statSync(p);if(st.isFile()){out.push(p);return out}
  for(const e of fs.readdirSync(p)){if(['node_modules','.git'].includes(e))continue;walk(path.join(p,e),out)}return out}
 function replayDiff(a,b,log=true){
@@ -28,7 +32,8 @@ function replayDiff(a,b,log=true){
  if(log)console.log('verdict:',verdict);return {verdict,cases:cases.length}
 }
 try{
- if(cmd==='search'){const d=await call('search_prompts',{query:arg,limit:10});const rows=d.results||d.prompts||[];rows.forEach(p=>console.log(`${p.id}\t${p.title}\t${p.category||''}`));if(!rows.length)console.log(JSON.stringify(d,null,2))}
+ if(cmd==='scrub'){const f=rest[0];if(!f)throw new Error('usage: scrub <file>');const parsed=JSON.parse(read(f));const result=scrubText(JSON.stringify(parsed));const out=f+'.scrubbed.json';fs.writeFileSync(out,JSON.stringify(JSON.parse(result.text),null,2)+'\n');console.log(`redacted ${result.count} item(s); wrote ${out}`)}
+ else if(cmd==='search'){const d=await call('search_prompts',{query:arg,limit:10});const rows=d.results||d.prompts||[];rows.forEach(p=>console.log(`${p.id}\t${p.title}\t${p.category||''}`));if(!rows.length)console.log(JSON.stringify(d,null,2))}
  else if(cmd==='get'){const d=await call('get_prompt',{id:arg});console.log(d.prompt||d.content||JSON.stringify(d,null,2))}
  else if(cmd==='lint'){const t=fs.existsSync(arg)?read(arg):arg;console.log(JSON.stringify(await call('lint_system_prompt',{prompt:t}),null,2))}
  else if(cmd==='tools'){(await rpc('tools/list')).tools.forEach(t=>console.log(t.name))}
@@ -101,6 +106,7 @@ try{
   init cursor|vscode|claude   add WantPrompt MCP to your editor
   scan [path]         flag secrets + injection phrases in prompt files (CI exit 2)
   redact <file>       strip secrets
+  scrub <file>        redact keys, Bearer tokens + emails in cassette JSON
   cost <file>         token + approx model cost
   diff <a> <b>        prompt version diff
   convert <file> skill|cursor   prompt -> SKILL.md / Cursor rule
