@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Behavior diff</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main>
+    <h1>Behavior diff</h1>
+    <section class="panel" aria-labelledby="tool-title">
+      <h2 id="tool-title">Compare JSON behavior</h2>
+      <div class="panel-form">
+        <label for="contract">Contract</label>
+        <textarea id="contract" rows="7" spellcheck="false" aria-describedby="contract-help"></textarea>
+        <p id="contract-help">One field per line: <code>field type!</code> required, <code>field type?</code> optional, or <code>field enum(a|b|c)!</code>.</p>
+        <label for="old-json">Old JSON</label>
+        <textarea id="old-json" rows="9" spellcheck="false" aria-label="Old JSON"></textarea>
+        <label for="new-json">New JSON</label>
+        <textarea id="new-json" rows="9" spellcheck="false" aria-label="New JSON"></textarea>
+        <button class="btn" id="run" type="button">Run</button>
+        <p>Verdict: <span class="badge" id="verdict" aria-live="polite">READY</span></p>
+        <ul id="findings" aria-live="polite"></ul>
+      </div>
+    </section>
+  </main>
+  <script type="module">
+    import { parseContract, diff, classify } from './behavior-diff.js';
+
+    const contractInput = document.querySelector('#contract');
+    const oldInput = document.querySelector('#old-json');
+    const newInput = document.querySelector('#new-json');
+    const verdict = document.querySelector('#verdict');
+    const findingsList = document.querySelector('#findings');
+
+    document.querySelector('#run').addEventListener('click', () => {
+      let findings;
+      try {
+        const contract = parseContract(contractInput.value);
+        const oldObj = JSON.parse(oldInput.value);
+        const newObj = JSON.parse(newInput.value);
+        findings = diff(oldObj, newObj, contract);
+      } catch (error) {
+        findings = [{ kind: 'prose_instead_of_json', field: '', detail: error.message }];
+      }
+      verdict.textContent = classify(findings);
+      findingsList.replaceChildren();
+      if (!findings.length) {
+        const item = document.createElement('li');
+        item.textContent = 'No behavior changes found.';
+        findingsList.append(item);
+      }
+      for (const finding of findings) {
+        const item = document.createElement('li');
+        item.textContent = `${finding.kind}${finding.field ? ` — ${finding.field}` : ''}: ${finding.detail}`;
+        findingsList.append(item);
+      }
+    });
+  </script>
+</body>
+</html>
