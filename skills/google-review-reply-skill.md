@@ -18,4 +18,4 @@ Output format: the reply first in a clean block, then 2 bullet notes on why it w
 ## Stop conditions
 - Missing facts that change the outcome → ask, never guess
 - Legal/medical/financial eligibility → escalate to a qualified human
-Source: https://wantprompt.com/prompt/b17.html · 120 prompts, 55 MCP tools (46 free): https://relay.wantprompt.com/mcp
+Source: https://wantprompt.com/prompt/b17.html · 120 prompts, 56 MCP tools (47 free): https://relay.wantprompt.com/mcp

@@ -14,4 +14,4 @@ Act as an experienced teacher. Create a lesson plan for [GRADE LEVEL] on [TOPIC]
 ## Stop conditions
 - Missing facts that change the outcome → ask, never guess
 - Legal/medical/financial eligibility → escalate to a qualified human
-Source: https://wantprompt.com/prompt/l14.html · 120 prompts, 55 MCP tools (46 free): https://relay.wantprompt.com/mcp
+Source: https://wantprompt.com/prompt/l14.html · 120 prompts, 56 MCP tools (47 free): https://relay.wantprompt.com/mcp

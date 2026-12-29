@@ -7,7 +7,7 @@
     {
       "name": "wantprompt",
       "source": "./plugins/wantprompt",
-      "description": "120 prompts + 55 MCP tools (46 free): search, lint, injection scan, context assembly."
+      "description": "120 prompts + 56 MCP tools (47 free): search, lint, injection scan, context assembly."
     }
   ]
 }
