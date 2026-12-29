@@ -1,0 +1,29 @@
+name: WantPrompt CI Proof Gate
+description: Fail CI when a prompt file lints poorly, carries injection patterns, or leaks a secret. Emits a sha256 attestation.
+author: WantPrompt
+branding:
+  icon: shield
+  color: green
+inputs:
+  files:
+    description: Space-separated prompt files to gate (e.g. "prompts/system.md prompts/support.md")
+    required: true
+  min-score:
+    description: Minimum lint score 0-100
+    default: "60"
+  max-injection:
+    description: Maximum injection score 0-100
+    default: "29"
+  attest:
+    description: Path to write the attestation JSON (empty = skip)
+    default: "wantprompt-attestation.json"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: >
+        node "${{ github.action_path }}/gate.js"
+        --min-score "${{ inputs.min-score }}"
+        --max-injection "${{ inputs.max-injection }}"
+        ${{ inputs.attest != '' && format('--attest {0}', inputs.attest) || '' }}
+        ${{ inputs.files }}
