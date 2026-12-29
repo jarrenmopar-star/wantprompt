@@ -1,13 +1,14 @@
 name: WantPrompt CI Proof Gate
-description: Fail CI when a prompt file lints poorly, carries injection patterns, or leaks a secret. Emits a sha256 attestation.
+description: Fail CI when a prompt file lints poorly, carries injection patterns, or leaks a secret. Emits a tamper-evident sha256 attestation, or verifies a committed one.
 author: WantPrompt
 branding:
   icon: shield
   color: green
 inputs:
   files:
-    description: Space-separated prompt files to gate (e.g. "prompts/system.md prompts/support.md")
-    required: true
+    description: Space-separated prompt files to gate (e.g. "prompts/system.md prompts/support.md"). Required unless verify is set.
+    required: false
+    default: ""
   min-score:
     description: Minimum lint score 0-100
     default: "60"
@@ -17,13 +18,27 @@ inputs:
   attest:
     description: Path to write the attestation JSON (empty = skip)
     default: "wantprompt-attestation.json"
+  verify:
+    description: Path to a committed attestation JSON to verify against the files on disk (instead of gating)
+    required: false
+    default: ""
 runs:
   using: composite
   steps:
-    - shell: bash
-      run: >
-        node "${{ github.action_path }}/gate.js"
-        --min-score "${{ inputs.min-score }}"
-        --max-injection "${{ inputs.max-injection }}"
-        ${{ inputs.attest != '' && format('--attest {0}', inputs.attest) || '' }}
-        ${{ inputs.files }}
+    - if: inputs.verify != ''
+      shell: bash
+      env:
+        WP_VERIFY: ${{ inputs.verify }}
+      run: node "${{ github.action_path }}/gate.js" --verify "$WP_VERIFY"
+    - if: inputs.verify == ''
+      shell: bash
+      env:
+        WP_FILES: ${{ inputs.files }}
+        WP_MIN_SCORE: ${{ inputs.min-score }}
+        WP_MAX_INJECTION: ${{ inputs.max-injection }}
+        WP_ATTEST: ${{ inputs.attest }}
+      run: |
+        read -ra files <<< "$WP_FILES"
+        args=(--min-score "$WP_MIN_SCORE" --max-injection "$WP_MAX_INJECTION")
+        if [ -n "$WP_ATTEST" ]; then args+=(--attest "$WP_ATTEST"); fi
+        node "${{ github.action_path }}/gate.js" "${args[@]}" -- "${files[@]}"
