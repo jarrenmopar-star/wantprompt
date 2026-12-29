@@ -18,4 +18,4 @@ Output format: revised text first, then a short bullet list of what changed and 
 ## Stop conditions
 - Missing facts that change the outcome → ask, never guess
 - Legal/medical/financial eligibility → escalate to a qualified human
-Source: https://wantprompt.com/prompt/w10.html · 120 prompts, 53 MCP tools (44 free): https://relay.wantprompt.com/mcp
+Source: https://wantprompt.com/prompt/w10.html · 120 prompts, 55 MCP tools (46 free): https://relay.wantprompt.com/mcp

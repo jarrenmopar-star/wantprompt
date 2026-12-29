@@ -3,7 +3,7 @@
 Lint `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, and `prompts/*.md` on every PR.
 Fails the check if a file scores under your threshold (default 80) or carries
 high injection risk. Free, no API key — calls the WantPrompt MCP server
-(53 tools, 44 free) at https://relay.wantprompt.com/mcp.
+(55 tools, 46 free) at https://relay.wantprompt.com/mcp.
 
 ## GitHub Action
 Copy this `lint-action/` folder into your repo (or use it from the WantPrompt repo), then:
