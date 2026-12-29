@@ -26,6 +26,10 @@
   "scan_prompt",
   "estimate_cost",
   "prompt_regression_diff",
+  "benchmark_prompt",
+  "attest_prompt",
+  "compile_prompt_pack",
+  "sandbox_preview",
   "optimize_prompt_light",
   "evaluate_prompt_light",
   "build_simple_workflow",
@@ -37,10 +41,22 @@
   "convert_to_skill_md",
   "get_trends",
   "trend_to_prompt",
-  "benchmark_prompt",
-  "attest_prompt",
-  "compile_prompt_pack",
-  "sandbox_preview"
+  "create_prompt",
+  "get_my_prompt",
+  "list_my_prompts",
+  "update_prompt",
+  "delete_prompt",
+  "prompt_history",
+  "rollback_prompt",
+  "generate_prompt",
+  "evaluate_prompt_to_version",
+  "list_prompts_by_category",
+  "list_prompts_by_token_budget",
+  "ci_gate_prompt",
+  "ab_route_prompt",
+  "policy_evaluate",
+  "agent_config",
+  "context_assemble"
  ],
  "pro_tools": [
   "search_prompts_bulk",
@@ -50,7 +66,8 @@
   "analyze_prompt_set",
   "optimize_prompt",
   "evaluate_prompt",
-  "build_workflow"
+  "build_workflow",
+  "batch_model_cost_forecast"
  ],
  "auth": {
   "free": "none",

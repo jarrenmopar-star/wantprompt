@@ -124,6 +124,30 @@ for (const file of jsonFiles) {
   }
 }
 
+const prompts = JSON.parse(fs.readFileSync(path.join(root, 'prompts.json'), 'utf8'));
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'agent-manifest.json'), 'utf8'));
+const agent = JSON.parse(fs.readFileSync(path.join(root, '.well-known', 'agent.json'), 'utf8'));
+const agentCard = JSON.parse(fs.readFileSync(path.join(root, '.well-known', 'agent-card.json'), 'utf8'));
+const mcpCard = JSON.parse(fs.readFileSync(path.join(root, '.well-known', 'mcp.json'), 'utf8'));
+const freeTools = agent.mcp.free_tools;
+const proTools = agent.mcp.pro_tools;
+if (manifest.prompts !== prompts.length || agent.counts.prompts !== prompts.length || agent.mcp.prompts !== prompts.length) {
+  console.error('Agent metadata prompt counts do not match prompts.json');
+  failures++;
+}
+if (freeTools.length + proTools.length !== manifest.tools || freeTools.length !== manifest.free_tools || proTools.length !== manifest.pro_tools || agent.counts.tools !== manifest.tools || agent.counts.free_tools !== manifest.free_tools || agent.counts.pro_tools !== manifest.pro_tools) {
+  console.error('Agent metadata MCP tool counts do not match its tool lists');
+  failures++;
+}
+if (mcpCard.tools_total !== manifest.tools || mcpCard.free_tools.length !== manifest.free_tools || mcpCard.pro_tools.length !== manifest.pro_tools || freeTools.join(',') !== mcpCard.free_tools.join(',') || proTools.join(',') !== mcpCard.pro_tools.join(',')) {
+  console.error('MCP discovery card tool counts/lists do not match the agent manifest');
+  failures++;
+}
+if (!agentCard.description.includes('approval before invoking any write or destructive action')) {
+  console.error('Agent card is missing the approval gate for write actions');
+  failures++;
+}
+
 const promptDir = path.join(root, 'prompt');
 const promptPages = htmlFiles.filter((file) => path.dirname(file) === promptDir);
 for (const file of promptPages) {
