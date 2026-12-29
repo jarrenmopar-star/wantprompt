@@ -1,0 +1,23 @@
+{
+  "name": "WantPrompt",
+  "version": "1.0.0",
+  "description": "120 prompts and an MCP layer for AI agents: 56 MCP tools (47 free, no key) for prompt search, composition, linting, evaluation, and prompt CI. Site: https://wantprompt.com",
+  "capabilities": [
+    "prompt-library: 120 ready prompts, searchable by task and category",
+    "mcp-tools: 56 tools at https://relay.wantprompt.com/mcp, 47 free with no key",
+    "prompt-ci: lint, score, and behavior-diff prompts as a CI gate",
+    "radar: track prompt/model changes that affect your prompts"
+  ],
+  "install": {
+    "mcp": "https://relay.wantprompt.com/mcp",
+    "site": "https://wantprompt.com",
+    "repo": "https://github.com/jarrenmopar-star/wantprompt"
+  },
+  "pricing": {
+    "free": "47 MCP tools, no key",
+    "library": "$29 Library",
+    "everything": "$99 Everything",
+    "mcp_passes": "$1 / $5 / $12 passes"
+  },
+  "honesty": "Free tools need no key and no account. Paid tiers and MCP passes are priced above; nothing is charged by reading this file or connecting to the free MCP tools."
+}
