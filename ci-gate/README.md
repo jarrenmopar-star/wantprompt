@@ -54,6 +54,20 @@ Gate prompts on every push:
     # baseline: "baseline.json"   # optional: grandfather legacy failures, fail only on regression
 ```
 
+Failures land where reviewers already look: each failing file gets a GitHub
+**error annotation on the PR diff**, grandfathered legacy failures get
+**warnings** (the ratchet passed — no false red), regressions get errors, and
+a per-file score table is written to the **job summary**. Step outputs
+(`verdict`, `files`, `passed`, and with a baseline `ratchet_verdict`,
+`regressions`, `grandfathered`) are available to later steps, including under
+`continue-on-error`. Silence annotations with `annotations: "false"` (the
+summary still writes). On the plain CLI, annotations turn on automatically
+when `GITHUB_ACTIONS=true`, or force them with `--annotations` /
+`--no-annotations`; `--json` stdout stays pure JSON. Filenames are escaped
+for both workflow commands and markdown, so a hostile filename cannot forge
+an annotation or break the summary table, and secret values never appear —
+counts only.
+
 Or verify the attestation you committed:
 
 ```yaml
@@ -77,7 +91,7 @@ Hardening notes: directories, FIFOs and devices are rejected instead of crashing
 ## Tests
 
 ```bash
-node ci-gate/test-gate.js   # 65 checks: pass/fail paths, secrets, oversize, raw-byte hashing, digest tamper, verify drift/escape/symlink, baseline ratchet regressions/refusals, usage errors
+node ci-gate/test-gate.js   # 87 checks: pass/fail paths, secrets, oversize, raw-byte hashing, digest tamper, verify drift/escape/symlink, baseline ratchet regressions/refusals, GitHub annotations/summary escaping + hostile filenames, usage errors
 ```
 
 Free tier of WantPrompt's proof/CI-gate line. Hosted attestation history and batch regression diffs are the Pro layer — see https://wantprompt.com/proof.html

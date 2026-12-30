@@ -15,7 +15,7 @@ try {
 }
 const { lintSystemPrompt, scanInjection, redact } = checks;
 
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 const MAX_BYTES = 1024 * 1024;
 const DEFAULT_MIN_SCORE = 60;
 const DEFAULT_MAX_INJECTION = 29;
@@ -443,9 +443,211 @@ function verifyAttestation(attestation, opts) {
   return { ok: ok, exitCode: ok ? 0 : 1, problems: problems, warnings: warnings };
 }
 
+// --- GitHub Actions annotations + job summary (v1.3) ---
+// A red X with a log line is where prompt gates go to be ignored. In
+// Actions, failures become file annotations on the PR diff, grandfathered
+// legacy failures become warnings (never errors — the ratchet passed),
+// and a markdown table lands in the job summary. Filenames and reasons
+// are untrusted: workflow-command data escapes %/CR/LF, properties also
+// escape : and , (a raw newline in a filename would otherwise forge a
+// second workflow command); summary cells escape markdown structure.
+// Secret values never appear: reasons carry counts only, as everywhere.
+const MAX_ANNOTATIONS = 50;
+const MAX_SUMMARY_ROWS = 200;
+
+function escapeCommandData(s) {
+  return String(s).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+}
+function escapeCommandProperty(s) {
+  return escapeCommandData(s).replace(/:/g, '%3A').replace(/,/g, '%2C');
+}
+
+// Repo-relative path for the file= property, or null when the path is
+// outside the working directory (GitHub cannot annotate it, and echoing
+// an absolute runner path helps nobody). The path still appears, escaped,
+// in the message text.
+function annotationPath(p, cwd) {
+  let rel = p;
+  if (path.isAbsolute(p)) rel = path.relative(cwd || process.cwd(), p);
+  rel = rel.split(path.sep).join('/');
+  if (rel.startsWith('./')) rel = rel.slice(2);
+  if (!rel || rel === '..' || rel.startsWith('../')) return null;
+  return rel;
+}
+
+function annotationLine(level, file, message, cwd) {
+  const rel = file ? annotationPath(file, cwd) : null;
+  const props = (rel ? 'file=' + escapeCommandProperty(rel) + ',' : '') +
+    'title=' + escapeCommandProperty('WantPrompt CI Gate');
+  return '::' + level + ' ' + props + '::' + escapeCommandData(message);
+}
+
+function capAnnotations(lines) {
+  if (lines.length <= MAX_ANNOTATIONS) return lines;
+  const kept = lines.slice(0, MAX_ANNOTATIONS - 1);
+  kept.push(annotationLine('warning', null,
+    (lines.length - kept.length) + ' more WantPrompt annotation(s) truncated; see the job summary / attestation'));
+  return kept;
+}
+
+// mode: 'gate' (absolute, or ratchet when attestation.ratchet present) or
+// 'baseline' (recording a baseline: failures are grandfathered warnings).
+function gateAnnotations(out, mode, cwd) {
+  const lines = [];
+  const ratchet = out.attestation.ratchet;
+  if (mode === 'baseline') {
+    out.results.forEach(function (r) {
+      if (r.verdict !== 'pass') {
+        lines.push(annotationLine('warning', r.path,
+          'grandfathered in new baseline: ' + r.reasons.join('; ') +
+          ' (lint=' + r.lint_score + ' injection=' + r.injection_score + ' secrets=' + r.secrets_found + ')', cwd));
+      }
+    });
+    lines.push(annotationLine('notice', null,
+      'baseline recorded: ' + out.results.length + ' file(s), ' +
+      out.results.filter(function (r) { return r.verdict !== 'pass'; }).length +
+      ' grandfathered failure(s); CI now fails only on regression', cwd));
+    return capAnnotations(lines);
+  }
+  if (ratchet) {
+    const known = out.results.map(function (r) { return r.path; });
+    ratchet.regressions.forEach(function (reg) {
+      const hit = known.filter(function (p) { return reg.startsWith(p + ': '); })[0];
+      lines.push(annotationLine('error', hit || null, 'regression vs baseline: ' + reg, cwd));
+    });
+    ratchet.grandfathered.forEach(function (f) {
+      lines.push(annotationLine('warning', f, 'grandfathered by baseline, still failing — fix and re-baseline to lock it in', cwd));
+    });
+    ratchet.improved.forEach(function (f) {
+      lines.push(annotationLine('notice', f, 'now passing, was failing in baseline — re-baseline to lock the gain in', cwd));
+    });
+    ratchet.removed_files.forEach(function (f) {
+      lines.push(annotationLine('warning', f, 'in baseline but not gated this run', cwd));
+    });
+    if (ratchet.verdict === 'pass' && !ratchet.regressions.length) {
+      lines.push(annotationLine('notice', null,
+        'ratchet pass: no regressions vs baseline (' + ratchet.grandfathered.length + ' grandfathered)', cwd));
+    }
+    return capAnnotations(lines);
+  }
+  out.results.forEach(function (r) {
+    if (r.verdict !== 'pass') {
+      lines.push(annotationLine('error', r.path,
+        r.reasons.join('; ') + ' (lint=' + r.lint_score + ' injection=' + r.injection_score +
+        ' secrets=' + r.secrets_found + ')', cwd));
+    }
+  });
+  if (!lines.length) {
+    lines.push(annotationLine('notice', null,
+      'all ' + out.results.length + ' prompt file(s) passed the gate', cwd));
+  }
+  return capAnnotations(lines);
+}
+
+function verifyAnnotations(result, attestation, cwd) {
+  const lines = [];
+  result.problems.forEach(function (p) {
+    const m = p.match(/^files\[\d+\] \((.+)\): /);
+    lines.push(annotationLine('error', m ? m[1] : null, 'attestation verification: ' + p, cwd));
+  });
+  result.warnings.forEach(function (w) {
+    lines.push(annotationLine('warning', null, 'attestation verification: ' + w, cwd));
+  });
+  if (result.ok) {
+    lines.push(annotationLine('notice', null,
+      'attestation verified: ' + attestation.files.length + ' file(s) match, verdict ' + attestation.verdict, cwd));
+  }
+  return capAnnotations(lines);
+}
+
+function mdCell(s) {
+  return String(s).replace(/\r\n|\r|\n/g, ' ')
+    .replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/`/g, '\\`')
+    .replace(/\[/g, '\\[').replace(/\]/g, '\\]')
+    .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function gateSummary(out, mode) {
+  const ratchet = out.attestation.ratchet;
+  const lines = ['## WantPrompt CI Gate', ''];
+  if (mode === 'baseline') {
+    lines.push('Baseline recorded: **' + out.results.length + ' file(s)**, ' +
+      out.results.filter(function (r) { return r.verdict !== 'pass'; }).length +
+      ' grandfathered failure(s). CI now fails only on regression.', '');
+  } else if (ratchet) {
+    lines.push('Ratchet verdict: **' + ratchet.verdict.toUpperCase() + '** vs baseline' +
+      ' (absolute verdict: ' + out.attestation.verdict + ', ' +
+      ratchet.grandfathered.length + ' grandfathered, ' +
+      ratchet.regressions.length + ' regression(s)).', '');
+    ratchet.regressions.forEach(function (r) { lines.push('- Regression: ' + mdCell(r)); });
+    if (ratchet.regressions.length) lines.push('');
+  } else {
+    lines.push('Verdict: **' + out.attestation.verdict.toUpperCase() + '** — ' +
+      out.results.filter(function (r) { return r.verdict === 'pass'; }).length + '/' +
+      out.results.length + ' prompt file(s) passed (min lint ' +
+      out.attestation.thresholds.min_score + ', max injection ' +
+      out.attestation.thresholds.max_injection + ').', '');
+  }
+  lines.push('| File | Verdict | Lint | Injection | Secrets | Reasons |',
+    '|---|---|---:|---:|---:|---|');
+  out.results.slice(0, MAX_SUMMARY_ROWS).forEach(function (r) {
+    const reasons = r.reasons.join('; ');
+    lines.push('| ' + mdCell(r.path) + ' | ' + r.verdict + ' | ' + r.lint_score +
+      ' | ' + r.injection_score + ' | ' + r.secrets_found + ' | ' +
+      mdCell(reasons.length > 300 ? reasons.slice(0, 300) + '…' : reasons) + ' |');
+  });
+  if (out.results.length > MAX_SUMMARY_ROWS) {
+    lines.push('', '_' + (out.results.length - MAX_SUMMARY_ROWS) +
+      ' more file(s) omitted from this table; see the attestation._');
+  }
+  lines.push('', 'Attestation digest: `' + out.attestation.digest + '`', '');
+  return lines.join('\n');
+}
+
+function verifySummary(result, attestation) {
+  const lines = ['## WantPrompt CI Gate — attestation verification', '',
+    result.ok
+      ? '**PASS** — ' + attestation.files.length + ' file(s) match the attestation (verdict ' +
+        mdCell(attestation.verdict) + ').'
+      : '**FAIL** — ' + result.problems.length + ' problem(s).', ''];
+  result.problems.forEach(function (p) { lines.push('- ' + mdCell(p)); });
+  result.warnings.forEach(function (w) { lines.push('- Warning: ' + mdCell(w)); });
+  lines.push('');
+  return lines.join('\n');
+}
+
+// Summary/output writes must never flip a gate verdict: a runner that
+// cannot take the summary still gets the true exit code, with a stderr
+// note. Values written to GITHUB_OUTPUT are gate constants/counts only.
+function appendEnvFile(env, key, content) {
+  const target = env && env[key];
+  if (!target) return false;
+  try {
+    fs.appendFileSync(target, content);
+    return true;
+  } catch (e) {
+    console.error('warning: cannot write ' + key + ' (' + target + '): ' + e.message);
+    return false;
+  }
+}
+
+function emitGithub(lines, summary, outputs, args, env) {
+  const annotationsOn = args.annotations != null
+    ? args.annotations
+    : !!(env && env.GITHUB_ACTIONS === 'true');
+  if (annotationsOn && !args.json) {
+    lines.forEach(function (l) { console.log(l); });
+  }
+  appendEnvFile(env, 'GITHUB_STEP_SUMMARY', summary);
+  if (outputs) {
+    appendEnvFile(env, 'GITHUB_OUTPUT',
+      Object.keys(outputs).map(function (k) { return k + '=' + outputs[k]; }).join('\n') + '\n');
+  }
+}
+
 function parseArgs(argv) {
   var files = [], minScore = DEFAULT_MIN_SCORE, maxInjection = DEFAULT_MAX_INJECTION;
-  var attestPath = null, verifyPath = null, baselinePath = null, updateBaselinePath = null, json = false, literal = false;
+  var attestPath = null, verifyPath = null, baselinePath = null, updateBaselinePath = null, json = false, literal = false, annotations = null;
   for (var i = 0; i < argv.length; i++) {
     var a = argv[i];
     if (literal) { files.push(a); continue; }
@@ -464,6 +666,13 @@ function parseArgs(argv) {
         if (a === '--min-score') minScore = n; else maxInjection = n;
       }
     } else if (a === '--json') json = true;
+    else if (a === '--annotations' || a === '--no-annotations') {
+      var want = a === '--annotations';
+      if (annotations !== null && annotations !== want) {
+        return { error: '--annotations and --no-annotations cannot be combined' };
+      }
+      annotations = want;
+    }
     else if (a.charAt(0) === '-' && a.length > 1) return { error: 'unknown flag: ' + a };
     else files.push(a);
   }
@@ -475,13 +684,15 @@ function parseArgs(argv) {
   return {
     files: files, minScore: minScore, maxInjection: maxInjection,
     attestPath: attestPath, verifyPath: verifyPath, baselinePath: baselinePath,
-    updateBaselinePath: updateBaselinePath, json: json,
+    updateBaselinePath: updateBaselinePath, json: json, annotations: annotations,
   };
 }
 
-const USAGE = 'usage: node gate.js [--min-score N] [--max-injection N] [--attest PATH] [--baseline PATH] [--json] <prompt-file...>\n' +
+const USAGE = 'usage: node gate.js [--min-score N] [--max-injection N] [--attest PATH] [--baseline PATH] [--json] [--annotations|--no-annotations] <prompt-file...>\n' +
   '       node gate.js --update-baseline <baseline.json> [--min-score N] [--max-injection N] <prompt-file...>\n' +
-  '       node gate.js --verify <attestation.json> [--json]';
+  '       node gate.js --verify <attestation.json> [--json]\n' +
+  'annotations default on in GitHub Actions (GITHUB_ACTIONS=true); the job\n' +
+  'summary is written whenever GITHUB_STEP_SUMMARY is set.';
 
 function main(argv) {
   var args = parseArgs(argv);
@@ -509,6 +720,9 @@ function main(argv) {
         ? 'PASS attestation verified: ' + attestation.files.length + ' file(s) match, verdict ' + attestation.verdict
         : 'FAIL attestation verification: ' + result.problems.length + ' problem(s)');
     }
+    emitGithub(verifyAnnotations(result, attestation), verifySummary(result, attestation),
+      { verdict: result.ok ? 'pass' : 'fail', files: attestation.files.length },
+      args, process.env);
     return result.exitCode;
   }
 
@@ -523,6 +737,8 @@ function main(argv) {
     if (structural.length) {
       structural.forEach(function (r) { console.log('FAIL ' + r.path + ' — ' + r.reasons.join('; ')); });
       console.log('FAIL baseline not written: ' + structural.length + ' structural error(s) must be fixed first');
+      emitGithub(gateAnnotations(out, 'gate'), gateSummary(out, 'gate'),
+        { verdict: 'fail', files: out.results.length }, args, process.env);
       return 1;
     }
     try {
@@ -542,6 +758,9 @@ function main(argv) {
       console.log('BASELINE written to ' + args.updateBaselinePath + ': ' + out.results.length +
         ' file(s), ' + failing.length + ' grandfathered failure(s). Commit it; CI then fails only on regression.');
     }
+    emitGithub(gateAnnotations(out, 'baseline'), gateSummary(out, 'baseline'),
+      { verdict: out.attestation.verdict, files: out.results.length,
+        grandfathered: failing.length }, args, process.env);
     return 0;
   }
   if (args.attestPath) {
@@ -570,6 +789,14 @@ function main(argv) {
         : 'RATCHET FAIL ' + ratchet.regressions.length + ' regression(s) vs baseline');
     }
   }
+  var outputs = { verdict: out.attestation.verdict, files: out.results.length,
+    passed: out.results.filter(function (r) { return r.verdict === 'pass'; }).length };
+  if (out.attestation.ratchet) {
+    outputs.ratchet_verdict = out.attestation.ratchet.verdict;
+    outputs.regressions = out.attestation.ratchet.regressions.length;
+    outputs.grandfathered = out.attestation.ratchet.grandfathered.length;
+  }
+  emitGithub(gateAnnotations(out, 'gate'), gateSummary(out, 'gate'), outputs, args, process.env);
   return out.exitCode;
 }
 
@@ -584,4 +811,12 @@ module.exports = {
   parseArgs: parseArgs,
   main: main,
   VERSION: VERSION,
+  escapeCommandData: escapeCommandData,
+  escapeCommandProperty: escapeCommandProperty,
+  annotationPath: annotationPath,
+  gateAnnotations: gateAnnotations,
+  verifyAnnotations: verifyAnnotations,
+  gateSummary: gateSummary,
+  verifySummary: verifySummary,
+  mdCell: mdCell,
 };

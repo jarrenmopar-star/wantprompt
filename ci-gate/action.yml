@@ -1,5 +1,5 @@
 name: WantPrompt CI Proof Gate
-description: Fail CI when a prompt file lints poorly, carries injection patterns, or leaks a secret. Emits a tamper-evident sha256 attestation, or verifies a committed one.
+description: Fail CI when a prompt file lints poorly, carries injection patterns, or leaks a secret. Emits a tamper-evident sha256 attestation, or verifies a committed one. Failures land as PR annotations plus a job-summary table.
 author: WantPrompt
 branding:
   icon: shield
@@ -26,25 +26,50 @@ inputs:
     description: Path to a committed baseline attestation (from --update-baseline). Legacy failures are grandfathered; CI fails only on regression.
     required: false
     default: ""
+  annotations:
+    description: Emit GitHub annotations + job summary ("true" default, "false" to silence annotations; summary still written)
+    required: false
+    default: "true"
+outputs:
+  verdict:
+    description: Absolute gate verdict (pass/fail), or verification verdict in verify mode
+    value: ${{ steps.wp-gate.outputs.verdict }}
+  files:
+    description: Number of prompt files gated (or attested, in verify mode)
+    value: ${{ steps.wp-gate.outputs.files }}
+  passed:
+    description: Number of prompt files that passed (gate mode)
+    value: ${{ steps.wp-gate.outputs.passed }}
+  ratchet_verdict:
+    description: Baseline ratchet verdict (pass/fail), only when baseline is set
+    value: ${{ steps.wp-gate.outputs.ratchet_verdict }}
+  regressions:
+    description: Number of regressions vs baseline, only when baseline is set
+    value: ${{ steps.wp-gate.outputs.regressions }}
+  grandfathered:
+    description: Number of grandfathered legacy failures, only when baseline is set
+    value: ${{ steps.wp-gate.outputs.grandfathered }}
 runs:
   using: composite
   steps:
-    - if: inputs.verify != ''
-      shell: bash
-      env:
-        WP_VERIFY: ${{ inputs.verify }}
-      run: node "${{ github.action_path }}/gate.js" --verify "$WP_VERIFY"
-    - if: inputs.verify == ''
+    - id: wp-gate
       shell: bash
       env:
         WP_FILES: ${{ inputs.files }}
         WP_MIN_SCORE: ${{ inputs.min-score }}
         WP_MAX_INJECTION: ${{ inputs.max-injection }}
         WP_ATTEST: ${{ inputs.attest }}
+        WP_VERIFY: ${{ inputs.verify }}
         WP_BASELINE: ${{ inputs.baseline }}
+        WP_ANNOTATIONS: ${{ inputs.annotations }}
       run: |
-        read -ra files <<< "$WP_FILES"
-        args=(--min-score "$WP_MIN_SCORE" --max-injection "$WP_MAX_INJECTION")
-        if [ -n "$WP_ATTEST" ]; then args+=(--attest "$WP_ATTEST"); fi
-        if [ -n "$WP_BASELINE" ]; then args+=(--baseline "$WP_BASELINE"); fi
-        node "${{ github.action_path }}/gate.js" "${args[@]}" -- "${files[@]}"
+        if [ "$WP_ANNOTATIONS" = "false" ]; then ann=--no-annotations; else ann=--annotations; fi
+        if [ -n "$WP_VERIFY" ]; then
+          node "${{ github.action_path }}/gate.js" "$ann" --verify "$WP_VERIFY"
+        else
+          read -ra files <<< "$WP_FILES"
+          args=(--min-score "$WP_MIN_SCORE" --max-injection "$WP_MAX_INJECTION" "$ann")
+          if [ -n "$WP_ATTEST" ]; then args+=(--attest "$WP_ATTEST"); fi
+          if [ -n "$WP_BASELINE" ]; then args+=(--baseline "$WP_BASELINE"); fi
+          node "${{ github.action_path }}/gate.js" "${args[@]}" -- "${files[@]}"
+        fi
