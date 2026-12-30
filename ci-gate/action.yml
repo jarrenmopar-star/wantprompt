@@ -22,6 +22,10 @@ inputs:
     description: Path to a committed attestation JSON to verify against the files on disk (instead of gating)
     required: false
     default: ""
+  baseline:
+    description: Path to a committed baseline attestation (from --update-baseline). Legacy failures are grandfathered; CI fails only on regression.
+    required: false
+    default: ""
 runs:
   using: composite
   steps:
@@ -37,8 +41,10 @@ runs:
         WP_MIN_SCORE: ${{ inputs.min-score }}
         WP_MAX_INJECTION: ${{ inputs.max-injection }}
         WP_ATTEST: ${{ inputs.attest }}
+        WP_BASELINE: ${{ inputs.baseline }}
       run: |
         read -ra files <<< "$WP_FILES"
         args=(--min-score "$WP_MIN_SCORE" --max-injection "$WP_MAX_INJECTION")
         if [ -n "$WP_ATTEST" ]; then args+=(--attest "$WP_ATTEST"); fi
+        if [ -n "$WP_BASELINE" ]; then args+=(--baseline "$WP_BASELINE"); fi
         node "${{ github.action_path }}/gate.js" "${args[@]}" -- "${files[@]}"
