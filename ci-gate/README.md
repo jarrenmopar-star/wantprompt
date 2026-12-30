@@ -77,6 +77,40 @@ Or verify the attestation you committed:
     verify: "attestation.json"
 ```
 
+## Code scanning (SARIF)
+
+Add `--sarif PATH` to emit a SARIF 2.1.0 log for GitHub code scanning (Security tab, PR check alerts that persist across runs and auto-close when fixed). The file is written in every mode that produces a verdict — gate, ratchet, `--update-baseline` (including structural refusal), and `--verify` — before the exit code is returned, so a failing gate still uploads. SARIF is file output only: `--json` stdout stays pure JSON. Exit codes are unchanged by a successful write; an unwritable `--sarif` path exits 2 after the normal report.
+
+```bash
+node ci-gate/gate.js --sarif wantprompt.sarif prompts/*.md
+echo $?   # 0 pass, 1 gate failed, 2 usage/write error
+```
+
+In a workflow, set `security-events: write` and upload with `if: always()` so failing gates still upload:
+
+```yaml
+permissions:
+  contents: read
+  security-events: write
+
+steps:
+  - uses: actions/checkout@v4
+  - uses: jarrenmopar-star/wantprompt/ci-gate@main
+    id: wp-gate
+    with:
+      files: "prompts/system.md prompts/support.md"
+      sarif: "wantprompt.sarif"
+  - uses: github/codeql-action/upload-sarif@v3
+    if: always()
+    with:
+      sarif_file: wantprompt.sarif
+      category: wantprompt-ci-gate
+```
+
+The log has one result per (file, failing dimension): `lint-below-threshold`, `injection-above-threshold`, and `secret-detected` errors for failing files; a structural file gets one `structural-error` result; ratchet regressions get `regression` errors located on the file they name; grandfathered files get one `grandfathered-failure` warning per file (never also per-dimension errors); and `--update-baseline` records non-structural failing files as `grandfathered-failure` warnings (structural files are `structural-error` results). An all-pass run is valid SARIF with `results: []` — uploading it is what auto-closes alerts fixed since the last run. Warnings (grandfathered failures, legacy verify warnings) do not fail the upload; regressions and verification mismatches are errors. Secret results carry the count only — never the value. Untrusted filenames are percent-encoded per path segment (spaces, `#`, `?`, `%`, newlines, backslashes, non-ASCII), GitHub code scanning requires a location on every result, so results that cannot be located in the repo (paths outside the working directory, threshold-loosening regressions, legacy verify warnings) are omitted from the log and counted in `run.properties.omittedUnlocatedResults` — they still fail CI via the exit code and annotations, and no `../` or absolute URI is ever emitted. Partial fingerprints are `sha256(ruleId + "\n" + uri)`, so score changes do not duplicate alerts. The log carries no `automationDetails.id`, so the upload step's `category` names the analysis (use distinct categories to upload gate and verify results side by side). Results are capped at 1000 in deterministic input order; beyond that the run sets `properties.truncatedResults` to the number omitted. There are no timestamps, so output is deterministic.
+
+The composite Action exposes this as the optional `sarif` input (default empty = skip) and passes it only when set, in both verify and gate branches.
+
 ## Plain CLI (any CI, or local)
 
 ```bash
@@ -91,7 +125,7 @@ Hardening notes: directories, FIFOs and devices are rejected instead of crashing
 ## Tests
 
 ```bash
-node ci-gate/test-gate.js   # 87 checks: pass/fail paths, secrets, oversize, raw-byte hashing, digest tamper, verify drift/escape/symlink, baseline ratchet regressions/refusals, GitHub annotations/summary escaping + hostile filenames, usage errors
+node ci-gate/test-gate.js   # 113 checks: pass/fail paths, secrets, oversize, raw-byte hashing, digest tamper, verify drift/escape/symlink, baseline ratchet regressions/refusals, GitHub annotations/summary escaping + hostile filenames, SARIF shape/all 7 rules/all-pass [], per-dimension results + secret counts-only, structural, hostile/nested URI encoding, outside-cwd omission, fingerprint stability, ratchet grandfathered/regression/loosening-omitted/improved, update-baseline + structural-refusal SARIF, verify mismatch/ok/unlocated-warnings-omitted, CLI fail/pass/unwritable/duplicate/JSON purity/--attest combination/--baseline ratchet, the 1000-result cap, located-only/ruleIndex/security-severity, --sarif overwrite refusal, untrusted-attestation sanitization
 ```
 
 Free tier of WantPrompt's proof/CI-gate line. Hosted attestation history and batch regression diffs are the Pro layer — see https://wantprompt.com/proof.html

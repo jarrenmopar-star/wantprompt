@@ -1,5 +1,5 @@
 name: WantPrompt CI Proof Gate
-description: Fail CI when a prompt file lints poorly, carries injection patterns, or leaks a secret. Emits a tamper-evident sha256 attestation, or verifies a committed one. Failures land as PR annotations plus a job-summary table.
+description: Fail CI when a prompt file lints poorly, carries injection patterns, or leaks a secret. Emits a tamper-evident sha256 attestation and/or a SARIF 2.1.0 log for GitHub code scanning (upload with github/codeql-action/upload-sarif), or verifies a committed one. Failures land as PR annotations plus a job-summary table.
 author: WantPrompt
 branding:
   icon: shield
@@ -24,6 +24,10 @@ inputs:
     default: ""
   baseline:
     description: Path to a committed baseline attestation (from --update-baseline). Legacy failures are grandfathered; CI fails only on regression.
+    required: false
+    default: ""
+  sarif:
+    description: Path to write a SARIF 2.1.0 log for GitHub code scanning (empty = skip). Upload it with github/codeql-action/upload-sarif@v3 using category wantprompt-ci-gate.
     required: false
     default: ""
   annotations:
@@ -61,15 +65,18 @@ runs:
         WP_ATTEST: ${{ inputs.attest }}
         WP_VERIFY: ${{ inputs.verify }}
         WP_BASELINE: ${{ inputs.baseline }}
+        WP_SARIF: ${{ inputs.sarif }}
         WP_ANNOTATIONS: ${{ inputs.annotations }}
       run: |
         if [ "$WP_ANNOTATIONS" = "false" ]; then ann=--no-annotations; else ann=--annotations; fi
         if [ -n "$WP_VERIFY" ]; then
-          node "${{ github.action_path }}/gate.js" "$ann" --verify "$WP_VERIFY"
+          if [ -n "$WP_SARIF" ]; then sarif=(--sarif "$WP_SARIF"); else sarif=(); fi
+          node "${{ github.action_path }}/gate.js" "$ann" --verify "$WP_VERIFY" "${sarif[@]}"
         else
           read -ra files <<< "$WP_FILES"
           args=(--min-score "$WP_MIN_SCORE" --max-injection "$WP_MAX_INJECTION" "$ann")
           if [ -n "$WP_ATTEST" ]; then args+=(--attest "$WP_ATTEST"); fi
           if [ -n "$WP_BASELINE" ]; then args+=(--baseline "$WP_BASELINE"); fi
+          if [ -n "$WP_SARIF" ]; then args+=(--sarif "$WP_SARIF"); fi
           node "${{ github.action_path }}/gate.js" "${args[@]}" -- "${files[@]}"
         fi
