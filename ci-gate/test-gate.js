@@ -31,7 +31,7 @@ t('mixed set fails overall', runGate([good, evil]).attestation.verdict === 'fail
 t('attestation has sha256 + verdict', /^[0-9a-f]{64}$/.test(runGate([good]).results[0].sha256));
 t('bad flag is usage error', !!parseArgs(['--nope']).error);
 t('out-of-range threshold rejected', !!parseArgs(['--min-score', '999', 'x.md']).error);
-t('no files = exit 2', main([]) === 2);
+t('no files and no config = exit 2 (ambient wantprompt-gate.json must not leak in)', main(['--no-config']) === 2);
 const attest = path.join(dir, 'attest.json');
 t('attest file written', main(['--attest', attest, good]) === 0 && JSON.parse(fs.readFileSync(attest, 'utf8')).tool === 'wantprompt-ci-gate');
 t('secret value never in attestation', !JSON.stringify(runGate([secret]).attestation).includes('sk-' + 'a'.repeat(20)));

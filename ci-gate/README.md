@@ -1,5 +1,7 @@
 # WantPrompt CI Proof Gate
 
+![dogfood](https://github.com/jarrenmopar-star/wantprompt-ci-gate/actions/workflows/dogfood.yml/badge.svg)
+
 A zero-dependency proof gate for prompt files. It fails your CI when a prompt:
 
 - lints below a score threshold (contradictions, vagueness, no role/format/boundaries/example),
@@ -251,6 +253,10 @@ steps:
 The log has one result per (file, failing dimension): `lint-below-threshold`, `injection-above-threshold`, and `secret-detected` errors for failing files; a structural file gets one `structural-error` result; ratchet regressions get `regression` errors located on the file they name; grandfathered files get one `grandfathered-failure` warning per file (never also per-dimension errors); and `--update-baseline` records non-structural failing files as `grandfathered-failure` warnings (structural files are `structural-error` results). An all-pass run is valid SARIF with `results: []` — uploading it is what auto-closes alerts fixed since the last run. Warnings (grandfathered failures, legacy verify warnings) do not fail the upload; regressions and verification mismatches are errors. Secret results carry the count only — never the value. Untrusted filenames are percent-encoded per path segment (spaces, `#`, `?`, `%`, newlines, backslashes, non-ASCII), GitHub code scanning requires a location on every result, so results that cannot be located in the repo (paths outside the working directory, threshold-loosening regressions, legacy verify warnings) are omitted from the log and counted in `run.properties.omittedUnlocatedResults` — they still fail CI via the exit code and annotations, and no `../` or absolute URI is ever emitted. Partial fingerprints are `sha256(ruleId + "\n" + uri)`, so score changes do not duplicate alerts. The log carries no `automationDetails.id`, so the upload step's `category` names the analysis (use distinct categories to upload gate and verify results side by side). Results are capped at 1000 in deterministic input order; beyond that the run sets `properties.truncatedResults` to the number omitted. There are no timestamps, so output is deterministic.
 
 The composite Action exposes this as the optional `sarif` input (default empty = skip) and passes it only when set, in both verify and gate branches.
+
+## Dogfood
+
+The standalone `wantprompt-ci-gate` repo gates its own `prompts/` via the committed `wantprompt-gate.json` (system prompts at min_score 90, everything else 70) and uploads SARIF category `wantprompt-ci-gate`, so the Security tab shows the gate's own results.
 
 ## Plain CLI (any CI, or local)
 
