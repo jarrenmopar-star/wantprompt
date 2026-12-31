@@ -1419,6 +1419,16 @@ try {
   }
 })();
 
+// --- action.yml metadata guard (dogfood run #1: expression in an input
+// description makes GitHub refuse to load the action at all) ---
+t('action.yml inputs carry no ${{ }} expressions (GitHub load failure)', (() => {
+  try {
+    var yml = fs.readFileSync(path.join(__dirname, 'action.yml'), 'utf8');
+    var inputsSection = yml.slice(yml.indexOf('inputs:'), yml.indexOf('outputs:'));
+    return inputsSection.length > 0 && !inputsSection.includes('${{');
+  } catch (_e) { return false; }
+})());
+
 // --- vendored checks parity (published Action has no ../mcp/tools-lib.js) ---
 try {
   const vendored = require('./checks.js');

@@ -23,7 +23,7 @@ inputs:
     default: ""
   changed-from:
     description: |
-      Gate only prompt files that changed vs this Git ref (e.g. "${{ github.event.pull_request.base.sha }}").
+      Gate only prompt files that changed vs this Git ref (e.g. the pull request base SHA).
       The changed set is the union of staged, unstaged, untracked and renamed/copied paths versus the ref;
       renamed files are gated under both old and new names, deleted files fail structurally, and when no
       candidate changed the run passes with an empty attestation. Any git error fails the step (exit 2,
