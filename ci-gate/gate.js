@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { execFileSync } = require('child_process');
 
 // Local dev: ../mcp/tools-lib.js is the single source of truth. Published
 // GitHub Action: the repo checkout has no mcp/tools-lib.js, so fall back to
@@ -15,7 +16,7 @@ try {
 }
 const { lintSystemPrompt, scanInjection, redact } = checks;
 
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 const MAX_BYTES = 1024 * 1024;
 const DEFAULT_MIN_SCORE = 60;
 const DEFAULT_MAX_INJECTION = 29;
@@ -39,6 +40,118 @@ function attestationDigest(attestation) {
   const copy = Object.assign({}, attestation);
   delete copy.digest;
   return sha256(Buffer.from(canonical(copy), 'utf8'));
+}
+
+// --changed-from REF validation: fail-closed. Only characters that cannot be
+// used to inject options or path traversal into a git rev-parse/diff call.
+function changedFromRefError(ref) {
+  if (ref === '') return '--changed-from needs a non-empty ref';
+  if (ref.charAt(0) === '-') return '--changed-from ref must not start with "-": ' + ref;
+  if (/[\s\0-\x1f\x7f]/.test(ref)) return '--changed-from ref contains whitespace or control characters: ' + ref;
+  if (ref.indexOf('..') !== -1) return '--changed-from ref must not contain "..": ' + ref;
+  if (ref.indexOf('@{') !== -1) return '--changed-from ref must not contain "@{": ' + ref;
+  if (ref.indexOf('\\') !== -1) return '--changed-from ref must not contain backslash: ' + ref;
+  if (/[:?*[]/.test(ref)) return '--changed-from ref contains a forbidden character: ' + ref;
+  if (/[^A-Za-z0-9.\/_\-~^]/.test(ref)) return '--changed-from ref contains a forbidden character: ' + ref;
+  return null;
+}
+
+const GIT_TIMEOUT = 30000;
+const GIT_MAX_BUFFER = 16 * 1024 * 1024;
+
+// Run one git command (execFileSync only, never a shell, never a string-built
+// command) at repoRoot. Any failure is surfaced as a changed-set error so the
+// caller fails closed instead of gating all or gating none.
+function gitCapture(args, repoRoot, op) {
+  try {
+    return execFileSync('git', args, {
+      encoding: 'utf8',
+      timeout: GIT_TIMEOUT,
+      maxBuffer: GIT_MAX_BUFFER,
+      cwd: repoRoot,
+    });
+  } catch (e) {
+    if (e.code === 'ENOENT') throw new Error('git binary not found');
+    throw new Error(op + ' failed: ' + e.message);
+  }
+}
+
+// Union of changed paths vs REF: three-dot diff (merge-base -> HEAD), unstaged
+// vs index, staged vs HEAD, plus untracked files. Parse -z name-status:
+// STATUS\0path\0 normally, R100/C100\0old\0new\0 for renames/copies (both
+// paths enter the set). Deleted files stay in the set.
+function computeChangedSet(ref) {
+  var repoRoot;
+  try {
+    repoRoot = gitCapture(['rev-parse', '--show-toplevel'], null,
+      'git rev-parse --show-toplevel').replace(/\r?\n$/, '');
+  } catch (e) {
+    return { error: 'not a git repository (' + e.message + ')' };
+  }
+  try {
+    gitCapture(['rev-parse', '--verify', '--quiet', ref + '^{commit}'], repoRoot,
+      'git rev-parse --verify --quiet ' + ref + '^{commit}');
+  } catch (e) {
+    return { error: 'ref does not resolve to a commit: ' + e.message };
+  }
+  var changed = new Set();
+  var collect = function (out) {
+    var tokens = String(out).split('\0');
+    for (var i = 0; i < tokens.length; ) {
+      var status = tokens[i++];
+      if (status === '') continue;
+      var twoPaths = (status.charAt(0) === 'R' || status.charAt(0) === 'C');
+      if (twoPaths) {
+        var old = tokens[i++];
+        var nu = tokens[i++];
+        if (old) changed.add(old);
+        if (nu) changed.add(nu);
+      } else {
+        var p = tokens[i++];
+        if (p) changed.add(p);
+      }
+    }
+  };
+  var ops = [
+    ['diff', '--name-status', '-z', '-M', ref + '...HEAD', '--'],
+    ['diff', '--name-status', '-z', '-M', '--'],
+    ['diff', '--cached', '--name-status', '-z', '-M', '--'],
+  ];
+  for (var o = 0; o < ops.length; o++) {
+    try {
+      collect(gitCapture(ops[o], repoRoot, 'git ' + ops[o].join(' ')));
+    } catch (e) {
+      return { error: e.message };
+    }
+  }
+  // ls-files emits plain NUL-separated paths, NOT name-status pairs: feeding
+  // it through collect() would treat every other path as a status token and
+  // silently drop untracked candidates from the changed set.
+  try {
+    var untracked = gitCapture(['ls-files', '--others', '--exclude-standard', '-z'],
+      repoRoot, 'git ls-files --others');
+    untracked.split('\0').forEach(function (p) { if (p) changed.add(p); });
+  } catch (e) {
+    return { error: e.message };
+  }
+  return { set: changed, repoRoot: repoRoot };
+}
+
+// Resolve a CLI candidate against cwd and return its repo-relative POSIX path
+// versus repo root, or null when it lies outside the repository (it cannot be
+// proved unchanged, so gating it would be unsound).
+function candidateRepoPath(candidate, repoRoot) {
+  var resolved = path.resolve(process.cwd(), candidate);
+  // git reports the real repo root; resolve symlinks in the candidate's
+  // parent (the candidate itself may be deleted) so a symlinked checkout
+  // path (e.g. /tmp on macOS) still matches instead of erroring outside-repo.
+  try {
+    resolved = path.join(fs.realpathSync(path.dirname(resolved)), path.basename(resolved));
+  } catch (_e) { /* parent gone too: fall through with the lexical path */ }
+  var root = repoRoot;
+  try { root = fs.realpathSync(repoRoot); } catch (_e) { /* keep lexical */ }
+  if (resolved !== root && resolved.indexOf(root + path.sep) !== 0) return null;
+  return path.relative(root, resolved).split(path.sep).join('/');
 }
 
 function processFile(filePath, opts) {
@@ -196,6 +309,9 @@ function runGate(files, opts) {
     attestation.ratchet = compareBaseline(results, options.baseline, options);
     finalExit = attestation.ratchet.verdict === 'pass' ? 0 : 1;
   }
+  // Changed-files mode: the changed_from block is part of the attested state,
+  // so it is added before the digest and covered by it.
+  if (options.changedFromAtt) attestation.changed_from = options.changedFromAtt;
   attestation.digest = attestationDigest(attestation);
 
   return { attestation: attestation, exitCode: finalExit, results: results };
@@ -328,6 +444,22 @@ function compareBaseline(results, baseline, opts) {
   };
 }
 
+// Changed-files attestation exception: an empty files list verifies only when
+// the digest is present and matches, changed_from is an object with gated ===
+// 0, skipped an array, ref a non-empty string, and the verdict is pass.
+function changedFromEmptyOk(attestation) {
+  if (attestation.verdict !== 'pass') return false;
+  if (typeof attestation.digest !== 'string' || !attestation.digest) return false;
+  if (attestation.digest !== attestationDigest(attestation)) return false;
+  var cf = attestation.changed_from;
+  if (!cf || typeof cf !== 'object' || Array.isArray(cf)) return false;
+  if (cf.gated !== 0) return false;
+  if (!Array.isArray(cf.skipped)) return false;
+  if (cf.candidates !== cf.skipped.length) return false;
+  if (typeof cf.ref !== 'string' || cf.ref === '') return false;
+  return true;
+}
+
 // Re-check a committed attestation against the files on disk now: digest
 // (tamper evidence), per-file raw-byte hash, scores recomputed under the
 // attested thresholds, and verdict consistency. Paths in an attestation are
@@ -345,7 +477,14 @@ function verifyAttestation(attestation, opts) {
   if (attestation.tool !== 'wantprompt-ci-gate') {
     problems.push('unexpected tool: ' + JSON.stringify(attestation.tool));
   }
-  if (!Array.isArray(attestation.files) || attestation.files.length === 0) {
+  if (!Array.isArray(attestation.files)) {
+    problems.push('attestation files is not an array');
+    return { ok: false, exitCode: 1, problems: problems, warnings: warnings };
+  }
+  // An empty files list passes verification only for a changed-from run that
+  // gated nothing: digest present and matching, changed_from an object with
+  // gated === 0, skipped an array, ref a non-empty string, verdict pass.
+  if (attestation.files.length === 0 && !changedFromEmptyOk(attestation)) {
     problems.push('attestation lists no files');
     return { ok: false, exitCode: 1, problems: problems, warnings: warnings };
   }
@@ -538,8 +677,13 @@ function gateAnnotations(out, mode, cwd) {
     }
   });
   if (!lines.length) {
-    lines.push(annotationLine('notice', null,
-      'all ' + out.results.length + ' prompt file(s) passed the gate', cwd));
+    if (out.attestation.changed_from && out.attestation.changed_from.gated === 0) {
+      lines.push(annotationLine('notice', null,
+        'no candidate prompt files changed vs ' + out.attestation.changed_from.ref, cwd));
+    } else {
+      lines.push(annotationLine('notice', null,
+        'all ' + out.results.length + ' prompt file(s) passed the gate', cwd));
+    }
   }
   return capAnnotations(lines);
 }
@@ -973,6 +1117,11 @@ function gateSummary(out, mode) {
       out.results.length + ' prompt file(s) passed (min lint ' +
       out.attestation.thresholds.min_score + ', max injection ' +
       out.attestation.thresholds.max_injection + ').', '');
+    if (out.attestation.changed_from && out.attestation.changed_from.skipped.length) {
+      lines.push('Skipped (unchanged vs ' + out.attestation.changed_from.ref + '): **' +
+        out.attestation.changed_from.skipped.length + '** file(s): ' +
+        mdCell(out.attestation.changed_from.skipped.join(', ')), '');
+    }
   }
   lines.push('| File | Verdict | Lint | Injection | Secrets | Reasons |',
     '|---|---|---:|---:|---:|---|');
@@ -1057,7 +1206,7 @@ function writeSarifFile(args, sarif) {
 
 function parseArgs(argv) {
   var files = [], minScore = DEFAULT_MIN_SCORE, maxInjection = DEFAULT_MAX_INJECTION;
-  var attestPath = null, verifyPath = null, baselinePath = null, updateBaselinePath = null, sarifPath = null, json = false, literal = false, annotations = null;
+  var attestPath = null, verifyPath = null, baselinePath = null, updateBaselinePath = null, sarifPath = null, json = false, literal = false, annotations = null, changedFrom = null;
   for (var i = 0; i < argv.length; i++) {
     var a = argv[i];
     if (literal) { files.push(a); continue; }
@@ -1066,6 +1215,17 @@ function parseArgs(argv) {
       if (sarifPath !== null) return { error: '--sarif can only be used once' };
       sarifPath = a.slice('--sarif='.length);
       if (!sarifPath) return { error: '--sarif needs a path' };
+      continue;
+    }
+    if (a.indexOf('--changed-from=') === 0) {
+      if (changedFrom !== null) return { error: '--changed-from can only be used once' };
+      changedFrom = a.slice('--changed-from='.length);
+      continue;
+    }
+    if (a === '--changed-from') {
+      if (i + 1 >= argv.length) return { error: '--changed-from needs a ref' };
+      if (changedFrom !== null) return { error: '--changed-from can only be used once' };
+      changedFrom = argv[++i];
       continue;
     }
     if (a === '--min-score' || a === '--max-injection' || a === '--attest' || a === '--verify' || a === '--baseline' || a === '--update-baseline' || a === '--sarif') {
@@ -1097,6 +1257,10 @@ function parseArgs(argv) {
     else if (a.charAt(0) === '-' && a.length > 1) return { error: 'unknown flag: ' + a };
     else files.push(a);
   }
+  var refErr = changedFrom !== null ? changedFromRefError(changedFrom) : null;
+  if (refErr) return { error: refErr };
+  if (changedFrom && verifyPath) return { error: '--changed-from cannot be combined with --verify' };
+  if (changedFrom && updateBaselinePath) return { error: '--changed-from cannot be combined with --update-baseline' };
   if (verifyPath && files.length) return { error: '--verify takes no prompt files' };
   if (verifyPath && attestPath) return { error: '--verify and --attest cannot be combined' };
   if (verifyPath && (baselinePath || updateBaselinePath)) return { error: '--verify cannot be combined with --baseline/--update-baseline' };
@@ -1106,10 +1270,11 @@ function parseArgs(argv) {
     files: files, minScore: minScore, maxInjection: maxInjection,
     attestPath: attestPath, verifyPath: verifyPath, baselinePath: baselinePath,
     updateBaselinePath: updateBaselinePath, sarifPath: sarifPath, json: json, annotations: annotations,
+    changedFrom: changedFrom,
   };
 }
 
-const USAGE = 'usage: node gate.js [--min-score N] [--max-injection N] [--attest PATH] [--baseline PATH] [--sarif PATH] [--json] [--annotations|--no-annotations] <prompt-file...>\n' +
+const USAGE = 'usage: node gate.js [--min-score N] [--max-injection N] [--changed-from REF] [--attest PATH] [--baseline PATH] [--sarif PATH] [--json] [--annotations|--no-annotations] <prompt-file...>\n' +
   '       node gate.js --update-baseline <baseline.json> [--min-score N] [--max-injection N] [--sarif PATH] <prompt-file...>\n' +
   '       node gate.js --verify <attestation.json> [--sarif PATH] [--json]\n' +
   'annotations default on in GitHub Actions (GITHUB_ACTIONS=true); the job\n' +
@@ -1154,7 +1319,60 @@ function main(argv) {
     if (loaded.error) { console.error('error: ' + loaded.error); return 2; }
     args.baseline = loaded.baseline;
   }
-  var out = runGate(args.files, args);
+  var out;
+  if (args.changedFrom) {
+    var cs = computeChangedSet(args.changedFrom);
+    if (cs.error) {
+      console.error('error: --changed-from ' + args.changedFrom + ': ' + cs.error);
+      return 2;
+    }
+    var seen = new Set();
+    var gated = [];
+    var skipped = [];
+    var candidates = 0;
+    var outside = null;
+    args.files.forEach(function (f) {
+      if (outside || seen.has(f)) return;
+      seen.add(f);
+      candidates++;
+      var rel = candidateRepoPath(f, cs.repoRoot);
+      if (rel === null || rel === '') { outside = f; return; }
+      // A directory candidate can never appear in the changed set (git lists
+      // files), so it would always skip and hide every prompt under it.
+      try {
+        if (fs.statSync(path.resolve(process.cwd(), f)).isDirectory()) { outside = f; return; }
+      } catch (_e) { /* missing candidate: gated/skipped decides, structural if gated */ }
+      if (cs.set.has(rel)) gated.push(f); else skipped.push(f);
+    });
+    if (outside) {
+      console.error('error: --changed-from ' + args.changedFrom +
+        ': candidate is a directory or outside repository, cannot prove unchanged: ' + outside);
+      return 2;
+    }
+    if (gated.length === 0) {
+      var emptyAtt = {
+        tool: 'wantprompt-ci-gate', version: VERSION,
+        generated_at: new Date().toISOString(),
+        thresholds: { min_score: args.minScore, max_injection: args.maxInjection },
+        verdict: 'pass', files: [],
+        changed_from: { ref: args.changedFrom, candidates: candidates, gated: 0, skipped: skipped },
+      };
+      // A baseline still binds a zero-gated run: loosened thresholds are a
+      // regression even when no prompt changed.
+      var emptyExit = 0;
+      if (args.baseline) {
+        emptyAtt.ratchet = compareBaseline([], args.baseline, args);
+        if (emptyAtt.ratchet.verdict !== 'pass') emptyExit = 1;
+      }
+      emptyAtt.digest = attestationDigest(emptyAtt);
+      out = { attestation: emptyAtt, exitCode: emptyExit, results: [] };
+    } else {
+      args.changedFromAtt = { ref: args.changedFrom, candidates: candidates, gated: gated.length, skipped: skipped };
+      out = runGate(gated, args);
+    }
+  } else {
+    out = runGate(args.files, args);
+  }
   if (args.updateBaselinePath) {
     var structural = out.results.filter(function (r) { return r.structural; });
     if (structural.length) {
@@ -1198,6 +1416,18 @@ function main(argv) {
   }
   if (args.json) console.log(JSON.stringify(out.attestation, null, 2));
   else {
+    if (args.changedFrom) {
+      var cf = out.attestation.changed_from;
+      if (out.results.length === 0) {
+        console.log((out.exitCode === 0 ? 'PASS' : 'FAIL') +
+          ' no candidate prompt files changed vs ' + args.changedFrom +
+          ' (' + cf.candidates + ' skipped)');
+      } else {
+        cf.skipped.forEach(function (p) {
+          console.log('SKIP unchanged vs ' + args.changedFrom + ': ' + p);
+        });
+      }
+    }
     out.results.forEach(function (r) {
       console.log((r.verdict === 'pass' ? 'PASS' : 'FAIL') + ' ' + r.path +
         ' lint=' + r.lint_score + ' injection=' + r.injection_score + ' secrets=' + r.secrets_found +

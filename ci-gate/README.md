@@ -40,6 +40,73 @@ The baseline must carry a valid attestation digest — a hand-edited baseline
 The attestation verdict stays absolute; the ratchet verdict is recorded
 separately (`attestation.ratchet`) and covered by the digest.
 
+## Gate only changed files (--changed-from)
+
+In a large or legacy repo you can adopt the gate incrementally by gating only
+the candidate prompt files that changed versus a base ref, complementing the
+baseline ratchet:
+
+```bash
+node ci-gate/gate.js --attest attestation.json --changed-from origin/main prompts/*.md
+echo $?   # 0 pass, 1 gate failed, 2 usage/git error
+```
+
+The changed set is the union of, all with `git diff --name-status -z`:
+1. `git diff --name-status -z REF...HEAD --` (three-dot: merge-base to HEAD)
+2. `git diff --name-status -z --` (unstaged changes)
+3. `git diff --cached --name-status -z --` (staged changes)
+plus untracked files from `git ls-files --others --exclude-standard -z`.
+
+Semantics:
+- Renames/copies enter the changed set under **both** the old and the new path,
+  so a workflow still listing the old name is gated on it and fails structural
+  checks rather than skipping it.
+- A deleted candidate stays in the set, is gated, and fails with a structural
+  error (file not found).
+- Candidates that did not change are **skipped**: never gated, never reported
+  as passed. They appear in the attestation's `changed_from.skipped` list and
+  as `SKIP unchanged vs REF: path` lines in non-JSON output.
+- When no candidate changed, the run passes with `exit 0`, an empty
+  `files: []` attestation (`changed_from.gated === 0`) — this is the only
+  empty-files pass — and prints
+  `PASS no candidate prompt files changed vs REF (N skipped)`.
+- `changed_from` is covered by the attestation digest. `--verify` accepts an
+  empty `files` list only when the digest matches and `changed_from` is an
+  object with `gated === 0`, a `skipped` array, a non-empty `ref`, and a
+  `pass` verdict; every other empty-files attestation fails exactly as before.
+- REF is fail-closed validated: leading `-`, whitespace/control characters,
+  `..`, `@{`, backslash, `:`, `?`, `*`, `[` are rejected (usage error, exit 2).
+  Any git error (not a repository, bad ref, shallow or missing merge-base,
+  git missing, timeout, buffer overflow) exits 2 with `error: --changed-from ...`
+  naming the cause — the gate never falls back to gating all files or none.
+
+A typical Pull Request workflow checks out with full history and gates the
+files changed versus the base ref:
+
+```yaml
+permissions:
+  contents: read
+  pull-requests: read
+
+steps:
+  - uses: actions/checkout@v4
+    with:
+      fetch-depth: 0
+  - uses: jarrenmopar-star/wantprompt/ci-gate@main
+    id: wp-gate
+    with:
+      files: "prompts/system.md prompts/support.md"
+      changed-from: "${{ github.event.pull_request.base.sha }}"
+      min-score: "60"
+      max-injection: "29"
+      # baseline: "baseline.json"   # optional: fail only on regression
+```
+
+`--changed-from` may be combined with `--baseline`, `--attest`, `--sarif`,
+`--json`, thresholds and annotations, but not with `--verify` or
+`--update-baseline` (a baseline must cover all files). Positional candidate
+files remain required.
+
 ## GitHub Actions
 
 Gate prompts on every push:
@@ -125,7 +192,7 @@ Hardening notes: directories, FIFOs and devices are rejected instead of crashing
 ## Tests
 
 ```bash
-node ci-gate/test-gate.js   # 113 checks: pass/fail paths, secrets, oversize, raw-byte hashing, digest tamper, verify drift/escape/symlink, baseline ratchet regressions/refusals, GitHub annotations/summary escaping + hostile filenames, SARIF shape/all 7 rules/all-pass [], per-dimension results + secret counts-only, structural, hostile/nested URI encoding, outside-cwd omission, fingerprint stability, ratchet grandfathered/regression/loosening-omitted/improved, update-baseline + structural-refusal SARIF, verify mismatch/ok/unlocated-warnings-omitted, CLI fail/pass/unwritable/duplicate/JSON purity/--attest combination/--baseline ratchet, the 1000-result cap, located-only/ruleIndex/security-severity, --sarif overwrite refusal, untrusted-attestation sanitization
+node ci-gate/test-gate.js   # 161 checks: pass/fail paths, secrets, oversize, raw-byte hashing, digest tamper, verify drift/escape/symlink, baseline ratchet regressions/refusals, GitHub annotations/summary escaping + hostile filenames, SARIF shape/all 7 rules/all-pass [], per-dimension results + secret counts-only, structural, hostile/nested URI encoding, outside-cwd omission, fingerprint stability, ratchet grandfathered/regression/loosening-omitted/improved, update-baseline + structural-refusal SARIF, verify mismatch/ok/unlocated-warnings-omitted, CLI fail/pass/unwritable/duplicate/JSON purity/--attest combination/--baseline ratchet, the 1000-result cap, located-only/ruleIndex/security-severity, --sarif overwrite refusal, untrusted-attestation sanitization, changed-files mode (gated/skipped partition, changed_from attestation + digest, zero-changed pass, verify empty-files exception, ref validation, rename/staged/unstaged/untracked/deleted/outside-repo, flag injection, combine rules)
 ```
 
 Free tier of WantPrompt's proof/CI-gate line. Hosted attestation history and batch regression diffs are the Pro layer — see https://wantprompt.com/proof.html

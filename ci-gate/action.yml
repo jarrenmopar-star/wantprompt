@@ -9,6 +9,16 @@ inputs:
     description: Space-separated prompt files to gate (e.g. "prompts/system.md prompts/support.md"). Required unless verify is set.
     required: false
     default: ""
+  changed-from:
+    description: |
+      Gate only prompt files that changed vs this Git ref (e.g. "${{ github.event.pull_request.base.sha }}").
+      The changed set is the union of staged, unstaged, untracked and renamed/copied paths versus the ref;
+      renamed files are gated under both old and new names, deleted files fail structurally, and when no
+      candidate changed the run passes with an empty attestation. Any git error fails the step (exit 2,
+      no fallback to gating all or none). Empty = gate every listed file. The checkout must have fetched
+      the base ref (fetch-depth: 0, or at least fetch the base branch/tag).
+    required: false
+    default: ""
   min-score:
     description: Minimum lint score 0-100
     default: "60"
@@ -60,6 +70,7 @@ runs:
       shell: bash
       env:
         WP_FILES: ${{ inputs.files }}
+        WP_CHANGED_FROM: ${{ inputs.changed-from }}
         WP_MIN_SCORE: ${{ inputs.min-score }}
         WP_MAX_INJECTION: ${{ inputs.max-injection }}
         WP_ATTEST: ${{ inputs.attest }}
@@ -78,5 +89,6 @@ runs:
           if [ -n "$WP_ATTEST" ]; then args+=(--attest "$WP_ATTEST"); fi
           if [ -n "$WP_BASELINE" ]; then args+=(--baseline "$WP_BASELINE"); fi
           if [ -n "$WP_SARIF" ]; then args+=(--sarif "$WP_SARIF"); fi
+          if [ -n "$WP_CHANGED_FROM" ]; then args+=(--changed-from "$WP_CHANGED_FROM"); fi
           node "${{ github.action_path }}/gate.js" "${args[@]}" -- "${files[@]}"
         fi
