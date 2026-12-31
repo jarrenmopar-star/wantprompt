@@ -6,7 +6,19 @@ branding:
   color: green
 inputs:
   files:
-    description: Space-separated prompt files to gate (e.g. "prompts/system.md prompts/support.md"). Required unless verify is set.
+    description: |
+      Space-separated prompt files or glob patterns to gate (e.g. "prompts/system.md prompts/support.md" or
+      "prompts/**/*.md"). Quote the value in YAML so glob characters are passed literally to gate.js —
+      the Action passes files via `read -ra`, so the shell never expands them; expansion is gate.js's job.
+      Required unless verify is set or a policy config lists files.
+    required: false
+    default: ""
+  config:
+    description: |
+      Path to a policy config JSON (files, min_score, max_injection, exclude patterns, per-path
+      threshold overrides). Empty = auto-discover ./wantprompt-gate.json in the workspace root if
+      present. Explicit min-score/max-injection inputs win over config overrides; overrides win
+      over config globals. Ignored in verify mode (the attestation records effective thresholds).
     required: false
     default: ""
   changed-from:
@@ -20,11 +32,13 @@ inputs:
     required: false
     default: ""
   min-score:
-    description: Minimum lint score 0-100
-    default: "60"
+    description: Minimum lint score 0-100 (empty = config value, else 60)
+    required: false
+    default: ""
   max-injection:
-    description: Maximum injection score 0-100
-    default: "29"
+    description: Maximum injection score 0-100 (empty = config value, else 29)
+    required: false
+    default: ""
   attest:
     description: Path to write the attestation JSON (empty = skip)
     default: "wantprompt-attestation.json"
@@ -70,6 +84,7 @@ runs:
       shell: bash
       env:
         WP_FILES: ${{ inputs.files }}
+        WP_CONFIG: ${{ inputs.config }}
         WP_CHANGED_FROM: ${{ inputs.changed-from }}
         WP_MIN_SCORE: ${{ inputs.min-score }}
         WP_MAX_INJECTION: ${{ inputs.max-injection }}
@@ -85,7 +100,10 @@ runs:
           node "${{ github.action_path }}/gate.js" "$ann" --verify "$WP_VERIFY" "${sarif[@]}"
         else
           read -ra files <<< "$WP_FILES"
-          args=(--min-score "$WP_MIN_SCORE" --max-injection "$WP_MAX_INJECTION" "$ann")
+          args=("$ann")
+          if [ -n "$WP_CONFIG" ]; then args+=(--config "$WP_CONFIG"); fi
+          if [ -n "$WP_MIN_SCORE" ]; then args+=(--min-score "$WP_MIN_SCORE"); fi
+          if [ -n "$WP_MAX_INJECTION" ]; then args+=(--max-injection "$WP_MAX_INJECTION"); fi
           if [ -n "$WP_ATTEST" ]; then args+=(--attest "$WP_ATTEST"); fi
           if [ -n "$WP_BASELINE" ]; then args+=(--baseline "$WP_BASELINE"); fi
           if [ -n "$WP_SARIF" ]; then args+=(--sarif "$WP_SARIF"); fi

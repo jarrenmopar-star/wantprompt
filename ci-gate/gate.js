@@ -16,10 +16,11 @@ try {
 }
 const { lintSystemPrompt, scanInjection, redact } = checks;
 
-const VERSION = '1.5.0';
+const VERSION = '1.7.0';
 const MAX_BYTES = 1024 * 1024;
 const DEFAULT_MIN_SCORE = 60;
 const DEFAULT_MAX_INJECTION = 29;
+const CONFIG_NAME = 'wantprompt-gate.json';
 
 function sha256(buf) {
   return crypto.createHash('sha256').update(buf).digest('hex');
@@ -40,6 +41,193 @@ function attestationDigest(attestation) {
   const copy = Object.assign({}, attestation);
   delete copy.digest;
   return sha256(Buffer.from(canonical(copy), 'utf8'));
+}
+
+// --- policy config (v1.7.0) ---
+// One committed wantprompt-gate.json defines the policy: candidate files,
+// global thresholds, exclude patterns, and per-path threshold overrides
+// (system prompts strict, examples lenient) — instead of repeating flags in
+// every workflow. Precedence per dimension: explicit CLI flag > last matching
+// override > config global > built-in default. The attestation records the
+// config path + raw-byte sha256, the excluded candidates, and the effective
+// thresholds on every file, all digest-covered, so --verify needs no config
+// file and a policy change is visible in the proof. Config is strict:
+// unknown keys, out-of-range thresholds, absolute or `..` patterns, and
+// duplicate override patterns are usage errors (exit 2), never silently
+// ignored — a typo'd policy must not quietly gate less.
+const CONFIG_MAX_BYTES = 256 * 1024;
+const CONFIG_KEYS = ['version', 'files', 'min_score', 'max_injection', 'exclude', 'overrides'];
+const OVERRIDE_KEYS = ['pattern', 'min_score', 'max_injection'];
+
+function configPatternError(p) {
+  if (typeof p !== 'string' || p === '') return 'must be a non-empty string';
+  if (p.length > 500) return 'exceeds 500 characters';
+  if (/[\0-\x1f\x7f]/.test(p)) return 'contains control characters';
+  if (path.isAbsolute(p)) return 'absolute paths are not allowed in config (keep it portable)';
+  if (p.length > 1 && p.charAt(p.length - 1) === '/') return 'trailing slash: a pattern must name files, not a directory';
+  const segs = p.split('/');
+  for (let i = 0; i < segs.length; i++) {
+    if (segs[i] === '..') return 'a ".." path segment is not allowed';
+    if (segs[i] === '') return 'empty path segment';
+    if (segs[i] !== '**') {
+      const compiled = globCompileSegment(segs[i]);
+      if (compiled.error) return compiled.error;
+    }
+  }
+  return null;
+}
+
+function configThresholdError(v) {
+  return Number.isInteger(v) && v >= 0 && v <= 100 ? null : 'must be an integer 0-100';
+}
+
+function validateConfig(config) {
+  const problems = [];
+  if (!config || typeof config !== 'object' || Array.isArray(config)) {
+    return ['config is not a JSON object'];
+  }
+  Object.keys(config).forEach(function (k) {
+    if (CONFIG_KEYS.indexOf(k) === -1) problems.push('unknown key "' + k + '"');
+  });
+  if (config.version !== undefined && config.version !== 1) {
+    problems.push('version must be 1');
+  }
+  ['min_score', 'max_injection'].forEach(function (k) {
+    if (config[k] !== undefined) {
+      const e = configThresholdError(config[k]);
+      if (e) problems.push(k + ' ' + e);
+    }
+  });
+  [['files', 500], ['exclude', 200]].forEach(function (pair) {
+    const k = pair[0];
+    if (config[k] === undefined) return;
+    if (!Array.isArray(config[k])) { problems.push(k + ' must be an array of patterns'); return; }
+    if (config[k].length > pair[1]) problems.push(k + ' lists more than ' + pair[1] + ' patterns');
+    config[k].forEach(function (p, i) {
+      const e = configPatternError(p);
+      if (e) problems.push(k + '[' + i + '] ' + JSON.stringify(p) + ': ' + e);
+    });
+  });
+  if (config.overrides !== undefined) {
+    if (!Array.isArray(config.overrides)) {
+      problems.push('overrides must be an array');
+    } else {
+      if (config.overrides.length > 200) problems.push('overrides lists more than 200 entries');
+      const seenPatterns = new Set();
+      config.overrides.forEach(function (o, i) {
+        const label = 'overrides[' + i + ']';
+        if (!o || typeof o !== 'object' || Array.isArray(o)) {
+          problems.push(label + ' is not an object');
+          return;
+        }
+        Object.keys(o).forEach(function (k) {
+          if (OVERRIDE_KEYS.indexOf(k) === -1) problems.push(label + ': unknown key "' + k + '"');
+        });
+        const pe = configPatternError(o.pattern);
+        if (pe) problems.push(label + '.pattern ' + JSON.stringify(o.pattern) + ': ' + pe);
+        else if (seenPatterns.has(o.pattern)) {
+          problems.push(label + ': duplicate override pattern ' + JSON.stringify(o.pattern));
+        } else seenPatterns.add(o.pattern);
+        let sets = 0;
+        ['min_score', 'max_injection'].forEach(function (k) {
+          if (o[k] !== undefined) {
+            sets++;
+            const e = configThresholdError(o[k]);
+            if (e) problems.push(label + '.' + k + ' ' + e);
+          }
+        });
+        if (sets === 0) problems.push(label + ' sets neither min_score nor max_injection');
+      });
+    }
+  }
+  return problems;
+}
+
+function loadConfigFile(configPath) {
+  let stat;
+  try { stat = fs.statSync(configPath); } catch (e) {
+    return { error: 'cannot read config ' + configPath + ': ' + e.message };
+  }
+  if (!stat.isFile()) return { error: 'config is not a regular file: ' + configPath };
+  if (stat.size > CONFIG_MAX_BYTES) {
+    return { error: 'config exceeds 256 KB limit (' + stat.size + ' bytes): ' + configPath };
+  }
+  let buf;
+  try { buf = fs.readFileSync(configPath); } catch (e) {
+    return { error: 'cannot read config ' + configPath + ': ' + e.message };
+  }
+  let config;
+  try { config = JSON.parse(buf.toString('utf8')); } catch (e) {
+    return { error: 'cannot parse config ' + configPath + ': ' + e.message };
+  }
+  const problems = validateConfig(config);
+  if (problems.length) return { error: 'invalid config ' + configPath + ': ' + problems.join('; ') };
+  return { config: config, sha256: sha256(buf) };
+}
+
+// Match a config pattern against a candidate path (not a filesystem scan):
+// `**` as a whole segment matches zero or more segments (dot segments
+// included — the candidate was already selected, this only classifies it),
+// other segments use the glob segment rules incl. the leading-dot rule, and
+// a literal pattern matches the path itself or anything under it as a
+// directory prefix (exclude: ["prompts/drafts"]).
+function matchPathPattern(pattern, p) {
+  let rel = String(p).split(path.sep).join('/');
+  if (rel.startsWith('./')) rel = rel.slice(2);
+  const pat = pattern.startsWith('./') ? pattern.slice(2) : pattern;
+  if (!globHasMagic(pat)) return rel === pat || rel.startsWith(pat + '/');
+  const pSegs = pat.split('/');
+  const sSegs = rel.split('/');
+  const memo = new Map();
+  function go(pi, si) {
+    const key = pi + ':' + si;
+    if (memo.has(key)) return memo.get(key);
+    let ok;
+    if (pi === pSegs.length) ok = si === sSegs.length;
+    else if (pSegs[pi] === '**') {
+      ok = go(pi + 1, si) || (si < sSegs.length && go(pi, si + 1));
+    } else if (si >= sSegs.length) ok = false;
+    else {
+      const compiled = globCompileSegment(pSegs[pi]);
+      ok = !compiled.error &&
+        globSegmentMatches(compiled.re, sSegs[si], pSegs[pi].charAt(0) === '.') &&
+        go(pi + 1, si + 1);
+    }
+    memo.set(key, ok);
+    return ok;
+  }
+  return go(0, 0);
+}
+
+// A pattern matches a candidate in its given form, or — for an absolute
+// candidate inside cwd — in repo-relative form, so committed relative
+// overrides still apply when CI passes absolute paths.
+function matchCandidate(pattern, filePath, cwd) {
+  if (matchPathPattern(pattern, filePath)) return true;
+  if (path.isAbsolute(filePath)) {
+    const rel = path.relative(cwd || process.cwd(), filePath).split(path.sep).join('/');
+    if (rel && rel !== '..' && !rel.startsWith('../')) return matchPathPattern(pattern, rel);
+  }
+  return false;
+}
+
+// Effective thresholds for one file. opts: {minScore, maxInjection} global
+// base (config global or default, resolved by the caller), overrides from
+// config (last match wins per dimension), cliMinScore/cliMaxInjection when
+// the flag was explicit (null otherwise) — an explicit flag wins outright.
+function effectiveThresholds(filePath, opts) {
+  const o = opts || {};
+  let minScore = o.minScore != null ? o.minScore : DEFAULT_MIN_SCORE;
+  let maxInjection = o.maxInjection != null ? o.maxInjection : DEFAULT_MAX_INJECTION;
+  (o.overrides || []).forEach(function (ov) {
+    if (!ov || typeof ov.pattern !== 'string') return;
+    if (!matchCandidate(ov.pattern, filePath, o.cwd)) return;
+    if (Number.isInteger(ov.min_score)) minScore = ov.min_score;
+    if (Number.isInteger(ov.max_injection)) maxInjection = ov.max_injection;
+  });
+  if (o.cliMinScore != null) minScore = o.cliMinScore;
+  if (o.cliMaxInjection != null) maxInjection = o.cliMaxInjection;
+  return { min_score: minScore, max_injection: maxInjection };
 }
 
 // --changed-from REF validation: fail-closed. Only characters that cannot be
@@ -169,6 +357,10 @@ function processFile(filePath, opts) {
     verdict: 'fail',
     structural: false,
     reasons: [],
+    // Effective thresholds this file was judged under (config overrides
+    // included), digest-covered so --verify recomputes the same verdict
+    // without needing the config file.
+    thresholds: { min_score: minScore, max_injection: maxInjection },
   };
 
   let stat;
@@ -286,7 +478,8 @@ function runGate(files, opts) {
   });
 
   const results = unique.map(function (f) {
-    return processFile(f, options);
+    const eff = effectiveThresholds(f, options);
+    return processFile(f, { minScore: eff.min_score, maxInjection: eff.max_injection });
   });
 
   const allPass = results.length > 0 && results.every(function (r) { return r.verdict === 'pass'; });
@@ -312,6 +505,9 @@ function runGate(files, opts) {
   // Changed-files mode: the changed_from block is part of the attested state,
   // so it is added before the digest and covered by it.
   if (options.changedFromAtt) attestation.changed_from = options.changedFromAtt;
+  // Policy provenance: config path + raw-byte hash + excluded candidates,
+  // covered by the digest like everything else attested.
+  if (options.configAtt) attestation.config = options.configAtt;
   attestation.digest = attestationDigest(attestation);
 
   return { attestation: attestation, exitCode: finalExit, results: results };
@@ -356,6 +552,13 @@ function validateBaseline(baseline) {
       }
     });
     if (f.verdict !== 'pass' && f.verdict !== 'fail') problems.push(label + ': verdict missing or invalid');
+    if (f.thresholds !== undefined) {
+      const ft = f.thresholds;
+      if (!ft || typeof ft !== 'object' || Array.isArray(ft) ||
+          configThresholdError(ft.min_score) || configThresholdError(ft.max_injection)) {
+        problems.push(label + ': thresholds missing or out of range');
+      }
+    }
   });
   return problems;
 }
@@ -386,13 +589,43 @@ function compareBaseline(results, baseline, opts) {
   const baseByKey = new Map();
   baseline.files.forEach(function (f) { baseByKey.set(baselineKey(f.path), f); });
 
+  // Threshold loosening is judged per file on effective thresholds (config
+  // overrides included): loosening the global while an override keeps a
+  // file strict is not a regression for that file, and loosening one
+  // file's override is — even when the global never moved. Files not gated
+  // this run are not judged (removed_files warns separately), except on a
+  // zero-gated run, where the baseline still binds every recorded file.
   const bt = baseline.thresholds;
-  if (bt && Number.isInteger(bt.min_score) && opts.minScore < bt.min_score) {
-    regressions.push('min-score loosened vs baseline (' + bt.min_score + ' -> ' + opts.minScore + ')');
+  const resultByKey = new Map();
+  results.forEach(function (r) { resultByKey.set(baselineKey(r.path), r); });
+  const judged = results.length === 0 ? baseline.files : baseline.files.filter(function (f) {
+    return resultByKey.has(baselineKey(f.path));
+  });
+  if (judged.length === 0 && bt) {
+    if (Number.isInteger(bt.min_score) && opts.minScore < bt.min_score) {
+      regressions.push('min-score loosened vs baseline (' + bt.min_score + ' -> ' + opts.minScore + ')');
+    }
+    if (Number.isInteger(bt.max_injection) && opts.maxInjection > bt.max_injection) {
+      regressions.push('max-injection loosened vs baseline (' + bt.max_injection + ' -> ' + opts.maxInjection + ')');
+    }
   }
-  if (bt && Number.isInteger(bt.max_injection) && opts.maxInjection > bt.max_injection) {
-    regressions.push('max-injection loosened vs baseline (' + bt.max_injection + ' -> ' + opts.maxInjection + ')');
-  }
+  judged.forEach(function (f) {
+    const baseEff = (f.thresholds && Number.isInteger(f.thresholds.min_score) &&
+        Number.isInteger(f.thresholds.max_injection))
+      ? f.thresholds
+      : (bt && Number.isInteger(bt.min_score) && Number.isInteger(bt.max_injection) ? bt : null);
+    if (!baseEff) return;
+    const cur = resultByKey.get(baselineKey(f.path));
+    const curEff = cur && cur.thresholds ? cur.thresholds : effectiveThresholds(f.path, opts);
+    if (curEff.min_score < baseEff.min_score) {
+      regressions.push(f.path + ': min-score loosened vs baseline (' +
+        baseEff.min_score + ' -> ' + curEff.min_score + ')');
+    }
+    if (curEff.max_injection > baseEff.max_injection) {
+      regressions.push(f.path + ': max-injection loosened vs baseline (' +
+        baseEff.max_injection + ' -> ' + curEff.max_injection + ')');
+    }
+  });
 
   const currentKeys = new Set();
   results.forEach(function (r) {
@@ -546,7 +779,22 @@ function verifyAttestation(attestation, opts) {
       return;
     }
 
-    const now = processFile(resolved, { minScore: minScore, maxInjection: maxInjection });
+    // Per-file effective thresholds (v1.7.0 config overrides) win over the
+    // attested global; a malformed per-file block is a verification problem,
+    // never silently replaced by the global.
+    let fileMin = minScore, fileMax = maxInjection;
+    if (claimed.thresholds !== undefined) {
+      const ct = claimed.thresholds;
+      if (ct && typeof ct === 'object' && !Array.isArray(ct) &&
+          !configThresholdError(ct.min_score) && !configThresholdError(ct.max_injection)) {
+        fileMin = ct.min_score;
+        fileMax = ct.max_injection;
+      } else {
+        problems.push(label + ': thresholds missing or out of range');
+        allPass = false;
+      }
+    }
+    const now = processFile(resolved, { minScore: fileMin, maxInjection: fileMax });
     if (now.sha256 !== claimed.sha256) {
       problems.push(label + ': sha256 mismatch (file changed since attestation)');
     }
@@ -1025,7 +1273,7 @@ function gateSarif(out, mode, cwd) {
       built.push(makeSarifResult(
         'wantprompt/grandfathered-failure', 'warning',
         sarifTextFor(f, cwdReal, 'grandfathered by baseline, still failing — ' +
-          (r ? grandfatheredDetail(r, thresholds) : 'failing')),
+          (r ? grandfatheredDetail(r, r.thresholds || thresholds) : 'failing')),
         f, cwdReal, f, r ? sarifCounts(r) : Object.assign({}, EMPTY_COUNTS)));
     });
   } else if (effMode === 'baseline') {
@@ -1038,7 +1286,7 @@ function gateSarif(out, mode, cwd) {
       } else if (r.verdict !== 'pass') {
         built.push(makeSarifResult(
           'wantprompt/grandfathered-failure', 'warning',
-          sarifTextFor(r.path, cwdReal, 'grandfathered in new baseline: ' + grandfatheredDetail(r, thresholds)),
+          sarifTextFor(r.path, cwdReal, 'grandfathered in new baseline: ' + grandfatheredDetail(r, r.thresholds || thresholds)),
           r.path, cwdReal, r.path, sarifCounts(r)));
       }
     });
@@ -1050,7 +1298,7 @@ function gateSarif(out, mode, cwd) {
           sarifTextFor(r.path, cwdReal, r.reasons.join('; ')),
           r.path, cwdReal, r.path, sarifCounts(r)));
       } else if (r.verdict !== 'pass') {
-        built.push.apply(built, dimensionResultsForFile(r, thresholds, cwdReal));
+        built.push.apply(built, dimensionResultsForFile(r, r.thresholds || thresholds, cwdReal));
       }
     });
   }
@@ -1123,6 +1371,14 @@ function gateSummary(out, mode) {
         mdCell(out.attestation.changed_from.skipped.join(', ')), '');
     }
   }
+  if (out.attestation.config) {
+    const cfg = out.attestation.config;
+    lines.push('Policy config: `' + mdCell(cfg.path) + '` (sha256 `' +
+      String(cfg.sha256 || '').slice(0, 12) + '…`' +
+      (cfg.excluded && cfg.excluded.length
+        ? ', ' + cfg.excluded.length + ' candidate(s) excluded: ' + mdCell(cfg.excluded.join(', '))
+        : '') + ').', '');
+  }
   lines.push('| File | Verdict | Lint | Injection | Secrets | Reasons |',
     '|---|---|---:|---:|---:|---|');
   out.results.slice(0, MAX_SUMMARY_ROWS).forEach(function (r) {
@@ -1186,8 +1442,8 @@ function writeSarifFile(args, sarif) {
   if (!args.sarifPath) return true;
   const target = path.resolve(args.sarifPath);
   const protectedPaths = (args.files || []).concat(
-    [args.verifyPath, args.baselinePath, args.updateBaselinePath, args.attestPath]
-      .filter(Boolean));
+    [args.verifyPath, args.baselinePath, args.updateBaselinePath, args.attestPath,
+     args.configPath].filter(Boolean));
   for (let i = 0; i < protectedPaths.length; i++) {
     if (path.resolve(protectedPaths[i]) === target) {
       console.error('error: --sarif path ' + args.sarifPath +
@@ -1206,7 +1462,9 @@ function writeSarifFile(args, sarif) {
 
 function parseArgs(argv) {
   var files = [], minScore = DEFAULT_MIN_SCORE, maxInjection = DEFAULT_MAX_INJECTION;
+  var cliMinScore = null, cliMaxInjection = null;
   var attestPath = null, verifyPath = null, baselinePath = null, updateBaselinePath = null, sarifPath = null, json = false, literal = false, annotations = null, changedFrom = null;
+  var configPath = null, noConfig = false;
   for (var i = 0; i < argv.length; i++) {
     var a = argv[i];
     if (literal) { files.push(a); continue; }
@@ -1228,10 +1486,22 @@ function parseArgs(argv) {
       changedFrom = argv[++i];
       continue;
     }
-    if (a === '--min-score' || a === '--max-injection' || a === '--attest' || a === '--verify' || a === '--baseline' || a === '--update-baseline' || a === '--sarif') {
+    if (a.indexOf('--config=') === 0) {
+      if (configPath !== null) return { error: '--config can only be used once' };
+      configPath = a.slice('--config='.length);
+      if (!configPath) return { error: '--config needs a path' };
+      continue;
+    }
+    if (a === '--no-config') { noConfig = true; continue; }
+    if (a === '--min-score' || a === '--max-injection' || a === '--attest' || a === '--verify' || a === '--baseline' || a === '--update-baseline' || a === '--sarif' || a === '--config') {
       if (i + 1 >= argv.length) return { error: a + ' needs a value' };
       var v = argv[++i];
-      if (a === '--attest') attestPath = v;
+      if (a === '--config') {
+        if (configPath !== null) return { error: '--config can only be used once' };
+        if (v === '') return { error: '--config needs a path' };
+        configPath = v;
+      }
+      else if (a === '--attest') attestPath = v;
       else if (a === '--verify') verifyPath = v;
       else if (a === '--baseline') baselinePath = v;
       else if (a === '--update-baseline') updateBaselinePath = v;
@@ -1244,7 +1514,8 @@ function parseArgs(argv) {
         if (!/^\d+$/.test(v)) return { error: a + ' must be an integer 0-100' };
         var n = parseInt(v, 10);
         if (n > 100) return { error: a + ' must be 0-100' };
-        if (a === '--min-score') minScore = n; else maxInjection = n;
+        if (a === '--min-score') { minScore = n; cliMinScore = n; }
+        else { maxInjection = n; cliMaxInjection = n; }
       }
     } else if (a === '--json') json = true;
     else if (a === '--annotations' || a === '--no-annotations') {
@@ -1266,26 +1537,306 @@ function parseArgs(argv) {
   if (verifyPath && (baselinePath || updateBaselinePath)) return { error: '--verify cannot be combined with --baseline/--update-baseline' };
   if (baselinePath && updateBaselinePath) return { error: '--baseline and --update-baseline cannot be combined' };
   if (updateBaselinePath && attestPath) return { error: '--update-baseline writes the attestation itself; drop --attest' };
+  if (configPath && noConfig) return { error: '--config and --no-config cannot be combined' };
+  if (configPath && verifyPath) {
+    return { error: '--config cannot be combined with --verify (the attestation records the effective thresholds)' };
+  }
   return {
     files: files, minScore: minScore, maxInjection: maxInjection,
-    attestPath: attestPath, verifyPath: verifyPath, baselinePath: baselinePath,
-    updateBaselinePath: updateBaselinePath, sarifPath: sarifPath, json: json, annotations: annotations,
-    changedFrom: changedFrom,
+    cliMinScore: cliMinScore, cliMaxInjection: cliMaxInjection,
+      attestPath: attestPath, verifyPath: verifyPath, baselinePath: baselinePath,
+      updateBaselinePath: updateBaselinePath, sarifPath: sarifPath, json: json, annotations: annotations,
+    changedFrom: changedFrom, configPath: configPath, noConfig: noConfig,
   };
 }
 
-const USAGE = 'usage: node gate.js [--min-score N] [--max-injection N] [--changed-from REF] [--attest PATH] [--baseline PATH] [--sarif PATH] [--json] [--annotations|--no-annotations] <prompt-file...>\n' +
-  '       node gate.js --update-baseline <baseline.json> [--min-score N] [--max-injection N] [--sarif PATH] <prompt-file...>\n' +
+// --- v1.6.0 glob candidate expansion ---
+// A candidate argument containing `*`, `?` or `[` is a glob pattern unless a
+// file with that exact literal name exists (back-compat for weird filenames).
+// `*` = any run within one path segment (never `/`); `?` = one char within a
+// segment; `**` as a WHOLE segment = zero or more directories; `[...]` is a
+// character class with ranges and `[!...]`/`[^...]` negation; `**` inside a
+// segment behaves as `*`. No brace expansion, no extglob, backslash is a
+// literal character, and there is no escaping.
+// Dot rule: `*`/`?`/`[...]` never match a leading dot of a segment unless the
+// pattern segment itself starts with a dot; `**` never descends into
+// dot-directories. An explicit literal dot segment works (`.github/**/*.md`).
+// Only regular files match (symlinked files count); symlinked directories are
+// never traversed (cycle safety). Zero matches = hard error naming the pattern.
+// Caps: >5000 matched files total or >50000 directory entries scanned for one
+// pattern = hard error exit 2 naming the pattern. Relative patterns resolve
+// against cwd and matches are reported in the same relative form; absolute
+// patterns are anchored at their static prefix.
+const GLOB_MAX_FILES = 5000;
+const GLOB_MAX_ENTRIES = 50000;
+
+function globHasMagic(p) {
+  return p.indexOf('*') !== -1 || p.indexOf('?') !== -1 || p.indexOf('[') !== -1;
+}
+
+function globEscapeChar(c) {
+  return /[.+^${}()|\\]/.test(c) ? '\\' + c : c;
+}
+
+function globClassBody(body) {
+  var out = '', i = 0, pending = null;
+  while (i < body.length) {
+    var c = body.charAt(i);
+    if (c === '\\') {
+      if (pending != null) { out += globEscapeChar(pending); pending = null; }
+      pending = c; i++; continue;
+    }
+    if (c === '-' && pending != null && i + 1 < body.length) {
+      var nxt = body.charAt(i + 1);
+      if (nxt !== '[' && nxt !== ']') {
+        out += globEscapeChar(pending) + '-' + globEscapeChar(nxt);
+        pending = null; i += 2; continue;
+      }
+    }
+    if (pending != null) { out += globEscapeChar(pending); pending = null; }
+    pending = c; i++;
+  }
+  if (pending != null) out += globEscapeChar(pending);
+  try { new RegExp('[' + out + ']'); } catch (_e) { return { error: 'invalid character class' }; }
+  return { out: out };
+}
+
+function globCompileSegment(seg) {
+  var out = '', i = 0, pending = null;
+  while (i < seg.length) {
+    var c = seg.charAt(i);
+    if (c === '*') {
+      if (pending != null) { out += globEscapeChar(pending); pending = null; }
+      out += '[\\s\\S]*'; i++;
+    } else if (c === '?') {
+      if (pending != null) { out += globEscapeChar(pending); pending = null; }
+      out += '[\\s\\S]'; i++;
+    } else if (c === '[') {
+      if (pending != null) { out += globEscapeChar(pending); pending = null; }
+      var close = seg.indexOf(']', i + 1);
+      if (close === -1) return { error: 'unterminated character class' };
+      var body = seg.slice(i + 1, close);
+      if (body === '') return { error: 'empty character class' };
+      var negate = false;
+      if (body.charAt(0) === '!' || body.charAt(0) === '^') { negate = true; body = body.slice(1); }
+      if (body === '') return { error: 'empty character class' };
+      var cls = globClassBody(body);
+      if (cls.error) return cls;
+      out += negate ? '[^' + cls.out + ']' : '[' + cls.out + ']';
+      i = close + 1;
+    } else {
+      if (pending != null) { out += globEscapeChar(pending); pending = null; }
+      pending = c; i++;
+    }
+  }
+  if (pending != null) out += globEscapeChar(pending);
+  try { return { re: new RegExp('^' + out + '$') }; } catch (_e) { return { error: 'invalid character class' }; }
+}
+
+function globSegmentMatches(re, name, segStartsWithDot) {
+  if (!segStartsWithDot && name.charAt(0) === '.') return false;
+  return re.test(name);
+}
+
+function globClassify(full) {
+  var st;
+  try { st = fs.lstatSync(full); } catch (e) { return null; }
+  if (st.isSymbolicLink()) {
+    try { st = fs.statSync(full); } catch (e) { return null; } // broken symlink
+    if (st.isFile()) return 'file'; // symlinked file counts as a file
+    return null; // symlinked dir/device: never traverse, never match
+  }
+  if (st.isFile()) return 'file';
+  if (st.isDirectory()) return 'dir';
+  return null;
+}
+
+// expandGlobs(files, cwd, opts) -> { files: [...] } or { error: "..." }
+// opts.maxFiles / opts.maxEntries default to 5000 / 50000 and may be lowered
+// by unit tests. Matches per pattern are sorted bytewise; overall order is
+// argument order with each pattern replaced in place by its sorted matches;
+// duplicates across patterns/literals dedupe keeping first occurrence.
+function expandGlobs(files, cwd, opts) {
+  opts = opts || {};
+  var maxFiles = opts.maxFiles != null ? opts.maxFiles : GLOB_MAX_FILES;
+  var maxEntries = opts.maxEntries != null ? opts.maxEntries : GLOB_MAX_ENTRIES;
+  var result = [], seen = new Set();
+  var state = {
+    maxFiles: maxFiles, maxEntries: maxEntries,
+    entriesScanned: 0, matchedTotal: 0, patternMatches: 0, baseDir: cwd, cwd: cwd,
+    aborted: false, error: null, syntaxMsg: null, pattern: null, absolute: false, visited: null
+  };
+
+  function addMatch(abs) {
+    if (state.aborted) return;
+    state.patternMatches++;
+    var out = abs;
+    if (!state.absolute) {
+      var rel = path.relative(state.cwd, abs);
+      if (rel !== '..' && rel.slice(0, 3) !== '../') out = rel;
+    }
+    if (seen.has(out)) return;
+    state.matchedTotal++;
+    if (state.matchedTotal > state.maxFiles) { state.aborted = true; state.error = 'capFiles'; return; }
+    seen.add(out); result.push(out);
+  }
+
+  function scanDir(dir) {
+    var entries;
+    try { entries = fs.readdirSync(dir); } catch (e) { return []; }
+    state.entriesScanned += entries.length;
+    if (state.entriesScanned > state.maxEntries) { state.aborted = true; state.error = 'capEntries'; return null; }
+    return entries;
+  }
+
+  function matchAll(dir, relPrefix) {
+    if (state.aborted) return;
+    var entries = scanDir(dir);
+    if (entries === null) return;
+    for (var e = 0; e < entries.length; e++) {
+      var name = entries[e];
+      if (name.charAt(0) === '.') continue; // dot rule: ** matches no dotfiles/dot-dirs
+      var full = path.join(dir, name);
+      var kind = globClassify(full);
+      if (kind === 'file') {
+        addMatch(path.resolve(state.baseDir, path.join(relPrefix, name)));
+      } else if (kind === 'dir') {
+        matchAll(full, path.join(relPrefix, name));
+        if (state.aborted) return;
+      }
+    }
+  }
+
+  function matchRest(dir, rest, index, relPrefix) {
+    if (state.aborted) return;
+    var vkey = dir + '\0' + index;
+    if (state.visited.has(vkey)) return;
+    state.visited.add(vkey);
+    if (index === rest.length) { matchAll(dir, relPrefix); return; }
+    var seg = rest[index];
+    var last = (index === rest.length - 1);
+    if (seg === '**') {
+      matchRest(dir, rest, index + 1, relPrefix); // zero directories
+      if (state.aborted) return;
+      var entries = scanDir(dir);
+      if (entries === null) return;
+      for (var e = 0; e < entries.length; e++) {
+        var name = entries[e];
+        if (name.charAt(0) === '.') continue;
+        var full = path.join(dir, name);
+        if (globClassify(full) !== 'dir') continue;
+        matchRest(full, rest, index, path.join(relPrefix, name));
+        if (state.aborted) return;
+      }
+      return;
+    }
+    var compiled = globCompileSegment(seg);
+    if (compiled.error) {
+      state.aborted = true; state.error = 'syntax'; state.syntaxMsg = compiled.error; state.pattern = null;
+      return;
+    }
+    var dotSeg = seg.charAt(0) === '.';
+    var entries = scanDir(dir);
+    if (entries === null) return;
+    for (var e = 0; e < entries.length; e++) {
+      var name = entries[e];
+      if (!globSegmentMatches(compiled.re, name, dotSeg)) continue;
+      var full = path.join(dir, name);
+      var kind = globClassify(full);
+      if (kind === 'file' && last) {
+        addMatch(path.resolve(state.baseDir, path.join(relPrefix, name)));
+      } else if (kind === 'dir' && !last) {
+        matchRest(full, rest, index + 1, path.join(relPrefix, name));
+        if (state.aborted) return;
+      }
+    }
+  }
+
+  function expandOne(pattern) {
+    if (pattern.length > 1 && pattern.charAt(pattern.length - 1) === '/') {
+      state.aborted = true; state.error = 'syntax';
+      state.syntaxMsg = 'trailing slash: a glob pattern must name files, not a directory';
+      state.pattern = pattern; return;
+    }
+    state.absolute = path.isAbsolute(pattern);
+    state.visited = new Set();
+    var raw = pattern.split('/');
+    for (var s = 0; s < raw.length; s++) {
+      if (raw[s] === '..') {
+        state.aborted = true; state.error = 'dotdot'; state.pattern = pattern; return;
+      }
+    }
+    var parts = [];
+    for (var s = 0; s < raw.length; s++) { if (raw[s] !== '') parts.push(raw[s]); }
+    var base = path.isAbsolute(pattern) ? path.parse(cwd).root : cwd;
+    var i = 0;
+    for (; i < parts.length; i++) {
+      var seg = parts[i];
+      if (seg === '**' || globHasMagic(seg)) break;
+      base = path.join(base, seg);
+    }
+    state.baseDir = base;
+    state.patternMatches = 0;
+    matchRest(base, parts.slice(i), 0, '');
+    if (state.aborted) return;
+    if (state.patternMatches === 0) { state.aborted = true; state.error = 'zero'; state.pattern = pattern; return; }
+  }
+
+  for (var i = 0; i < files.length; i++) {
+    var f = files[i];
+    if (globHasMagic(f)) {
+      var literalExists = false;
+      // no path.resolve here: it would collapse a/../ segments before the .. check
+      try { literalExists = fs.existsSync(path.isAbsolute(f) ? f : cwd + '/' + f); } catch (_e) { literalExists = false; }
+      if (literalExists) {
+        if (seen.has(f)) continue;
+        seen.add(f); result.push(f);
+        continue;
+      }
+      var before = result.length;
+      state.entriesScanned = 0;
+      expandOne(f);
+      if (state.aborted) {
+        var msg;
+        if (state.error === 'capFiles') msg = 'glob pattern ' + JSON.stringify(f) + ': more than ' + maxFiles + ' files matched across all patterns';
+        else if (state.error === 'capEntries') msg = 'glob pattern ' + JSON.stringify(f) + ': scanned more than ' + maxEntries + ' directory entries';
+        else if (state.error === 'zero') msg = 'glob pattern ' + JSON.stringify(f) + ' matched no files';
+        else if (state.error === 'dotdot') msg = 'glob pattern ' + JSON.stringify(f) + ': a ".." path segment is not allowed';
+        else msg = 'glob pattern ' + JSON.stringify(f) + ': ' + (state.syntaxMsg || 'invalid pattern');
+        return { error: msg };
+      }
+      var slice = result.slice(before);
+      slice.sort(function (a, b) {
+        return Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
+      });
+      result.length = before;
+      for (var k = 0; k < slice.length; k++) result.push(slice[k]);
+    } else {
+      if (seen.has(f)) continue;
+      seen.add(f); result.push(f);
+    }
+  }
+  return { files: result };
+}
+
+const USAGE = 'usage: node gate.js [--config PATH|--no-config] [--min-score N] [--max-injection N] [--changed-from REF] [--attest PATH] [--baseline PATH] [--sarif PATH] [--json] [--annotations|--no-annotations] [prompt-file|glob...]\n' +
+  '       node gate.js --update-baseline <baseline.json> [--config PATH] [--min-score N] [--max-injection N] [--sarif PATH] [prompt-file|glob...]\n' +
   '       node gate.js --verify <attestation.json> [--sarif PATH] [--json]\n' +
+  'Policy config: ./wantprompt-gate.json is auto-discovered (disable with --no-config); it can set\n' +
+  'files, min_score, max_injection, exclude patterns, and per-path overrides. Explicit CLI flags win\n' +
+  'over overrides, overrides over config globals. Positional files win over config files.\n' +
+  'A positional argument containing `*`, `?` or `[` is a glob pattern (`**` as a whole segment matches\n' +
+  'zero or more directories) unless a file with that exact literal name exists. Zero matches exit 2\n' +
+  'naming the pattern. Globs compose with --changed-from, --baseline, --update-baseline, --attest, --sarif.\n' +
   'annotations default on in GitHub Actions (GITHUB_ACTIONS=true); the job\n' +
   'summary is written whenever GITHUB_STEP_SUMMARY is set. --sarif writes a\n' +
   'SARIF 2.1.0 log for GitHub code scanning (file output, never stdout).';
 
 function main(argv) {
   var args = parseArgs(argv);
-  if (args.error || (!args.verifyPath && !args.files.length)) {
+  if (args.error) {
     console.error(USAGE);
-    if (args.error) console.error('error: ' + args.error);
+    console.error('error: ' + args.error);
     return 2;
   }
 
@@ -1312,6 +1863,64 @@ function main(argv) {
       { verdict: result.ok ? 'pass' : 'fail', files: attestation.files.length },
       args, process.env);
     return result.exitCode;
+  }
+
+  // Policy config: explicit --config, else auto-discovered
+  // ./wantprompt-gate.json (unless --no-config). A present-but-invalid
+  // config fails closed (exit 2) even when positional files were given —
+  // silently ignoring a broken policy would gate under the wrong rules.
+  var config = null;
+  var configPath = args.configPath;
+  if (!configPath && !args.noConfig && fs.existsSync(CONFIG_NAME)) configPath = CONFIG_NAME;
+  if (configPath) {
+    var loadedConfig = loadConfigFile(configPath);
+    if (loadedConfig.error) { console.error('error: ' + loadedConfig.error); return 2; }
+    config = loadedConfig.config;
+    args.configPath = configPath;
+    // Never let an output path clobber the policy that produced the run.
+    var configResolved = path.resolve(configPath);
+    var clobber = [args.attestPath, args.updateBaselinePath].filter(function (p) {
+      return p && path.resolve(p) === configResolved;
+    })[0];
+    if (clobber) {
+      console.error('error: output path ' + clobber + ' would overwrite the policy config ' +
+        configPath + '; refusing');
+      return 2;
+    }
+    if (args.cliMinScore == null && config.min_score !== undefined) args.minScore = config.min_score;
+    if (args.cliMaxInjection == null && config.max_injection !== undefined) {
+      args.maxInjection = config.max_injection;
+    }
+    args.overrides = config.overrides || [];
+    if (!args.files.length && Array.isArray(config.files)) args.files = config.files.slice();
+    args.configAtt = { path: configPath, sha256: loadedConfig.sha256, excluded: [] };
+  }
+  if (!args.files.length) {
+    console.error(USAGE);
+    console.error('error: no prompt files given' +
+      (config ? ' and config ' + configPath + ' lists no files' : ''));
+    return 2;
+  }
+
+  var expanded = expandGlobs(args.files, process.cwd());
+  if (expanded.error) { console.error('error: ' + expanded.error); return 2; }
+  args.files = expanded.files;
+
+  if (config && Array.isArray(config.exclude) && config.exclude.length) {
+    var kept = [];
+    args.files.forEach(function (f) {
+      var excluded = config.exclude.some(function (pat) {
+        return matchCandidate(pat, f, process.cwd());
+      });
+      if (excluded) args.configAtt.excluded.push(f);
+      else kept.push(f);
+    });
+    if (!kept.length) {
+      console.error('error: config ' + configPath + ' excludes every candidate file (' +
+        args.configAtt.excluded.join(', ') + '); refusing to gate nothing');
+      return 2;
+    }
+    args.files = kept;
   }
 
   if (args.baselinePath) {
@@ -1364,6 +1973,7 @@ function main(argv) {
         emptyAtt.ratchet = compareBaseline([], args.baseline, args);
         if (emptyAtt.ratchet.verdict !== 'pass') emptyExit = 1;
       }
+      if (args.configAtt) emptyAtt.config = args.configAtt;
       emptyAtt.digest = attestationDigest(emptyAtt);
       out = { attestation: emptyAtt, exitCode: emptyExit, results: [] };
     } else {
@@ -1465,6 +2075,7 @@ module.exports = {
   compareBaseline: compareBaseline,
   attestationDigest: attestationDigest,
   parseArgs: parseArgs,
+  expandGlobs: expandGlobs,
   main: main,
   VERSION: VERSION,
   escapeCommandData: escapeCommandData,
@@ -1478,4 +2089,8 @@ module.exports = {
   gateSummary: gateSummary,
   verifySummary: verifySummary,
   mdCell: mdCell,
+  validateConfig: validateConfig,
+  loadConfigFile: loadConfigFile,
+  matchPathPattern: matchPathPattern,
+  effectiveThresholds: effectiveThresholds,
 };

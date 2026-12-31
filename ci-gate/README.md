@@ -107,6 +107,80 @@ steps:
 `--update-baseline` (a baseline must cover all files). Positional candidate
 files remain required.
 
+## Glob candidate expansion
+
+Any positional candidate containing `*`, `?` or `[` is expanded as a glob
+pattern by gate.js itself (the Action never relies on shell globbing), unless
+a file with that exact literal name exists — back-compat for odd filenames.
+
+- `*` matches any run within one path segment, never `/`; `?` matches one
+  character within a segment; `**` as a whole segment matches zero or more
+  directories, so `prompts/**/*.md` gates the whole tree including the
+  zero-directory level. `**` inside a segment behaves as `*`.
+- `[...]` supports ranges and `[!...]`/`[^...]` negation; unterminated or
+  empty classes are a usage error (exit 2 naming the pattern).
+- Dot rule: `*`/`?`/`[...]` never match a leading dot of a segment unless the
+  pattern segment itself starts with a dot, and `**` never descends into
+  dot-directories (so `**/*.md` never scans `.git`). An explicit literal dot
+  segment works: `.github/**/*.md`. `.*.md` matches dotfiles; `*.md` does not.
+- Only regular files match (symlinked files count); symlinked directories are
+  never traversed, so there is no cycle risk.
+- Zero matches for a pattern is a hard error: exit 2 naming the pattern. A
+  typo never silently gates nothing.
+- Matches per pattern are sorted bytewise; overall order is argument order
+  with each pattern replaced in place by its sorted matches; duplicates across
+  patterns/literals dedupe keeping the first occurrence.
+- Caps: exit 2 naming the pattern when more than 5000 files match in total,
+  or more than 50000 directory entries are scanned for one pattern.
+- A `..` segment is rejected (exit 2). Relative patterns resolve against cwd
+  and matches are reported relative (`prompts/a.md`, not absolute), so
+  attestations stay portable; absolute patterns are anchored at their static
+  prefix. A leading `./` is normalized away.
+
+Expansion happens once, before `--changed-from` filtering and `runGate`, so
+globs compose with `--changed-from`, `--baseline`, `--update-baseline`,
+`--attest` and `--sarif`.
+
+```yaml
+with:
+  files: "prompts/**/*.md docs/*.md"
+  changed-from: "${{ github.event.pull_request.base.sha }}"
+```
+
+```bash
+node ci-gate/gate.js --attest attestation.json 'prompts/**/*.md'
+```
+
+Quote glob patterns on the CLI and in YAML so your shell does not expand them
+before gate.js sees them.
+
+## Policy config (wantprompt-gate.json)
+
+Commit one policy file instead of repeating flags in every workflow. `./wantprompt-gate.json` in the working directory is auto-discovered (disable with `--no-config`, or point elsewhere with `--config PATH`):
+
+```json
+{
+  "version": 1,
+  "files": ["prompts/**/*.md", "examples/*.md"],
+  "min_score": 70,
+  "max_injection": 20,
+  "exclude": ["prompts/drafts/**"],
+  "overrides": [
+    { "pattern": "prompts/system/**", "min_score": 90 },
+    { "pattern": "examples/**", "min_score": 50, "max_injection": 40 }
+  ]
+}
+```
+
+With that committed, CI is just the Action with no inputs (or `node ci-gate/gate.js` locally): candidate files, global thresholds, exclusions, and per-path overrides all come from the policy — system prompts strict, examples lenient, drafts out. Semantics:
+
+- Precedence per dimension: explicit CLI flag (`--min-score`/`--max-injection`, or the Action inputs when set) > last matching override > config global > built-in default (60/29). Positional files win over config `files`.
+- Override/exclude patterns use the same glob language as candidates (`**` whole-segment, `*`/`?`/`[...]` per segment); a literal pattern also matches everything under it as a directory (`"prompts/drafts"`). Overrides apply to absolute candidates inside the working directory by their relative form too.
+- The attestation records the config path, its raw-byte sha256, the excluded candidates, and the **effective thresholds on every file** — all digest-covered. `--verify` therefore needs no config file and recomputes each verdict under the thresholds that actually judged it; `--config` with `--verify` is a usage error.
+- The baseline ratchet judges threshold loosening **per file on effective thresholds**: loosening one override regresses even if the global never moved, and loosening the global while overrides hold every gated file is not a regression.
+- Strict and fail-closed: unknown keys, out-of-range thresholds, absolute or `..` patterns, duplicate override patterns, an override setting neither threshold, unparseable JSON, or excluding every candidate are all exit 2 naming the problem — a broken or typo'd policy never silently gates less. A present-but-invalid auto-discovered config fails even when positional files are given (`--no-config` is the escape hatch). Output paths (`--attest`, `--update-baseline`, `--sarif`) may not overwrite the config.
+- Config composes with `--changed-from`, `--baseline`, `--update-baseline`, `--attest`, `--sarif`, and `--json`. In the Action, the optional `config` input names a non-default path; empty auto-discovers `./wantprompt-gate.json` in the workspace root.
+
 ## GitHub Actions
 
 Gate prompts on every push:
@@ -192,7 +266,7 @@ Hardening notes: directories, FIFOs and devices are rejected instead of crashing
 ## Tests
 
 ```bash
-node ci-gate/test-gate.js   # 161 checks: pass/fail paths, secrets, oversize, raw-byte hashing, digest tamper, verify drift/escape/symlink, baseline ratchet regressions/refusals, GitHub annotations/summary escaping + hostile filenames, SARIF shape/all 7 rules/all-pass [], per-dimension results + secret counts-only, structural, hostile/nested URI encoding, outside-cwd omission, fingerprint stability, ratchet grandfathered/regression/loosening-omitted/improved, update-baseline + structural-refusal SARIF, verify mismatch/ok/unlocated-warnings-omitted, CLI fail/pass/unwritable/duplicate/JSON purity/--attest combination/--baseline ratchet, the 1000-result cap, located-only/ruleIndex/security-severity, --sarif overwrite refusal, untrusted-attestation sanitization, changed-files mode (gated/skipped partition, changed_from attestation + digest, zero-changed pass, verify empty-files exception, ref validation, rename/staged/unstaged/untracked/deleted/outside-repo, flag injection, combine rules)
+node ci-gate/test-gate.js   # 232 checks: pass/fail paths, secrets, oversize, raw-byte hashing, digest tamper, verify drift/escape/symlink, baseline ratchet regressions/refusals, GitHub annotations/summary escaping + hostile filenames, SARIF shape/all 7 rules/all-pass [], per-dimension results + secret counts-only, structural, hostile/nested URI encoding, outside-cwd omission, fingerprint stability, ratchet grandfathered/regression/loosening/improved, update-baseline + structural-refusal SARIF, verify mismatch/ok/unlocated-warnings-omitted, CLI fail/pass/unwritable/duplicate/JSON purity/--attest combination/--baseline ratchet, the 1000-result cap, located-only/ruleIndex/security-severity, --sarif overwrite refusal, untrusted-attestation sanitization, changed-files mode (gated/skipped partition, changed_from attestation + digest, zero-changed pass, verify empty-files exception, ref validation, rename/staged/unstaged/untracked/deleted/outside-repo, flag injection, combine rules), glob expansion (segment/recursive `**`, `?`, classes incl. negation, `a**b`=`*`, dot rule incl. dot-directories, literal magic names, symlinked file/dir, sort/dedupe/relative form, zero-match and syntax/`..` caps exit 2 naming the pattern, injectable caps, `--changed-from` + `--attest` composition), policy config (auto-discovery, strict validation, override precedence CLI>override>global, last-match per dimension, exclude + exclude-all refusal, per-file effective thresholds in attestation/verify/baseline-loosening, config hash + excluded provenance, output-clobber refusal, SARIF loosening located per file)
 ```
 
 Free tier of WantPrompt's proof/CI-gate line. Hosted attestation history and batch regression diffs are the Pro layer — see https://wantprompt.com/proof.html
