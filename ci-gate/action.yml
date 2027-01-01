@@ -1,5 +1,5 @@
 name: WantPrompt CI Proof Gate
-description: Fail CI when a prompt file lints poorly, carries injection patterns, or leaks a secret. Emits a tamper-evident sha256 attestation, a SARIF 2.1.0 log for GitHub code scanning (upload with github/codeql-action/upload-sarif), a JUnit XML report for test-report UIs, and/or a GitLab Code Quality (CodeClimate) JSON report, or verifies a committed attestation. Failures land as PR annotations plus a job-summary table.
+description: Fail CI when a prompt file lints poorly, carries injection patterns, or leaks a secret. Emits a tamper-evident sha256 attestation, a SARIF 2.1.0 log for GitHub code scanning (upload with github/codeql-action/upload-sarif), a JUnit XML report for test-report UIs, a GitLab Code Quality (CodeClimate) JSON report, and/or a Checkstyle XML report for Jenkins Warnings NG, or verifies a committed attestation. Failures land as PR annotations plus a job-summary table.
 author: WantPrompt
 branding:
   icon: shield
@@ -62,6 +62,10 @@ inputs:
     description: Path to write a GitLab Code Quality (CodeClimate) JSON report (empty = skip). One issue per failing dimension with stable fingerprints; an all-pass run writes an empty array. Pair with artifacts reports codequality on GitLab, or any CodeClimate consumer.
     required: false
     default: ""
+  checkstyle:
+    description: Path to write a Checkstyle XML report (empty = skip). One error element per failing dimension grouped by file, source carries the rule id; an all-pass run writes an empty checkstyle element. Pair with the Jenkins Warnings Next Generation checkstyle parser or the SonarQube checkstyle plugin.
+    required: false
+    default: ""
   annotations:
     description: Emit GitHub annotations + job summary ("true" default, "false" to silence annotations; summary still written)
     required: false
@@ -102,6 +106,7 @@ runs:
         WP_SARIF: ${{ inputs.sarif }}
         WP_JUNIT: ${{ inputs.junit }}
         WP_CODEQUALITY: ${{ inputs.codequality }}
+        WP_CHECKSTYLE: ${{ inputs.checkstyle }}
         WP_ANNOTATIONS: ${{ inputs.annotations }}
       run: |
         if [ "$WP_ANNOTATIONS" = "false" ]; then ann=--no-annotations; else ann=--annotations; fi
@@ -109,7 +114,8 @@ runs:
           if [ -n "$WP_SARIF" ]; then sarif=(--sarif "$WP_SARIF"); else sarif=(); fi
           if [ -n "$WP_JUNIT" ]; then junit=(--junit "$WP_JUNIT"); else junit=(); fi
           if [ -n "$WP_CODEQUALITY" ]; then cq=(--codequality "$WP_CODEQUALITY"); else cq=(); fi
-          node "${{ github.action_path }}/gate.js" "$ann" --verify "$WP_VERIFY" "${sarif[@]}" "${junit[@]}" "${cq[@]}"
+          if [ -n "$WP_CHECKSTYLE" ]; then cs=(--checkstyle "$WP_CHECKSTYLE"); else cs=(); fi
+          node "${{ github.action_path }}/gate.js" "$ann" --verify "$WP_VERIFY" "${sarif[@]}" "${junit[@]}" "${cq[@]}" "${cs[@]}"
         else
           read -ra files <<< "$WP_FILES"
           args=("$ann")
@@ -121,6 +127,7 @@ runs:
           if [ -n "$WP_SARIF" ]; then args+=(--sarif "$WP_SARIF"); fi
           if [ -n "$WP_JUNIT" ]; then args+=(--junit "$WP_JUNIT"); fi
           if [ -n "$WP_CODEQUALITY" ]; then args+=(--codequality "$WP_CODEQUALITY"); fi
+          if [ -n "$WP_CHECKSTYLE" ]; then args+=(--checkstyle "$WP_CHECKSTYLE"); fi
           if [ -n "$WP_CHANGED_FROM" ]; then args+=(--changed-from "$WP_CHANGED_FROM"); fi
           node "${{ github.action_path }}/gate.js" "${args[@]}" -- "${files[@]}"
         fi

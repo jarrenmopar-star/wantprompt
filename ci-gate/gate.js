@@ -16,7 +16,7 @@ try {
 }
 const { lintSystemPrompt, scanInjection, redact } = checks;
 
-const VERSION = '1.10.0';
+const VERSION = '1.11.0';
 const MAX_BYTES = 1024 * 1024;
 const DEFAULT_MIN_SCORE = 60;
 const DEFAULT_MAX_INJECTION = 29;
@@ -1758,6 +1758,72 @@ function verifyCodeQuality(result, attestation, cwd) {
   return codeQualityFromSarif(verifySarif(result, attestation, cwd));
 }
 
+// --- Checkstyle XML for Jenkins / Warnings NG (v1.11) ---
+// Jenkins (Warnings Next Generation checkstyle parser), SonarQube's
+// checkstyle plugin and several other CI dashboards consume Checkstyle XML
+// and nothing else this gate emits: SARIF is GitHub-only, JUnit lands in
+// the test report, Code Quality is GitLab's widget. --checkstyle PATH
+// mirrors --sarif/--junit/--codequality: file output in every verdict
+// mode, stdout (--json) stays pure, overwrite of any input/output refused,
+// unwritable path exits 2 after the report.
+//
+// Issues are derived from the SARIF results for the same run, so every
+// report agrees about which (file, dimension) failed; the SARIF
+// 1000-result cap and unlocated omission (outside-cwd paths,
+// threshold-loosening regressions, legacy verify warnings) are inherited —
+// omitted findings still fail CI via the exit code. Checkstyle severity
+// has no blocker/critical tier, so SARIF error -> "error" (secret and
+// injection included), warning -> "warning", anything else -> "info";
+// source carries the rule id so Jenkins can group/filter by rule. File
+// names are the decoded repo-relative path (a percent-encoded name would
+// never match the workspace file), grouped in first-seen order with
+// errors in SARIF order. Messages are capped and XML-escaped (hostile
+// filenames cannot break the report); secret findings carry the count
+// only, never the value. An all-pass run writes an empty <checkstyle>
+// element, which is what clears fixed warnings from the Jenkins trend.
+const CHECKSTYLE_MESSAGE_CAP = 1000;
+
+function checkstyleFromSarif(sarif) {
+  const run = sarif && Array.isArray(sarif.runs) ? sarif.runs[0] : null;
+  const results = run && Array.isArray(run.results) ? run.results : [];
+  const byFile = new Map();
+  results.forEach(function (r) {
+    const loc = r.locations && r.locations[0] &&
+      r.locations[0].physicalLocation;
+    const uri = loc && loc.artifactLocation && loc.artifactLocation.uri;
+    if (!uri) return; // unlocated: inherited SARIF omission, see above
+    const name = codeQualityPath(uri);
+    if (!byFile.has(name)) byFile.set(name, []);
+    byFile.get(name).push({
+      severity: r.level === 'error' ? 'error'
+        : r.level === 'warning' ? 'warning' : 'info',
+      message: junitCap(r.message && r.message.text, CHECKSTYLE_MESSAGE_CAP),
+      source: String(r.ruleId || 'wantprompt/unknown'),
+    });
+  });
+  const lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+    '<checkstyle version="8.0">'];
+  byFile.forEach(function (errors, name) {
+    lines.push('  <file name="' + xmlAttr(name) + '">');
+    errors.forEach(function (e) {
+      lines.push('    <error line="1" column="1" severity="' + e.severity +
+        '" message="' + xmlAttr(e.message) +
+        '" source="' + xmlAttr(e.source) + '"/>');
+    });
+    lines.push('  </file>');
+  });
+  lines.push('</checkstyle>', '');
+  return lines.join('\n');
+}
+
+function gateCheckstyle(out, mode, cwd) {
+  return checkstyleFromSarif(gateSarif(out, mode, cwd));
+}
+
+function verifyCheckstyle(result, attestation, cwd) {
+  return checkstyleFromSarif(verifySarif(result, attestation, cwd));
+}
+
 function mdCell(s) {
   return String(s).replace(/\r\n|\r|\n/g, ' ')
     .replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/`/g, '\\`')
@@ -1874,7 +1940,7 @@ function writeSarifFile(args, sarif) {
   const target = path.resolve(args.sarifPath);
   const protectedPaths = (args.files || []).concat(
     [args.verifyPath, args.baselinePath, args.updateBaselinePath, args.attestPath,
-     args.configPath, args.junitPath, args.codeQualityPath].filter(Boolean));
+     args.configPath, args.junitPath, args.codeQualityPath, args.checkstylePath].filter(Boolean));
   for (let i = 0; i < protectedPaths.length; i++) {
     if (path.resolve(protectedPaths[i]) === target) {
       console.error('error: --sarif path ' + args.sarifPath +
@@ -1898,7 +1964,7 @@ function writeJunitFile(args, xml) {
   const target = path.resolve(args.junitPath);
   const protectedPaths = (args.files || []).concat(
     [args.verifyPath, args.baselinePath, args.updateBaselinePath, args.attestPath,
-     args.configPath, args.sarifPath, args.codeQualityPath].filter(Boolean));
+     args.configPath, args.sarifPath, args.codeQualityPath, args.checkstylePath].filter(Boolean));
   for (let i = 0; i < protectedPaths.length; i++) {
     if (path.resolve(protectedPaths[i]) === target) {
       console.error('error: --junit path ' + args.junitPath +
@@ -1921,7 +1987,7 @@ function writeCodeQualityFile(args, issues) {
   const target = path.resolve(args.codeQualityPath);
   const protectedPaths = (args.files || []).concat(
     [args.verifyPath, args.baselinePath, args.updateBaselinePath, args.attestPath,
-     args.configPath, args.sarifPath, args.junitPath].filter(Boolean));
+     args.configPath, args.sarifPath, args.junitPath, args.checkstylePath].filter(Boolean));
   for (let i = 0; i < protectedPaths.length; i++) {
     if (path.resolve(protectedPaths[i]) === target) {
       console.error('error: --codequality path ' + args.codeQualityPath +
@@ -1939,10 +2005,34 @@ function writeCodeQualityFile(args, issues) {
   }
 }
 
+// Same contract as writeSarifFile/writeJunitFile/writeCodeQualityFile.
+function writeCheckstyleFile(args, xml) {
+  if (!args.checkstylePath) return true;
+  const target = path.resolve(args.checkstylePath);
+  const protectedPaths = (args.files || []).concat(
+    [args.verifyPath, args.baselinePath, args.updateBaselinePath, args.attestPath,
+     args.configPath, args.sarifPath, args.junitPath, args.codeQualityPath].filter(Boolean));
+  for (let i = 0; i < protectedPaths.length; i++) {
+    if (path.resolve(protectedPaths[i]) === target) {
+      console.error('error: --checkstyle path ' + args.checkstylePath +
+        ' would overwrite ' + protectedPaths[i] + '; refusing');
+      return false;
+    }
+  }
+  try {
+    fs.writeFileSync(args.checkstylePath, xml);
+    return true;
+  } catch (e) {
+    console.error('error: cannot write Checkstyle report ' +
+      args.checkstylePath + ': ' + e.message);
+    return false;
+  }
+}
+
 function parseArgs(argv) {
   var files = [], minScore = DEFAULT_MIN_SCORE, maxInjection = DEFAULT_MAX_INJECTION;
   var cliMinScore = null, cliMaxInjection = null;
-  var attestPath = null, verifyPath = null, baselinePath = null, updateBaselinePath = null, sarifPath = null, junitPath = null, codeQualityPath = null, json = false, literal = false, annotations = null, changedFrom = null;
+  var attestPath = null, verifyPath = null, baselinePath = null, updateBaselinePath = null, sarifPath = null, junitPath = null, codeQualityPath = null, checkstylePath = null, json = false, literal = false, annotations = null, changedFrom = null;
   var configPath = null, noConfig = false;
   for (var i = 0; i < argv.length; i++) {
     var a = argv[i];
@@ -1966,6 +2056,12 @@ function parseArgs(argv) {
       if (!codeQualityPath) return { error: '--codequality needs a path' };
       continue;
     }
+    if (a.indexOf('--checkstyle=') === 0) {
+      if (checkstylePath !== null) return { error: '--checkstyle can only be used once' };
+      checkstylePath = a.slice('--checkstyle='.length);
+      if (!checkstylePath) return { error: '--checkstyle needs a path' };
+      continue;
+    }
     if (a.indexOf('--changed-from=') === 0) {
       if (changedFrom !== null) return { error: '--changed-from can only be used once' };
       changedFrom = a.slice('--changed-from='.length);
@@ -1984,7 +2080,7 @@ function parseArgs(argv) {
       continue;
     }
     if (a === '--no-config') { noConfig = true; continue; }
-    if (a === '--min-score' || a === '--max-injection' || a === '--attest' || a === '--verify' || a === '--baseline' || a === '--update-baseline' || a === '--sarif' || a === '--junit' || a === '--codequality' || a === '--config') {
+    if (a === '--min-score' || a === '--max-injection' || a === '--attest' || a === '--verify' || a === '--baseline' || a === '--update-baseline' || a === '--sarif' || a === '--junit' || a === '--codequality' || a === '--checkstyle' || a === '--config') {
       if (i + 1 >= argv.length) return { error: a + ' needs a value' };
       var v = argv[++i];
       if (a === '--config') {
@@ -2010,6 +2106,11 @@ function parseArgs(argv) {
         if (codeQualityPath !== null) return { error: '--codequality can only be used once' };
         if (v === '') return { error: '--codequality needs a path' };
         codeQualityPath = v;
+      }
+      else if (a === '--checkstyle') {
+        if (checkstylePath !== null) return { error: '--checkstyle can only be used once' };
+        if (v === '') return { error: '--checkstyle needs a path' };
+        checkstylePath = v;
       }
       else {
         if (!/^\d+$/.test(v)) return { error: a + ' must be an integer 0-100' };
@@ -2047,7 +2148,7 @@ function parseArgs(argv) {
     cliMinScore: cliMinScore, cliMaxInjection: cliMaxInjection,
       attestPath: attestPath, verifyPath: verifyPath, baselinePath: baselinePath,
       updateBaselinePath: updateBaselinePath, sarifPath: sarifPath, junitPath: junitPath,
-      codeQualityPath: codeQualityPath, json: json, annotations: annotations,
+      codeQualityPath: codeQualityPath, checkstylePath: checkstylePath, json: json, annotations: annotations,
     changedFrom: changedFrom, configPath: configPath, noConfig: noConfig,
   };
 }
@@ -2321,9 +2422,9 @@ function expandGlobs(files, cwd, opts) {
   return { files: result };
 }
 
-const USAGE = 'usage: node gate.js [--config PATH|--no-config] [--min-score N] [--max-injection N] [--changed-from REF] [--attest PATH] [--baseline PATH] [--sarif PATH] [--junit PATH] [--codequality PATH] [--json] [--annotations|--no-annotations] [prompt-file|glob...]\n' +
-  '       node gate.js --update-baseline <baseline.json> [--config PATH] [--min-score N] [--max-injection N] [--sarif PATH] [--junit PATH] [--codequality PATH] [prompt-file|glob...]\n' +
-  '       node gate.js --verify <attestation.json> [--sarif PATH] [--junit PATH] [--codequality PATH] [--json]\n' +
+const USAGE = 'usage: node gate.js [--config PATH|--no-config] [--min-score N] [--max-injection N] [--changed-from REF] [--attest PATH] [--baseline PATH] [--sarif PATH] [--junit PATH] [--codequality PATH] [--checkstyle PATH] [--json] [--annotations|--no-annotations] [prompt-file|glob...]\n' +
+  '       node gate.js --update-baseline <baseline.json> [--config PATH] [--min-score N] [--max-injection N] [--sarif PATH] [--junit PATH] [--codequality PATH] [--checkstyle PATH] [prompt-file|glob...]\n' +
+  '       node gate.js --verify <attestation.json> [--sarif PATH] [--junit PATH] [--codequality PATH] [--checkstyle PATH] [--json]\n' +
   'Policy config: ./wantprompt-gate.json is auto-discovered (disable with --no-config); it can set\n' +
   'files, min_score, max_injection, exclude patterns, and per-path overrides. Explicit CLI flags win\n' +
   'over overrides, overrides over config globals. Positional files win over config files.\n' +
@@ -2334,7 +2435,8 @@ const USAGE = 'usage: node gate.js [--config PATH|--no-config] [--min-score N] [
   'summary is written whenever GITHUB_STEP_SUMMARY is set. --sarif writes a\n' +
   'SARIF 2.1.0 log for GitHub code scanning; --junit writes JUnit XML for\n' +
   'GitLab/Jenkins/Azure/CircleCI test reports; --codequality writes a GitLab Code Quality\n' +
-  '(CodeClimate) JSON report for the merge-request widget (all file output, never stdout).';
+  '(CodeClimate) JSON report for the merge-request widget; --checkstyle writes Checkstyle\n' +
+  'XML for Jenkins Warnings NG / SonarQube (all file output, never stdout).';
 
 function main(argv) {
   var args = parseArgs(argv);
@@ -2365,6 +2467,7 @@ function main(argv) {
     if (!writeSarifFile(args, verifySarif(result, attestation, process.cwd()))) return 2;
     if (!writeJunitFile(args, verifyJunit(result, attestation))) return 2;
     if (!writeCodeQualityFile(args, verifyCodeQuality(result, attestation, process.cwd()))) return 2;
+    if (!writeCheckstyleFile(args, verifyCheckstyle(result, attestation, process.cwd()))) return 2;
     emitGithub(verifyAnnotations(result, attestation), verifySummary(result, attestation),
       { verdict: result.ok ? 'pass' : 'fail', files: attestation.files.length },
       args, process.env);
@@ -2385,7 +2488,7 @@ function main(argv) {
     args.configPath = configPath;
     // Never let an output path clobber the policy that produced the run.
     var configResolved = path.resolve(configPath);
-    var clobber = [args.attestPath, args.updateBaselinePath, args.sarifPath, args.junitPath, args.codeQualityPath].filter(function (p) {
+    var clobber = [args.attestPath, args.updateBaselinePath, args.sarifPath, args.junitPath, args.codeQualityPath, args.checkstylePath].filter(function (p) {
       return p && path.resolve(p) === configResolved;
     })[0];
     if (clobber) {
@@ -2497,6 +2600,7 @@ function main(argv) {
       if (!writeSarifFile(args, gateSarif(out, 'baseline', process.cwd()))) return 2;
       if (!writeJunitFile(args, gateJunit(out, 'baseline'))) return 2;
       if (!writeCodeQualityFile(args, gateCodeQuality(out, 'baseline', process.cwd()))) return 2;
+      if (!writeCheckstyleFile(args, gateCheckstyle(out, 'baseline', process.cwd()))) return 2;
       emitGithub(gateAnnotations(out, 'gate'), gateSummary(out, 'gate'),
         { verdict: 'fail', files: out.results.length }, args, process.env);
       return 1;
@@ -2522,6 +2626,7 @@ function main(argv) {
     if (!writeSarifFile(args, gateSarif(out, 'baseline', process.cwd()))) return 2;
       if (!writeJunitFile(args, gateJunit(out, 'baseline'))) return 2;
     if (!writeCodeQualityFile(args, gateCodeQuality(out, 'baseline', process.cwd()))) return 2;
+      if (!writeCheckstyleFile(args, gateCheckstyle(out, 'baseline', process.cwd()))) return 2;
     emitGithub(gateAnnotations(out, 'baseline'), gateSummary(out, 'baseline'),
       { verdict: out.attestation.verdict, files: out.results.length,
         grandfathered: failing.length }, args, process.env);
@@ -2576,6 +2681,7 @@ function main(argv) {
   if (!writeSarifFile(args, gateSarif(out, 'gate', process.cwd()))) return 2;
   if (!writeJunitFile(args, gateJunit(out, 'gate'))) return 2;
   if (!writeCodeQualityFile(args, gateCodeQuality(out, 'gate', process.cwd()))) return 2;
+  if (!writeCheckstyleFile(args, gateCheckstyle(out, 'gate', process.cwd()))) return 2;
   emitGithub(gateAnnotations(out, 'gate'), gateSummary(out, 'gate'), outputs, args, process.env);
   return out.exitCode;
 }
@@ -2604,6 +2710,9 @@ module.exports = {
   gateCodeQuality: gateCodeQuality,
   verifyCodeQuality: verifyCodeQuality,
   codeQualityFromSarif: codeQualityFromSarif,
+  gateCheckstyle: gateCheckstyle,
+  verifyCheckstyle: verifyCheckstyle,
+  checkstyleFromSarif: checkstyleFromSarif,
   junitXml: junitXml,
   xmlAttr: xmlAttr,
   xmlText: xmlText,
