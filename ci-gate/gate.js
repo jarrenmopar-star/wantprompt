@@ -16,7 +16,7 @@ try {
 }
 const { lintSystemPrompt, scanInjection, redact } = checks;
 
-const VERSION = '1.9.0';
+const VERSION = '1.10.0';
 const MAX_BYTES = 1024 * 1024;
 const DEFAULT_MIN_SCORE = 60;
 const DEFAULT_MAX_INJECTION = 29;
@@ -1665,6 +1665,99 @@ function verifyJunit(result, attestation) {
   return junitXml(cases);
 }
 
+// --- GitLab Code Quality report (v1.10) ---
+// GitLab renders a CodeClimate-format JSON array in the merge-request
+// widget (artifacts:reports:codequality) — the one surface SARIF and JUnit
+// cannot reach there: SARIF is GitHub-only, JUnit lands in the test report,
+// neither annotates the MR diff. --codequality PATH mirrors --sarif/--junit:
+// file output in every verdict mode, stdout (--json) stays pure, overwrite
+// of any input/output refused, unwritable path exits 2 after the report.
+//
+// The issues are derived from the SARIF results for the same run, so the
+// three reports can never disagree about which (file, dimension) failed:
+// per-dimension errors, structural, ratchet regressions, grandfathered
+// warnings and verify mismatches map 1:1, and the SARIF 1000-result cap and
+// unlocated omission (outside-cwd paths, threshold-loosening regressions,
+// legacy verify warnings — GitLab requires a repo-relative path on every
+// issue) are inherited; omitted findings still fail CI via exit code.
+// Fingerprints reuse the SARIF partialFingerprints (sha256 of rule + uri),
+// so score churn does not mint duplicate MR issues. location.path is the
+// decoded repo-relative path (GitLab matches it against the diff; a
+// percent-encoded path would never match), description carries the SARIF
+// message incl. the top explain finding, and content.body carries the rule
+// help. Secret safety is inherited: count only, never the value. An
+// all-pass run writes [], which is what clears fixed issues from the MR.
+const CODEQUALITY_SEVERITY = {
+  'wantprompt/lint-below-threshold': 'major',
+  'wantprompt/injection-above-threshold': 'critical',
+  'wantprompt/secret-detected': 'blocker',
+  'wantprompt/structural-error': 'major',
+  'wantprompt/regression': 'major',
+  'wantprompt/grandfathered-failure': 'minor',
+  'wantprompt/attestation-mismatch': 'critical',
+};
+const CODEQUALITY_CATEGORY = {
+  'wantprompt/lint-below-threshold': 'Style',
+  'wantprompt/injection-above-threshold': 'Security',
+  'wantprompt/secret-detected': 'Security',
+  'wantprompt/structural-error': 'Bug Risk',
+  'wantprompt/regression': 'Bug Risk',
+  'wantprompt/grandfathered-failure': 'Style',
+  'wantprompt/attestation-mismatch': 'Security',
+};
+const CODEQUALITY_DESCRIPTION_CAP = 1000;
+
+function codeQualityPath(uri) {
+  return uri.split('/').map(function (seg) {
+    try { return decodeURIComponent(seg); } catch (_e) { return seg; }
+  }).join('/');
+}
+
+function codeQualityFromSarif(sarif) {
+  const run = sarif && Array.isArray(sarif.runs) ? sarif.runs[0] : null;
+  const results = run && Array.isArray(run.results) ? run.results : [];
+  const helpByRule = {};
+  SARIF_RULE_DEFS.forEach(function (r) { helpByRule[r.id] = r.help; });
+  const issues = [];
+  results.forEach(function (r) {
+    const loc = r.locations && r.locations[0] &&
+      r.locations[0].physicalLocation;
+    const uri = loc && loc.artifactLocation && loc.artifactLocation.uri;
+    if (!uri) return; // GitLab rejects the whole report without a path
+    const fingerprint = r.partialFingerprints &&
+      /^[0-9a-f]{64}$/.test(r.partialFingerprints.primaryLocationLineHash || '')
+      ? r.partialFingerprints.primaryLocationLineHash
+      : sha256(Buffer.from(String(r.ruleId) + '\n' + uri, 'utf8'));
+    const issue = {
+      type: 'issue',
+      check_name: r.ruleId,
+      description: junitCap(r.message && r.message.text, CODEQUALITY_DESCRIPTION_CAP),
+      categories: [CODEQUALITY_CATEGORY[r.ruleId] || 'Bug Risk'],
+      // A warning-level result (grandfathered, legacy verify) is never
+      // rendered above minor, whatever its rule's error severity is.
+      severity: r.level === 'warning'
+        ? 'minor'
+        : (CODEQUALITY_SEVERITY[r.ruleId] || 'major'),
+      fingerprint: fingerprint,
+      location: {
+        path: codeQualityPath(uri),
+        lines: { begin: 1 },
+      },
+    };
+    if (helpByRule[r.ruleId]) issue.content = { body: helpByRule[r.ruleId] };
+    issues.push(issue);
+  });
+  return issues;
+}
+
+function gateCodeQuality(out, mode, cwd) {
+  return codeQualityFromSarif(gateSarif(out, mode, cwd));
+}
+
+function verifyCodeQuality(result, attestation, cwd) {
+  return codeQualityFromSarif(verifySarif(result, attestation, cwd));
+}
+
 function mdCell(s) {
   return String(s).replace(/\r\n|\r|\n/g, ' ')
     .replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/`/g, '\\`')
@@ -1781,7 +1874,7 @@ function writeSarifFile(args, sarif) {
   const target = path.resolve(args.sarifPath);
   const protectedPaths = (args.files || []).concat(
     [args.verifyPath, args.baselinePath, args.updateBaselinePath, args.attestPath,
-     args.configPath, args.junitPath].filter(Boolean));
+     args.configPath, args.junitPath, args.codeQualityPath].filter(Boolean));
   for (let i = 0; i < protectedPaths.length; i++) {
     if (path.resolve(protectedPaths[i]) === target) {
       console.error('error: --sarif path ' + args.sarifPath +
@@ -1805,7 +1898,7 @@ function writeJunitFile(args, xml) {
   const target = path.resolve(args.junitPath);
   const protectedPaths = (args.files || []).concat(
     [args.verifyPath, args.baselinePath, args.updateBaselinePath, args.attestPath,
-     args.configPath, args.sarifPath].filter(Boolean));
+     args.configPath, args.sarifPath, args.codeQualityPath].filter(Boolean));
   for (let i = 0; i < protectedPaths.length; i++) {
     if (path.resolve(protectedPaths[i]) === target) {
       console.error('error: --junit path ' + args.junitPath +
@@ -1822,10 +1915,34 @@ function writeJunitFile(args, xml) {
   }
 }
 
+// Same contract as writeSarifFile/writeJunitFile.
+function writeCodeQualityFile(args, issues) {
+  if (!args.codeQualityPath) return true;
+  const target = path.resolve(args.codeQualityPath);
+  const protectedPaths = (args.files || []).concat(
+    [args.verifyPath, args.baselinePath, args.updateBaselinePath, args.attestPath,
+     args.configPath, args.sarifPath, args.junitPath].filter(Boolean));
+  for (let i = 0; i < protectedPaths.length; i++) {
+    if (path.resolve(protectedPaths[i]) === target) {
+      console.error('error: --codequality path ' + args.codeQualityPath +
+        ' would overwrite ' + protectedPaths[i] + '; refusing');
+      return false;
+    }
+  }
+  try {
+    fs.writeFileSync(args.codeQualityPath, JSON.stringify(issues, null, 2) + '\n');
+    return true;
+  } catch (e) {
+    console.error('error: cannot write Code Quality report ' +
+      args.codeQualityPath + ': ' + e.message);
+    return false;
+  }
+}
+
 function parseArgs(argv) {
   var files = [], minScore = DEFAULT_MIN_SCORE, maxInjection = DEFAULT_MAX_INJECTION;
   var cliMinScore = null, cliMaxInjection = null;
-  var attestPath = null, verifyPath = null, baselinePath = null, updateBaselinePath = null, sarifPath = null, junitPath = null, json = false, literal = false, annotations = null, changedFrom = null;
+  var attestPath = null, verifyPath = null, baselinePath = null, updateBaselinePath = null, sarifPath = null, junitPath = null, codeQualityPath = null, json = false, literal = false, annotations = null, changedFrom = null;
   var configPath = null, noConfig = false;
   for (var i = 0; i < argv.length; i++) {
     var a = argv[i];
@@ -1841,6 +1958,12 @@ function parseArgs(argv) {
       if (junitPath !== null) return { error: '--junit can only be used once' };
       junitPath = a.slice('--junit='.length);
       if (!junitPath) return { error: '--junit needs a path' };
+      continue;
+    }
+    if (a.indexOf('--codequality=') === 0) {
+      if (codeQualityPath !== null) return { error: '--codequality can only be used once' };
+      codeQualityPath = a.slice('--codequality='.length);
+      if (!codeQualityPath) return { error: '--codequality needs a path' };
       continue;
     }
     if (a.indexOf('--changed-from=') === 0) {
@@ -1861,7 +1984,7 @@ function parseArgs(argv) {
       continue;
     }
     if (a === '--no-config') { noConfig = true; continue; }
-    if (a === '--min-score' || a === '--max-injection' || a === '--attest' || a === '--verify' || a === '--baseline' || a === '--update-baseline' || a === '--sarif' || a === '--junit' || a === '--config') {
+    if (a === '--min-score' || a === '--max-injection' || a === '--attest' || a === '--verify' || a === '--baseline' || a === '--update-baseline' || a === '--sarif' || a === '--junit' || a === '--codequality' || a === '--config') {
       if (i + 1 >= argv.length) return { error: a + ' needs a value' };
       var v = argv[++i];
       if (a === '--config') {
@@ -1882,6 +2005,11 @@ function parseArgs(argv) {
         if (junitPath !== null) return { error: '--junit can only be used once' };
         if (v === '') return { error: '--junit needs a path' };
         junitPath = v;
+      }
+      else if (a === '--codequality') {
+        if (codeQualityPath !== null) return { error: '--codequality can only be used once' };
+        if (v === '') return { error: '--codequality needs a path' };
+        codeQualityPath = v;
       }
       else {
         if (!/^\d+$/.test(v)) return { error: a + ' must be an integer 0-100' };
@@ -1918,7 +2046,8 @@ function parseArgs(argv) {
     files: files, minScore: minScore, maxInjection: maxInjection,
     cliMinScore: cliMinScore, cliMaxInjection: cliMaxInjection,
       attestPath: attestPath, verifyPath: verifyPath, baselinePath: baselinePath,
-      updateBaselinePath: updateBaselinePath, sarifPath: sarifPath, junitPath: junitPath, json: json, annotations: annotations,
+      updateBaselinePath: updateBaselinePath, sarifPath: sarifPath, junitPath: junitPath,
+      codeQualityPath: codeQualityPath, json: json, annotations: annotations,
     changedFrom: changedFrom, configPath: configPath, noConfig: noConfig,
   };
 }
@@ -2192,9 +2321,9 @@ function expandGlobs(files, cwd, opts) {
   return { files: result };
 }
 
-const USAGE = 'usage: node gate.js [--config PATH|--no-config] [--min-score N] [--max-injection N] [--changed-from REF] [--attest PATH] [--baseline PATH] [--sarif PATH] [--junit PATH] [--json] [--annotations|--no-annotations] [prompt-file|glob...]\n' +
-  '       node gate.js --update-baseline <baseline.json> [--config PATH] [--min-score N] [--max-injection N] [--sarif PATH] [--junit PATH] [prompt-file|glob...]\n' +
-  '       node gate.js --verify <attestation.json> [--sarif PATH] [--junit PATH] [--json]\n' +
+const USAGE = 'usage: node gate.js [--config PATH|--no-config] [--min-score N] [--max-injection N] [--changed-from REF] [--attest PATH] [--baseline PATH] [--sarif PATH] [--junit PATH] [--codequality PATH] [--json] [--annotations|--no-annotations] [prompt-file|glob...]\n' +
+  '       node gate.js --update-baseline <baseline.json> [--config PATH] [--min-score N] [--max-injection N] [--sarif PATH] [--junit PATH] [--codequality PATH] [prompt-file|glob...]\n' +
+  '       node gate.js --verify <attestation.json> [--sarif PATH] [--junit PATH] [--codequality PATH] [--json]\n' +
   'Policy config: ./wantprompt-gate.json is auto-discovered (disable with --no-config); it can set\n' +
   'files, min_score, max_injection, exclude patterns, and per-path overrides. Explicit CLI flags win\n' +
   'over overrides, overrides over config globals. Positional files win over config files.\n' +
@@ -2204,7 +2333,8 @@ const USAGE = 'usage: node gate.js [--config PATH|--no-config] [--min-score N] [
   'annotations default on in GitHub Actions (GITHUB_ACTIONS=true); the job\n' +
   'summary is written whenever GITHUB_STEP_SUMMARY is set. --sarif writes a\n' +
   'SARIF 2.1.0 log for GitHub code scanning; --junit writes JUnit XML for\n' +
-  'GitLab/Jenkins/Azure/CircleCI test reports (both file output, never stdout).';
+  'GitLab/Jenkins/Azure/CircleCI test reports; --codequality writes a GitLab Code Quality\n' +
+  '(CodeClimate) JSON report for the merge-request widget (all file output, never stdout).';
 
 function main(argv) {
   var args = parseArgs(argv);
@@ -2234,6 +2364,7 @@ function main(argv) {
     }
     if (!writeSarifFile(args, verifySarif(result, attestation, process.cwd()))) return 2;
     if (!writeJunitFile(args, verifyJunit(result, attestation))) return 2;
+    if (!writeCodeQualityFile(args, verifyCodeQuality(result, attestation, process.cwd()))) return 2;
     emitGithub(verifyAnnotations(result, attestation), verifySummary(result, attestation),
       { verdict: result.ok ? 'pass' : 'fail', files: attestation.files.length },
       args, process.env);
@@ -2254,7 +2385,7 @@ function main(argv) {
     args.configPath = configPath;
     // Never let an output path clobber the policy that produced the run.
     var configResolved = path.resolve(configPath);
-    var clobber = [args.attestPath, args.updateBaselinePath, args.sarifPath, args.junitPath].filter(function (p) {
+    var clobber = [args.attestPath, args.updateBaselinePath, args.sarifPath, args.junitPath, args.codeQualityPath].filter(function (p) {
       return p && path.resolve(p) === configResolved;
     })[0];
     if (clobber) {
@@ -2365,6 +2496,7 @@ function main(argv) {
       console.log('FAIL baseline not written: ' + structural.length + ' structural error(s) must be fixed first');
       if (!writeSarifFile(args, gateSarif(out, 'baseline', process.cwd()))) return 2;
       if (!writeJunitFile(args, gateJunit(out, 'baseline'))) return 2;
+      if (!writeCodeQualityFile(args, gateCodeQuality(out, 'baseline', process.cwd()))) return 2;
       emitGithub(gateAnnotations(out, 'gate'), gateSummary(out, 'gate'),
         { verdict: 'fail', files: out.results.length }, args, process.env);
       return 1;
@@ -2389,6 +2521,7 @@ function main(argv) {
     }
     if (!writeSarifFile(args, gateSarif(out, 'baseline', process.cwd()))) return 2;
       if (!writeJunitFile(args, gateJunit(out, 'baseline'))) return 2;
+    if (!writeCodeQualityFile(args, gateCodeQuality(out, 'baseline', process.cwd()))) return 2;
     emitGithub(gateAnnotations(out, 'baseline'), gateSummary(out, 'baseline'),
       { verdict: out.attestation.verdict, files: out.results.length,
         grandfathered: failing.length }, args, process.env);
@@ -2442,6 +2575,7 @@ function main(argv) {
   }
   if (!writeSarifFile(args, gateSarif(out, 'gate', process.cwd()))) return 2;
   if (!writeJunitFile(args, gateJunit(out, 'gate'))) return 2;
+  if (!writeCodeQualityFile(args, gateCodeQuality(out, 'gate', process.cwd()))) return 2;
   emitGithub(gateAnnotations(out, 'gate'), gateSummary(out, 'gate'), outputs, args, process.env);
   return out.exitCode;
 }
@@ -2467,6 +2601,9 @@ module.exports = {
   verifySarif: verifySarif,
   gateJunit: gateJunit,
   verifyJunit: verifyJunit,
+  gateCodeQuality: gateCodeQuality,
+  verifyCodeQuality: verifyCodeQuality,
+  codeQualityFromSarif: codeQualityFromSarif,
   junitXml: junitXml,
   xmlAttr: xmlAttr,
   xmlText: xmlText,
