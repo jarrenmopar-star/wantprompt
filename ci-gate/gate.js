@@ -16,7 +16,7 @@ try {
 }
 const { lintSystemPrompt, scanInjection, redact } = checks;
 
-const VERSION = '1.8.0';
+const VERSION = '1.9.0';
 const MAX_BYTES = 1024 * 1024;
 const DEFAULT_MIN_SCORE = 60;
 const DEFAULT_MAX_INJECTION = 29;
@@ -1423,6 +1423,248 @@ function verifySarif(result, attestation, cwd) {
   return finalizeSarif(built);
 }
 
+// --- JUnit XML for non-GitHub CI (v1.9) ---
+// GitLab, Jenkins, Azure DevOps, CircleCI and Buildkite render JUnit XML
+// natively; SARIF only helps on GitHub. --junit PATH mirrors --sarif: file
+// output in every verdict mode, stdout (--json) stays pure, an unwritable
+// path exits 2 after the normal report, and the output may not overwrite
+// any input. One testcase per gated file: pass = clean, threshold failure =
+// <failure> with reasons + explain findings, structural problem = <error>,
+// grandfathered / unchanged-skipped = <skipped>. Ratchet regressions are
+// failures on the file they name (threshold loosening names no file, so it
+// lands on a synthetic "(baseline)" testcase). Verify mode: one testcase
+// per attested file, problems fail the file they name (or "(attestation)"),
+// warnings are skipped. No timestamp/hostname: the report is deterministic
+// for identical inputs, so it diffs cleanly in artifacts. Secret safety is
+// inherited: bodies carry reasons + explain lines only, never file content
+// or secret values.
+const JUNIT_MESSAGE_CAP = 500;
+const JUNIT_BODY_CAP = 4000;
+
+// XML 1.0 forbids most control characters outright (a hostile filename can
+// carry them); replace anything unrepresentable with U+FFFD instead of
+// emitting a report every parser rejects. Lone surrogates likewise.
+function xmlClean(s) {
+  return String(s == null ? '' : s).replace(
+    /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g,
+    '�');
+}
+
+function xmlAttr(s) {
+  return xmlClean(s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&apos;')
+    // Attribute whitespace is normalized to spaces by parsers unless it is
+    // a character reference; keep newline/tab filenames round-trippable.
+    .replace(/\t/g, '&#9;').replace(/\n/g, '&#10;').replace(/\r/g, '&#13;');
+}
+
+function xmlText(s) {
+  return xmlClean(s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/\r/g, '&#13;');
+}
+
+function junitCap(s, cap) {
+  const str = String(s == null ? '' : s);
+  return str.length > cap ? str.slice(0, cap - 1) + '…' : str;
+}
+
+// cases: [{name, classname, status: pass|failure|error|skipped,
+//          type, message, body}]
+function junitXml(cases) {
+  const counts = { tests: cases.length, failures: 0, errors: 0, skipped: 0 };
+  cases.forEach(function (c) {
+    if (c.status === 'failure') counts.failures++;
+    else if (c.status === 'error') counts.errors++;
+    else if (c.status === 'skipped') counts.skipped++;
+  });
+  const lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+    '<testsuites tests="' + counts.tests + '" failures="' + counts.failures +
+      '" errors="' + counts.errors + '" skipped="' + counts.skipped + '">',
+    '  <testsuite name="wantprompt-ci-gate" tests="' + counts.tests +
+      '" failures="' + counts.failures + '" errors="' + counts.errors +
+      '" skipped="' + counts.skipped + '">'];
+  cases.forEach(function (c) {
+    const head = '    <testcase classname="' + xmlAttr(c.classname || 'wantprompt.prompt') +
+      '" name="' + xmlAttr(c.name) + '"';
+    if (c.status === 'pass') {
+      lines.push(head + '/>');
+    } else if (c.status === 'skipped') {
+      lines.push(head + '>');
+      lines.push('      <skipped message="' +
+        xmlAttr(junitCap(c.message, JUNIT_MESSAGE_CAP)) + '"/>');
+      lines.push('    </testcase>');
+    } else {
+      const tag = c.status === 'error' ? 'error' : 'failure';
+      lines.push(head + '>');
+      lines.push('      <' + tag + ' message="' +
+        xmlAttr(junitCap(c.message, JUNIT_MESSAGE_CAP)) + '" type="' +
+        xmlAttr(c.type || tag) + '">' +
+        xmlText(junitCap(c.body || c.message, JUNIT_BODY_CAP)) +
+        '</' + tag + '>');
+      lines.push('    </testcase>');
+    }
+  });
+  lines.push('  </testsuite>', '</testsuites>', '');
+  return lines.join('\n');
+}
+
+function junitScores(r) {
+  return 'lint=' + r.lint_score + ' injection=' + r.injection_score +
+    ' secrets=' + r.secrets_found;
+}
+
+function junitFailureBody(r) {
+  const lines = [junitScores(r) +
+    ' (min_score=' + (r.thresholds ? r.thresholds.min_score : DEFAULT_MIN_SCORE) +
+    ' max_injection=' + (r.thresholds ? r.thresholds.max_injection : DEFAULT_MAX_INJECTION) + ')'];
+  (r.reasons || []).forEach(function (x) { lines.push(x); });
+  explainLines(r).forEach(function (x) { lines.push('- ' + x); });
+  return lines.join('\n');
+}
+
+// mode mirrors gateSarif: 'gate' | 'baseline' (recording), ratchet when
+// attestation.ratchet is present.
+function gateJunit(out, mode) {
+  const attestation = out.attestation || {};
+  const thresholds = attestation.thresholds ||
+    { min_score: DEFAULT_MIN_SCORE, max_injection: DEFAULT_MAX_INJECTION };
+  const results = out.results || [];
+  const ratchet = attestation.ratchet;
+  const cases = [];
+
+  if (ratchet) {
+    const grandfathered = new Set(ratchet.grandfathered || []);
+    const regressionsByFile = new Map();
+    const unlocated = [];
+    (ratchet.regressions || []).forEach(function (reg) {
+      const hit = results.map(function (r) { return r.path; })
+        .filter(function (p) { return reg.startsWith(p + ': '); })[0] || null;
+      if (hit) {
+        if (!regressionsByFile.has(hit)) regressionsByFile.set(hit, []);
+        regressionsByFile.get(hit).push(reg);
+      } else unlocated.push(reg);
+    });
+    results.forEach(function (r) {
+      const regs = regressionsByFile.get(r.path);
+      if (regs && regs.length) {
+        cases.push({ name: r.path, status: r.structural ? 'error' : 'failure',
+          type: r.structural ? 'structural' : 'regression',
+          message: regs.join('; '),
+          body: regs.join('\n') + '\n' + junitFailureBody(r) });
+      } else if (grandfathered.has(r.path)) {
+        cases.push({ name: r.path, status: 'skipped',
+          message: 'grandfathered by baseline, still failing — ' +
+            grandfatheredDetail(r, r.thresholds || thresholds) });
+      } else if (r.structural) {
+        // Structural is always a regression above; keep a fail-closed
+        // fallback so a synthetic ratchet can never render it as a pass.
+        cases.push({ name: r.path, status: 'error', type: 'structural',
+          message: (r.reasons || []).join('; '), body: junitFailureBody(r) });
+      } else if (r.verdict !== 'pass') {
+        cases.push({ name: r.path, status: 'failure', type: 'gate',
+          message: junitScores(r) + ' — ' + (r.reasons || []).join('; '),
+          body: junitFailureBody(r) });
+      } else {
+        cases.push({ name: r.path, status: 'pass' });
+      }
+    });
+    unlocated.forEach(function (reg) {
+      cases.push({ name: '(baseline)', classname: 'wantprompt.baseline',
+        status: 'failure', type: 'regression',
+        message: 'regression vs baseline: ' + reg, body: reg });
+    });
+    (ratchet.removed_files || []).forEach(function (f) {
+      cases.push({ name: f, status: 'skipped',
+        message: 'in baseline but not gated this run' });
+    });
+  } else if (mode === 'baseline') {
+    results.forEach(function (r) {
+      if (r.structural) {
+        cases.push({ name: r.path, status: 'error', type: 'structural',
+          message: (r.reasons || []).join('; '), body: junitFailureBody(r) });
+      } else if (r.verdict !== 'pass') {
+        cases.push({ name: r.path, status: 'skipped',
+          message: 'grandfathered in new baseline: ' +
+            grandfatheredDetail(r, r.thresholds || thresholds) });
+      } else {
+        cases.push({ name: r.path, status: 'pass' });
+      }
+    });
+  } else {
+    results.forEach(function (r) {
+      if (r.structural) {
+        cases.push({ name: r.path, status: 'error', type: 'structural',
+          message: (r.reasons || []).join('; '), body: junitFailureBody(r) });
+      } else if (r.verdict !== 'pass') {
+        cases.push({ name: r.path, status: 'failure', type: 'gate',
+          message: junitScores(r) + ' — ' + (r.reasons || []).join('; '),
+          body: junitFailureBody(r) });
+      } else {
+        cases.push({ name: r.path, status: 'pass' });
+      }
+    });
+  }
+
+  // Changed-from skips are real coverage information for the report reader:
+  // unchanged candidates render as skipped, never silently absent.
+  const cf = attestation.changed_from;
+  if (cf && Array.isArray(cf.skipped)) {
+    cf.skipped.forEach(function (p) {
+      cases.push({ name: p, status: 'skipped',
+        message: 'unchanged vs ' + cf.ref + ', not gated' });
+    });
+  }
+  return junitXml(cases);
+}
+
+function verifyJunit(result, attestation) {
+  const files = attestation && Array.isArray(attestation.files)
+    ? attestation.files : [];
+  const problemsByFile = new Map();
+  const unlocated = [];
+  (result.problems || []).forEach(function (p) {
+    const m = p.match(VERIFY_FILE_RE);
+    if (m) {
+      if (!problemsByFile.has(m[1])) problemsByFile.set(m[1], []);
+      problemsByFile.get(m[1]).push(p);
+    } else unlocated.push(p);
+  });
+  const cases = [];
+  const seen = new Set();
+  files.forEach(function (f) {
+    const name = f && typeof f.path === 'string' ? f.path : '(unknown file)';
+    seen.add(name);
+    const probs = problemsByFile.get(name);
+    if (probs && probs.length) {
+      cases.push({ name: name, classname: 'wantprompt.attestation',
+        status: 'failure', type: 'attestation-mismatch',
+        message: probs.join('; '), body: probs.join('\n') });
+    } else {
+      cases.push({ name: name, classname: 'wantprompt.attestation',
+        status: 'pass' });
+    }
+  });
+  // A problem naming a file the attestation does not list still fails.
+  problemsByFile.forEach(function (probs, name) {
+    if (seen.has(name)) return;
+    cases.push({ name: name, classname: 'wantprompt.attestation',
+      status: 'failure', type: 'attestation-mismatch',
+      message: probs.join('; '), body: probs.join('\n') });
+  });
+  unlocated.forEach(function (p) {
+    cases.push({ name: '(attestation)', classname: 'wantprompt.attestation',
+      status: 'failure', type: 'attestation-mismatch',
+      message: p, body: p });
+  });
+  (result.warnings || []).forEach(function (w) {
+    cases.push({ name: '(attestation)', classname: 'wantprompt.attestation',
+      status: 'skipped', message: 'warning: ' + w });
+  });
+  return junitXml(cases);
+}
+
 function mdCell(s) {
   return String(s).replace(/\r\n|\r|\n/g, ' ')
     .replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/`/g, '\\`')
@@ -1539,7 +1781,7 @@ function writeSarifFile(args, sarif) {
   const target = path.resolve(args.sarifPath);
   const protectedPaths = (args.files || []).concat(
     [args.verifyPath, args.baselinePath, args.updateBaselinePath, args.attestPath,
-     args.configPath].filter(Boolean));
+     args.configPath, args.junitPath].filter(Boolean));
   for (let i = 0; i < protectedPaths.length; i++) {
     if (path.resolve(protectedPaths[i]) === target) {
       console.error('error: --sarif path ' + args.sarifPath +
@@ -1556,10 +1798,34 @@ function writeSarifFile(args, sarif) {
   }
 }
 
+// Same contract as writeSarifFile: file output, overwrite refusal against
+// every input (and the SARIF output), write failure exits 2 after report.
+function writeJunitFile(args, xml) {
+  if (!args.junitPath) return true;
+  const target = path.resolve(args.junitPath);
+  const protectedPaths = (args.files || []).concat(
+    [args.verifyPath, args.baselinePath, args.updateBaselinePath, args.attestPath,
+     args.configPath, args.sarifPath].filter(Boolean));
+  for (let i = 0; i < protectedPaths.length; i++) {
+    if (path.resolve(protectedPaths[i]) === target) {
+      console.error('error: --junit path ' + args.junitPath +
+        ' would overwrite ' + protectedPaths[i] + '; refusing');
+      return false;
+    }
+  }
+  try {
+    fs.writeFileSync(args.junitPath, xml);
+    return true;
+  } catch (e) {
+    console.error('error: cannot write JUnit ' + args.junitPath + ': ' + e.message);
+    return false;
+  }
+}
+
 function parseArgs(argv) {
   var files = [], minScore = DEFAULT_MIN_SCORE, maxInjection = DEFAULT_MAX_INJECTION;
   var cliMinScore = null, cliMaxInjection = null;
-  var attestPath = null, verifyPath = null, baselinePath = null, updateBaselinePath = null, sarifPath = null, json = false, literal = false, annotations = null, changedFrom = null;
+  var attestPath = null, verifyPath = null, baselinePath = null, updateBaselinePath = null, sarifPath = null, junitPath = null, json = false, literal = false, annotations = null, changedFrom = null;
   var configPath = null, noConfig = false;
   for (var i = 0; i < argv.length; i++) {
     var a = argv[i];
@@ -1569,6 +1835,12 @@ function parseArgs(argv) {
       if (sarifPath !== null) return { error: '--sarif can only be used once' };
       sarifPath = a.slice('--sarif='.length);
       if (!sarifPath) return { error: '--sarif needs a path' };
+      continue;
+    }
+    if (a.indexOf('--junit=') === 0) {
+      if (junitPath !== null) return { error: '--junit can only be used once' };
+      junitPath = a.slice('--junit='.length);
+      if (!junitPath) return { error: '--junit needs a path' };
       continue;
     }
     if (a.indexOf('--changed-from=') === 0) {
@@ -1589,7 +1861,7 @@ function parseArgs(argv) {
       continue;
     }
     if (a === '--no-config') { noConfig = true; continue; }
-    if (a === '--min-score' || a === '--max-injection' || a === '--attest' || a === '--verify' || a === '--baseline' || a === '--update-baseline' || a === '--sarif' || a === '--config') {
+    if (a === '--min-score' || a === '--max-injection' || a === '--attest' || a === '--verify' || a === '--baseline' || a === '--update-baseline' || a === '--sarif' || a === '--junit' || a === '--config') {
       if (i + 1 >= argv.length) return { error: a + ' needs a value' };
       var v = argv[++i];
       if (a === '--config') {
@@ -1605,6 +1877,11 @@ function parseArgs(argv) {
         if (sarifPath !== null) return { error: '--sarif can only be used once' };
         if (v === '') return { error: '--sarif needs a path' };
         sarifPath = v;
+      }
+      else if (a === '--junit') {
+        if (junitPath !== null) return { error: '--junit can only be used once' };
+        if (v === '') return { error: '--junit needs a path' };
+        junitPath = v;
       }
       else {
         if (!/^\d+$/.test(v)) return { error: a + ' must be an integer 0-100' };
@@ -1641,7 +1918,7 @@ function parseArgs(argv) {
     files: files, minScore: minScore, maxInjection: maxInjection,
     cliMinScore: cliMinScore, cliMaxInjection: cliMaxInjection,
       attestPath: attestPath, verifyPath: verifyPath, baselinePath: baselinePath,
-      updateBaselinePath: updateBaselinePath, sarifPath: sarifPath, json: json, annotations: annotations,
+      updateBaselinePath: updateBaselinePath, sarifPath: sarifPath, junitPath: junitPath, json: json, annotations: annotations,
     changedFrom: changedFrom, configPath: configPath, noConfig: noConfig,
   };
 }
@@ -1915,9 +2192,9 @@ function expandGlobs(files, cwd, opts) {
   return { files: result };
 }
 
-const USAGE = 'usage: node gate.js [--config PATH|--no-config] [--min-score N] [--max-injection N] [--changed-from REF] [--attest PATH] [--baseline PATH] [--sarif PATH] [--json] [--annotations|--no-annotations] [prompt-file|glob...]\n' +
-  '       node gate.js --update-baseline <baseline.json> [--config PATH] [--min-score N] [--max-injection N] [--sarif PATH] [prompt-file|glob...]\n' +
-  '       node gate.js --verify <attestation.json> [--sarif PATH] [--json]\n' +
+const USAGE = 'usage: node gate.js [--config PATH|--no-config] [--min-score N] [--max-injection N] [--changed-from REF] [--attest PATH] [--baseline PATH] [--sarif PATH] [--junit PATH] [--json] [--annotations|--no-annotations] [prompt-file|glob...]\n' +
+  '       node gate.js --update-baseline <baseline.json> [--config PATH] [--min-score N] [--max-injection N] [--sarif PATH] [--junit PATH] [prompt-file|glob...]\n' +
+  '       node gate.js --verify <attestation.json> [--sarif PATH] [--junit PATH] [--json]\n' +
   'Policy config: ./wantprompt-gate.json is auto-discovered (disable with --no-config); it can set\n' +
   'files, min_score, max_injection, exclude patterns, and per-path overrides. Explicit CLI flags win\n' +
   'over overrides, overrides over config globals. Positional files win over config files.\n' +
@@ -1926,7 +2203,8 @@ const USAGE = 'usage: node gate.js [--config PATH|--no-config] [--min-score N] [
   'naming the pattern. Globs compose with --changed-from, --baseline, --update-baseline, --attest, --sarif.\n' +
   'annotations default on in GitHub Actions (GITHUB_ACTIONS=true); the job\n' +
   'summary is written whenever GITHUB_STEP_SUMMARY is set. --sarif writes a\n' +
-  'SARIF 2.1.0 log for GitHub code scanning (file output, never stdout).';
+  'SARIF 2.1.0 log for GitHub code scanning; --junit writes JUnit XML for\n' +
+  'GitLab/Jenkins/Azure/CircleCI test reports (both file output, never stdout).';
 
 function main(argv) {
   var args = parseArgs(argv);
@@ -1955,6 +2233,7 @@ function main(argv) {
         : 'FAIL attestation verification: ' + result.problems.length + ' problem(s)');
     }
     if (!writeSarifFile(args, verifySarif(result, attestation, process.cwd()))) return 2;
+    if (!writeJunitFile(args, verifyJunit(result, attestation))) return 2;
     emitGithub(verifyAnnotations(result, attestation), verifySummary(result, attestation),
       { verdict: result.ok ? 'pass' : 'fail', files: attestation.files.length },
       args, process.env);
@@ -1975,7 +2254,7 @@ function main(argv) {
     args.configPath = configPath;
     // Never let an output path clobber the policy that produced the run.
     var configResolved = path.resolve(configPath);
-    var clobber = [args.attestPath, args.updateBaselinePath].filter(function (p) {
+    var clobber = [args.attestPath, args.updateBaselinePath, args.sarifPath, args.junitPath].filter(function (p) {
       return p && path.resolve(p) === configResolved;
     })[0];
     if (clobber) {
@@ -2085,6 +2364,7 @@ function main(argv) {
       structural.forEach(function (r) { console.log('FAIL ' + r.path + ' — ' + r.reasons.join('; ')); });
       console.log('FAIL baseline not written: ' + structural.length + ' structural error(s) must be fixed first');
       if (!writeSarifFile(args, gateSarif(out, 'baseline', process.cwd()))) return 2;
+      if (!writeJunitFile(args, gateJunit(out, 'baseline'))) return 2;
       emitGithub(gateAnnotations(out, 'gate'), gateSummary(out, 'gate'),
         { verdict: 'fail', files: out.results.length }, args, process.env);
       return 1;
@@ -2108,6 +2388,7 @@ function main(argv) {
         ' file(s), ' + failing.length + ' grandfathered failure(s). Commit it; CI then fails only on regression.');
     }
     if (!writeSarifFile(args, gateSarif(out, 'baseline', process.cwd()))) return 2;
+      if (!writeJunitFile(args, gateJunit(out, 'baseline'))) return 2;
     emitGithub(gateAnnotations(out, 'baseline'), gateSummary(out, 'baseline'),
       { verdict: out.attestation.verdict, files: out.results.length,
         grandfathered: failing.length }, args, process.env);
@@ -2160,6 +2441,7 @@ function main(argv) {
     outputs.grandfathered = out.attestation.ratchet.grandfathered.length;
   }
   if (!writeSarifFile(args, gateSarif(out, 'gate', process.cwd()))) return 2;
+  if (!writeJunitFile(args, gateJunit(out, 'gate'))) return 2;
   emitGithub(gateAnnotations(out, 'gate'), gateSummary(out, 'gate'), outputs, args, process.env);
   return out.exitCode;
 }
@@ -2183,6 +2465,11 @@ module.exports = {
   verifyAnnotations: verifyAnnotations,
   gateSarif: gateSarif,
   verifySarif: verifySarif,
+  gateJunit: gateJunit,
+  verifyJunit: verifyJunit,
+  junitXml: junitXml,
+  xmlAttr: xmlAttr,
+  xmlText: xmlText,
   sarifUri: sarifUri,
   gateSummary: gateSummary,
   verifySummary: verifySummary,

@@ -6,7 +6,8 @@ const { runGate, verifyAttestation, attestationDigest, parseArgs, main, validate
   escapeCommandData, escapeCommandProperty, annotationPath, gateAnnotations, verifyAnnotations,
   gateSummary, verifySummary, mdCell, VERSION, expandGlobs,
   validateConfig, loadConfigFile, matchPathPattern, effectiveThresholds, gateSarif,
-  buildFindings, explainLines, topExplain } = require('./gate.js');
+  buildFindings, explainLines, topExplain, gateJunit, verifyJunit, junitXml,
+  xmlAttr, xmlText } = require('./gate.js');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wp-gate-'));
 let pass = 0, fail = 0;
 function t(name, cond) { cond ? pass++ : fail++; console.log((cond ? 'ok   ' : 'FAIL ') + name); }
@@ -1486,7 +1487,124 @@ t('explain: passing file has no bad findings and topExplain is bounded',
   topExplain(weakOut.results[0]).length <= 400);
 t('explain: structural failure has empty findings, no crash',
   runGate([path.join(dir, 'nope2.md')]).results[0].findings.length === 0);
-t('explain: version is 1.8.0', VERSION === '1.8.0');
+t('explain: version is 1.9.0', VERSION === '1.9.0');
+
+
+// --- v1.9 JUnit XML for non-GitHub CI ---
+t('junit: gate mode counts, failure body has reasons+fixes, structural is error',
+  (() => { const xml = gateJunit(runGate([good, evil, path.join(dir, 'nope3.md')]), 'gate');
+    return xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>') &&
+      xml.includes('<testsuites tests="3" failures="1" errors="1" skipped="0">') &&
+      xml.includes('<failure message="lint=') && xml.includes('type="gate"') &&
+      xml.includes('injection pattern') &&
+      xml.includes('<error message="file not found:') && xml.includes('type="structural"') &&
+      (xml.match(/<testcase /g) || []).length === 3; })());
+t('junit: secret value never in report',
+  !gateJunit(runGate([secret]), 'gate').includes('sk-' + 'a'.repeat(20)));
+t('junit: deterministic, no timestamp',
+  gateJunit(runGate([good, evil]), 'gate') === gateJunit(runGate([good, evil]), 'gate') &&
+  !/timestamp=/.test(gateJunit(runGate([good]), 'gate')));
+t('junit: hostile names escaped, control chars replaced, attr whitespace as refs',
+  (() => { const xml = junitXml([{ name: 'a<b>&"\'\n\t.md', status: 'failure',
+      type: 'gate', message: 'm<>&', body: 'b<>&\r\u0001' }]);
+    return xml.includes('name="a&lt;b&gt;&amp;&quot;&apos;&#10;&#9;�.md"') &&
+      xml.includes('message="m&lt;&gt;&amp;"') &&
+      xml.includes('b&lt;&gt;&amp;&#13;�') &&
+      !xml.includes('\u0001'); })());
+t('junit: xmlAttr/xmlText strip invalid XML chars and lone surrogates',
+  xmlAttr('x\u0001y') === 'x�y' && xmlText('a\ud800b') === 'a�b' &&
+  xmlText('keep\ttab\nnewline') === 'keep\ttab\nnewline');
+t('junit: message and body capped',
+  (() => { const xml = junitXml([{ name: 'x.md', status: 'failure', type: 'gate',
+      message: 'm'.repeat(2000), body: 'b'.repeat(9000) }]);
+    const msg = /message="([^"]*)"/.exec(xml)[1];
+    const body = />(b+…?)<\/failure>/.exec(xml)[1];
+    return msg.length === 500 && body.length === 4000; })());
+t('junit: ratchet grandfathered skipped, regression failure, loosening on file',
+  (() => { const base = runGate([good, evil]).attestation;
+    const unchanged = gateJunit(runGate([good, evil], { baseline: base }), 'gate');
+    const loosened = gateJunit(runGate([good, evil], { baseline: base, minScore: 10 }), 'gate');
+    return unchanged.includes('tests="2" failures="0" errors="0" skipped="1"') &&
+      unchanged.includes('<skipped message="grandfathered by baseline') &&
+      loosened.includes('type="regression"') &&
+      loosened.includes('min-score loosened'); })());
+t('junit: unlocated regression and removed files render, never vanish',
+  (() => { const out = { results: [], attestation: { thresholds:
+      { min_score: 60, max_injection: 29 }, ratchet: {
+      regressions: ['min-score loosened vs baseline (60 -> 10)'],
+      grandfathered: [], improved: [], removed_files: ['gone.md'] } } };
+    const xml = gateJunit(out, 'gate');
+    return xml.includes('tests="2" failures="1" errors="0" skipped="1"') &&
+      xml.includes('name="(baseline)"') && xml.includes('name="gone.md"') &&
+      xml.includes('in baseline but not gated'); })());
+t('junit: baseline mode failures skipped, structural error',
+  (() => { const xml = gateJunit(runGate([good, evil, path.join(dir, 'nope4.md')]), 'baseline');
+    return xml.includes('tests="3" failures="0" errors="1" skipped="1"') &&
+      xml.includes('grandfathered in new baseline'); })());
+t('junit: changed-from skipped candidates render as skipped',
+  (() => { const out = runGate([good]);
+    out.attestation.changed_from = { ref: 'abc123', candidates: 2, gated: 1,
+      skipped: ['unchanged.md'] };
+    const xml = gateJunit(out, 'gate');
+    return xml.includes('tests="2" failures="0" errors="0" skipped="1"') &&
+      xml.includes('unchanged vs abc123, not gated'); })());
+t('junit: verify clean pass, drift failure on file, warning skipped',
+  (() => { const prev = process.cwd(); process.chdir(dir);
+    const att = runGate(['good.md']).attestation;
+    const clean = verifyJunit(verifyAttestation(att), att);
+    const noDigest = JSON.parse(JSON.stringify(att)); delete noDigest.digest;
+    const warned = verifyJunit(verifyAttestation(noDigest), noDigest);
+    const drift = verifyJunit({ ok: false, problems:
+      ['files[0] (good.md): sha256 mismatch', 'digest mismatch'],
+      warnings: [] }, att);
+    process.chdir(prev);
+    return clean.includes('tests="1" failures="0"') &&
+      warned.includes('skipped="1"') && warned.includes('warning:') &&
+      drift.includes('failures="2"') && drift.includes('name="(attestation)"') &&
+      drift.includes('type="attestation-mismatch"'); })());
+t('junit: parseArgs once-only, empty rejected, =form, composes with verify',
+  !!parseArgs(['--junit', 'a.xml', '--junit', 'b.xml', 'x.md']).error &&
+  !!parseArgs(['--junit=', 'x.md']).error &&
+  !!parseArgs(['--junit', '', 'x.md']).error &&
+  parseArgs(['--junit=a.xml', 'x.md']).junitPath === 'a.xml' &&
+  parseArgs(['--verify', 'a.json', '--junit', 'a.xml']).junitPath === 'a.xml');
+t('junit: CLI writes on fail (exit 1) and pass (exit 0), --json stdout pure',
+  (() => { const j1 = path.join(dir, 'cli-fail.xml');
+    const failCode = main(['--no-config', '--junit', j1, good, evil]);
+    const j2 = path.join(dir, 'cli-pass.xml');
+    const orig = console.log; let buf = '';
+    console.log = function () { buf += Array.prototype.join.call(arguments, ' ') + '\n'; };
+    let passCode;
+    try { passCode = main(['--no-config', '--json', '--junit', j2, good]); }
+    finally { console.log = orig; }
+    return failCode === 1 && fs.readFileSync(j1, 'utf8').includes('failures="1"') &&
+      passCode === 0 && JSON.parse(buf).verdict === 'pass' &&
+      fs.readFileSync(j2, 'utf8').includes('tests="1" failures="0"'); })());
+t('junit: CLI overwrite refusal (input, sarif path) and unwritable exit 2',
+  main(['--no-config', '--junit', good, good]) === 2 &&
+  main(['--no-config', '--sarif', path.join(dir, 'same.out'),
+    '--junit', path.join(dir, 'same.out'), good]) === 2 &&
+  main(['--no-config', '--junit', path.join(dir, 'no-such-dir', 'x.xml'), good]) === 2);
+t('junit: CLI verify + update-baseline modes write reports',
+  (() => { const prev = process.cwd(); process.chdir(dir);
+    const att = path.join(dir, 'junit-att.json');
+    const aCode = main(['--no-config', '--attest', att, 'good.md']);
+    const jv = path.join(dir, 'junit-verify.xml');
+    const vCode = main(['--verify', att, '--junit', jv]);
+    const ub = path.join(dir, 'junit-base.json');
+    const ju = path.join(dir, 'junit-ub.xml');
+    const uCode = main(['--no-config', '--update-baseline', ub, '--junit', ju, good, evil]);
+    const ub2 = path.join(dir, 'junit-base2.json');
+    const ju2 = path.join(dir, 'junit-ub2.xml');
+    const rCode = main(['--no-config', '--update-baseline', ub2, '--junit', ju2,
+      'good.md', path.join(dir, 'nope5.md')]);
+    process.chdir(prev);
+    return aCode === 0 && vCode === 0 &&
+      fs.readFileSync(jv, 'utf8').includes('classname="wantprompt.attestation"') &&
+      uCode === 0 && fs.readFileSync(ju, 'utf8').includes('skipped="1"') &&
+      rCode === 1 && !fs.existsSync(ub2) &&
+      fs.readFileSync(ju2, 'utf8').includes('errors="1"'); })());
+
 
 console.log(pass + '/' + (pass + fail) + ' passed');
 process.exit(fail ? 1 : 0);

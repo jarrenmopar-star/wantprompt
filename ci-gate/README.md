@@ -256,6 +256,30 @@ The log has one result per (file, failing dimension): `lint-below-threshold`, `i
 
 The composite Action exposes this as the optional `sarif` input (default empty = skip) and passes it only when set, in both verify and gate branches.
 
+## Test reports (JUnit XML)
+
+Add `--junit PATH` to emit a JUnit XML report — the format GitLab, Jenkins, Azure DevOps, CircleCI and Buildkite render natively in their test-report UIs, where SARIF does nothing. Like `--sarif`, it is written in every verdict mode (gate, ratchet, `--update-baseline` including structural refusal, `--verify`), is file output only (`--json` stdout stays pure), refuses to overwrite any input, and an unwritable path exits 2 after the normal report.
+
+```bash
+node ci-gate/gate.js --junit wantprompt-junit.xml prompts/*.md
+```
+
+One testcase per gated file (`classname="wantprompt.prompt"`, name = path): a pass is clean, a threshold failure is a `<failure type="gate">` whose body carries the scores, reasons, and the explain findings with fixes, a structural problem (missing/oversize/not-a-file) is an `<error type="structural">`, and grandfathered or unchanged (`--changed-from`) files are `<skipped>` with the reason. Ratchet regressions are failures on the file they name (`type="regression"`); a regression naming no file (threshold loosening on a zero-gated run) lands on a synthetic `(baseline)` testcase, and files in the baseline but not gated render as skipped — nothing silently vanishes from the report. `--verify` emits one testcase per attested file (`classname="wantprompt.attestation"`); problems fail the file they name, warnings are skipped. Counts on `<testsuites>`/`<testsuite>` always match the elements. Hostile filenames are XML-escaped, characters XML 1.0 cannot represent are replaced with U+FFFD, and there is no timestamp or hostname, so identical inputs produce byte-identical reports. Secret findings carry rule and count only — never the value.
+
+GitLab example:
+
+```yaml
+prompt-gate:
+  script:
+    - node ci-gate/gate.js --junit wantprompt-junit.xml "prompts/**/*.md"
+  artifacts:
+    when: always
+    reports:
+      junit: wantprompt-junit.xml
+```
+
+The composite Action exposes this as the optional `junit` input (default empty = skip), passed only when set, in both verify and gate branches — pair it with a test-report action to see prompt failures in the Checks tab.
+
 ## Dogfood
 
 The standalone `wantprompt-ci-gate` repo gates its own `prompts/` via the committed `wantprompt-gate.json` (system prompts at min_score 90, everything else 70) and uploads SARIF category `wantprompt-ci-gate`, so the Security tab shows the gate's own results.
@@ -274,7 +298,7 @@ Hardening notes: directories, FIFOs and devices are rejected instead of crashing
 ## Tests
 
 ```bash
-node ci-gate/test-gate.js   # 233 checks: pass/fail paths, secrets, oversize, raw-byte hashing, digest tamper, verify drift/escape/symlink, baseline ratchet regressions/refusals, GitHub annotations/summary escaping + hostile filenames, SARIF shape/all 7 rules/all-pass [], per-dimension results + secret counts-only, structural, hostile/nested URI encoding, outside-cwd omission, fingerprint stability, ratchet grandfathered/regression/loosening/improved, update-baseline + structural-refusal SARIF, verify mismatch/ok/unlocated-warnings-omitted, CLI fail/pass/unwritable/duplicate/JSON purity/--attest combination/--baseline ratchet, the 1000-result cap, located-only/ruleIndex/security-severity, --sarif overwrite refusal, untrusted-attestation sanitization, changed-files mode (gated/skipped partition, changed_from attestation + digest, zero-changed pass, verify empty-files exception, ref validation, rename/staged/unstaged/untracked/deleted/outside-repo, flag injection, combine rules), glob expansion (segment/recursive `**`, `?`, classes incl. negation, `a**b`=`*`, dot rule incl. dot-directories, literal magic names, symlinked file/dir, sort/dedupe/relative form, zero-match and syntax/`..` caps exit 2 naming the pattern, injectable caps, `--changed-from` + `--attest` composition), policy config (auto-discovery, strict validation, override precedence CLI>override>global, last-match per dimension, exclude + exclude-all refusal, per-file effective thresholds in attestation/verify/baseline-loosening, config hash + excluded provenance, output-clobber refusal, SARIF loosening located per file), action.yml metadata expression guard
+node ci-gate/test-gate.js   # 260 checks: pass/fail paths, secrets, oversize, raw-byte hashing, digest tamper, verify drift/escape/symlink, baseline ratchet regressions/refusals, GitHub annotations/summary escaping + hostile filenames, SARIF shape/all 7 rules/all-pass [], per-dimension results + secret counts-only, structural, hostile/nested URI encoding, outside-cwd omission, fingerprint stability, ratchet grandfathered/regression/loosening/improved, update-baseline + structural-refusal SARIF, verify mismatch/ok/unlocated-warnings-omitted, CLI fail/pass/unwritable/duplicate/JSON purity/--attest combination/--baseline ratchet, the 1000-result cap, located-only/ruleIndex/security-severity, --sarif overwrite refusal, untrusted-attestation sanitization, changed-files mode (gated/skipped partition, changed_from attestation + digest, zero-changed pass, verify empty-files exception, ref validation, rename/staged/unstaged/untracked/deleted/outside-repo, flag injection, combine rules), glob expansion (segment/recursive `**`, `?`, classes incl. negation, `a**b`=`*`, dot rule incl. dot-directories, literal magic names, symlinked file/dir, sort/dedupe/relative form, zero-match and syntax/`..` caps exit 2 naming the pattern, injectable caps, `--changed-from` + `--attest` composition), policy config (auto-discovery, strict validation, override precedence CLI>override>global, last-match per dimension, exclude + exclude-all refusal, per-file effective thresholds in attestation/verify/baseline-loosening, config hash + excluded provenance, output-clobber refusal, SARIF loosening located per file), action.yml metadata expression guard, explain findings (strip-before-attestation, secret-safe, capped), JUnit XML (counts/failure-vs-error-vs-skipped per mode, ratchet+verify mapping, hostile-name escaping + invalid-char replacement, caps, determinism, CLI overwrite/unwritable/JSON purity)
 ```
 
 Free tier of WantPrompt's proof/CI-gate line. Hosted attestation history and batch regression diffs are the Pro layer — see https://wantprompt.com/proof.html
