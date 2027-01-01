@@ -16,7 +16,7 @@ try {
 }
 const { lintSystemPrompt, scanInjection, redact } = checks;
 
-const VERSION = '1.7.2';
+const VERSION = '1.8.0';
 const MAX_BYTES = 1024 * 1024;
 const DEFAULT_MIN_SCORE = 60;
 const DEFAULT_MAX_INJECTION = 29;
@@ -342,6 +342,79 @@ function candidateRepoPath(candidate, repoRoot) {
   return path.relative(root, resolved).split(path.sep).join('/');
 }
 
+// --- explain findings (v1.8) ---
+// A bare "lint score 42 below threshold 60" tells nobody what to change.
+// The scanners already produce findings + fixes; surface them (capped,
+// secret-safe) in console, annotations, job summary and SARIF messages.
+// Lint msg/fix are templated text, still run through redact() and capped.
+// Injection findings contribute type/count/weight ONLY — never the matched
+// text (a base64-blob match could carry a secret fragment). Secret findings
+// contribute rule name/count only — never a value.
+const MAX_FINDINGS = 8;
+const FINDING_TEXT_CAP = 300;
+
+function findingText(s) {
+  const clean = redact(String(s == null ? '' : s)).redacted.replace(/\s+/g, ' ').trim();
+  return clean.length > FINDING_TEXT_CAP ? clean.slice(0, FINDING_TEXT_CAP - 1) + '…' : clean;
+}
+
+function buildFindings(lint, inj, red) {
+  const out = [];
+  const rank = { bad: 0, warn: 1, good: 2 };
+  const lintFindings = (lint && Array.isArray(lint.findings) ? lint.findings : [])
+    .filter(function (f) { return f && f.level !== 'good'; })
+    .slice()
+    .sort(function (a, b) { return (rank[a.level] != null ? rank[a.level] : 1) - (rank[b.level] != null ? rank[b.level] : 1); });
+  lintFindings.slice(0, 5).forEach(function (f) {
+    out.push({ kind: 'lint', level: f.level === 'bad' ? 'bad' : 'warn',
+      msg: findingText(f.msg), fix: findingText(f.fix) });
+  });
+  const byType = {};
+  (inj && Array.isArray(inj.findings) ? inj.findings : []).forEach(function (f) {
+    if (!f || typeof f.type !== 'string') return;
+    const cur = byType[f.type] || { kind: 'injection', type: f.type, count: 0, weight: 0 };
+    cur.count++;
+    if (Number.isFinite(f.weight)) cur.weight = Math.max(cur.weight, f.weight);
+    byType[f.type] = cur;
+  });
+  Object.keys(byType).map(function (k) { return byType[k]; })
+    .sort(function (a, b) { return b.weight - a.weight || b.count - a.count; })
+    .slice(0, 5)
+    .forEach(function (f) { out.push(f); });
+  const counts = (red && red.counts) || {};
+  Object.keys(counts).sort().slice(0, 5).forEach(function (name) {
+    out.push({ kind: 'secret', type: name, count: counts[name] });
+  });
+  return out.slice(0, MAX_FINDINGS);
+}
+
+function explainLine(f) {
+  if (!f) return '';
+  if (f.kind === 'lint') return '[' + f.level + '] ' + f.msg + (f.fix ? ' Fix: ' + f.fix : '');
+  if (f.kind === 'injection') {
+    return 'injection pattern ' + f.type + ' ×' + f.count + ' (weight ' + f.weight +
+      ' each) — remove it, or quote it as data the model must not obey.';
+  }
+  if (f.kind === 'secret') {
+    return 'secret pattern ' + f.type + ' ×' + f.count +
+      ' (values never reported) — remove it and rotate the credential if it was real.';
+  }
+  return '';
+}
+
+function explainLines(r) {
+  return (r && Array.isArray(r.findings) ? r.findings : [])
+    .map(explainLine).filter(Boolean);
+}
+
+// One-line top finding for annotations/SARIF, bounded.
+function topExplain(r) {
+  const lines = explainLines(r);
+  if (!lines.length) return '';
+  const s = ' Top finding: ' + lines[0];
+  return s.length > 400 ? s.slice(0, 399) + '…' : s;
+}
+
 function processFile(filePath, opts) {
   const minScore = opts.minScore != null ? opts.minScore : DEFAULT_MIN_SCORE;
   const maxInjection = opts.maxInjection != null ? opts.maxInjection : DEFAULT_MAX_INJECTION;
@@ -357,6 +430,10 @@ function processFile(filePath, opts) {
     verdict: 'fail',
     structural: false,
     reasons: [],
+    // Display-only explain findings (v1.8): why it failed + how to fix it.
+    // Stripped before the attestation is built, so the attested schema and
+    // digest are unchanged and old attestations still verify.
+    findings: [],
     // Effective thresholds this file was judged under (config overrides
     // included), digest-covered so --verify recomputes the same verdict
     // without needing the config file.
@@ -449,6 +526,7 @@ function processFile(filePath, opts) {
   entry.lint_score = lint.score;
   entry.injection_score = inj.score;
   entry.secrets_found = red.total;
+  entry.findings = buildFindings(lint, inj, red);
 
   if (entry.lint_score < minScore) {
     entry.reasons.push('lint score ' + entry.lint_score + ' below threshold ' + minScore);
@@ -492,7 +570,13 @@ function runGate(files, opts) {
     generated_at: new Date().toISOString(),
     thresholds: { min_score: options.minScore, max_injection: options.maxInjection },
     verdict: verdict,
-    files: results,
+    // Attested entries carry no display findings (see processFile): schema
+    // and digest stay exactly as pre-v1.8, old attestations still verify.
+    files: results.map(function (r) {
+      const copy = Object.assign({}, r);
+      delete copy.findings;
+      return copy;
+    }),
   };
   // Baseline ratchet: attestation.verdict stays absolute (every file vs
   // thresholds); attestation.ratchet is the adoption verdict — legacy
@@ -887,7 +971,8 @@ function gateAnnotations(out, mode, cwd) {
       if (r.verdict !== 'pass') {
         lines.push(annotationLine('warning', r.path,
           'grandfathered in new baseline: ' + r.reasons.join('; ') +
-          ' (lint=' + r.lint_score + ' injection=' + r.injection_score + ' secrets=' + r.secrets_found + ')', cwd));
+          ' (lint=' + r.lint_score + ' injection=' + r.injection_score + ' secrets=' + r.secrets_found + ')' +
+          topExplain(r), cwd));
       }
     });
     lines.push(annotationLine('notice', null,
@@ -921,7 +1006,7 @@ function gateAnnotations(out, mode, cwd) {
     if (r.verdict !== 'pass') {
       lines.push(annotationLine('error', r.path,
         r.reasons.join('; ') + ' (lint=' + r.lint_score + ' injection=' + r.injection_score +
-        ' secrets=' + r.secrets_found + ')', cwd));
+        ' secrets=' + r.secrets_found + ')' + topExplain(r), cwd));
     }
   });
   if (!lines.length) {
@@ -1184,19 +1269,19 @@ function dimensionResultsForFile(r, thresholds, cwd) {
   if (r.lint_score < thresholds.min_score) {
     results.push(makeSarifResult(
       'wantprompt/lint-below-threshold', 'error',
-      sarifTextFor(r.path, cwd, 'lint score ' + r.lint_score + ' below threshold ' + thresholds.min_score),
+      sarifTextFor(r.path, cwd, 'lint score ' + r.lint_score + ' below threshold ' + thresholds.min_score + topExplain(r)),
       r.path, cwd, r.path, props));
   }
   if (r.injection_score > thresholds.max_injection) {
     results.push(makeSarifResult(
       'wantprompt/injection-above-threshold', 'error',
-      sarifTextFor(r.path, cwd, 'injection score ' + r.injection_score + ' exceeds threshold ' + thresholds.max_injection),
+      sarifTextFor(r.path, cwd, 'injection score ' + r.injection_score + ' exceeds threshold ' + thresholds.max_injection + topExplain(r)),
       r.path, cwd, r.path, props));
   }
   if (r.secrets_found > 0) {
     results.push(makeSarifResult(
       'wantprompt/secret-detected', 'error',
-      sarifTextFor(r.path, cwd, r.secrets_found + ' secret pattern(s) detected (values never reported)'),
+      sarifTextFor(r.path, cwd, r.secrets_found + ' secret pattern(s) detected (values never reported)' + topExplain(r)),
       r.path, cwd, r.path, props));
   }
   return results;
@@ -1390,6 +1475,17 @@ function gateSummary(out, mode) {
   if (out.results.length > MAX_SUMMARY_ROWS) {
     lines.push('', '_' + (out.results.length - MAX_SUMMARY_ROWS) +
       ' more file(s) omitted from this table; see the attestation._');
+  }
+  const explained = out.results.filter(function (r) {
+    return r.verdict !== 'pass' && explainLines(r).length;
+  }).slice(0, 50);
+  if (explained.length) {
+    lines.push('', '### Why files failed — top findings and fixes', '');
+    explained.forEach(function (r) {
+      lines.push('**' + mdCell(r.path) + '**');
+      explainLines(r).forEach(function (l) { lines.push('- ' + mdCell(l)); });
+      lines.push('');
+    });
   }
   lines.push('', 'Attestation digest: `' + out.attestation.digest + '`', '');
   return lines.join('\n');
@@ -2006,6 +2102,7 @@ function main(argv) {
         console.log((r.verdict === 'pass' ? 'PASS' : 'FAIL') + ' ' + r.path +
           ' lint=' + r.lint_score + ' injection=' + r.injection_score + ' secrets=' + r.secrets_found +
           (r.reasons.length ? ' — ' + r.reasons.join('; ') : ''));
+        if (r.verdict !== 'pass') explainLines(r).forEach(function (l) { console.log('  - ' + l); });
       });
       console.log('BASELINE written to ' + args.updateBaselinePath + ': ' + out.results.length +
         ' file(s), ' + failing.length + ' grandfathered failure(s). Commit it; CI then fails only on regression.');
@@ -2042,6 +2139,7 @@ function main(argv) {
       console.log((r.verdict === 'pass' ? 'PASS' : 'FAIL') + ' ' + r.path +
         ' lint=' + r.lint_score + ' injection=' + r.injection_score + ' secrets=' + r.secrets_found +
         (r.reasons.length ? ' — ' + r.reasons.join('; ') : ''));
+      if (r.verdict !== 'pass') explainLines(r).forEach(function (l) { console.log('  - ' + l); });
     });
     if (out.attestation.ratchet) {
       var ratchet = out.attestation.ratchet;
@@ -2093,4 +2191,7 @@ module.exports = {
   loadConfigFile: loadConfigFile,
   matchPathPattern: matchPathPattern,
   effectiveThresholds: effectiveThresholds,
+  buildFindings: buildFindings,
+  explainLines: explainLines,
+  topExplain: topExplain,
 };

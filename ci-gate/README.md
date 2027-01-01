@@ -8,6 +8,8 @@ A zero-dependency proof gate for prompt files. It fails your CI when a prompt:
 - carries prompt-injection patterns (instruction override, system extraction, role hijack, invisible unicode, base64 blobs),
 - contains a secret pattern (API keys, tokens, cards) — values are never printed or written anywhere.
 
+Failures explain themselves (v1.8): under each failing file the gate prints its top findings and concrete fixes — `[bad] Possible contradiction… Fix: Pick one, or scope each…`, injection patterns by type/count, secret patterns by rule/count (values never reported). The same findings land in PR annotations (top finding), the job summary ("Why files failed"), and SARIF messages. Findings are display-only: they are stripped before the attestation is built, so the attested schema/digest are unchanged and older attestations still verify.
+
 Every run can emit an **attestation JSON**: per-file raw-byte sha256, byte count, lint/injection scores, secret count, verdict and reasons, the thresholds used, and a **digest over the whole attestation** so any later edit is detectable. Commit it or upload it as a build artifact to prove exactly which prompt bytes passed, when, and under which thresholds.
 
 ## Verify a committed attestation

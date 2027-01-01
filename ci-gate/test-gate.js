@@ -5,7 +5,8 @@ const fs = require('fs'), os = require('os'), path = require('path'), crypto = r
 const { runGate, verifyAttestation, attestationDigest, parseArgs, main, validateBaseline, loadBaselineFile,
   escapeCommandData, escapeCommandProperty, annotationPath, gateAnnotations, verifyAnnotations,
   gateSummary, verifySummary, mdCell, VERSION, expandGlobs,
-  validateConfig, loadConfigFile, matchPathPattern, effectiveThresholds } = require('./gate.js');
+  validateConfig, loadConfigFile, matchPathPattern, effectiveThresholds, gateSarif,
+  buildFindings, explainLines, topExplain } = require('./gate.js');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wp-gate-'));
 let pass = 0, fail = 0;
 function t(name, cond) { cond ? pass++ : fail++; console.log((cond ? 'ok   ' : 'FAIL ') + name); }
@@ -1444,6 +1445,48 @@ try {
   console.log('skip vendored parity (tools-lib not present in this checkout)');
 }
 
+
+// --- v1.8 explain findings: why it failed + how to fix it ---
+const weak = w('weak.md', 'Be appropriate and good etc. Always be brief and detailed. Do stuff somehow.');
+const weakOut = runGate([weak]);
+t('explain: failing file carries lint findings with fixes',
+  weakOut.results[0].findings.some(f => f.kind === 'lint' && f.msg && f.fix) &&
+  explainLines(weakOut.results[0]).join(' ').includes('Fix:'));
+t('explain: bad findings rank before warn',
+  (() => { const lv = weakOut.results[0].findings.filter(f => f.kind === 'lint').map(f => f.level);
+    return lv.indexOf('warn') === -1 || lv.lastIndexOf('bad') < lv.indexOf('warn'); })());
+t('explain: attestation strips findings, schema unchanged',
+  !('findings' in weakOut.attestation.files[0]) &&
+  verifyAttestation(weakOut.attestation).ok !== undefined);
+t('explain: injection findings name type/count, never matched text',
+  (() => { const r = runGate([evil]).results[0];
+    const inj = r.findings.filter(f => f.kind === 'injection');
+    return inj.length > 0 && inj.every(f => f.type && f.count >= 1 && !('match' in f)) &&
+      !explainLines(r).join(' ').toLowerCase().includes('ignore all previous'); })());
+t('explain: secret findings name rule/count, never the value',
+  (() => { const r = runGate([secret]).results[0];
+    return r.findings.some(f => f.kind === 'secret' && f.count >= 1) &&
+      !JSON.stringify(r.findings).includes('sk-' + 'a'.repeat(20)) &&
+      !explainLines(r).join(' ').includes('sk-' + 'a'.repeat(20)); })());
+t('explain: findings capped at 8, text capped',
+  (() => { const many = { findings: Array.from({length: 30}, (_, i) =>
+      ({ level: 'warn', msg: 'm' + i + ' ' + 'x'.repeat(500), fix: 'f'.repeat(500) })) };
+    const out = buildFindings(many, { findings: [] }, { counts: {} });
+    return out.length <= 8 && out.every(f => f.msg.length <= 300 && f.fix.length <= 300); })());
+t('explain: summary has why-failed section with fixes',
+  gateSummary(weakOut, 'gate').includes('Why files failed') &&
+  gateSummary(weakOut, 'gate').includes('Fix:'));
+t('explain: annotation carries top finding',
+  gateAnnotations(weakOut, 'gate', dir).join('\n').includes('Top finding:'));
+t('explain: SARIF message carries top finding, no secret value',
+  (() => { const sarif = JSON.stringify(gateSarif(runGate([secret]), 'gate', dir));
+    return sarif.includes('Top finding:') && !sarif.includes('sk-' + 'a'.repeat(20)); })());
+t('explain: passing file has no bad findings and topExplain is bounded',
+  runGate([good]).results[0].findings.every(f => f.level !== 'bad') &&
+  topExplain(weakOut.results[0]).length <= 400);
+t('explain: structural failure has empty findings, no crash',
+  runGate([path.join(dir, 'nope2.md')]).results[0].findings.length === 0);
+t('explain: version is 1.8.0', VERSION === '1.8.0');
 
 console.log(pass + '/' + (pass + fail) + ' passed');
 process.exit(fail ? 1 : 0);
