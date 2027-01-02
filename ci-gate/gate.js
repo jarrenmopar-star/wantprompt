@@ -16,7 +16,7 @@ try {
 }
 const { lintSystemPrompt, scanInjection, redact } = checks;
 
-const VERSION = '1.12.0';
+const VERSION = '1.13.0';
 const MAX_BYTES = 1024 * 1024;
 const DEFAULT_MIN_SCORE = 60;
 const DEFAULT_MAX_INJECTION = 29;
@@ -799,6 +799,102 @@ function changedFromEmptyOk(attestation) {
   return true;
 }
 
+
+// --- attestation freshness gate (v1.13) ---
+// --verify proves the files still match the attestation; it does not prove
+// anyone re-ran the gate lately. A committed attestation from a year ago
+// verifies forever while thresholds, checks, and the prompts' context rot
+// around it. --max-age-days N (verify only) binds verification to the
+// digest-covered generated_at: older than N days fails, exactly N passes,
+// and anything unprovable (missing/impossible/non-ISO timestamp, or a
+// future date beyond clock skew that would stay "fresh" indefinitely)
+// fails closed. Ungated verify keeps the pre-1.13 warning behavior.
+const MAX_AGE_DAYS_LIMIT = 3650;
+const FRESHNESS_SKEW_MS = 5 * 60 * 1000;
+
+// Strict ISO 8601 parse: Date.parse rolls impossible dates over
+// (2027-02-30 -> Mar 2) and accepts free-text dates, either of which could
+// launder a stale attestation into a fresh-looking one. Validate every
+// component (leap years included) and compute the instant arithmetically.
+// Returns epoch ms, or null. Accepts Z or a numeric offset.
+function parseGeneratedAt(value) {
+  if (typeof value !== 'string') return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/.exec(value);
+  if (!m) return null;
+  const year = +m[1], month = +m[2], day = +m[3];
+  const hour = +m[4], minute = +m[5], second = +m[6];
+  if (month < 1 || month > 12 || hour > 23 || minute > 59 || second > 59) return null;
+  const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  const daysInMonth = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+  if (day < 1 || day > daysInMonth) return null;
+  let offsetMs = 0;
+  if (m[8] !== 'Z') {
+    const offHour = +m[8].slice(1, 3), offMinute = +m[8].slice(4, 6);
+    if (offHour > 14 || offMinute > 59 || (offHour === 14 && offMinute > 0)) return null;
+    offsetMs = (offHour * 60 + offMinute) * 60000 * (m[8].charAt(0) === '-' ? -1 : 1);
+  }
+  const fracMs = m[7] ? Math.round(parseFloat('0' + m[7]) * 1000) : 0;
+  return Date.UTC(year, month - 1, day, hour, minute, second, fracMs) - offsetMs;
+}
+
+function maxAgeDaysError(value) {
+  if (typeof value !== 'number' || !Number.isFinite(value) ||
+      value <= 0 || value > MAX_AGE_DAYS_LIMIT) {
+    return '--max-age-days must be a number > 0 and <= ' + MAX_AGE_DAYS_LIMIT +
+      ' (e.g. 30 or 0.5)';
+  }
+  return null;
+}
+
+function formatDays(days) {
+  const rounded = Math.round(days * 1000) / 1000;
+  // A sub-milli-day limit/age must not render as "0" in the failure line.
+  return String(rounded === 0 && days !== 0 ? days : rounded);
+}
+
+// Returns null when ungated; otherwise { freshness, problems } where
+// freshness is the machine-readable block carried in the verify result.
+function checkFreshness(attestation, options) {
+  if (options.maxAgeDays === undefined || options.maxAgeDays === null) return null;
+  const problems = [];
+  const generatedAt = attestation && typeof attestation.generated_at === 'string'
+    ? attestation.generated_at : null;
+  const freshness = {
+    max_age_days: options.maxAgeDays,
+    generated_at: generatedAt,
+    age_days: null,
+    fresh: false,
+  };
+  const limitError = maxAgeDaysError(options.maxAgeDays);
+  if (limitError) { problems.push(limitError); return { freshness: freshness, problems: problems }; }
+  const now = options.now === undefined ? Date.now()
+    : (options.now instanceof Date ? options.now.getTime() : Number(options.now));
+  if (!Number.isFinite(now)) {
+    problems.push('freshness check time is invalid; --max-age-days fails closed');
+    return { freshness: freshness, problems: problems };
+  }
+  const gen = parseGeneratedAt(generatedAt);
+  if (gen === null) {
+    // Never echo the raw value: it is untrusted and unbounded.
+    problems.push('attestation freshness unprovable: generated_at missing or ' +
+      'not a valid ISO 8601 timestamp; --max-age-days fails closed');
+    return { freshness: freshness, problems: problems };
+  }
+  const ageMs = now - gen;
+  freshness.age_days = Math.round((ageMs / 86400000) * 1000) / 1000;
+  if (gen > now + FRESHNESS_SKEW_MS) {
+    problems.push('attestation generated_at ' + generatedAt + ' is in the future ' +
+      'beyond clock skew; --max-age-days fails closed');
+  } else if (ageMs > options.maxAgeDays * 86400000) {
+    problems.push('attestation is stale: generated_at ' + generatedAt + ' is ' +
+      formatDays(ageMs / 86400000) + ' day(s) old, over --max-age-days ' +
+      formatDays(options.maxAgeDays) + '; re-run the gate and commit a fresh attestation');
+  } else {
+    freshness.fresh = true;
+  }
+  return { freshness: freshness, problems: problems };
+}
+
 // Re-check a committed attestation against the files on disk now: digest
 // (tamper evidence), per-file raw-byte hash, scores recomputed under the
 // attested thresholds, and verdict consistency. Paths in an attestation are
@@ -809,23 +905,31 @@ function verifyAttestation(attestation, opts) {
   const cwd = options.cwd || process.cwd();
   const problems = [];
   const warnings = [];
+  const freshnessCheck = checkFreshness(attestation, options);
+  if (freshnessCheck) problems.push.apply(problems, freshnessCheck.problems);
+  const earlyResult = function () {
+    const r = { ok: false, exitCode: 1, problems: problems, warnings: warnings };
+    if (freshnessCheck) r.freshness = freshnessCheck.freshness;
+    return r;
+  };
 
   if (!attestation || typeof attestation !== 'object' || Array.isArray(attestation)) {
-    return { ok: false, exitCode: 1, problems: ['attestation is not a JSON object'], warnings: warnings };
+    problems.push('attestation is not a JSON object');
+    return earlyResult();
   }
   if (attestation.tool !== 'wantprompt-ci-gate') {
     problems.push('unexpected tool: ' + JSON.stringify(attestation.tool));
   }
   if (!Array.isArray(attestation.files)) {
     problems.push('attestation files is not an array');
-    return { ok: false, exitCode: 1, problems: problems, warnings: warnings };
+    return earlyResult();
   }
   // An empty files list passes verification only for a changed-from run that
   // gated nothing: digest present and matching, changed_from an object with
   // gated === 0, skipped an array, ref a non-empty string, verdict pass.
   if (attestation.files.length === 0 && !changedFromEmptyOk(attestation)) {
     problems.push('attestation lists no files');
-    return { ok: false, exitCode: 1, problems: problems, warnings: warnings };
+    return earlyResult();
   }
 
   if (typeof attestation.digest === 'string') {
@@ -846,9 +950,11 @@ function verifyAttestation(attestation, opts) {
       DEFAULT_MIN_SCORE + '/' + DEFAULT_MAX_INJECTION);
   }
 
-  const gen = Date.parse(attestation.generated_at);
-  if (isNaN(gen)) warnings.push('generated_at missing or unparseable');
-  else if (gen > Date.now() + 5 * 60 * 1000) warnings.push('generated_at is in the future');
+  if (!freshnessCheck) {
+    const gen = parseGeneratedAt(attestation.generated_at);
+    if (gen === null) warnings.push('generated_at missing or unparseable');
+    else if (gen > Date.now() + FRESHNESS_SKEW_MS) warnings.push('generated_at is in the future');
+  }
 
   const cwdReal = fs.realpathSync(cwd);
   let allPass = true;
@@ -942,6 +1048,7 @@ function verifyAttestation(attestation, opts) {
 
   const ok = problems.length === 0;
   const result = { ok: ok, exitCode: ok ? 0 : 1, problems: problems, warnings: warnings };
+  if (freshnessCheck) result.freshness = freshnessCheck.freshness;
   if (options.explain) result.explain = { attested: false, files: explainFiles };
   return result;
 }
@@ -2065,7 +2172,7 @@ function parseArgs(argv) {
   var files = [], minScore = DEFAULT_MIN_SCORE, maxInjection = DEFAULT_MAX_INJECTION;
   var cliMinScore = null, cliMaxInjection = null;
   var attestPath = null, verifyPath = null, baselinePath = null, updateBaselinePath = null, sarifPath = null, junitPath = null, codeQualityPath = null, checkstylePath = null, json = false, literal = false, annotations = null, changedFrom = null;
-  var configPath = null, noConfig = false, explain = false;
+  var configPath = null, noConfig = false, explain = false, maxAgeDays = null;
   for (var i = 0; i < argv.length; i++) {
     var a = argv[i];
     if (literal) { files.push(a); continue; }
@@ -2103,6 +2210,16 @@ function parseArgs(argv) {
       if (i + 1 >= argv.length) return { error: '--changed-from needs a ref' };
       if (changedFrom !== null) return { error: '--changed-from can only be used once' };
       changedFrom = argv[++i];
+      continue;
+    }
+    if (a.indexOf('--max-age-days=') === 0 || a === '--max-age-days') {
+      if (maxAgeDays !== null) return { error: '--max-age-days can only be used once' };
+      var mad = a === '--max-age-days' ? argv[++i] : a.slice('--max-age-days='.length);
+      if (mad === undefined || mad === '') return { error: '--max-age-days needs a value' };
+      if (!/^\d+(\.\d+)?$/.test(mad)) return { error: maxAgeDaysError(NaN) };
+      maxAgeDays = Number(mad);
+      var madErr = maxAgeDaysError(maxAgeDays);
+      if (madErr) return { error: madErr };
       continue;
     }
     if (a.indexOf('--config=') === 0) {
@@ -2173,6 +2290,9 @@ function parseArgs(argv) {
   if (baselinePath && updateBaselinePath) return { error: '--baseline and --update-baseline cannot be combined' };
   if (updateBaselinePath && attestPath) return { error: '--update-baseline writes the attestation itself; drop --attest' };
   if (configPath && noConfig) return { error: '--config and --no-config cannot be combined' };
+  if (maxAgeDays !== null && !verifyPath) {
+    return { error: '--max-age-days only applies with --verify (a fresh gate run is fresh by construction)' };
+  }
   if (configPath && verifyPath) {
     return { error: '--config cannot be combined with --verify (the attestation records the effective thresholds)' };
   }
@@ -2183,6 +2303,7 @@ function parseArgs(argv) {
       updateBaselinePath: updateBaselinePath, sarifPath: sarifPath, junitPath: junitPath,
       codeQualityPath: codeQualityPath, checkstylePath: checkstylePath, json: json, annotations: annotations,
     changedFrom: changedFrom, configPath: configPath, noConfig: noConfig, explain: explain,
+    maxAgeDays: maxAgeDays,
   };
 }
 
@@ -2457,7 +2578,7 @@ function expandGlobs(files, cwd, opts) {
 
 const USAGE = 'usage: node gate.js [--config PATH|--no-config] [--min-score N] [--max-injection N] [--changed-from REF] [--attest PATH] [--baseline PATH] [--sarif PATH] [--junit PATH] [--codequality PATH] [--checkstyle PATH] [--json] [--explain] [--annotations|--no-annotations] [prompt-file|glob...]\n' +
   '       node gate.js --update-baseline <baseline.json> [--config PATH] [--min-score N] [--max-injection N] [--sarif PATH] [--junit PATH] [--codequality PATH] [--checkstyle PATH] [--json] [--explain] [prompt-file|glob...]\n' +
-  '       node gate.js --verify <attestation.json> [--sarif PATH] [--junit PATH] [--codequality PATH] [--checkstyle PATH] [--json] [--explain]\n' +
+  '       node gate.js --verify <attestation.json> [--max-age-days N] [--sarif PATH] [--junit PATH] [--codequality PATH] [--checkstyle PATH] [--json] [--explain]\n' +
   'Policy config: ./wantprompt-gate.json is auto-discovered (disable with --no-config); it can set\n' +
   'files, min_score, max_injection, exclude patterns, and per-path overrides. Explicit CLI flags win\n' +
   'over overrides, overrides over config globals. Positional files win over config files.\n' +
@@ -2470,6 +2591,9 @@ const USAGE = 'usage: node gate.js [--config PATH|--no-config] [--min-score N] [
   'GitLab/Jenkins/Azure/CircleCI test reports; --codequality writes a GitLab Code Quality\n' +
   '(CodeClimate) JSON report for the merge-request widget; --checkstyle writes Checkstyle\n' +
   'XML for Jenkins Warnings NG / SonarQube (all file output, never stdout).\n' +
+  '--max-age-days N (verify only) fails when the attestation generated_at is over N days old\n' +
+  '(exactly N passes; missing/impossible/future timestamps fail closed), so a committed proof\n' +
+  'cannot verify forever without anyone re-running the gate.\n' +
   '--explain prints findings for every file (passing files included); with --json it wraps the\n' +
   'output as {attestation, explain} (verify: explain inside the result) where explain carries the\n' +
   'structured findings + lines, marked attested:false — findings never enter the attestation/digest.';
@@ -2490,7 +2614,8 @@ function main(argv) {
       console.error('error: cannot read attestation ' + args.verifyPath + ': ' + e.message);
       return 2;
     }
-    const result = verifyAttestation(attestation, { explain: args.explain });
+    const result = verifyAttestation(attestation,
+      { explain: args.explain, maxAgeDays: args.maxAgeDays });
     if (args.json) {
       console.log(JSON.stringify(result, null, 2));
     } else {
@@ -2510,7 +2635,8 @@ function main(argv) {
     if (!writeCodeQualityFile(args, verifyCodeQuality(result, attestation, process.cwd()))) return 2;
     if (!writeCheckstyleFile(args, verifyCheckstyle(result, attestation, process.cwd()))) return 2;
     emitGithub(verifyAnnotations(result, attestation), verifySummary(result, attestation),
-      { verdict: result.ok ? 'pass' : 'fail', files: attestation.files.length },
+      { verdict: result.ok ? 'pass' : 'fail',
+        files: Array.isArray(attestation.files) ? attestation.files.length : 0 },
       args, process.env);
     return result.exitCode;
   }
@@ -2735,6 +2861,9 @@ if (require.main === module) process.exit(main(process.argv.slice(2)));
 module.exports = {
   runGate: runGate,
   verifyAttestation: verifyAttestation,
+  parseGeneratedAt: parseGeneratedAt,
+  checkFreshness: checkFreshness,
+  maxAgeDaysError: maxAgeDaysError,
   validateBaseline: validateBaseline,
   loadBaselineFile: loadBaselineFile,
   compareBaseline: compareBaseline,

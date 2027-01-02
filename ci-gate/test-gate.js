@@ -9,7 +9,7 @@ const { runGate, verifyAttestation, attestationDigest, parseArgs, main, validate
   buildFindings, explainLines, topExplain, gateJunit, verifyJunit, junitXml,
   xmlAttr, xmlText, gateCodeQuality, verifyCodeQuality,
   codeQualityFromSarif, gateCheckstyle, verifyCheckstyle,
-  checkstyleFromSarif, explainReport } = require('./gate.js');
+  checkstyleFromSarif, explainReport, parseGeneratedAt, checkFreshness } = require('./gate.js');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wp-gate-'));
 let pass = 0, fail = 0;
 function t(name, cond) { cond ? pass++ : fail++; console.log((cond ? 'ok   ' : 'FAIL ') + name); }
@@ -1489,7 +1489,7 @@ t('explain: passing file has no bad findings and topExplain is bounded',
   topExplain(weakOut.results[0]).length <= 400);
 t('explain: structural failure has empty findings, no crash',
   runGate([path.join(dir, 'nope2.md')]).results[0].findings.length === 0);
-t('explain: version is 1.12.0', VERSION === '1.12.0');
+t('explain: version is 1.13.0', VERSION === '1.13.0');
 
 
 // --- v1.9 JUnit XML for non-GitHub CI ---
@@ -1610,7 +1610,7 @@ t('junit: CLI verify + update-baseline modes write reports',
 
 
 // --- v1.10 GitLab Code Quality (CodeClimate) report ---
-t('codequality: version is 1.12.0', VERSION === '1.12.0');
+t('codequality: version is 1.13.0', VERSION === '1.13.0');
 t('codequality: per-dimension issues, severity/category/path/fingerprint shape',
   (() => { const issues = gateCodeQuality(runGate([evil]), 'gate', dir);
     return issues.length >= 1 && issues.every(i =>
@@ -2004,6 +2004,146 @@ t('explain-json: explainReport unit + action.yml input both branches',
       explainReport(null).files.length === 0 &&
       yml.includes('WP_EXPLAIN: ${{ inputs.explain }}') &&
       (yml.match(/explain\[@\]/g) || []).length >= 2 &&
+      !/description:.*\$\{\{/.test(yml); })());
+
+
+// --- v1.13 attestation freshness gate ---
+t('freshness: version is 1.13.0', VERSION === '1.13.0');
+t('freshness: fresh attestation passes with freshness block, ungated has none',
+  (() => { const prev = process.cwd(); process.chdir(dir);
+    const att = runGate(['good.md']).attestation;
+    const gated = verifyAttestation(att, { maxAgeDays: 30 });
+    const ungated = verifyAttestation(att);
+    process.chdir(prev);
+    return gated.ok && gated.freshness.fresh === true &&
+      gated.freshness.max_age_days === 30 && gated.freshness.age_days >= 0 &&
+      gated.freshness.generated_at === att.generated_at && !('freshness' in ungated); })());
+t('freshness: stale attestation fails naming age and limit',
+  (() => { const prev = process.cwd(); process.chdir(dir);
+    const att = runGate(['good.md']).attestation;
+    att.generated_at = new Date(Date.now() - 45 * 86400000).toISOString();
+    att.digest = attestationDigest(att);
+    const r = verifyAttestation(att, { maxAgeDays: 30 });
+    const ungated = verifyAttestation(att);
+    process.chdir(prev);
+    return !r.ok && r.exitCode === 1 && r.freshness.fresh === false &&
+      r.freshness.age_days > 44.9 && r.freshness.age_days < 45.1 &&
+      r.problems.some(p => p.includes('stale') && p.includes('--max-age-days 30')) &&
+      ungated.ok; })());
+t('freshness: exactly at limit passes, 1ms over fails (injected now)',
+  (() => { const prev = process.cwd(); process.chdir(dir);
+    const att = runGate(['good.md']).attestation;
+    const gen = parseGeneratedAt(att.generated_at);
+    const atLimit = verifyAttestation(att, { maxAgeDays: 30, now: gen + 30 * 86400000 });
+    const over = verifyAttestation(att, { maxAgeDays: 30, now: gen + 30 * 86400000 + 1 });
+    process.chdir(prev);
+    return atLimit.ok && atLimit.freshness.fresh === true && !over.ok; })());
+t('freshness: fractional limit (0.5d) splits 11h pass / 13h fail',
+  (() => { const prev = process.cwd(); process.chdir(dir);
+    const att = runGate(['good.md']).attestation;
+    const gen = parseGeneratedAt(att.generated_at);
+    const ok11 = verifyAttestation(att, { maxAgeDays: 0.5, now: gen + 11 * 3600000 });
+    const bad13 = verifyAttestation(att, { maxAgeDays: 0.5, now: gen + 13 * 3600000 });
+    process.chdir(prev);
+    return ok11.ok && !bad13.ok; })());
+t('freshness: missing generated_at fails gated, warns ungated',
+  (() => { const prev = process.cwd(); process.chdir(dir);
+    const att = runGate(['good.md']).attestation;
+    delete att.generated_at; att.digest = attestationDigest(att);
+    const gated = verifyAttestation(att, { maxAgeDays: 30 });
+    const ungated = verifyAttestation(att);
+    process.chdir(prev);
+    return !gated.ok && gated.freshness.age_days === null &&
+      gated.problems.some(p => p.includes('freshness unprovable')) &&
+      !gated.warnings.some(w => w.includes('generated_at')) &&
+      ungated.ok && ungated.warnings.some(w => w.includes('generated_at')); })());
+t('freshness: impossible/non-ISO dates rejected, leap day + offset parse exact',
+  parseGeneratedAt('2027-02-30T00:00:00.000Z') === null &&
+  parseGeneratedAt('2023-02-29T00:00:00Z') === null &&
+  parseGeneratedAt('2024-02-29T12:00:00Z') === Date.UTC(2024, 1, 29, 12) &&
+  parseGeneratedAt('Jan 1 2020') === null &&
+  parseGeneratedAt('2027-01-01T05:30:00+05:30') === Date.UTC(2027, 0, 1, 0, 0) &&
+  parseGeneratedAt('2027-01-01T00:00:60Z') === null &&
+  parseGeneratedAt(12345) === null && parseGeneratedAt(null) === null);
+t('freshness: future beyond skew fails gated, within skew passes',
+  (() => { const prev = process.cwd(); process.chdir(dir);
+    const att = runGate(['good.md']).attestation;
+    const gen = parseGeneratedAt(att.generated_at);
+    const future = verifyAttestation(att, { maxAgeDays: 30, now: gen - 3600000 });
+    const skew = verifyAttestation(att, { maxAgeDays: 30, now: gen - 60000 });
+    process.chdir(prev);
+    return !future.ok && future.problems.some(p => p.includes('in the future')) && skew.ok; })());
+t('freshness: invalid limits fail closed in library, ungated stays null',
+  [0, -1, NaN, Infinity, '30', 3651].every(v =>
+    checkFreshness({ generated_at: new Date().toISOString() }, { maxAgeDays: v }).problems.length === 1) &&
+  checkFreshness({}, {}) === null &&
+  checkFreshness({}, { maxAgeDays: null }) === null);
+t('freshness: hostile generated_at is never echoed into problems',
+  (() => { const hostile = 'x'.repeat(5000) + '\n::error::forged';
+    const r = checkFreshness({ generated_at: hostile }, { maxAgeDays: 30 });
+    return r.problems.length === 1 && !r.problems[0].includes('forged') &&
+      r.problems[0].length < 200; })());
+t('freshness: parseArgs forms, duplicates, bad values, verify-only',
+  parseArgs(['--verify', 'a.json', '--max-age-days', '30']).maxAgeDays === 30 &&
+  parseArgs(['--verify', 'a.json', '--max-age-days=0.5']).maxAgeDays === 0.5 &&
+  parseArgs(['--verify', 'a.json']).maxAgeDays === null &&
+  !!parseArgs(['--verify', 'a.json', '--max-age-days', '30', '--max-age-days', '7']).error &&
+  !!parseArgs(['--verify', 'a.json', '--max-age-days']).error &&
+  !!parseArgs(['--verify', 'a.json', '--max-age-days=']).error &&
+  !!parseArgs(['--verify', 'a.json', '--max-age-days', '0']).error &&
+  !!parseArgs(['--verify', 'a.json', '--max-age-days', '-5']).error &&
+  !!parseArgs(['--verify', 'a.json', '--max-age-days', 'abc']).error &&
+  !!parseArgs(['--verify', 'a.json', '--max-age-days', '1e3']).error &&
+  !!parseArgs(['--verify', 'a.json', '--max-age-days', '3651']).error &&
+  !!parseArgs(['--max-age-days', '30', 'x.md']).error);
+t('freshness: CLI stale exit 1 + JSON block, fresh exit 0, edited date breaks digest',
+  (() => { const prev = process.cwd(); process.chdir(dir);
+    const att = runGate(['good.md']).attestation;
+    const stale = JSON.parse(JSON.stringify(att));
+    stale.generated_at = new Date(Date.now() - 90 * 86400000).toISOString();
+    stale.digest = attestationDigest(stale);
+    fs.writeFileSync('stale-att.json', JSON.stringify(stale));
+    const rStale = captureMain(['--verify', 'stale-att.json', '--max-age-days', '30', '--json']);
+    const jStale = JSON.parse(rStale.out);
+    fs.writeFileSync('fresh-att.json', JSON.stringify(att));
+    const codeFresh = captureMain(['--verify', 'fresh-att.json', '--max-age-days', '30']).code;
+    const edited = JSON.parse(JSON.stringify(stale));
+    edited.generated_at = new Date().toISOString(); // no digest recompute: laundering attempt
+    fs.writeFileSync('edited-att.json', JSON.stringify(edited));
+    const codeEdited = captureMain(['--verify', 'edited-att.json', '--max-age-days', '30']).code;
+    process.chdir(prev);
+    return rStale.code === 1 && jStale.freshness.fresh === false &&
+      jStale.problems.some(p => p.includes('stale')) &&
+      codeFresh === 0 && codeEdited === 1; })());
+t('freshness: stale surfaces in annotations, summary, and JUnit (attestation) case',
+  (() => { const prev = process.cwd(); process.chdir(dir);
+    const att = runGate(['good.md']).attestation;
+    att.generated_at = new Date(Date.now() - 90 * 86400000).toISOString();
+    att.digest = attestationDigest(att);
+    const r = verifyAttestation(att, { maxAgeDays: 30 });
+    const ann = verifyAnnotations(r, att, dir);
+    const sum = verifySummary(r, att);
+    const xml = verifyJunit(r, att);
+    process.chdir(prev);
+    return ann.some(l => l.startsWith('::error') && l.includes('stale')) &&
+      sum.includes('stale') && xml.includes('(attestation)') && xml.includes('stale'); })());
+t('freshness: early-return shapes carry freshness; CLI crafted files-missing exits 1',
+  (() => { const prev = process.cwd(); process.chdir(dir);
+    const noFiles = verifyAttestation(
+      { tool: 'wantprompt-ci-gate', generated_at: '2020-01-01T00:00:00.000Z' },
+      { maxAgeDays: 30 });
+    const notObject = verifyAttestation('nope', { maxAgeDays: 30 });
+    fs.writeFileSync('crafted-att.json', JSON.stringify({ tool: 'wantprompt-ci-gate' }));
+    const code = captureMain(['--verify', 'crafted-att.json', '--max-age-days', '30']).code;
+    process.chdir(prev);
+    return !noFiles.ok && noFiles.freshness.fresh === false &&
+      !notObject.ok && notObject.freshness.fresh === false && code === 1; })());
+t('freshness: action.yml input, env, verify branch, gate-mode guard',
+  (() => { const yml = fs.readFileSync(path.join(__dirname, 'action.yml'), 'utf8');
+    return yml.includes('max-age-days:') &&
+      yml.includes('WP_MAX_AGE_DAYS: ${{ inputs.max-age-days }}') &&
+      yml.includes('--max-age-days "$WP_MAX_AGE_DAYS"') &&
+      yml.includes('max-age-days only applies with verify') &&
       !/description:.*\$\{\{/.test(yml); })());
 
 

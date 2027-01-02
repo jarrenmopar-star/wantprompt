@@ -46,6 +46,14 @@ inputs:
     description: Path to a committed attestation JSON to verify against the files on disk (instead of gating)
     required: false
     default: ""
+  max-age-days:
+    description: |
+      Verify mode only: fail when the attestation generated_at is over this many days old
+      (e.g. "30" or "0.5"; exactly the limit passes, missing/impossible/future timestamps
+      fail closed), so a committed proof cannot verify forever without a fresh gate run.
+      Empty = no freshness limit. Setting it without verify is an error.
+    required: false
+    default: ""
   baseline:
     description: Path to a committed baseline attestation (from --update-baseline). Legacy failures are grandfathered; CI fails only on regression.
     required: false
@@ -106,6 +114,7 @@ runs:
         WP_MAX_INJECTION: ${{ inputs.max-injection }}
         WP_ATTEST: ${{ inputs.attest }}
         WP_VERIFY: ${{ inputs.verify }}
+        WP_MAX_AGE_DAYS: ${{ inputs.max-age-days }}
         WP_BASELINE: ${{ inputs.baseline }}
         WP_SARIF: ${{ inputs.sarif }}
         WP_JUNIT: ${{ inputs.junit }}
@@ -116,12 +125,16 @@ runs:
       run: |
         if [ "$WP_ANNOTATIONS" = "false" ]; then ann=--no-annotations; else ann=--annotations; fi
         if [ "$WP_EXPLAIN" = "true" ]; then explain=(--explain); else explain=(); fi
+        if [ -n "$WP_MAX_AGE_DAYS" ] && [ -z "$WP_VERIFY" ]; then
+          echo "error: max-age-days only applies with verify" >&2; exit 2
+        fi
         if [ -n "$WP_VERIFY" ]; then
+          if [ -n "$WP_MAX_AGE_DAYS" ]; then maxage=(--max-age-days "$WP_MAX_AGE_DAYS"); else maxage=(); fi
           if [ -n "$WP_SARIF" ]; then sarif=(--sarif "$WP_SARIF"); else sarif=(); fi
           if [ -n "$WP_JUNIT" ]; then junit=(--junit "$WP_JUNIT"); else junit=(); fi
           if [ -n "$WP_CODEQUALITY" ]; then cq=(--codequality "$WP_CODEQUALITY"); else cq=(); fi
           if [ -n "$WP_CHECKSTYLE" ]; then cs=(--checkstyle "$WP_CHECKSTYLE"); else cs=(); fi
-          node "${{ github.action_path }}/gate.js" "$ann" "${explain[@]}" --verify "$WP_VERIFY" "${sarif[@]}" "${junit[@]}" "${cq[@]}" "${cs[@]}"
+          node "${{ github.action_path }}/gate.js" "$ann" "${explain[@]}" --verify "$WP_VERIFY" "${maxage[@]}" "${sarif[@]}" "${junit[@]}" "${cq[@]}" "${cs[@]}"
         else
           read -ra files <<< "$WP_FILES"
           args=("$ann" "${explain[@]}")
