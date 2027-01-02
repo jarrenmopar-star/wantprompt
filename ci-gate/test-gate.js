@@ -9,7 +9,7 @@ const { runGate, verifyAttestation, attestationDigest, parseArgs, main, validate
   buildFindings, explainLines, topExplain, gateJunit, verifyJunit, junitXml,
   xmlAttr, xmlText, gateCodeQuality, verifyCodeQuality,
   codeQualityFromSarif, gateCheckstyle, verifyCheckstyle,
-  checkstyleFromSarif } = require('./gate.js');
+  checkstyleFromSarif, explainReport } = require('./gate.js');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wp-gate-'));
 let pass = 0, fail = 0;
 function t(name, cond) { cond ? pass++ : fail++; console.log((cond ? 'ok   ' : 'FAIL ') + name); }
@@ -1489,7 +1489,7 @@ t('explain: passing file has no bad findings and topExplain is bounded',
   topExplain(weakOut.results[0]).length <= 400);
 t('explain: structural failure has empty findings, no crash',
   runGate([path.join(dir, 'nope2.md')]).results[0].findings.length === 0);
-t('explain: version is 1.11.0', VERSION === '1.11.0');
+t('explain: version is 1.12.0', VERSION === '1.12.0');
 
 
 // --- v1.9 JUnit XML for non-GitHub CI ---
@@ -1610,7 +1610,7 @@ t('junit: CLI verify + update-baseline modes write reports',
 
 
 // --- v1.10 GitLab Code Quality (CodeClimate) report ---
-t('codequality: version is 1.11.0', VERSION === '1.11.0');
+t('codequality: version is 1.12.0', VERSION === '1.12.0');
 t('codequality: per-dimension issues, severity/category/path/fingerprint shape',
   (() => { const issues = gateCodeQuality(runGate([evil]), 'gate', dir);
     return issues.length >= 1 && issues.every(i =>
@@ -1892,6 +1892,118 @@ t('checkstyle: action.yml exposes checkstyle input in both branches, no ${{ }} i
   (() => { const yml = fs.readFileSync(path.join(__dirname, 'action.yml'), 'utf8');
     return yml.includes('WP_CHECKSTYLE: ${{ inputs.checkstyle }}') &&
       (yml.match(/--checkstyle/g) || []).length >= 2 &&
+      !/description:.*\$\{\{/.test(yml); })());
+
+
+// --- v1.12 --explain in --json: machine-readable why ---
+function captureMain(argv) {
+  const orig = console.log; let buf = '';
+  console.log = function () { buf += Array.prototype.join.call(arguments, ' ') + '\n'; };
+  let code;
+  try { code = main(argv); } finally { console.log = orig; }
+  return { code: code, out: buf };
+}
+t('explain-json: parseArgs flag composes gate/verify/baseline, =form rejected',
+  parseArgs(['--explain', 'x.md']).explain === true &&
+  parseArgs(['--verify', 'a.json', '--explain']).explain === true &&
+  parseArgs(['x.md']).explain === false &&
+  !!parseArgs(['--explain=yes', 'x.md']).error);
+t('explain-json: wrapper shape, structured findings + lines, attested false',
+  (() => { const r = captureMain(['--no-config', '--json', '--explain', weak]);
+    const j = JSON.parse(r.out);
+    return r.code === 1 && j.attestation.tool === 'wantprompt-ci-gate' &&
+      j.explain.attested === false && j.explain.files.length === 1 &&
+      j.explain.files[0].path === weak && j.explain.files[0].verdict === 'fail' &&
+      j.explain.files[0].findings.some(f => f.kind === 'lint' && f.msg && f.fix) &&
+      j.explain.files[0].lines.join(' ').includes('Fix:'); })());
+t('explain-json: plain --json unchanged (no explain key, attestation at top)',
+  (() => { const j = JSON.parse(captureMain(['--no-config', '--json', weak]).out);
+    return j.tool === 'wantprompt-ci-gate' && !('explain' in j) &&
+      !('findings' in j.files[0]); })());
+t('explain-json: attestation + digest untouched, nested attestation verifies, wrapper rejected',
+  (() => { const prev = process.cwd(); process.chdir(dir);
+    const j = JSON.parse(captureMain(['--no-config', '--json', '--explain', 'good.md']).out);
+    const plain = JSON.parse(captureMain(['--no-config', '--json', 'good.md']).out);
+    const nestedOk = verifyAttestation(j.attestation).ok;
+    const wrapperOk = verifyAttestation(j).ok;
+    process.chdir(prev);
+    return nestedOk && !wrapperOk &&
+      j.attestation.digest === attestationDigest(j.attestation) &&
+      JSON.stringify(Object.keys(j.attestation).sort()) ===
+        JSON.stringify(Object.keys(plain).sort()) &&
+      !('explain' in j.attestation) && !('findings' in j.attestation.files[0]); })());
+t('explain-json: secret value and injection matched text never in JSON',
+  (() => { const out = captureMain(['--no-config', '--json', '--explain', secret, evil]).out;
+    const j = JSON.parse(out);
+    return !out.includes('sk-' + 'a'.repeat(20)) &&
+      !out.toLowerCase().includes('ignore all previous') &&
+      j.explain.files[0].findings.some(f => f.kind === 'secret' && f.count >= 1) &&
+      j.explain.files[1].findings.some(f => f.kind === 'injection' && f.type && f.count >= 1); })());
+t('explain-json: passing + structural files get explicit entries',
+  (() => { const j = JSON.parse(captureMain(
+      ['--no-config', '--json', '--explain', good, path.join(dir, 'nope-explain.md')]).out);
+    return j.explain.files.length === 2 &&
+      j.explain.files[0].verdict === 'pass' && Array.isArray(j.explain.files[0].findings) &&
+      j.explain.files[1].verdict === 'fail' && j.explain.files[1].findings.length === 0 &&
+      j.explain.files[1].lines.length === 0; })());
+t('explain-json: --attest file stays a clean attestation (no explain/findings)',
+  (() => { const att = path.join(dir, 'explain-att.json');
+    const code = captureMain(['--no-config', '--json', '--explain', '--attest', att, good]).code;
+    const saved = JSON.parse(fs.readFileSync(att, 'utf8'));
+    return code === 0 && saved.tool === 'wantprompt-ci-gate' && !('explain' in saved) &&
+      !('findings' in saved.files[0]); })());
+t('explain: console prints passing-file findings only with --explain',
+  (() => { const warnPass = w('warnpass.md',
+      'You are a senior support engineer. Reply in markdown: one-line summary, then bullets. ' +
+      'Never invent prices. Cite the source line for every claim and ask before deleting anything.');
+    const r = runGate([warnPass]).results[0];
+    const withFlag = captureMain(['--no-config', '--explain', warnPass]).out;
+    const without = captureMain(['--no-config', warnPass]).out;
+    const j = JSON.parse(captureMain(['--no-config', '--json', '--explain', warnPass]).out);
+    return r.verdict === 'pass' && r.findings.length > 0 &&
+      withFlag.includes('  - [warn] No example given') &&
+      !without.includes('  - [') &&
+      j.explain.files[0].verdict === 'pass' &&
+      j.explain.files[0].findings.some(f => f.level === 'warn'); })());
+t('explain-json: update-baseline wrapper, baseline file itself clean',
+  (() => { const base = path.join(dir, 'explain-base.json');
+    const r = captureMain(['--no-config', '--json', '--explain',
+      '--update-baseline', base, weak]);
+    const j = JSON.parse(r.out);
+    const saved = JSON.parse(fs.readFileSync(base, 'utf8'));
+    return r.code === 0 && j.attestation.tool === 'wantprompt-ci-gate' &&
+      j.attestation.digest === attestationDigest(j.attestation) &&
+      !('explain' in j.attestation) && j.explain.attested === false &&
+      j.explain.files[0].findings.length > 0 &&
+      saved.tool === 'wantprompt-ci-gate' && !('explain' in saved); })());
+t('explain-json: verify recomputes findings, default verify has no explain',
+  (() => { const prev = process.cwd(); process.chdir(dir);
+    const att = path.join(dir, 'explain-verify-att.json');
+    main(['--no-config', '--attest', att, 'weak.md']);
+    const withE = JSON.parse(captureMain(['--verify', att, '--json', '--explain']).out);
+    const without = JSON.parse(captureMain(['--verify', att, '--json']).out);
+    process.chdir(prev);
+    return withE.explain.attested === false &&
+      withE.explain.files[0].path === 'weak.md' &&
+      withE.explain.files[0].findings.some(f => f.kind === 'lint') &&
+      !('explain' in without); })());
+t('explain-json: verify path-escape entry is never read for findings',
+  (() => { const crafted = { tool: 'wantprompt-ci-gate', version: VERSION,
+      generated_at: new Date().toISOString(),
+      thresholds: { min_score: 60, max_injection: 29 }, verdict: 'fail',
+      files: [{ path: '../outside-secret.md', sha256: 'x', bytes: 1, lint_score: 0,
+        injection_score: 0, secrets_found: 1, verdict: 'fail', structural: false,
+        reasons: [] }] };
+    crafted.digest = attestationDigest(crafted);
+    const r = verifyAttestation(crafted, { cwd: dir, explain: true });
+    return !r.ok && r.explain.files.length === 0; })());
+t('explain-json: explainReport unit + action.yml input both branches',
+  (() => { const rep = explainReport(runGate([weak]).results);
+    const yml = fs.readFileSync(path.join(__dirname, 'action.yml'), 'utf8');
+    return rep.attested === false && rep.files[0].lines.length > 0 &&
+      explainReport(null).files.length === 0 &&
+      yml.includes('WP_EXPLAIN: ${{ inputs.explain }}') &&
+      (yml.match(/explain\[@\]/g) || []).length >= 2 &&
       !/description:.*\$\{\{/.test(yml); })());
 
 

@@ -66,6 +66,10 @@ inputs:
     description: Path to write a Checkstyle XML report (empty = skip). One error element per failing dimension grouped by file, source carries the rule id; an all-pass run writes an empty checkstyle element. Pair with the Jenkins Warnings Next Generation checkstyle parser or the SonarQube checkstyle plugin.
     required: false
     default: ""
+  explain:
+    description: Print explain findings for every gated file, passing files included ("true" to enable; default only failing files explain themselves). Findings are display-only and never enter the attestation.
+    required: false
+    default: "false"
   annotations:
     description: Emit GitHub annotations + job summary ("true" default, "false" to silence annotations; summary still written)
     required: false
@@ -108,17 +112,19 @@ runs:
         WP_CODEQUALITY: ${{ inputs.codequality }}
         WP_CHECKSTYLE: ${{ inputs.checkstyle }}
         WP_ANNOTATIONS: ${{ inputs.annotations }}
+        WP_EXPLAIN: ${{ inputs.explain }}
       run: |
         if [ "$WP_ANNOTATIONS" = "false" ]; then ann=--no-annotations; else ann=--annotations; fi
+        if [ "$WP_EXPLAIN" = "true" ]; then explain=(--explain); else explain=(); fi
         if [ -n "$WP_VERIFY" ]; then
           if [ -n "$WP_SARIF" ]; then sarif=(--sarif "$WP_SARIF"); else sarif=(); fi
           if [ -n "$WP_JUNIT" ]; then junit=(--junit "$WP_JUNIT"); else junit=(); fi
           if [ -n "$WP_CODEQUALITY" ]; then cq=(--codequality "$WP_CODEQUALITY"); else cq=(); fi
           if [ -n "$WP_CHECKSTYLE" ]; then cs=(--checkstyle "$WP_CHECKSTYLE"); else cs=(); fi
-          node "${{ github.action_path }}/gate.js" "$ann" --verify "$WP_VERIFY" "${sarif[@]}" "${junit[@]}" "${cq[@]}" "${cs[@]}"
+          node "${{ github.action_path }}/gate.js" "$ann" "${explain[@]}" --verify "$WP_VERIFY" "${sarif[@]}" "${junit[@]}" "${cq[@]}" "${cs[@]}"
         else
           read -ra files <<< "$WP_FILES"
-          args=("$ann")
+          args=("$ann" "${explain[@]}")
           if [ -n "$WP_CONFIG" ]; then args+=(--config "$WP_CONFIG"); fi
           if [ -n "$WP_MIN_SCORE" ]; then args+=(--min-score "$WP_MIN_SCORE"); fi
           if [ -n "$WP_MAX_INJECTION" ]; then args+=(--max-injection "$WP_MAX_INJECTION"); fi

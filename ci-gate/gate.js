@@ -16,7 +16,7 @@ try {
 }
 const { lintSystemPrompt, scanInjection, redact } = checks;
 
-const VERSION = '1.11.0';
+const VERSION = '1.12.0';
 const MAX_BYTES = 1024 * 1024;
 const DEFAULT_MIN_SCORE = 60;
 const DEFAULT_MAX_INJECTION = 29;
@@ -413,6 +413,28 @@ function topExplain(r) {
   if (!lines.length) return '';
   const s = ' Top finding: ' + lines[0];
   return s.length > 400 ? s.slice(0, 399) + '…' : s;
+}
+
+// Machine-readable explain report (v1.12): the structured findings behind
+// --explain --json. Deliberately a SIBLING of the attestation, never inside
+// it: findings are display-only, so the attested schema/digest stay exactly
+// as before and `attested: false` says so in the output itself. A consumer
+// that saves the whole wrapper and feeds it to --verify fails closed (it is
+// not an attestation); the nested attestation verifies on its own.
+// Findings inherit buildFindings' safety: lint msg/fix redacted + capped,
+// injection type/count/weight only, secret rule/count only.
+function explainReport(results) {
+  return {
+    attested: false,
+    files: (Array.isArray(results) ? results : []).map(function (r) {
+      return {
+        path: r.path,
+        verdict: r.verdict,
+        findings: Array.isArray(r.findings) ? r.findings : [],
+        lines: explainLines(r),
+      };
+    }),
+  };
 }
 
 function processFile(filePath, opts) {
@@ -830,6 +852,10 @@ function verifyAttestation(attestation, opts) {
 
   const cwdReal = fs.realpathSync(cwd);
   let allPass = true;
+  // --explain (v1.12): findings recomputed from the files on disk NOW, only
+  // for entries that passed every path check above (a crafted attestation
+  // cannot make verify read outside the working directory for findings).
+  const explainFiles = [];
 
   attestation.files.forEach(function (claimed, i) {
     const label = 'files[' + i + ']' + (claimed && claimed.path ? ' (' + claimed.path + ')' : '');
@@ -879,6 +905,10 @@ function verifyAttestation(attestation, opts) {
       }
     }
     const now = processFile(resolved, { minScore: fileMin, maxInjection: fileMax });
+    if (options.explain) {
+      explainFiles.push({ path: claimed.path, verdict: now.verdict,
+        findings: now.findings, lines: explainLines(now) });
+    }
     if (now.sha256 !== claimed.sha256) {
       problems.push(label + ': sha256 mismatch (file changed since attestation)');
     }
@@ -911,7 +941,9 @@ function verifyAttestation(attestation, opts) {
   }
 
   const ok = problems.length === 0;
-  return { ok: ok, exitCode: ok ? 0 : 1, problems: problems, warnings: warnings };
+  const result = { ok: ok, exitCode: ok ? 0 : 1, problems: problems, warnings: warnings };
+  if (options.explain) result.explain = { attested: false, files: explainFiles };
+  return result;
 }
 
 // --- GitHub Actions annotations + job summary (v1.3) ---
@@ -2033,7 +2065,7 @@ function parseArgs(argv) {
   var files = [], minScore = DEFAULT_MIN_SCORE, maxInjection = DEFAULT_MAX_INJECTION;
   var cliMinScore = null, cliMaxInjection = null;
   var attestPath = null, verifyPath = null, baselinePath = null, updateBaselinePath = null, sarifPath = null, junitPath = null, codeQualityPath = null, checkstylePath = null, json = false, literal = false, annotations = null, changedFrom = null;
-  var configPath = null, noConfig = false;
+  var configPath = null, noConfig = false, explain = false;
   for (var i = 0; i < argv.length; i++) {
     var a = argv[i];
     if (literal) { files.push(a); continue; }
@@ -2120,6 +2152,7 @@ function parseArgs(argv) {
         else { maxInjection = n; cliMaxInjection = n; }
       }
     } else if (a === '--json') json = true;
+    else if (a === '--explain') explain = true;
     else if (a === '--annotations' || a === '--no-annotations') {
       var want = a === '--annotations';
       if (annotations !== null && annotations !== want) {
@@ -2149,7 +2182,7 @@ function parseArgs(argv) {
       attestPath: attestPath, verifyPath: verifyPath, baselinePath: baselinePath,
       updateBaselinePath: updateBaselinePath, sarifPath: sarifPath, junitPath: junitPath,
       codeQualityPath: codeQualityPath, checkstylePath: checkstylePath, json: json, annotations: annotations,
-    changedFrom: changedFrom, configPath: configPath, noConfig: noConfig,
+    changedFrom: changedFrom, configPath: configPath, noConfig: noConfig, explain: explain,
   };
 }
 
@@ -2422,9 +2455,9 @@ function expandGlobs(files, cwd, opts) {
   return { files: result };
 }
 
-const USAGE = 'usage: node gate.js [--config PATH|--no-config] [--min-score N] [--max-injection N] [--changed-from REF] [--attest PATH] [--baseline PATH] [--sarif PATH] [--junit PATH] [--codequality PATH] [--checkstyle PATH] [--json] [--annotations|--no-annotations] [prompt-file|glob...]\n' +
-  '       node gate.js --update-baseline <baseline.json> [--config PATH] [--min-score N] [--max-injection N] [--sarif PATH] [--junit PATH] [--codequality PATH] [--checkstyle PATH] [prompt-file|glob...]\n' +
-  '       node gate.js --verify <attestation.json> [--sarif PATH] [--junit PATH] [--codequality PATH] [--checkstyle PATH] [--json]\n' +
+const USAGE = 'usage: node gate.js [--config PATH|--no-config] [--min-score N] [--max-injection N] [--changed-from REF] [--attest PATH] [--baseline PATH] [--sarif PATH] [--junit PATH] [--codequality PATH] [--checkstyle PATH] [--json] [--explain] [--annotations|--no-annotations] [prompt-file|glob...]\n' +
+  '       node gate.js --update-baseline <baseline.json> [--config PATH] [--min-score N] [--max-injection N] [--sarif PATH] [--junit PATH] [--codequality PATH] [--checkstyle PATH] [--json] [--explain] [prompt-file|glob...]\n' +
+  '       node gate.js --verify <attestation.json> [--sarif PATH] [--junit PATH] [--codequality PATH] [--checkstyle PATH] [--json] [--explain]\n' +
   'Policy config: ./wantprompt-gate.json is auto-discovered (disable with --no-config); it can set\n' +
   'files, min_score, max_injection, exclude patterns, and per-path overrides. Explicit CLI flags win\n' +
   'over overrides, overrides over config globals. Positional files win over config files.\n' +
@@ -2436,7 +2469,10 @@ const USAGE = 'usage: node gate.js [--config PATH|--no-config] [--min-score N] [
   'SARIF 2.1.0 log for GitHub code scanning; --junit writes JUnit XML for\n' +
   'GitLab/Jenkins/Azure/CircleCI test reports; --codequality writes a GitLab Code Quality\n' +
   '(CodeClimate) JSON report for the merge-request widget; --checkstyle writes Checkstyle\n' +
-  'XML for Jenkins Warnings NG / SonarQube (all file output, never stdout).';
+  'XML for Jenkins Warnings NG / SonarQube (all file output, never stdout).\n' +
+  '--explain prints findings for every file (passing files included); with --json it wraps the\n' +
+  'output as {attestation, explain} (verify: explain inside the result) where explain carries the\n' +
+  'structured findings + lines, marked attested:false — findings never enter the attestation/digest.';
 
 function main(argv) {
   var args = parseArgs(argv);
@@ -2454,10 +2490,15 @@ function main(argv) {
       console.error('error: cannot read attestation ' + args.verifyPath + ': ' + e.message);
       return 2;
     }
-    const result = verifyAttestation(attestation);
+    const result = verifyAttestation(attestation, { explain: args.explain });
     if (args.json) {
       console.log(JSON.stringify(result, null, 2));
     } else {
+      if (args.explain && result.explain) {
+        result.explain.files.forEach(function (f) {
+          f.lines.forEach(function (l) { console.log('EXPLAIN ' + f.path + ' - ' + l); });
+        });
+      }
       result.warnings.forEach(function (w) { console.log('WARN ' + w); });
       result.problems.forEach(function (p) { console.log('FAIL ' + p); });
       console.log(result.ok
@@ -2612,13 +2653,15 @@ function main(argv) {
       return 2;
     }
     var failing = out.results.filter(function (r) { return r.verdict !== 'pass'; });
-    if (args.json) console.log(JSON.stringify(out.attestation, null, 2));
+    if (args.json) console.log(JSON.stringify(args.explain
+      ? { attestation: out.attestation, explain: explainReport(out.results) }
+      : out.attestation, null, 2));
     else {
       out.results.forEach(function (r) {
         console.log((r.verdict === 'pass' ? 'PASS' : 'FAIL') + ' ' + r.path +
           ' lint=' + r.lint_score + ' injection=' + r.injection_score + ' secrets=' + r.secrets_found +
           (r.reasons.length ? ' — ' + r.reasons.join('; ') : ''));
-        if (r.verdict !== 'pass') explainLines(r).forEach(function (l) { console.log('  - ' + l); });
+        if (r.verdict !== 'pass' || args.explain) explainLines(r).forEach(function (l) { console.log('  - ' + l); });
       });
       console.log('BASELINE written to ' + args.updateBaselinePath + ': ' + out.results.length +
         ' file(s), ' + failing.length + ' grandfathered failure(s). Commit it; CI then fails only on regression.');
@@ -2640,7 +2683,9 @@ function main(argv) {
       return 2;
     }
   }
-  if (args.json) console.log(JSON.stringify(out.attestation, null, 2));
+  if (args.json) console.log(JSON.stringify(args.explain
+    ? { attestation: out.attestation, explain: explainReport(out.results) }
+    : out.attestation, null, 2));
   else {
     if (args.changedFrom) {
       var cf = out.attestation.changed_from;
@@ -2658,7 +2703,7 @@ function main(argv) {
       console.log((r.verdict === 'pass' ? 'PASS' : 'FAIL') + ' ' + r.path +
         ' lint=' + r.lint_score + ' injection=' + r.injection_score + ' secrets=' + r.secrets_found +
         (r.reasons.length ? ' — ' + r.reasons.join('; ') : ''));
-      if (r.verdict !== 'pass') explainLines(r).forEach(function (l) { console.log('  - ' + l); });
+      if (r.verdict !== 'pass' || args.explain) explainLines(r).forEach(function (l) { console.log('  - ' + l); });
     });
     if (out.attestation.ratchet) {
       var ratchet = out.attestation.ratchet;
@@ -2726,5 +2771,6 @@ module.exports = {
   effectiveThresholds: effectiveThresholds,
   buildFindings: buildFindings,
   explainLines: explainLines,
+  explainReport: explainReport,
   topExplain: topExplain,
 };
